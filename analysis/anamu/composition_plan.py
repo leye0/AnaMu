@@ -71,6 +71,26 @@ aucun statut ``realise`` n'est émis par le planificateur, et un motif sans
 unité prouvée correspondante au vocabulaire est ``refuse_nom`` ou libellé
 hypothèse, jamais promu.
 
+Depuis r50 (chantier 50, promotion totale), le corps entier consomme en plus
+les unités prouvées r50 : l'ancre tonique de cycle suivant une dominante
+gouvernée est libellée ``vocabulary`` sous
+``r49_continuation_retour_contextuels`` (``form.harmonic_return_context`` /
+``memory.relational_continuation`` — retour harmonique en contexte,
+combinatoire ``retour_dominante_tonique``) ; les changements de métrique
+intra-section déclarés (calendrier ``meter_at_slot``) citent
+``r50_rythme_swing_subdivisions_ticks`` (``rhythm.metric_grouping_change`` /
+``rhythm.encoded_grouping``) et ``r50_horloge_metrique_ticks``
+(``rhythm.metric_clock_relation``) par position, les dates de silence fin
+(``silences_dates``) citent ``grille_notation_metrique`` +
+``r50_grille_notation_alignement_temoin`` (``rhythm.notated_grid``), les
+rôles alternés/solos par patron de section citent
+``r50_echanges_reciproques_alternance_prouvee``
+(``orchestration.reciprocal_exchange``, jamais un rôle soliste nommé), et les
+gabarits modernes annoncés sont publiés comme équivalences nommées de premier
+rang (``gabarit_annonce`` : forme chanson non prouvée r50, jamais promue
+section détectée). Signature conservée, aucun champ Intent nouveau, LLM
+cantonné à l'Intent validé et à la liste blanche de paramètres.
+
 Contraintes strictes reconnues mécaniquement (documentées, jamais étendues
 en silence) : cadence exigée/interdite nommée dans ``Intent.constraints``
 et accord interdit sous les formes ``accord X interdit``,
@@ -119,6 +139,9 @@ PARAMETER_SPECS: dict[str, dict[str, Any]] = {
     "tempo_bpm": {"type": "number", "min": 20, "max": 240, "default": None},
     "figuration_by_section": {"type": "figuration", "default": None},
     "meter_by_section": {"type": "meter_by_section", "default": None},
+    "meter_at_slot": {"type": "meter_at_slot", "default": None},
+    "silences_at_slot": {"type": "silences_at_slot", "default": None},
+    "roles_by_section": {"type": "roles_by_section", "default": None},
 }
 
 FIGURATION_PARAMETER = "figuration_by_section"
@@ -232,6 +255,121 @@ def _meter_by_section_problem(value: Any) -> Optional[str]:
     return None
 
 
+# Gabarits modernes/classiques de premier rang (r50). La forme chanson
+# (intro/couplet/refrain/bridge) n'est PAS prouvée r50
+# (lacune.formes_chanson_intro_couplet_refrain_bridge, décision
+# d_detecteur_nouveau_requis_gel_r43 ; unité hypothèse
+# hyp_structures_chanson_actuelle) : jamais promue section détectée. Les
+# formes classiques Intent restent ancrées sur leurs sections déclarées.
+_GABARIT_EQUIVALENCES = {
+    "strophic": ("couplet", "équivalence nommée strophic/couplet-1..3 : strophes "
+                 "déclarées par l'Intent, jamais une forme chanson détectée"),
+    "rondo": ("refrain/épisode", "équivalence nommée refrain/épisode : refrain récurrent "
+              "et épisodes déclarés par l'Intent, jamais une forme chanson détectée"),
+    "sonata": ("exposition/développement/reprise", "équivalence nommée exposition/"
+               "développement/réexposition : gabarit classique déclaré par l'Intent"),
+    "theme_and_variations": ("thème/variations", "équivalence nommée thème/variations : "
+                             "gabarit classique déclaré par l'Intent"),
+}
+
+
+def _gabarit_for_form(form: str, form_template: Sequence[Any]) -> dict[str, Any]:
+    keys = [str(item[0]) for item in form_template]
+    named, equivalence = _GABARIT_EQUIVALENCES.get(
+        form, ("section", f"équivalence nommée sections {keys} : gabarit déclaré "
+               "par l'Intent, jamais une forme chanson détectée"))
+    return {
+        "gabarit": form,
+        "statut": "gabarit_de_premier_rang",
+        "equivalence": equivalence,
+        "ancrage": (f"sections planifiées {keys}" if keys else None),
+        "jamais_promu_section_detectee": True,
+        "forme_chanson_prouvee_r50": False,
+        "decisions_non_promues_r50": [
+            "lacune.formes_chanson_intro_couplet_refrain_bridge",
+            "lacune.role_solo_nomme"],
+        "unite_hypothese_non_selectionnable": "hyp_structures_chanson_actuelle",
+        "rôle_ancre": named,
+    }
+
+
+def _meter_at_slot_problem(value: Any) -> Optional[str]:
+    if not isinstance(value, Mapping) or not value:
+        return ("meter_at_slot : objet non vide {section_id|section_key: "
+                "{position: {numerator, denominator}}} attendu (aucune note)")
+    for section_key, entry in value.items():
+        if not isinstance(section_key, str) or not section_key.strip():
+            return f"meter_at_slot : clé de section illisible {section_key!r}"
+        if not isinstance(entry, Mapping) or not entry:
+            return (f"meter_at_slot.{section_key} : objet non vide "
+                    "{position: {numerator, denominator}} attendu")
+        for pos_key, meter in entry.items():
+            if not isinstance(pos_key, (int, str)) \
+                    or (isinstance(pos_key, str) and not pos_key.strip().isdigit()) \
+                    or (isinstance(pos_key, int) and isinstance(pos_key, bool)) \
+                    or (isinstance(pos_key, int) and pos_key < 0):
+                return f"meter_at_slot.{section_key} : position illisible {pos_key!r}"
+            if not isinstance(meter, Mapping) or set(meter) != {"numerator", "denominator"}:
+                return (f"meter_at_slot.{section_key}.{pos_key} : objet "
+                        "{numerator, denominator} exactement attendu")
+            num, den = meter.get("numerator"), meter.get("denominator")
+            if not isinstance(num, int) or isinstance(num, bool) or not 2 <= num <= 12:
+                return f"meter_at_slot.{section_key}.{pos_key}.numerator : entier [2, 12]"
+            if den not in (2, 3, 4, 6, 8, 12):
+                return f"meter_at_slot.{section_key}.{pos_key}.denominator : [2,3,4,6,8,12]"
+    return None
+
+
+def _silences_at_slot_problem(value: Any) -> Optional[str]:
+    if not isinstance(value, Mapping) or not value:
+        return ("silences_at_slot : objet non vide {section_id|section_key: "
+                "{partie: [positions]}} attendu (aucune note)")
+    for section_key, entry in value.items():
+        if not isinstance(section_key, str) or not section_key.strip():
+            return f"silences_at_slot : clé de section illisible {section_key!r}"
+        if not isinstance(entry, Mapping) or not entry:
+            return f"silences_at_slot.{section_key} : objet non vide attendu"
+        for part_key, positions in entry.items():
+            if not isinstance(part_key, str) or not part_key.strip():
+                return f"silences_at_slot.{section_key} : clé de partie illisible {part_key!r}"
+            if isinstance(positions, (str, bytes)) or not isinstance(positions, (list, tuple)) \
+                    or not positions:
+                return (f"silences_at_slot.{section_key}.{part_key} : liste non vide "
+                        "de positions (entiers >= 0) attendue")
+            for pos in positions:
+                if not isinstance(pos, int) or isinstance(pos, bool) or pos < 0:
+                    return (f"silences_at_slot.{section_key}.{part_key} : "
+                            f"position illisible {pos!r}")
+    return None
+
+
+_ROLES_ALLOWED = frozenset({
+    "soliste", "accompagnement", "tacet", "alternance", "batterie", "basse",
+    "melodie_principale", "harmonie", "solo", "accompaniment",
+    "alternating", "tacet",
+})
+
+
+def _roles_by_section_problem(value: Any) -> Optional[str]:
+    if not isinstance(value, Mapping) or not value:
+        return ("roles_by_section : objet non vide {section_id|section_key: "
+                "{partie: rôle}} attendu (aucune note)")
+    for section_key, entry in value.items():
+        if not isinstance(section_key, str) or not section_key.strip():
+            return f"roles_by_section : clé de section illisible {section_key!r}"
+        if not isinstance(entry, Mapping) or not entry:
+            return f"roles_by_section.{section_key} : objet non vide attendu"
+        for part_key, role in entry.items():
+            if not isinstance(part_key, str) or not part_key.strip():
+                return f"roles_by_section.{section_key} : clé de partie illisible {part_key!r}"
+            norm = str(role).strip().lower() if isinstance(role, str) else ""
+            if norm not in _ROLES_ALLOWED and canonical_figuration_pattern(role) is None:
+                return (f"roles_by_section.{section_key}.{part_key} : rôle "
+                        f"{role!r} hors vocabulaire de rôles alternés/solos "
+                        "(soliste/solo, accompagnement, tacet, alternance, batterie...)")
+    return None
+
+
 def _section_meter(section_id: str, section_key: str, accepted: Mapping[str, Any],
                    default_numerator: int, default_denominator: int) -> dict[str, Any]:
     """Métrique effective d'une section : override déclaré ou défaut global."""
@@ -248,6 +386,41 @@ def _section_meter(section_id: str, section_key: str, accepted: Mapping[str, Any
     return {"numerator": int(default_numerator), "denominator": int(default_denominator),
             "source": "llm_parameter" if "meter_numerator" in accepted
             or "meter_denominator" in accepted else "plan_default"}
+
+
+def _meter_at_slot_for(section_id: str, section_key: str,
+                       accepted: Mapping[str, Any]) -> dict[int, dict[str, Any]]:
+    """Calendrier intra-section déclaré : {position: {numerator, denominator}}."""
+    raw = accepted.get("meter_at_slot") or {}
+    entry: Mapping[str, Any] = {}
+    if isinstance(raw, Mapping):
+        if section_id in raw:
+            entry = raw[section_id]
+        elif section_key in raw:
+            entry = raw[section_key]
+    out: dict[int, dict[str, Any]] = {}
+    if isinstance(entry, Mapping):
+        for pos_key, meter in entry.items():
+            try:
+                pos = int(pos_key)
+            except (TypeError, ValueError):
+                continue
+            if pos < 0 or not isinstance(meter, Mapping):
+                continue
+            out[pos] = {"numerator": int(meter["numerator"]),
+                        "denominator": int(meter["denominator"]),
+                        "source": "llm_parameter"}
+    return out
+
+
+def _section_param_entry(section_id: str, section_key: str,
+                         raw: Any) -> Mapping[str, Any]:
+    if isinstance(raw, Mapping):
+        if section_id in raw and isinstance(raw[section_id], Mapping):
+            return raw[section_id]
+        if section_key in raw and isinstance(raw[section_key], Mapping):
+            return raw[section_key]
+    return {}
 
 
 def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
@@ -295,6 +468,24 @@ def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any
                 accepted[key] = value
         elif kind == "meter_by_section":
             problem = _meter_by_section_problem(value)
+            if problem:
+                reject(problem)
+            else:
+                accepted[key] = value
+        elif kind == "meter_at_slot":
+            problem = _meter_at_slot_problem(value)
+            if problem:
+                reject(problem)
+            else:
+                accepted[key] = value
+        elif kind == "silences_at_slot":
+            problem = _silences_at_slot_problem(value)
+            if problem:
+                reject(problem)
+            else:
+                accepted[key] = value
+        elif kind == "roles_by_section":
+            problem = _roles_by_section_problem(value)
             if problem:
                 reject(problem)
             else:
@@ -579,6 +770,19 @@ _VOCAB_CADENCE_UNIT = "cadence_schema_arrivee"
 _VOCAB_CADENCE_CONCEPTS = ("harmony.cadential_arrival_shape", "form.cadential_trajectory")
 _VOCAB_SECTION_UNIT = "section_forme_retours_contrastes"
 _VOCAB_SECTION_CONCEPT = "form.independent_returns"
+# --- Unités prouvées r50 consommées par position sur le corps entier -------- #
+_BODY_RETURN_UNIT = "r49_continuation_retour_contextuels"
+_BODY_RETURN_CONCEPT = "form.harmonic_return_context"
+_BODY_RETURN_COMBINATOIRE = "retour_dominante_tonique"
+_R50_SWING_UNIT = "r50_rythme_swing_subdivisions_ticks"
+_R50_SWING_CONCEPTS = ("rhythm.metric_grouping_change", "rhythm.encoded_grouping")
+_R50_CLOCK_UNIT = "r50_horloge_metrique_ticks"
+_R50_CLOCK_CONCEPT = "rhythm.metric_clock_relation"
+_R50_GRID_UNIT = "r50_grille_notation_alignement_temoin"
+_R50_GRID_CONCEPT = "rhythm.notated_grid"
+_R50_EXCHANGE_UNIT = "r50_echanges_reciproques_alternance_prouvee"
+_R50_EXCHANGE_CONCEPT = "orchestration.reciprocal_exchange"
+_R50_BATTERIE_UNIT = "r50_batterie_canal9_dispersion"
 _VOCAB_MOTIF_UNITS = (
     "motif_cellule_adjacente", "motif_reprise_exacte",
     "motif_transformation_ordonnee", "motif_reseau_transformations",
@@ -838,6 +1042,19 @@ _BODY_METRIC_UNITS = (
 _BODY_PERIOD_UNITS = (
     ("r49_rythme_periodes_subdivisions", "rhythm.measure_period_recurrence"),
 )
+_BODY_RETURN_UNITS = (
+    ("r49_continuation_retour_contextuels", "form.harmonic_return_context"),
+    ("r49_continuation_retour_contextuels", "memory.relational_continuation"),
+)
+_BODY_R50_METRIC_UNITS = (
+    ("r50_rythme_swing_subdivisions_ticks", "rhythm.metric_grouping_change"),
+    ("r50_rythme_swing_subdivisions_ticks", "rhythm.encoded_grouping"),
+    ("r50_horloge_metrique_ticks", "rhythm.metric_clock_relation"),
+)
+_BODY_R50_GRID_UNITS = (
+    ("grille_notation_metrique", "notation.grouped_attack_positions"),
+    ("r50_grille_notation_alignement_temoin", "rhythm.notated_grid"),
+)
 
 
 def _corps_par_position(vocabulary: Any, *, chord_labels: Sequence[str],
@@ -846,7 +1063,10 @@ def _corps_par_position(vocabulary: Any, *, chord_labels: Sequence[str],
                           generic_motifs: Mapping[int, str],
                           bars_per_chord: int,
                           meter_numerator: int,
-                          meter_denominator: int) -> list[dict[str, Any]]:
+                          meter_denominator: int,
+                          meter_at_slot: Optional[Mapping[int, Mapping[str, Any]]] = None,
+                          silences_dates: Optional[Sequence[Mapping[str, Any]]] = None,
+                          roles_by_section: Optional[Mapping[str, Any]] = None) -> list[dict[str, Any]]:
     """Citations par position du corps d'une section (r49).
 
     Chaque créneau cite les unités prouvées réellement instanciées par le
@@ -874,6 +1094,22 @@ def _corps_par_position(vocabulary: Any, *, chord_labels: Sequence[str],
                                  "position_groupee_hierarchie")
     period = dimension_citations(_BODY_PERIOD_UNITS, "periode_harmonique",
                                  "recurrence_periode")
+    retour = dimension_citations(_BODY_RETURN_UNITS, "etiquette_harmonique",
+                                 _BODY_RETURN_COMBINATOIRE)
+    r50_metric = dimension_citations(_BODY_R50_METRIC_UNITS, "groupement_metrique",
+                                     "changement_groupement_intra_section")
+    r50_grid = dimension_citations(_BODY_R50_GRID_UNITS, "grille_notation",
+                                   "grille_declaree_silences_dates")
+    r50_roles = dimension_citations(
+        (("r50_echanges_reciproques_alternance_prouvee",
+          "orchestration.reciprocal_exchange"),),
+        "roles_par_section", "alternance_prouvee")
+    meter_at_slot = {int(p): dict(m) for p, m in (meter_at_slot or {}).items()
+                     if isinstance(m, Mapping)}
+    silences_by_pos: dict[int, list[dict[str, Any]]] = {}
+    for _sil in silences_dates or ():
+        if isinstance(_sil, Mapping) and isinstance(_sil.get("position"), int):
+            silences_by_pos.setdefault(int(_sil["position"]), []).append(dict(_sil))
     generic = {int(g) for g in generic_slots or ()}
     out: list[dict[str, Any]] = []
     for pos, label in enumerate(chord_labels or ()):
@@ -893,7 +1129,26 @@ def _corps_par_position(vocabulary: Any, *, chord_labels: Sequence[str],
         unites.extend(dict(c) for c in metric)
         if pos >= 1:
             unites.extend(dict(c) for c in period)
-        out.append({
+        if is_vocab and origin.get("combinatoire_gouvernante") == _BODY_RETURN_COMBINATOIRE:
+            unites.extend(dict(c) for c in retour)
+        effective_num = int(meter_at_slot.get(pos, {}).get("numerator") or meter_numerator)
+        effective_den = int(meter_at_slot.get(pos, {}).get("denominator") or meter_denominator)
+        meter_changed = pos in meter_at_slot and (
+            int(meter_at_slot[pos].get("numerator") or 0) != int(meter_numerator)
+            or int(meter_at_slot[pos].get("denominator") or 0) != int(meter_denominator)
+            or pos > 0 and meter_at_slot.get(pos - 1) is not None
+            and (int(meter_at_slot[pos].get("numerator") or 0)
+                 != int(meter_at_slot[pos - 1].get("numerator") or 0)
+                 or int(meter_at_slot[pos].get("denominator") or 0)
+                 != int(meter_at_slot[pos - 1].get("denominator") or 0)))
+        if meter_changed:
+            unites.extend(dict(c) for c in r50_metric)
+        pos_silences = silences_by_pos.get(pos) or []
+        if pos_silences:
+            unites.extend(dict(c) for c in r50_grid)
+        if roles_by_section:
+            unites.extend(dict(c) for c in r50_roles)
+        entry: dict[str, Any] = {
             "position": pos,
             "chord_label": str(label),
             "statut_etiquette": "prouve" if is_vocab else "generic_unproven",
@@ -906,11 +1161,21 @@ def _corps_par_position(vocabulary: Any, *, chord_labels: Sequence[str],
                                     "etiquette libellee generic_unproven, jamais presentee prouvee")
                                 if pos in generic or not is_vocab else None),
             "bar_in_section": pos * int(bars_per_chord),
-            "metric_position": {"numerator": int(meter_numerator),
-                                "denominator": int(meter_denominator),
+            "metric_position": {"numerator": effective_num,
+                                "denominator": effective_den,
                                 "bar_in_section": pos * int(bars_per_chord),
-                                "harmonic_rhythm_bars_per_chord": int(bars_per_chord)},
-        })
+                                "harmonic_rhythm_bars_per_chord": int(bars_per_chord),
+                                "section_numerator": int(meter_numerator),
+                                "section_denominator": int(meter_denominator),
+                                "intra_section_declared": pos in meter_at_slot,
+                                "meter_changed_from_previous": bool(meter_changed)},
+        }
+        if pos_silences:
+            entry["silences_dates"] = [dict(s) for s in pos_silences]
+        if roles_by_section:
+            entry["roles_par_partie"] = {str(k): str(v) for k, v in roles_by_section.items()
+                                         if isinstance(v, str)}
+        out.append(entry)
     return out
 
 
@@ -1380,9 +1645,10 @@ def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str
     """
     schema_citations = _vocabulary_citations(vocabulary, _VOCAB_SCHEMA_UNIT, _VOCAB_SCHEMA_CONCEPTS)
     cadence_citations = _vocabulary_citations(vocabulary, _VOCAB_CADENCE_UNIT, _VOCAB_CADENCE_CONCEPTS)
+    return_citations = _vocabulary_citations(vocabulary, _BODY_RETURN_UNIT, [_BODY_RETURN_CONCEPT])
     citations: list[dict[str, Any]] = []
     concepts: list[str] = []
-    for cit in schema_citations + cadence_citations:
+    for cit in schema_citations + cadence_citations + return_citations:
         if cit not in citations:
             citations.append(cit); concepts.append(cit["concept_id"])
     if count <= 0:
@@ -1428,6 +1694,15 @@ def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str
                 governed.add(pos); governed.add(pos + 1)
             elif pos + 1 == head_room and tail and tail[0] == roles["dominant"]:
                 governed.add(pos)  # adjacence prédominant→dominante de queue
+        # r50 corps entier : ancre tonique de cycle gouvernée par le retour
+        # harmonique en contexte quand elle suit immédiatement une dominante
+        # elle-même gouvernée (paire prédominant→dominante) ; l'ancre initiale
+        # (position 0, sans prédécesseur) reste générique nommée, jamais promue.
+        if return_citations:
+            for pos in range(1, head_room):
+                if body[pos] == roles["tonic"] and (pos - 1) in governed \
+                        and body[pos - 1] == roles["dominant"]:
+                    governed.add(pos)
         generic.extend(i for i in range(head_room) if i not in governed)
     # Queue gouvernée seulement si le schéma de cadence est citable ;
     # queue de clôture finale dont le prédominant d'ouverture est aussi
@@ -1897,6 +2172,14 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                  f"forme {intent.form} : {len(form_template)} sections, {total_bars} mesures déclarées au total",
                  [_intent_source("form"), total_source], "declared",
                  sections=[key for key, _, _ in form_template], total_bars=total_bars)
+    _gabarit = _gabarit_for_form(str(intent.form), form_template)
+    add_decision("gabarit_annonce",
+                 f"gabarit {intent.form} : {_gabarit['equivalence']}"
+                 + (f" ; ancrage {_gabarit['ancrage']}" if _gabarit.get("ancrage") else "")
+                 + " ; statut gabarit_de_premier_rang, jamais section détectée promue",
+                 [_intent_source("form")], "declared",
+                 sections=[key for key, _, _ in form_template],
+                 gabarit=dict(_gabarit))
 
     # --- étiquettes harmoniques par rôle (vocabulaire des opérateurs) ------- #
     if stack == "harmony.major_minor":
@@ -1989,6 +2272,11 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         _sec_meter = _section_meter(
             f"S{index + 1}", section_key, accepted,
             int(params["meter_numerator"]), int(params["meter_denominator"]))
+        _sec_meter_at_slot = _meter_at_slot_for(f"S{index + 1}", section_key, accepted)
+        _sec_roles_raw = _section_param_entry(
+            f"S{index + 1}", section_key, accepted.get("roles_by_section") or {})
+        _sec_silences_raw = _section_param_entry(
+            f"S{index + 1}", section_key, accepted.get("silences_at_slot") or {})
         for _ferr in _figuration_block.get("errors") or []:
             conflicts.append({"kind": _ferr.get("kind") or "figuration_pattern_refused",
                               "detail": _ferr.get("detail"),
@@ -2011,9 +2299,12 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                                 "fill_detail": _vocab_fill_detail(
                                                     list(prior.get("generic_unproven_slots") or []),
                                                     len(labels), vocab_obj is not None),
-                                               "corps_par_position": list(prior.get("corps_par_position") or []),
-                                               "figuration": _figuration_block,
-                                              "instanciation_hv": build_instanciation_hv(
+                                                "corps_par_position": list(prior.get("corps_par_position") or []),
+                                                "figuration": _figuration_block,
+                                                "meter_at_slot": prior.get("meter_at_slot"),
+                                                "silences_dates": list(prior.get("silences_dates") or []),
+                                                "roles_by_section": prior.get("roles_by_section"),
+                                               "instanciation_hv": build_instanciation_hv(
                                                   vocabulary=vocab_obj,
                                                   vocabulary_unit_details=_vocab_block["vocabulary_units"],
                                                   label_origins=list(prior.get("label_origins") or []),
@@ -2067,6 +2358,7 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                 roles, chord_count, closing, final_cadence, vocab_obj)
             schema_cits = [c for c in vocab_citations if c["unit_id"] == _VOCAB_SCHEMA_UNIT]
             cadence_cits = [c for c in vocab_citations if c["unit_id"] == _VOCAB_CADENCE_UNIT]
+            return_cits = [c for c in vocab_citations if c["unit_id"] == _BODY_RETURN_UNIT]
             head_len, tail_len = _vocabulary_head_tail_len(chord_count, closing, final_cadence)
             governed_queue = bool(cadence_cits)
             generic_set = set(generic_from_fill)
@@ -2080,6 +2372,15 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                     if not schema_cits:
                         label_origins.append({"origin": "generic_unproven"})
                         generic_set.add(pos)
+                        continue
+                    if labels[pos] == roles.get("tonic") and return_cits \
+                            and pos >= 1 and label_origins[pos - 1].get("origin") == "vocabulary" \
+                            and labels[pos - 1] == roles.get("dominant"):
+                        cit = return_cits[0]
+                        label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
+                                              "concept_id": cit["concept_id"],
+                                              "evidence_ref": cit["evidence_ref"],
+                                              "combinatoire_gouvernante": _BODY_RETURN_COMBINATOIRE})
                         continue
                     # Concept selon le rôle gouverné : dominante pré-terminale
                     # = continuation, prédominant d'adjacence = chemin prédominant.
@@ -2198,12 +2499,39 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                     "section par region_tonale_installation_pivot, non libellee "
                     "schema_predominant_dominante au corps")
             generic_slots = sorted(set(generic_slots))
+        _sec_silences_dates: list[dict[str, Any]] = []
+        for _part_key in sorted(str(k) for k in _sec_silences_raw):
+            for _pos in sorted(int(p) for p in (_sec_silences_raw.get(_part_key) or ())):
+                if _pos >= len(labels):
+                    conflicts.append({"kind": "silences_at_slot_out_of_range",
+                                      "detail": f"section {f'S{index + 1}'} ({section_key}) partie "
+                                                f"{_part_key!r} : position {_pos} hors section "
+                                                f"({len(labels)} créneaux) — silence non daté, refus nommé",
+                                      "sources": [param_source("silences_at_slot")]})
+                    continue
+                _sec_silences_dates.append({
+                    "part": _part_key, "position": _pos,
+                    "bar_in_section": _pos * bars_per_chord,
+                    "section_id": f"S{index + 1}", "section_key": section_key,
+                    "source": "llm_parameter"})
+        _sec_roles: dict[str, str] = {}
+        for _part_key in sorted(str(k) for k in _sec_roles_raw):
+            _role_val = _sec_roles_raw.get(_part_key)
+            _sec_roles[_part_key] = str(_role_val).strip().lower() if isinstance(_role_val, str) else str(_role_val)
+            if _part_key not in [str(i) for i in intent.instrumentation]:
+                conflicts.append({"kind": "roles_by_section_part_not_declared",
+                                  "detail": f"section {f'S{index + 1}'} ({section_key}) : partie "
+                                            f"{_part_key!r} absente de l'instrumentation déclarée",
+                                  "sources": [param_source("roles_by_section")]})
         _corps = _corps_par_position(
             vocab_obj, chord_labels=labels, label_origins=label_origins,
             generic_slots=generic_slots, generic_motifs=generic_motifs,
             bars_per_chord=bars_per_chord,
             meter_numerator=int(_sec_meter["numerator"]),
-            meter_denominator=int(_sec_meter["denominator"]))
+            meter_denominator=int(_sec_meter["denominator"]),
+            meter_at_slot=_sec_meter_at_slot,
+            silences_dates=_sec_silences_dates,
+            roles_by_section=_sec_roles or None)
         evaluation = _evaluate_section(labels, harmony_key, stack, intent)
         section_block: dict[str, Any] = {"section_id": f"S{index + 1}", "key": section_key, "role": role,
                                          "meter": _sec_meter,
@@ -2217,9 +2545,14 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                          "vocabulary_status": _vocab_block["vocabulary_status"],
                                           "chord_label_fill": _chord_label_fill(generic_slots, len(labels)),
                                           "fill_detail": _vocab_fill_detail(generic_slots, len(labels), vocab_obj is not None),
-                                          "corps_par_position": _corps,
-                                          "figuration": _figuration_block,
-                                          "instanciation_hv": build_instanciation_hv(
+                                           "corps_par_position": _corps,
+                                           "figuration": _figuration_block,
+                                           "meter_at_slot": (
+                                               {str(_p): dict(_m) for _p, _m in sorted(_sec_meter_at_slot.items())}
+                                               if _sec_meter_at_slot else None),
+                                           "silences_dates": list(_sec_silences_dates),
+                                           "roles_by_section": (dict(_sec_roles) if _sec_roles else None),
+                                           "instanciation_hv": build_instanciation_hv(
                                              vocabulary=vocab_obj,
                                              vocabulary_unit_details=_vocab_block["vocabulary_units"],
                                              label_origins=label_origins,
@@ -2256,6 +2589,34 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                                    for p in sorted(generic_motifs)})
         first_by_key[section_key] = (labels, evaluation["realization"])
         flat_labels.extend(labels)
+        if _sec_meter_at_slot:
+            add_decision("meter_at_slot_intra_section",
+                         f"section {section_key} ({section_block['section_id']}) : métriques "
+                         f"intra-section déclarées {sorted(_sec_meter_at_slot.items())} ; "
+                         "changements cités par position (r50_rythme_swing_subdivisions_ticks, "
+                         "r50_horloge_metrique_ticks) dans corps_par_position",
+                         [param_source("meter_at_slot")], "declared",
+                         section_id=section_block["section_id"],
+                         meter_at_slot={str(_p): dict(_m) for _p, _m in sorted(_sec_meter_at_slot.items())})
+        if _sec_silences_dates:
+            add_decision("silences_dates",
+                         f"section {section_key} ({section_block['section_id']}) : "
+                         f"{len(_sec_silences_dates)} silence(s) daté(s) publiés "
+                         f"{[(s['part'], s['position']) for s in _sec_silences_dates]} ; "
+                         "grille r50 citée par position (silences_dates)",
+                         [param_source("silences_at_slot")], "declared",
+                         section_id=section_block["section_id"],
+                         silences_dates=list(_sec_silences_dates))
+        if _sec_roles:
+            add_decision("roles_by_section",
+                         f"section {section_key} ({section_block['section_id']}) : rôles "
+                         f"alternés/solos écrits par patron de section {_sec_roles} ; "
+                         "alternance prouvée citée "
+                         "(r50_echanges_reciproques_alternance_prouvee), jamais de rôle "
+                         "soliste nommé promu",
+                         [param_source("roles_by_section")], "declared",
+                         section_id=section_block["section_id"],
+                         roles_by_section=dict(_sec_roles))
         if labels and forbidden_labels:
             hit = [lab for lab in labels if lab in forbidden_labels]
             if hit:
@@ -2479,6 +2840,10 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                               "denominator": int((_s.get("meter") or {}).get("denominator") or params["meter_denominator"]),
                                               "source": (_s.get("meter") or {}).get("source", "plan_default")}
                   for _s in sections},
+              "meters_at_slot": {
+                  str(_s.get("section_id")): dict(_s.get("meter_at_slot") or {})
+                  for _s in sections if _s.get("meter_at_slot")},
+              "gabarit": dict(_gabarit),
               "harmonic_rhythm_bars_per_chord": bars_per_chord,
               "total_bars": total_bars,
               "tempo_bpm": tempo,
