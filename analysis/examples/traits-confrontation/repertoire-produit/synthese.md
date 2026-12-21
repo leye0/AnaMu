@@ -34,8 +34,8 @@ ce PCM via ffmpeg (audio `parsed`/`decoded_pcm_signal_observations`).
 Contrôle canonique de la porte opéras revérifié le même jour, sous les mêmes
 conditions bornées : `analysis/validation/compact_report_budget.py` (runs
 sérialisés sous enveloppe, métriques temps/taille/RAM/timings) rend le
-verdict `time_ceiling_exceeded` sur David : wall 60,1545 s, RAM pic
-12,5055 %, CPU pic intervalle 28,9 %, aucun rapport promu. Hippolyte n'a pas
+verdict `time_ceiling_exceeded` sur David : wall 60,1409 s, RAM pic
+12,5065 %, CPU pic intervalle 28,8875 %, aucun rapport promu. Hippolyte n'a pas
 été relancé par ce script (arrêt au premier échec).
 
 ## Parcours exécutés (exécution séquentielle finale consignée dans parcours.json)
@@ -82,8 +82,8 @@ promu (timeout David, contre-cas) sont extraites du JSON consigné en
 
 1. **Porte opéras du chantier 43 non tenue sur cette machine** : David est
    arrêté par l'enveloppe à ~60,1–60,5 s (exit 124, aucun rapport promu),
-   reproduit cinq fois (parcours CLI et script budget canonique,
-   60,1545 s en `time_ceiling_exceeded` la dernière fois). Ni temps ≤ 60 s
+   reproduit six fois (parcours CLI et script budget canonique,
+   60,1409 s en `time_ceiling_exceeded` à la dernière revérification). Ni temps ≤ 60 s
    ni rapport par défaut ≤ 25 Mio ne sont donc établis sur les *deux*
    opéras ici. La mesure antérieure du chantier 42 (David 56,89 s, commit
    e5cbd2ef) reste une mesure datée distincte, non rejouée comme succès
