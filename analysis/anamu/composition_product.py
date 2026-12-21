@@ -54,8 +54,10 @@ from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
 from anamu.composition_generation import (
+    SATB_VOICES,
     GenerationRejected,
     critique_realisation,
+    declared_part_allocation,
     generate_realisation,
     reanalyse_bounded,
 )
@@ -99,16 +101,9 @@ BUDGET_STATUS_REFUSED = "refused_over_symbolic_limit"
 # Instruments déclarés -> parties SATB par défaut (orchestration produit).
 # Aucun instrument n'est déduit d'un canal/programme MIDI : la clé vient
 # de l'Intent/instrumentation déclarée par l'appelant.
-_VOICE_FOR_INSTRUMENT = {
-    "voice_soprano": "soprano", "choir": "soprano",
-    "voice_alto": "alto",
-    "voice_tenor": "tenor",
-    "voice_bass": "bass",
-}
-_VOICE_INSTRUMENT_KEY = {
-    "soprano": "voice_soprano", "alto": "voice_alto",
-    "tenor": "voice_tenor", "bass": "voice_bass",
-}
+# La table partie déclarée -> lignes vit dans
+# anamu.composition_generation.declared_part_allocation (source unique,
+# réutilisée ici : aucun remplissage voice_*).
 # Clé de registre documentaire (Brooks) par instrument déclaré courant.
 _REGISTER_KEY = {
     "flute": "flute", "oboe": "oboe", "clarinet": "clarinet_except_bass",
@@ -235,17 +230,19 @@ def _load_json_file(path: Path) -> Any:
 def _declared_parts(data: Optional[Mapping[str, Any]], intent_doc: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Parties instrumentales déclarées : --parts explicites, sinon Intent.
 
-    Repli Intent : SATB (soprano/alto/tenor/bass produits par la
-    réalisation) affecté aux premiers instruments déclarés quand un
-    mapping voix->instrument est connu, sinon les quatre voix vocales
-    déclarées telles quelles. Aucune partie n'est inventée au-delà de
-    ce repli documenté dans le rapport.
+    Table partie déclarée -> lignes du squelette (allocation unique de
+    :func:`anamu.composition_generation.declared_part_allocation` :
+    violon=soprano, violoncelle=basse, piano=alto+ténor [+lignes libres],
+    voix=leur ligne). Aucun remplissage ``voice_*`` : une partie déclarée
+    sans ligne mappée, une ligne revendiquée deux fois ou une ligne du
+    squelette sans partie sont refusées nommément par ``ProductRejected``.
     """
     if data is not None:
         parts = data.get("parts")
         if not isinstance(parts, list) or not parts:
             raise ProductRejected("--parts : liste 'parts' non vide requise")
         out: list[dict[str, Any]] = []
+        claimed: dict[str, str] = {}
         for row in parts:
             if not isinstance(row, Mapping):
                 raise ProductRejected("--parts : chaque partie doit etre un mapping")
@@ -254,24 +251,33 @@ def _declared_parts(data: Optional[Mapping[str, Any]], intent_doc: Mapping[str, 
             voices = [str(v).lower() for v in (row.get("voices") or [])]
             if not part_id or not instrument_key or not voices:
                 raise ProductRejected("--parts : part_id, instrument_key et voices requis par partie")
+            unknown = [v for v in voices if v not in SATB_VOICES]
+            if unknown:
+                raise ProductRejected(
+                    f"--parts : partie {part_id!r} lignes inconnues {unknown} "
+                    f"(lignes admises : {list(SATB_VOICES)}) : refus nommé")
+            for voice in voices:
+                if voice in claimed:
+                    raise ProductRejected(
+                        f"--parts : ligne {voice!r} revendiquée par {claimed[voice]!r} "
+                        f"et {part_id!r} : chaque ligne doit être revendiquée par "
+                        "exactement une partie déclarée, refus nommé")
+                claimed[voice] = part_id
             out.append({"part_id": part_id, "instrument_key": instrument_key,
                         "voices": voices})
+        unclaimed = [v for v in SATB_VOICES if v not in claimed]
+        if unclaimed:
+            raise ProductRejected(
+                f"--parts : ligne(s) du squelette sans partie déclarée {unclaimed} : "
+                "refus nommé, aucun remplissage voice_* silencieux")
         return out
     declared = [str(i) for i in (intent_doc.get("instrumentation") or [])]
-    rows: list[dict[str, Any]] = []
-    used_voices: set[str] = set()
-    for instrument in declared:
-        voice = _VOICE_FOR_INSTRUMENT.get(instrument)
-        if voice and voice not in used_voices:
-            rows.append({"part_id": f"{instrument}_1", "instrument_key": instrument,
-                         "voices": [voice]})
-            used_voices.add(voice)
-    for voice in ("soprano", "alto", "tenor", "bass"):
-        if voice not in used_voices:
-            key = _VOICE_INSTRUMENT_KEY[voice]
-            rows.append({"part_id": f"{key}_1", "instrument_key": key,
-                         "voices": [voice]})
-            used_voices.add(voice)
+    if not declared:
+        raise ProductRejected("Intent sans instrumentation : aucune partie déclarée mappable")
+    rows, _voice_to_part, conflicts = declared_part_allocation(declared)
+    if conflicts:
+        details = "; ".join(str(c.get("detail") or c.get("kind")) for c in conflicts)
+        raise ProductRejected(f"parties déclarées non mappables : {details}")
     return rows
 
 
@@ -826,7 +832,10 @@ def _render_audio(realisation: Any, out_dir: Path,
     from anamu.mixdown import MixGraph, mix_graph
     from anamu.rendering import render_document_stems
 
-    parts = _declared_parts(parts_data, intent_doc)
+    try:
+        parts = _declared_parts(parts_data, intent_doc)
+    except ProductRejected as exc:
+        return ("failed", f"repartition instrumentale refusee : {exc}", [], None, {})
     try:
         distributed = instrumental_distribution(realisation.document, parts)
     except Exception as exc:
