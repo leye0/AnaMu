@@ -2958,5 +2958,39 @@
     "relations_hypothese": 3,
     "concepts_prouves_utilises_dans_au_moins_une_unite": 56,
     "concepts_hors_unites_prouvees": 164
+  },
+  "figuration_patterns": {
+    "none": {
+      "unites": [
+        "paire_contrepoint_note_contre_note"
+      ],
+      "note": "squelette homorythmique historique (note contre note), defaut sans parametre"
+    },
+    "arpege": {
+      "unites": [
+        "sonorite_classes_hauteurs",
+        "evenement_attaque_duree"
+      ],
+      "note": "classes de la sonorite du creneau, attaques preserved au squelette (pitch.support_attacks)"
+    },
+    "passage": {
+      "unites": [
+        "ligne_tons_etrangers"
+      ],
+      "note": "broderie en contexte classee par harmony.voices.classify_foreign_tones (NEIGHBOR) ou refus"
+    },
+    "plaque": {
+      "unites": [
+        "texture_couches_synchrones",
+        "sonorite_classes_hauteurs"
+      ],
+      "note": "accord plaque des hauteurs du voicing du creneau, couches synchronisees"
+    },
+    "pulsation": {
+      "unites": [
+        "texture_couches_synchrones"
+      ],
+      "note": "pulsation de couche (rhythm.layer_pulse_relation) sur les hauteurs du voicing"
+    }
   }
 }
