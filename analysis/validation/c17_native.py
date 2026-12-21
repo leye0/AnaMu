@@ -7,6 +7,7 @@ from collections import Counter
 import json
 import subprocess
 from c09_native import pitched_projection
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 from anamu_analysis.canon_context import internal_canon_windows
 from anamu_analysis.midi_io import read_midi
@@ -38,7 +39,7 @@ def summarize(h):
                 examples[k]=v
     return {**{k:v for k,v in h.items() if k!='windows'},'counts':dict(counts),'examples':examples}
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c17') as tmp:
     for name,digest in CASES:
         raw=urlopen('https://raw.githubusercontent.com/josquin-research-project/jrp-scores/'+REV+'/'+name,timeout=30).read()
         verify(raw,digest)

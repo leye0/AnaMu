@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 import json
 import subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_entries import analyse_score_entries
 from anamu_analysis.score_motifs import analyse_score_motifs
 
@@ -50,7 +51,7 @@ def summarize(report,name,kind):
         'affine_pair_upper_bound':affine.get('pair_upper_bound'),'examples':examples})
 
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'scope':'C16'})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c16') as tmp:
     for name,digest,line,n,grouped in CASES:
         raw=urlopen('https://raw.githubusercontent.com/humdrum-tools/bach-wtc-fugues/'+REV+'/kern/'+name,timeout=30).read()
         if sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!=digest:

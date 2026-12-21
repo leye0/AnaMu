@@ -1,53 +1,70 @@
-"""Bounded serialisation of heavy full-piece analyses.
+"""Bounded run workspaces and heavy-run serialisation for AnaMu.
 
-Run serialisation for the heavy CLI paths (``analyse`` and
-``analyse-piece`` on a complete work).  The goal is to stop unbounded
-parallel launches from saturating a small machine (the 8 GB case that
-motivates chantier 42): by default at most one heavy run is active at a
-time, per machine/run space, across processes.
+Part A -- run-workspace lifecycle (chantier 42): one mandated root
+``$ANAMU_RUN_ROOT`` / ``$TMPDIR`` / project ``data/tmp`` (implicit ``/tmp``,
+``/var/tmp`` and the home directory are rejected), one dated folder per run
+under ``anamu-runs/``, purged by default, kept only on explicit opt-in
+(``--keep`` / ``$ANAMU_RUN_KEEP=1`` / proof marking ``.keep-proof``), quota
+``$ANAMU_RUN_QUOTA_BYTES`` (default 512 MiB) with oldest-first eviction of
+kept runs; proof-marked runs are never evicted.  ``run_tempdir`` is the
+drop-in replacement for ``TemporaryDirectory()`` in validation scripts.
 
-Policy
-------
-* A run is *heavy* when the total size of its declared inputs exceeds
-  ``light_max_bytes`` (default 512 KiB).  The size is a plain ``stat``
-  of the inputs, available before any analysis; no detector runs for
-  the estimate.  Smaller inputs are *light* and never touch the lock,
-  so small pieces and reading/expanding existing reports stay free.
-* Estimated memory is ``input_bytes * expansion_factor`` (default
-  factor 64, a crude expansion heuristic for the in-memory report
-  radically larger than the MIDI input).  If the estimate exceeds the
-  configured memory budget (default 2048 MiB) the run is refused with
-  an explicit, motivated message -- never launched silently.
-* Heavy runs take an advisory POSIX ``flock`` on a slot file in the
-  imposed run space: ``--heavy-lock-dir``, else ``ANAMU_HEAVY_LOCK_DIR``,
-  else ``RUNNER_TEMP``, else ``TMPDIR``.  (No fallback to cwd or to
-  ``/tmp``: if none is set the run is refused with an explicit reason.)
-  Slots are ``anamu-heavy-<i>.lock`` for ``i < max_concurrent``.
-* Default contention policy is ``refuse``: if every slot is held the
-  new run is refused (exit through the CLI error path) with the holder
-  identity (pid, command, input, start) read from the slot file.
-  ``--heavy-policy wait`` polls until a slot frees or
-  ``--heavy-wait-timeout`` seconds elapse, then refuses the same way.
-* ``--allow-parallel-heavy`` is the explicit documented override: it
-  skips the lock (with one stderr warning) but the per-run memory
-  budget still applies.  ``--heavy-max-concurrent N`` raises the slot
-  count instead of bypassing serialisation entirely.
+Part B -- heavy-run serialisation (below): a flock-guarded, budget-checked
+serialisation of heavy full-piece CLI analyses in the same imposed run
+space.
 
-Configuration (CLI flag > environment > default)
--------------------------------------------------
-``--heavy-max-concurrent`` / ``ANAMU_HEAVY_MAX_CONCURRENT`` (1)
-``--heavy-memory-budget-mb`` / ``ANAMU_HEAVY_MEMORY_BUDGET_MB`` (2048; 0 disables)
-``--heavy-light-max-bytes`` / ``ANAMU_HEAVY_LIGHT_MAX_BYTES`` (524288)
-``--heavy-policy`` / ``ANAMU_HEAVY_POLICY`` (refuse)
-``--heavy-wait-timeout`` / ``ANAMU_HEAVY_WAIT_TIMEOUT_SECONDS`` (120)
-``--heavy-expansion-factor`` / ``ANAMU_HEAVY_EXPANSION_FACTOR`` (64)
-``--heavy-lock-dir`` / ``ANAMU_HEAVY_LOCK_DIR`` (run space above)
-
-Refusals are logged soberly: one compact JSON line on stderr (via the
-CLI error message) and one line appended to a bounded refusal log
-(``anamu-heavy-refusals.log`` in the lock dir, reset when it would
-exceed 64 KiB).  No voluminous log is created.
 """
+# --- Part B: heavy-run serialisation ---
+# '''Bounded serialisation of heavy full-piece analyses.
+#
+# Run serialisation for the heavy CLI paths (``analyse`` and
+# ``analyse-piece`` on a complete work).  The goal is to stop unbounded
+# parallel launches from saturating a small machine (the 8 GB case that
+# motivates chantier 42): by default at most one heavy run is active at a
+# time, per machine/run space, across processes.
+#
+# Policy
+# ------
+# * A run is *heavy* when the total size of its declared inputs exceeds
+#   ``light_max_bytes`` (default 512 KiB).  The size is a plain ``stat``
+#   of the inputs, available before any analysis; no detector runs for
+#   the estimate.  Smaller inputs are *light* and never touch the lock,
+#   so small pieces and reading/expanding existing reports stay free.
+# * Estimated memory is ``input_bytes * expansion_factor`` (default
+#   factor 64, a crude expansion heuristic for the in-memory report
+#   radically larger than the MIDI input).  If the estimate exceeds the
+#   configured memory budget (default 2048 MiB) the run is refused with
+#   an explicit, motivated message -- never launched silently.
+# * Heavy runs take an advisory POSIX ``flock`` on a slot file in the
+#   imposed run space: ``--heavy-lock-dir``, else ``ANAMU_HEAVY_LOCK_DIR``,
+#   else ``RUNNER_TEMP``, else ``TMPDIR``.  (No fallback to cwd or to
+#   ``/tmp``: if none is set the run is refused with an explicit reason.)
+#   Slots are ``anamu-heavy-<i>.lock`` for ``i < max_concurrent``.
+# * Default contention policy is ``refuse``: if every slot is held the
+#   new run is refused (exit through the CLI error path) with the holder
+#   identity (pid, command, input, start) read from the slot file.
+#   ``--heavy-policy wait`` polls until a slot frees or
+#   ``--heavy-wait-timeout`` seconds elapse, then refuses the same way.
+# * ``--allow-parallel-heavy`` is the explicit documented override: it
+#   skips the lock (with one stderr warning) but the per-run memory
+#   budget still applies.  ``--heavy-max-concurrent N`` raises the slot
+#   count instead of bypassing serialisation entirely.
+#
+# Configuration (CLI flag > environment > default)
+# -------------------------------------------------
+# ``--heavy-max-concurrent`` / ``ANAMU_HEAVY_MAX_CONCURRENT`` (1)
+# ``--heavy-memory-budget-mb`` / ``ANAMU_HEAVY_MEMORY_BUDGET_MB`` (2048; 0 disables)
+# ``--heavy-light-max-bytes`` / ``ANAMU_HEAVY_LIGHT_MAX_BYTES`` (524288)
+# ``--heavy-policy`` / ``ANAMU_HEAVY_POLICY`` (refuse)
+# ``--heavy-wait-timeout`` / ``ANAMU_HEAVY_WAIT_TIMEOUT_SECONDS`` (120)
+# ``--heavy-expansion-factor`` / ``ANAMU_HEAVY_EXPANSION_FACTOR`` (64)
+# ``--heavy-lock-dir`` / ``ANAMU_HEAVY_LOCK_DIR`` (run space above)
+#
+# Refusals are logged soberly: one compact JSON line on stderr (via the
+# CLI error message) and one line appended to a bounded refusal log
+# (``anamu-heavy-refusals.log`` in the lock dir, reset when it would
+# exceed 64 KiB).  No voluminous log is created.
+# """
 from __future__ import annotations
 
 import json
@@ -287,9 +304,9 @@ __all__ = [
     "DEFAULT_QUOTA_BYTES", "KEEP_PROOF_NAME", "KEEP_PROOF_SUFFIX",
     "REJECTED_ROOTS", "REFUSAL_LOG_MAX_BYTES", "HeavyLock",
     "HeavyRunRefused", "RunWorkspace", "acquire_heavy_lock",
-    "check_budget", "default_quota_bytes", "enforce_quota",
+    "check_budget", "dated_run_dir", "default_quota_bytes", "enforce_quota",
     "env_float", "env_int", "estimate_run", "guard_heavy_run",
-    "keep_requested", "lock_dir", "mandated_root", "measure_runs",
+    "keep_requested", "lock_dir", "mandated_root", "measure_runs", "purge_run",
     "resolve_run_root", "run_tempdir", "sanitize_label",
 ]
 
@@ -436,6 +453,29 @@ def enforce_quota(root=None, quota_bytes=None) -> dict:
             "evictable_bytes_after": after["evictable_bytes"],
             "total_bytes_after": after["total_bytes"],
             "within_quota": after["evictable_bytes"] <= quota}
+
+
+def dated_run_dir(label="run", root=None) -> Path:
+    """Create ``<root>/anamu-runs/<label>-<timestamp>-<pid>/`` (no purge).
+
+    For callers that manage their own lifecycle (e.g. validation/run.py,
+    whose artifact must survive until the host uploads it).  The caller is
+    responsible for purging (see :func:`purge_run`) or donating the folder
+    to quota eviction via :func:`enforce_quota` afterwards.
+    """
+    stamp = time.strftime("%Y%m%dT%H%M%S", time.localtime())
+    path = resolve_run_root(root) / _RUNS_SUBDIR / f"{sanitize_label(label)}-{stamp}-{os.getpid()}"
+    path.mkdir(parents=True, exist_ok=False)
+    return path
+
+
+def purge_run(path) -> bool:
+    """Remove a run folder (and its contents); True if gone afterwards."""
+    target = Path(path)
+    if not target.exists():
+        return True
+    shutil.rmtree(target, ignore_errors=True)
+    return not target.exists()
 
 
 class RunWorkspace:
