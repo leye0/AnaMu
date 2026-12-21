@@ -1,0 +1,542 @@
+{
+  "schema": "anamu.traits-confrontation/1",
+  "task": "r32-confrontation-analyses-exhaustives",
+  "pieces": {
+    "bwv846-prelude": {
+      "midi_bytes": 4699,
+      "kern_blob_verified": "2ce4e85ed4ed262d82d9ab84ee02b8c8201654ae",
+      "end_tick": 67200
+    },
+    "bwv846-fugue": {
+      "midi_bytes": 6399,
+      "kern_blob_verified": "3070752d4acc73f654f21e44ce11b4c9831e07b9",
+      "end_tick": 51840
+    }
+  },
+  "facts": {
+    "bwv846-prelude": {
+      "summary": {
+        "complete_piece_analysis": false,
+        "observations": 732,
+        "traits": 732,
+        "traits_by_kind": {
+          "agogic_context_contrast": 39,
+          "contextual_pulse_grid": 34,
+          "declared_timing": 1,
+          "encoded_velocity_distribution": 1,
+          "layer_pulse_relation": 1,
+          "layer_translation_context": 36,
+          "literal_sustain_commands": 1,
+          "local_spacing_contrast": 1,
+          "metric_displacement_context": 105,
+          "midi_inventory": 1,
+          "multiaxis_accent_context": 35,
+          "multiscale_density_profile": 1,
+          "ordered_layer_lag": 32,
+          "partial_layer_correspondence": 105,
+          "performance_timing_profile": 3,
+          "rational_subdivision_context": 105,
+          "rhythmic_grid_profile": 105,
+          "rhythmic_preparation_contrast": 1,
+          "source_partition_maximal_recurrence": 3,
+          "source_partition_recurrence": 121,
+          "unequal_pair_context": 1
+        },
+        "traits_by_scope_kind": {
+          "span": 721,
+          "whole_piece": 11
+        }
+      },
+      "evidence_level": "traits",
+      "traits_by_kind": {
+        "midi_inventory": 1,
+        "rhythmic_grid_profile": 105,
+        "rational_subdivision_context": 105,
+        "unequal_pair_context": 1,
+        "metric_displacement_context": 105,
+        "multiaxis_accent_context": 35,
+        "contextual_pulse_grid": 34,
+        "ordered_layer_lag": 32,
+        "layer_translation_context": 36,
+        "partial_layer_correspondence": 105,
+        "performance_timing_profile": 3,
+        "rhythmic_preparation_contrast": 1,
+        "multiscale_density_profile": 1,
+        "local_spacing_contrast": 1,
+        "agogic_context_contrast": 39,
+        "layer_pulse_relation": 1,
+        "source_partition_maximal_recurrence": 3,
+        "source_partition_recurrence": 121,
+        "declared_timing": 1,
+        "encoded_velocity_distribution": 1,
+        "literal_sustain_commands": 1
+      },
+      "detectors": [
+        "event_inventory",
+        "exact_recurrence",
+        "maximal_recurrence_context",
+        "notated_timing",
+        "pulse_context",
+        "rhythmic_context",
+        "sustain_commands",
+        "velocity_commands"
+      ],
+      "complete_piece_analysis": false,
+      "limits_count": 6,
+      "measure_starts_first5": [
+        [
+          2,
+          1920
+        ],
+        [
+          3,
+          3840
+        ],
+        [
+          4,
+          5760
+        ],
+        [
+          5,
+          7680
+        ],
+        [
+          6,
+          9600
+        ]
+      ],
+      "measures_1_4_pitch_facts": [
+        {
+          "measure": 1,
+          "pitch_classes": [
+            0,
+            4,
+            7
+          ],
+          "lowest_onset_pitch": 60,
+          "measure_start_tick": 0
+        },
+        {
+          "measure": 2,
+          "pitch_classes": [
+            0,
+            2,
+            5,
+            9
+          ],
+          "lowest_onset_pitch": 60,
+          "measure_start_tick": 1920
+        },
+        {
+          "measure": 3,
+          "pitch_classes": [
+            2,
+            5,
+            7,
+            11
+          ],
+          "lowest_onset_pitch": 59,
+          "measure_start_tick": 3840
+        },
+        {
+          "measure": 4,
+          "pitch_classes": [
+            0,
+            4,
+            7
+          ],
+          "lowest_onset_pitch": 60,
+          "measure_start_tick": 5760
+        }
+      ],
+      "v1_harmonic_overview_status": [
+        "no_harmonic_evidence"
+      ],
+      "v1_arrival_dates": 0,
+      "subject_reference": {
+        "keys": [
+          60,
+          62,
+          64,
+          65,
+          67,
+          65,
+          64,
+          69,
+          62,
+          67,
+          69,
+          67,
+          65,
+          64
+        ],
+        "onsets": [
+          240,
+          480,
+          720,
+          960,
+          1320,
+          1380,
+          1440,
+          1680,
+          1920,
+          2160,
+          2520,
+          2640,
+          2760,
+          2880
+        ],
+        "first_measure": 1
+      }
+    },
+    "bwv846-fugue": {
+      "summary": {
+        "complete_piece_analysis": false,
+        "observations": 708,
+        "traits": 708,
+        "traits_by_kind": {
+          "agogic_context_contrast": 53,
+          "contextual_pulse_grid": 27,
+          "declared_timing": 1,
+          "encoded_velocity_distribution": 1,
+          "layer_pulse_relation": 1,
+          "layer_translation_context": 51,
+          "literal_sustain_commands": 1,
+          "local_spacing_contrast": 20,
+          "metric_displacement_context": 94,
+          "midi_inventory": 1,
+          "multiaxis_accent_context": 16,
+          "multiscale_density_profile": 1,
+          "ordered_layer_lag": 12,
+          "partial_layer_correspondence": 125,
+          "performance_timing_profile": 4,
+          "rational_subdivision_context": 94,
+          "rhythmic_arrival_context": 2,
+          "rhythmic_grid_profile": 94,
+          "source_partition_maximal_recurrence": 4,
+          "source_partition_recurrence": 102,
+          "unequal_pair_context": 4
+        },
+        "traits_by_scope_kind": {
+          "span": 694,
+          "whole_piece": 14
+        }
+      },
+      "evidence_level": "traits",
+      "traits_by_kind": {
+        "midi_inventory": 1,
+        "rhythmic_grid_profile": 94,
+        "rational_subdivision_context": 94,
+        "unequal_pair_context": 4,
+        "metric_displacement_context": 94,
+        "multiaxis_accent_context": 16,
+        "contextual_pulse_grid": 27,
+        "ordered_layer_lag": 12,
+        "layer_translation_context": 51,
+        "partial_layer_correspondence": 125,
+        "performance_timing_profile": 4,
+        "rhythmic_arrival_context": 2,
+        "multiscale_density_profile": 1,
+        "local_spacing_contrast": 20,
+        "agogic_context_contrast": 53,
+        "layer_pulse_relation": 1,
+        "source_partition_maximal_recurrence": 4,
+        "source_partition_recurrence": 102,
+        "declared_timing": 1,
+        "encoded_velocity_distribution": 1,
+        "literal_sustain_commands": 1
+      },
+      "detectors": [
+        "event_inventory",
+        "exact_recurrence",
+        "maximal_recurrence_context",
+        "notated_timing",
+        "pulse_context",
+        "rhythmic_context",
+        "sustain_commands",
+        "velocity_commands"
+      ],
+      "complete_piece_analysis": false,
+      "limits_count": 6,
+      "measure_starts_first5": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1920
+        ],
+        [
+          3,
+          3840
+        ],
+        [
+          4,
+          5760
+        ],
+        [
+          5,
+          7680
+        ]
+      ],
+      "v1_harmonic_overview_status": [
+        "no_harmonic_evidence"
+      ],
+      "v1_arrival_dates": 0,
+      "maximal_recurrence_longest_pairs": [
+        {
+          "track": 4,
+          "group_count": 15,
+          "basis": "attacks",
+          "reference_span_ticks": [
+            11760,
+            15000
+          ],
+          "response_span_ticks": [
+            29520,
+            32640
+          ],
+          "reference_measure": 7,
+          "response_measure": 16,
+          "pitch_offset_semitones": 0
+        },
+        {
+          "track": 1,
+          "group_count": 14,
+          "basis": "attacks",
+          "reference_span_ticks": [
+            18480,
+            21360
+          ],
+          "response_span_ticks": [
+            27120,
+            30000
+          ],
+          "reference_measure": 10,
+          "response_measure": 15,
+          "pitch_offset_semitones": 0
+        },
+        {
+          "track": 1,
+          "group_count": 14,
+          "basis": "attacks_and_gates",
+          "reference_span_ticks": [
+            18480,
+            21360
+          ],
+          "response_span_ticks": [
+            27120,
+            30000
+          ],
+          "reference_measure": 10,
+          "response_measure": 15,
+          "pitch_offset_semitones": 0
+        },
+        {
+          "track": 2,
+          "group_count": 14,
+          "basis": "attacks",
+          "reference_span_ticks": [
+            6000,
+            8880
+          ],
+          "response_span_ticks": [
+            12240,
+            15120
+          ],
+          "reference_measure": 4,
+          "response_measure": 7,
+          "pitch_offset_semitones": 0
+        },
+        {
+          "track": 2,
+          "group_count": 14,
+          "basis": "attacks_and_gates",
+          "reference_span_ticks": [
+            6000,
+            8880
+          ],
+          "response_span_ticks": [
+            12240,
+            15120
+          ],
+          "reference_measure": 4,
+          "response_measure": 7,
+          "pitch_offset_semitones": 0
+        },
+        {
+          "track": 3,
+          "group_count": 14,
+          "basis": "attacks",
+          "reference_span_ticks": [
+            240,
+            3000
+          ],
+          "response_span_ticks": [
+            25200,
+            28080
+          ],
+          "reference_measure": 1,
+          "response_measure": 14,
+          "pitch_offset_semitones": 0
+        },
+        {
+          "track": 3,
+          "group_count": 14,
+          "basis": "attacks",
+          "reference_span_ticks": [
+            15600,
+            18480
+          ],
+          "response_span_ticks": [
+            30000,
+            32880
+          ],
+          "reference_measure": 9,
+          "response_measure": 16,
+          "pitch_offset_semitones": 0
+        },
+        {
+          "track": 3,
+          "group_count": 14,
+          "basis": "attacks_and_gates",
+          "reference_span_ticks": [
+            15600,
+            18480
+          ],
+          "response_span_ticks": [
+            30000,
+            32880
+          ],
+          "reference_measure": 9,
+          "response_measure": 16,
+          "pitch_offset_semitones": 0
+        }
+      ],
+      "maximal_recurrence_pair_counts_by_track": {
+        "1": 34,
+        "2": 44,
+        "3": 38,
+        "4": 100
+      },
+      "exact_recurrence_window_groups": [
+        3
+      ]
+    }
+  },
+  "envelope_runs": {
+    "bwv846-prelude": {
+      "traits_scan": {
+        "wall_seconds_total": 4.994,
+        "files_bytes": {
+          "report.md": 353998,
+          "resource-caps.json": 2372,
+          "traits.json": 1361582
+        },
+        "caps": {
+          "status": "ok",
+          "peak_ram_bytes": 108675072,
+          "peak_ram_percent_total": 1.3173,
+          "peak_interval_cpu_cores": 1.1475,
+          "peak_cpu_percent_capacity": 28.6875,
+          "mean_cpu_cores": 0.9362,
+          "mean_cpu_percent_capacity": 23.405,
+          "wall_seconds": 4.8385,
+          "kernel_enforced": true,
+          "mechanism": "systemd-run-scope"
+        }
+      },
+      "v1_analyse_for_observations": {
+        "wall_seconds_total": 6.362,
+        "files_bytes": {
+          "report.json": 4729789,
+          "report.md": 166153,
+          "resource-caps.json": 2349
+        },
+        "caps": {
+          "status": "ok",
+          "peak_ram_bytes": 128557056,
+          "peak_ram_percent_total": 1.5583,
+          "peak_interval_cpu_cores": 1.1467,
+          "peak_cpu_percent_capacity": 28.6675,
+          "mean_cpu_cores": 0.9517,
+          "mean_cpu_percent_capacity": 23.7925,
+          "wall_seconds": 6.2207,
+          "kernel_enforced": true,
+          "mechanism": "systemd-run-scope"
+        }
+      }
+    },
+    "bwv846-fugue": {
+      "traits_scan": {
+        "wall_seconds_total": 5.823,
+        "files_bytes": {
+          "report.md": 336172,
+          "resource-caps.json": 2372,
+          "traits.json": 1329848
+        },
+        "caps": {
+          "status": "ok",
+          "peak_ram_bytes": 132567040,
+          "peak_ram_percent_total": 1.6069,
+          "peak_interval_cpu_cores": 1.2209,
+          "peak_cpu_percent_capacity": 30.5225,
+          "mean_cpu_cores": 0.9437,
+          "mean_cpu_percent_capacity": 23.5925,
+          "wall_seconds": 5.6588,
+          "kernel_enforced": true,
+          "mechanism": "systemd-run-scope"
+        }
+      },
+      "full_evidence_on_demand": {
+        "wall_seconds_total": 9.157,
+        "files_bytes": {
+          "resource-caps.json": 2431,
+          "traits.json": 5976208
+        },
+        "caps": {
+          "status": "ok",
+          "peak_ram_bytes": 138018816,
+          "peak_ram_percent_total": 1.673,
+          "peak_interval_cpu_cores": 1.1492,
+          "peak_cpu_percent_capacity": 28.73,
+          "mean_cpu_cores": 0.9661,
+          "mean_cpu_percent_capacity": 24.1525,
+          "wall_seconds": 8.9952,
+          "kernel_enforced": true,
+          "mechanism": "systemd-run-scope"
+        }
+      },
+      "v1_analyse_for_observations": {
+        "wall_seconds_total": 7.792,
+        "files_bytes": {
+          "report.json": 5757265,
+          "report.md": 130620,
+          "resource-caps.json": 2347
+        },
+        "caps": {
+          "status": "ok",
+          "peak_ram_bytes": 146415616,
+          "peak_ram_percent_total": 1.7748,
+          "peak_interval_cpu_cores": 1.1433,
+          "peak_cpu_percent_capacity": 28.5825,
+          "mean_cpu_cores": 0.9583,
+          "mean_cpu_percent_capacity": 23.9575,
+          "wall_seconds": 7.6176,
+          "kernel_enforced": true,
+          "mechanism": "systemd-run-scope"
+        }
+      }
+    }
+  },
+  "temporaries_after_runs": {
+    "staging_bytes": 0,
+    "anamu_runs_bytes": 3983,
+    "r32_tmp_bytes": 40367334
+  },
+  "budget": {
+    "default_report_ceiling_bytes": 26214400,
+    "time_ceiling_seconds": 60
+  }
+}
