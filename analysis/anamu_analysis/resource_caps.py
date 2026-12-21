@@ -7,9 +7,10 @@ process launched through this runner exceeds RAM or CPU caps:
   transient ``systemd-run --user --scope`` unit with ``MemoryMax``
   (50 % of detected total RAM by default, integer bytes),
   ``MemorySwapMax=0`` and ``CPUQuota`` on the systemd scale
-  (``100%`` = one core, so the default ``50%`` is half a core, i.e.
-  *a fortiori* at most 50 % of total capacity on any host with at
-  least one core).  The kernel enforces these; an over-allocation is
+  (``100%`` = one core; the default configured fraction 0.5 is a
+  fraction of TOTAL detected capacity, so the quota is
+  ``0.5 × cpu_total_cores × 100 %`` — 200 % on a 4-core host, i.e.
+  exactly ≤ 50 % of total capacity; see ``compute_caps``).  The kernel enforces these; an over-allocation is
   stopped by the scope OOM killer.  Availability is probed for real
   before launch, and if the systemd path was explicitly declared
   (``mode="systemd"``) but is unavailable the run is *refused*, never
@@ -210,8 +211,21 @@ def compute_caps(*, ram_fraction=DEFAULT_FRACTION, cpu_fraction=DEFAULT_FRACTION
         "absolute_memory_max_bytes": absolute,
         "memory_max_bytes": absolute if absolute is not None else production_memory_max,
         "memory_swap_max_bytes": 0,
-        "cpu_quota_percent_systemd": _quota_percent(cpu_fraction),
-        "cpu_quota_cores": cpu_fraction,
+        # Portée corrigée (revérification r42, 21 déc. 2026) : ``cpu_fraction``
+        # est une fraction de la CAPACITÉ TOTALE détectée au démarrage
+        # (sched_getaffinity), pas une fraction d'un cœur. La quota systemd
+        # est donc ``cpu_fraction × cpu_total_cores × 100 %`` (échelle
+        # systemd : 100 % = un cœur) — soit 0,5 × 4 = 200 % sur 4 cœurs, et
+        # non 50 % (0,5 cœur). L'ancienne conversion faisait tourner les runs
+        # à CPU moyen ~12,5 % de la capacité (0,5 cœur), soit ~4× sous
+        # l'enveloppe ≤ 50 % publiée, et gonflait le temps mural de ~4× :
+        # c'est cette conversion, et non le contenu des runs, qui rendait
+        # la porte ≤ 60 s impossible. Le plafond (fraction ≤ 0,5) et sa
+        # sémantique « ≤ 50 % de la capacité totale » sont inchangés ;
+        # ``cpu_quota_cores`` devient ``cpu_fraction × cpu_total_cores`` et
+        # le superviseur compare à cette même grandeur.
+        "cpu_quota_percent_systemd": _quota_percent(cpu_fraction * res["cpu_total_cores"]),
+        "cpu_quota_cores": cpu_fraction * res["cpu_total_cores"],
         "cpu_fraction_of_total_systemd_path": cpu_fraction / max(1, res["cpu_total_cores"]),
     }
 
