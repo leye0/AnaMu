@@ -1,0 +1,6870 @@
+{
+  "alerts": [],
+  "conflicts": [],
+  "constraints": {
+    "forbidden_chord_labels": [],
+    "free_text_constraints": [],
+    "strict_locked_fields": [],
+    "strict_recognized": []
+  },
+  "decisions": [
+    {
+      "cadence_kind": "authentic",
+      "id": "001-cadence_finale",
+      "kind": "cadence_finale",
+      "sources": [
+        {
+          "field": "desired_motifs_traits",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "cadence finale visée : authentic (trait désiré Intent)",
+      "vocabulary_version": null
+    },
+    {
+      "id": "002-forme_et_sections",
+      "kind": "forme_et_sections",
+      "sections": [
+        "exposition",
+        "developpement",
+        "reexposition"
+      ],
+      "sources": [
+        {
+          "field": "form",
+          "source_kind": "intent_field"
+        },
+        {
+          "field": "duration",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "forme sonata : 3 sections, 96 mesures déclarées au total",
+      "total_bars": 96,
+      "vocabulary_version": null
+    },
+    {
+      "chain": {
+        "declared_target_harmony_label": null,
+        "harmony_labels": [
+          "V7/II"
+        ],
+        "notice": "proposition bornée : nœuds issus de tonicization.secondary.applied_chain, racines relues par harmony.chords.realize et chaîne réévaluée par rootmotion.symbolic ; la cible déclarée n'est incluse ni dans les dominantes ni présentée comme résolue, aucun verdict cadentiel, conduite des voix hors périmètre",
+        "proposed_labels_source": [
+          "V7/ii"
+        ],
+        "reevaluation_confirmed": true
+      },
+      "id": "003-modulation",
+      "kind": "modulation",
+      "sources": [
+        {
+          "field": "desired_motifs_traits",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "dominant_chain_depth",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "evaluated",
+      "summary": "chaîne de dominantes appliquées vers None insérée en section 1",
+      "vocabulary_version": null
+    },
+    {
+      "generic_unproven_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "id": "004-section_generic_unproven",
+      "kind": "section_generic_unproven",
+      "section_id": "S1",
+      "sources": [
+        {
+          "parameter": "generic_fallback",
+          "source_kind": "plan_default",
+          "value": "generic_unproven"
+        },
+        {
+          "field": "tonality",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "section exposition (S1) : 32 emplacement(s) issu(s) du cycle générique, libellés generic_unproven (aucun vocabulaire prouvé chargé ou couvrant ce rôle)",
+      "vocabulary_version": null
+    },
+    {
+      "generic_unproven_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "id": "005-section_generic_unproven",
+      "kind": "section_generic_unproven",
+      "section_id": "S2",
+      "sources": [
+        {
+          "parameter": "generic_fallback",
+          "source_kind": "plan_default",
+          "value": "generic_unproven"
+        },
+        {
+          "field": "tonality",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "section developpement (S2) : 32 emplacement(s) issu(s) du cycle générique, libellés generic_unproven (aucun vocabulaire prouvé chargé ou couvrant ce rôle)",
+      "vocabulary_version": null
+    },
+    {
+      "generic_unproven_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "id": "006-section_generic_unproven",
+      "kind": "section_generic_unproven",
+      "section_id": "S3",
+      "sources": [
+        {
+          "parameter": "generic_fallback",
+          "source_kind": "plan_default",
+          "value": "generic_unproven"
+        },
+        {
+          "field": "tonality",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "section reexposition (S3) : 32 emplacement(s) issu(s) du cycle générique, libellés generic_unproven (aucun vocabulaire prouvé chargé ou couvrant ce rôle)",
+      "vocabulary_version": null
+    },
+    {
+      "cadence_kind": "authentic",
+      "expected_cadence": "authentic",
+      "id": "007-cadence_finale_evaluee",
+      "kind": "cadence_finale_evaluee",
+      "sources": [
+        {
+          "field": "desired_motifs_traits",
+          "source_kind": "intent_field"
+        },
+        {
+          "field": "tonality",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "evaluated",
+      "summary": "section finale reexposition : cadence authentic confirmée par l'évaluateur commun (anamu.harmony.progression.analyze (+ harmony.chords.realize))",
+      "vocabulary_version": null
+    },
+    {
+      "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+      "generic_unproven_slots_total": 96,
+      "id": "008-trajectoire_harmonique",
+      "kind": "trajectoire_harmonique",
+      "sources": [
+        {
+          "field": "tonality",
+          "source_kind": "intent_field"
+        },
+        {
+          "field": "duration",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "bars_per_chord",
+          "source_kind": "llm_parameter"
+        }
+      ],
+      "status": "evaluated",
+      "summary": "96 emplacements d'accords sur 96 mesures (rythme harmonique déclaré : 1 accord / 1 mesure(s)) ; 96 emplacement(s) generic_unproven explicite(s)",
+      "vocabulary_version": null
+    },
+    {
+      "chord_label_fill": "generic_unproven",
+      "id": "009-vocabulary_units_section",
+      "kind": "vocabulary_units_section",
+      "section_id": "S1",
+      "sources": [
+        {
+          "field": "form",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "vocabulary_r47",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "declared",
+      "summary": "section S1 (exposition) : 5 unite(s) prouvee(s) r47 citee(s) concept_id+evidence_ref ; remplissage interieur libelle generic_unproven",
+      "unit_ids": [
+        "section_forme_retours_contrastes",
+        "accord_fonction_en_contexte",
+        "schema_predominant_dominante",
+        "phrase_hierarchie_harmonique",
+        "cadence_schema_arrivee"
+      ],
+      "vocabulary_version": null
+    },
+    {
+      "chord_label_fill": "generic_unproven",
+      "id": "010-vocabulary_units_section",
+      "kind": "vocabulary_units_section",
+      "section_id": "S2",
+      "sources": [
+        {
+          "field": "form",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "vocabulary_r47",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "declared",
+      "summary": "section S2 (developpement) : 7 unite(s) prouvee(s) r47 citee(s) concept_id+evidence_ref ; remplissage interieur libelle generic_unproven",
+      "unit_ids": [
+        "section_forme_retours_contrastes",
+        "accord_fonction_en_contexte",
+        "schema_predominant_dominante",
+        "phrase_hierarchie_harmonique",
+        "cadence_schema_arrivee",
+        "region_tonale_installation_pivot",
+        "motif_transformation_ordonnee"
+      ],
+      "vocabulary_version": null
+    },
+    {
+      "chord_label_fill": "generic_unproven",
+      "id": "011-vocabulary_units_section",
+      "kind": "vocabulary_units_section",
+      "section_id": "S3",
+      "sources": [
+        {
+          "field": "form",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "vocabulary_r47",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "declared",
+      "summary": "section S3 (reexposition) : 6 unite(s) prouvee(s) r47 citee(s) concept_id+evidence_ref ; remplissage interieur libelle generic_unproven",
+      "unit_ids": [
+        "section_forme_retours_contrastes",
+        "accord_fonction_en_contexte",
+        "schema_predominant_dominante",
+        "phrase_hierarchie_harmonique",
+        "cadence_schema_arrivee",
+        "motif_reprise_exacte"
+      ],
+      "vocabulary_version": null
+    },
+    {
+      "figuration_status": "declared",
+      "id": "012-figuration_section",
+      "kind": "figuration_section",
+      "patterns": {
+        "piano": "plaque",
+        "violin": "arpege"
+      },
+      "section_id": "S1",
+      "sources": [
+        {
+          "parameter": "figuration_by_section",
+          "source_kind": "llm_parameter"
+        }
+      ],
+      "status": "declared",
+      "summary": "section S1 (exposition) : figuration declared patrons={ piano=plaque, violin=arpege } ; chaque patron cite son unité prouvée (concept_id+evidence_ref), un patron sans preuve est refusé nommément",
+      "unit_ids": {
+        "piano": [
+          "texture_couches_synchrones",
+          "sonorite_classes_hauteurs"
+        ],
+        "violin": [
+          "sonorite_classes_hauteurs",
+          "evenement_attaque_duree"
+        ]
+      },
+      "vocabulary_version": null
+    },
+    {
+      "figuration_status": "declared",
+      "id": "013-figuration_section",
+      "kind": "figuration_section",
+      "patterns": {
+        "piano": "pulsation",
+        "violin": "passage"
+      },
+      "section_id": "S2",
+      "sources": [
+        {
+          "parameter": "figuration_by_section",
+          "source_kind": "llm_parameter"
+        }
+      ],
+      "status": "declared",
+      "summary": "section S2 (developpement) : figuration declared patrons={ piano=pulsation, violin=passage } ; chaque patron cite son unité prouvée (concept_id+evidence_ref), un patron sans preuve est refusé nommément",
+      "unit_ids": {
+        "piano": [
+          "texture_couches_synchrones"
+        ],
+        "violin": [
+          "ligne_tons_etrangers"
+        ]
+      },
+      "vocabulary_version": null
+    },
+    {
+      "figuration_status": "declared",
+      "id": "014-figuration_section",
+      "kind": "figuration_section",
+      "patterns": {
+        "piano": "arpege",
+        "violin": "arpege"
+      },
+      "section_id": "S3",
+      "sources": [
+        {
+          "parameter": "figuration_by_section",
+          "source_kind": "llm_parameter"
+        }
+      ],
+      "status": "declared",
+      "summary": "section S3 (reexposition) : figuration declared patrons={ piano=arpege, violin=arpege } ; chaque patron cite son unité prouvée (concept_id+evidence_ref), un patron sans preuve est refusé nommément",
+      "unit_ids": {
+        "piano": [
+          "sonorite_classes_hauteurs",
+          "evenement_attaque_duree"
+        ],
+        "violin": [
+          "sonorite_classes_hauteurs",
+          "evenement_attaque_duree"
+        ]
+      },
+      "vocabulary_version": null
+    },
+    {
+      "id": "015-rythme_metrique",
+      "kind": "rythme_metrique",
+      "sources": [
+        {
+          "parameter": "meter_numerator",
+          "source_kind": "plan_default"
+        },
+        {
+          "parameter": "meter_denominator",
+          "source_kind": "plan_default"
+        },
+        {
+          "parameter": "bars_per_chord",
+          "source_kind": "llm_parameter"
+        },
+        {
+          "field": "duration",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "mesure déclarée 4/4, 1 accord / 1 mesure(s), tempo inconnu (durée non convertie)",
+      "vocabulary_version": null
+    },
+    {
+      "id": "016-texture_roles",
+      "kind": "texture_roles",
+      "sources": [
+        {
+          "field": "instrumentation",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "texture_density",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "declared",
+      "summary": "rôles déclarés pour 2 instrument(s) de l'Intent, densité moderate",
+      "vocabulary_version": null
+    }
+  ],
+  "executable": true,
+  "harmonic_trajectory": {
+    "dominant_chain": {
+      "declared_target_harmony_label": null,
+      "harmony_labels": [
+        "V7/II"
+      ],
+      "notice": "proposition bornée : nœuds issus de tonicization.secondary.applied_chain, racines relues par harmony.chords.realize et chaîne réévaluée par rootmotion.symbolic ; la cible déclarée n'est incluse ni dans les dominantes ni présentée comme résolue, aucun verdict cadentiel, conduite des voix hors périmètre",
+      "proposed_labels_source": [
+        "V7/ii"
+      ],
+      "reevaluation_confirmed": true
+    },
+    "evaluation_stack": "harmony.major_minor",
+    "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+    "flat_chord_labels": [
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "V",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "V7/II",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "ii",
+      "V",
+      "I"
+    ],
+    "generic_unproven_slots_total": 96,
+    "roles": {
+      "dominant": "V",
+      "plagal_predominant": "IV",
+      "predominant": "ii",
+      "submediant": "vi",
+      "tonic": "I"
+    },
+    "vocabulary": {
+      "extra_citations": [],
+      "extra_units": [],
+      "fill_policy": "generic_unproven_libelle_par_section",
+      "schema_version": null,
+      "source": null,
+      "status": "not_loaded"
+    },
+    "whole_progression_evaluation": {
+      "cadence_at_final": "authentic",
+      "cadences": [
+        {
+          "at": 4,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 8,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 12,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 16,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 20,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 24,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 28,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 32,
+          "kind": "authentic",
+          "label": "V-I",
+          "notes": [
+            "qualité de la cadence selon la voix supérieure : voir voices",
+            "tonique fondamentale : candidat cadence authentique parfaite"
+          ]
+        },
+        {
+          "at": 36,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 40,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 44,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 48,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 52,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 56,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 60,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 64,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 68,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 72,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 76,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 80,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 84,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 88,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 92,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 95,
+          "kind": "authentic",
+          "label": "V-I",
+          "notes": [
+            "qualité de la cadence selon la voix supérieure : voir voices",
+            "tonique fondamentale : candidat cadence authentique parfaite"
+          ]
+        }
+      ],
+      "chord_labels": [
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "V",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "V7/II",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "V",
+        "I"
+      ],
+      "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+      "key": {
+        "mode": "major",
+        "tonic": "G"
+      },
+      "motions": [
+        {
+          "index": 1,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 2,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 3,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 4,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 5,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 6,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 7,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 8,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 9,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 10,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 11,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 12,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 13,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 14,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 15,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 16,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 17,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 18,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 19,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 20,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 21,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 22,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 23,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 24,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 25,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 26,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 27,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 28,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 29,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 30,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 31,
+          "kind": "tonic_to_dominant",
+          "label": "I-V",
+          "notes": [
+            "V non préparée par une pré-dominante"
+          ],
+          "prepared": false,
+          "source": "I",
+          "target": "V"
+        },
+        {
+          "index": 32,
+          "kind": "dominant_to_tonic",
+          "label": "V-I",
+          "notes": [
+            "qualité de la cadence selon la voix supérieure : voir voices"
+          ],
+          "prepared": true,
+          "source": "V",
+          "target": "I"
+        },
+        {
+          "index": 33,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 34,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 35,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 36,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 37,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 38,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 39,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 40,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 41,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 42,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 43,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 44,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 45,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 46,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 47,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 48,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 49,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 50,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 51,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 52,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 53,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 54,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 55,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 56,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 57,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 58,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 59,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 60,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 61,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 62,
+          "kind": "tonic_to_dominant",
+          "label": "vi-V7/II",
+          "notes": [
+            "V non préparée par une pré-dominante"
+          ],
+          "prepared": false,
+          "source": "vi",
+          "target": "V7/II"
+        },
+        {
+          "index": 63,
+          "kind": "undetermined",
+          "label": "V7/II-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "V7/II",
+          "target": "ii"
+        },
+        {
+          "index": 64,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 65,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 66,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 67,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 68,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 69,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 70,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 71,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 72,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 73,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 74,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 75,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 76,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 77,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 78,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 79,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 80,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 81,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 82,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 83,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 84,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 85,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 86,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 87,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 88,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 89,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 90,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 91,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 92,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 93,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 94,
+          "kind": "predominant_to_dominant",
+          "label": "ii-V",
+          "notes": [],
+          "prepared": true,
+          "source": "ii",
+          "target": "V"
+        },
+        {
+          "index": 95,
+          "kind": "dominant_to_tonic",
+          "label": "V-I",
+          "notes": [
+            "qualité de la cadence selon la voix supérieure : voir voices"
+          ],
+          "prepared": true,
+          "source": "V",
+          "target": "I"
+        }
+      ],
+      "realization": [
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 2,
+          "label": "V",
+          "pcs": [
+            2,
+            6,
+            9
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "V7/II",
+          "pcs": [
+            4,
+            8,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 4,
+          "label": "vi",
+          "pcs": [
+            4,
+            7,
+            11
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "ii",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 2,
+          "label": "V",
+          "pcs": [
+            2,
+            6,
+            9
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "I",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        }
+      ],
+      "sequence": "literal_ii_v_i"
+    }
+  },
+  "intent": {
+    "acceptance_criteria": [
+      "cadence finale authentique relue sans écart"
+    ],
+    "constraints": [],
+    "desired_motifs_traits": [
+      "cadence_authentique",
+      "modulation"
+    ],
+    "duration": {
+      "bars": 96,
+      "target_seconds": 240.0
+    },
+    "form": "sonata",
+    "instrumentation": [
+      "piano",
+      "violin"
+    ],
+    "lockings": {},
+    "schema_version": "1.0",
+    "style_frame": "campagne r46, cadence finale authentique",
+    "tonality": {
+      "mode": "major",
+      "tonic": "G"
+    }
+  },
+  "intent_canonical_sha256": "1fd0065cdbdf8aeaa2be3e84054b429a2ec6b6de1eeda90bf629fce6f2c2250a",
+  "key": {
+    "evaluation_stack": "harmony.major_minor",
+    "evaluators": [
+      "anamu.harmony.chords.realize",
+      "anamu.harmony.progression.analyze",
+      "anamu.harmony.functions.predominant_candidates",
+      "anamu.rootmotion.compose.compose_dominant_chain"
+    ],
+    "mode": "major",
+    "tonic": "G"
+  },
+  "limits": [
+    "figuration par section (r46 roles/figuration) : paramètre additif figuration_by_section validé par la liste blanche (jamais de notes), résolu en unités prouvées du vocabulaire versionné ; absent = squelette homorythmique historique inchangé ; patron sans preuve ou unité hypothèse refusé nommément au plan.",
+    "vocabulaire r47 consomme par section (analysis/knowledge/composition_vocabulary.json) : chaque section cite ses unites prouvees avec concept_id+evidence_ref ; le cycle _fill_labels interieur est libelle generic_unproven, jamais silencieux.",
+    "aucune recherche de traits fournie : provenance limitée à l'Intent ; aucune source externe n'est inventée.",
+    "plan de paramètres seulement : aucune note n'est produite ici ; la réalisation relève des opérateurs (harmonization_document_proposals, instrumentation) sous verrous explicites.",
+    "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : hypothèses explicites, pas des faits de la demande.",
+    "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source.",
+    "vocabulaire r47 : aucun vocabulaire chargé : tous les emplacements sont libellés generic_unproven (repli explicite, jamais silencieux). motifs de trait_index : statut declare_only (jamais realise par le plan)."
+  ],
+  "motifs_and_transformations": [],
+  "plan_parameters": {
+    "accepted": {
+      "bars_per_chord": 1,
+      "figuration_by_section": {
+        "S1": {
+          "piano": "plaque",
+          "violin": "arpege"
+        },
+        "S2": {
+          "piano": "pulsation",
+          "violin": "passage"
+        },
+        "S3": {
+          "piano": "arpege",
+          "violin": "arpege"
+        }
+      }
+    },
+    "effective": {
+      "bars_per_chord": 1,
+      "bars_per_section": 8,
+      "dominant_chain_depth": 1,
+      "figuration_by_section": {
+        "S1": {
+          "piano": "plaque",
+          "violin": "arpege"
+        },
+        "S2": {
+          "piano": "pulsation",
+          "violin": "passage"
+        },
+        "S3": {
+          "piano": "arpege",
+          "violin": "arpege"
+        }
+      },
+      "meter_denominator": 4,
+      "meter_numerator": 4,
+      "predominant_seventh": false,
+      "tempo_bpm": null,
+      "texture_density": "moderate"
+    },
+    "rejected": [],
+    "whitelist": [
+      "bars_per_chord",
+      "bars_per_section",
+      "dominant_chain_depth",
+      "figuration_by_section",
+      "meter_denominator",
+      "meter_numerator",
+      "predominant_seventh",
+      "tempo_bpm",
+      "texture_density"
+    ]
+  },
+  "preferences": [
+    {
+      "kind": "desired_trait",
+      "sources": [
+        {
+          "field": "desired_motifs_traits",
+          "source_kind": "intent_field"
+        }
+      ],
+      "value": "cadence_authentique"
+    },
+    {
+      "kind": "desired_trait",
+      "sources": [
+        {
+          "field": "desired_motifs_traits",
+          "source_kind": "intent_field"
+        }
+      ],
+      "value": "modulation"
+    },
+    {
+      "kind": "style_frame",
+      "sources": [
+        {
+          "field": "style_frame",
+          "source_kind": "intent_field"
+        }
+      ],
+      "value": "campagne r46, cadence finale authentique"
+    },
+    {
+      "kind": "acceptance_criterion",
+      "sources": [
+        {
+          "field": "acceptance_criteria",
+          "source_kind": "intent_field"
+        }
+      ],
+      "value": "cadence finale authentique relue sans écart"
+    }
+  ],
+  "rhythm": {
+    "duration_estimate": {
+      "status": "unknown_no_tempo"
+    },
+    "harmonic_rhythm_bars_per_chord": 1,
+    "meter": {
+      "denominator": 4,
+      "numerator": 4,
+      "source": "plan_default"
+    },
+    "tempo_bpm": null,
+    "total_bars": 96
+  },
+  "schema_version": "anamu.composition-plan/1",
+  "sections": [
+    {
+      "bars": 32,
+      "chord_label_fill": "generic_unproven",
+      "chord_labels": [
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "V"
+      ],
+      "closing": "open",
+      "evaluation": {
+        "cadence_at_final": "half",
+        "cadences": [
+          {
+            "at": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 8,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 12,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 16,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 20,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 24,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 28,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 31,
+            "kind": "half",
+            "label": "I-V",
+            "notes": [
+              "demi-cadence : suite ouverte sur V",
+              "V non préparée par une pré-dominante"
+            ]
+          }
+        ],
+        "chord_labels": [
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "V"
+        ],
+        "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+        "key": {
+          "mode": "major",
+          "tonic": "G"
+        },
+        "motions": [
+          {
+            "index": 1,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 2,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 3,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 5,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 6,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 7,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 8,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 9,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 10,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 11,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 12,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 13,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 14,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 15,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 16,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 17,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 18,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 19,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 20,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 21,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 22,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 23,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 24,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 25,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 26,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 27,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 28,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 29,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 30,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 31,
+            "kind": "tonic_to_dominant",
+            "label": "I-V",
+            "notes": [
+              "V non préparée par une pré-dominante"
+            ],
+            "prepared": false,
+            "source": "I",
+            "target": "V"
+          }
+        ],
+        "realization": [
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 2,
+            "label": "V",
+            "pcs": [
+              2,
+              6,
+              9
+            ],
+            "root_pc": null
+          }
+        ],
+        "sequence": "none"
+      },
+      "figuration": {
+        "errors": [],
+        "matched_by": "section_id",
+        "patterns_by_part": {
+          "piano": {
+            "category": "piano",
+            "citations": [
+              {
+                "concept_id": "orchestration.synchronized_layer_relation",
+                "evidence_ref": {
+                  "concept_id": "orchestration.synchronized_layer_relation",
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "orchestration.active_texture_density",
+                "evidence_ref": {
+                  "concept_id": "orchestration.active_texture_density",
+                  "detector": "orchestral_texture_context",
+                  "detector_version": 1,
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "orchestration.layer_inventory_transition",
+                "evidence_ref": {
+                  "concept_id": "orchestration.layer_inventory_transition",
+                  "detector": "orchestral_texture_context",
+                  "detector_version": 1,
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.polyphonic_rhythmic_roles",
+                "evidence_ref": {
+                  "concept_id": "voices.polyphonic_rhythmic_roles",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "rhythm.layer_pulse_relation",
+                "evidence_ref": {
+                  "concept_id": "rhythm.layer_pulse_relation",
+                  "detector": "pulse_context",
+                  "detector_version": 1,
+                  "line": 359,
+                  "path": "analysis/examples/compact-report-metrics.md"
+                }
+              },
+              {
+                "concept_id": "harmony.sonority",
+                "evidence_ref": {
+                  "concept_id": "harmony.sonority",
+                  "line": 17,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "pitch.vertical_collection",
+                "evidence_ref": {
+                  "concept_id": "pitch.vertical_collection",
+                  "detector": "pitch_paired_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "plaque",
+            "pattern": "plaque",
+            "status": "prouve",
+            "unit_ids": [
+              "texture_couches_synchrones",
+              "sonorite_classes_hauteurs"
+            ]
+          },
+          "violin": {
+            "category": "melodique",
+            "citations": [
+              {
+                "concept_id": "harmony.sonority",
+                "evidence_ref": {
+                  "concept_id": "harmony.sonority",
+                  "line": 17,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "pitch.vertical_collection",
+                "evidence_ref": {
+                  "concept_id": "pitch.vertical_collection",
+                  "detector": "pitch_paired_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_duration",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_duration",
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "notation.key_events",
+                "evidence_ref": {
+                  "concept_id": "notation.key_events",
+                  "detector": "event_inventory",
+                  "detector_version": 1,
+                  "line": 27,
+                  "path": "analysis/examples/harmony.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_attacks",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_attacks",
+                  "detector": "pitch_collection_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "arpege",
+            "pattern": "arpege",
+            "status": "prouve",
+            "unit_ids": [
+              "sonorite_classes_hauteurs",
+              "evenement_attaque_duree"
+            ]
+          }
+        },
+        "status": "declared",
+        "vocabulary_schema": "anamu.composition-vocabulary/1"
+      },
+      "fill_detail": "cycle _fill_labels libelle generic_unproven : remplissage interieur non presente comme trajectoire composee prouvee ; clotures et schemas cites relus par les evaluateurs communs",
+      "generic_unproven_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "key": "exposition",
+      "label_origins": [
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        }
+      ],
+      "role": "exposition",
+      "section_id": "S1",
+      "vocabulary_citations": [],
+      "vocabulary_status": "prouve_r47",
+      "vocabulary_unit_details": [
+        {
+          "citations": [
+            {
+              "concept_id": "form.independent_returns",
+              "evidence_ref": {
+                "concept_id": "form.independent_returns",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.contrasting_continuations",
+              "evidence_ref": {
+                "concept_id": "form.contrasting_continuations",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.attack_block_order",
+              "evidence_ref": {
+                "concept_id": "form.attack_block_order",
+                "detector": "formal_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "section_forme_region_tonale",
+          "status": "prouve",
+          "unit_id": "section_forme_retours_contrastes"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.functional_unit_candidate",
+              "evidence_ref": {
+                "concept_id": "harmony.functional_unit_candidate",
+                "line": 3,
+                "path": "analysis/examples/altered-dominant-execution.md"
+              }
+            }
+          ],
+          "niveau": "accord_fonction_en_contexte",
+          "status": "prouve",
+          "unit_id": "accord_fonction_en_contexte"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.predominant_path",
+              "evidence_ref": {
+                "concept_id": "harmony.predominant_path",
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              }
+            },
+            {
+              "concept_id": "harmony.dominant_continuation",
+              "evidence_ref": {
+                "concept_id": "harmony.dominant_continuation",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "accord_fonction_en_contexte",
+          "status": "prouve",
+          "unit_id": "schema_predominant_dominante"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "form.harmonic_phrase_hierarchy",
+              "evidence_ref": {
+                "concept_id": "form.harmonic_phrase_hierarchy",
+                "line": 11,
+                "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+              }
+            }
+          ],
+          "niveau": "phrase_unite_fonctionnelle_cadence",
+          "status": "prouve",
+          "unit_id": "phrase_hierarchie_harmonique"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.cadential_arrival_shape",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_arrival_shape",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.cadential_trajectory",
+              "evidence_ref": {
+                "concept_id": "form.cadential_trajectory",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.terminal_dominant_direction",
+              "evidence_ref": {
+                "concept_id": "harmony.terminal_dominant_direction",
+                "detector": "cadential_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.cadential_anchor_alignment",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_anchor_alignment",
+                "detector": "jazz_voicing_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/altered-dominant-execution.md"
+              }
+            }
+          ],
+          "niveau": "phrase_unite_fonctionnelle_cadence",
+          "status": "prouve",
+          "unit_id": "cadence_schema_arrivee"
+        }
+      ],
+      "vocabulary_units": []
+    },
+    {
+      "bars": 32,
+      "chord_label_fill": "generic_unproven",
+      "chord_labels": [
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "V7/II",
+        "ii"
+      ],
+      "closing": "middle",
+      "evaluation": {
+        "cadence_at_final": null,
+        "cadences": [
+          {
+            "at": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 8,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 12,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 16,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 20,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 24,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 28,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          }
+        ],
+        "chord_labels": [
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "V7/II",
+          "ii"
+        ],
+        "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+        "key": {
+          "mode": "major",
+          "tonic": "G"
+        },
+        "motions": [
+          {
+            "index": 1,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 2,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 3,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 5,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 6,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 7,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 8,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 9,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 10,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 11,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 12,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 13,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 14,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 15,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 16,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 17,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 18,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 19,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 20,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 21,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 22,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 23,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 24,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 25,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 26,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 27,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 28,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 29,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 30,
+            "kind": "tonic_to_dominant",
+            "label": "vi-V7/II",
+            "notes": [
+              "V non préparée par une pré-dominante"
+            ],
+            "prepared": false,
+            "source": "vi",
+            "target": "V7/II"
+          },
+          {
+            "index": 31,
+            "kind": "undetermined",
+            "label": "V7/II-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "V7/II",
+            "target": "ii"
+          }
+        ],
+        "realization": [
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "V7/II",
+            "pcs": [
+              4,
+              8,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          }
+        ],
+        "sequence": "none"
+      },
+      "figuration": {
+        "errors": [],
+        "matched_by": "section_id",
+        "patterns_by_part": {
+          "piano": {
+            "category": "piano",
+            "citations": [
+              {
+                "concept_id": "orchestration.synchronized_layer_relation",
+                "evidence_ref": {
+                  "concept_id": "orchestration.synchronized_layer_relation",
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "orchestration.active_texture_density",
+                "evidence_ref": {
+                  "concept_id": "orchestration.active_texture_density",
+                  "detector": "orchestral_texture_context",
+                  "detector_version": 1,
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "orchestration.layer_inventory_transition",
+                "evidence_ref": {
+                  "concept_id": "orchestration.layer_inventory_transition",
+                  "detector": "orchestral_texture_context",
+                  "detector_version": 1,
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.polyphonic_rhythmic_roles",
+                "evidence_ref": {
+                  "concept_id": "voices.polyphonic_rhythmic_roles",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "rhythm.layer_pulse_relation",
+                "evidence_ref": {
+                  "concept_id": "rhythm.layer_pulse_relation",
+                  "detector": "pulse_context",
+                  "detector_version": 1,
+                  "line": 359,
+                  "path": "analysis/examples/compact-report-metrics.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "pulsation",
+            "pattern": "pulsation",
+            "status": "prouve",
+            "unit_ids": [
+              "texture_couches_synchrones"
+            ]
+          },
+          "violin": {
+            "category": "melodique",
+            "citations": [
+              {
+                "concept_id": "harmony.chromatic_elaboration_context",
+                "evidence_ref": {
+                  "concept_id": "harmony.chromatic_elaboration_context",
+                  "line": 3,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "motif.cross_line_transformation",
+                "evidence_ref": {
+                  "concept_id": "motif.cross_line_transformation",
+                  "line": 21,
+                  "path": "analysis/examples/autonomous-motif-families-execution.md"
+                }
+              },
+              {
+                "concept_id": "pitch.scale_membership",
+                "evidence_ref": {
+                  "concept_id": "pitch.scale_membership",
+                  "detector": "pitch_collection_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "harmony.diminished_context",
+                "evidence_ref": {
+                  "concept_id": "harmony.diminished_context",
+                  "detector": "chromatic_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "harmony.augmented_sixth_variants",
+                "evidence_ref": {
+                  "concept_id": "harmony.augmented_sixth_variants",
+                  "detector": "tonal_context",
+                  "detector_version": 1,
+                  "line": 23,
+                  "path": "analysis/examples/aug6-witnesses-execution.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "passage",
+            "pattern": "passage",
+            "status": "prouve",
+            "unit_ids": [
+              "ligne_tons_etrangers"
+            ]
+          }
+        },
+        "status": "declared",
+        "vocabulary_schema": "anamu.composition-vocabulary/1"
+      },
+      "fill_detail": "cycle _fill_labels libelle generic_unproven : remplissage interieur non presente comme trajectoire composee prouvee ; clotures et schemas cites relus par les evaluateurs communs",
+      "generic_unproven_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "key": "developpement",
+      "label_origins": [
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        }
+      ],
+      "role": "developpement",
+      "section_id": "S2",
+      "vocabulary_citations": [],
+      "vocabulary_status": "prouve_r47",
+      "vocabulary_unit_details": [
+        {
+          "citations": [
+            {
+              "concept_id": "form.independent_returns",
+              "evidence_ref": {
+                "concept_id": "form.independent_returns",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.contrasting_continuations",
+              "evidence_ref": {
+                "concept_id": "form.contrasting_continuations",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.attack_block_order",
+              "evidence_ref": {
+                "concept_id": "form.attack_block_order",
+                "detector": "formal_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "section_forme_region_tonale",
+          "status": "prouve",
+          "unit_id": "section_forme_retours_contrastes"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.functional_unit_candidate",
+              "evidence_ref": {
+                "concept_id": "harmony.functional_unit_candidate",
+                "line": 3,
+                "path": "analysis/examples/altered-dominant-execution.md"
+              }
+            }
+          ],
+          "niveau": "accord_fonction_en_contexte",
+          "status": "prouve",
+          "unit_id": "accord_fonction_en_contexte"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.predominant_path",
+              "evidence_ref": {
+                "concept_id": "harmony.predominant_path",
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              }
+            },
+            {
+              "concept_id": "harmony.dominant_continuation",
+              "evidence_ref": {
+                "concept_id": "harmony.dominant_continuation",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "accord_fonction_en_contexte",
+          "status": "prouve",
+          "unit_id": "schema_predominant_dominante"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "form.harmonic_phrase_hierarchy",
+              "evidence_ref": {
+                "concept_id": "form.harmonic_phrase_hierarchy",
+                "line": 11,
+                "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+              }
+            }
+          ],
+          "niveau": "phrase_unite_fonctionnelle_cadence",
+          "status": "prouve",
+          "unit_id": "phrase_hierarchie_harmonique"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.cadential_arrival_shape",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_arrival_shape",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.cadential_trajectory",
+              "evidence_ref": {
+                "concept_id": "form.cadential_trajectory",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.terminal_dominant_direction",
+              "evidence_ref": {
+                "concept_id": "harmony.terminal_dominant_direction",
+                "detector": "cadential_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.cadential_anchor_alignment",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_anchor_alignment",
+                "detector": "jazz_voicing_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/altered-dominant-execution.md"
+              }
+            }
+          ],
+          "niveau": "phrase_unite_fonctionnelle_cadence",
+          "status": "prouve",
+          "unit_id": "cadence_schema_arrivee"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.diatonic_pivot",
+              "evidence_ref": {
+                "concept_id": "harmony.diatonic_pivot",
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              }
+            },
+            {
+              "concept_id": "harmony.tonicization",
+              "evidence_ref": {
+                "concept_id": "harmony.tonicization",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.tonal_installation_evidence",
+              "evidence_ref": {
+                "concept_id": "harmony.tonal_installation_evidence",
+                "detector": "tonal_context",
+                "detector_version": 1,
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              }
+            },
+            {
+              "concept_id": "harmony.modulation",
+              "evidence_ref": {
+                "concept_id": "harmony.modulation",
+                "detector": "tonal_continuation",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "section_forme_region_tonale",
+          "status": "prouve",
+          "unit_id": "region_tonale_installation_pivot"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "motif.direct_pitch_transposition",
+              "evidence_ref": {
+                "concept_id": "motif.direct_pitch_transposition",
+                "line": 7,
+                "path": "analysis/examples/direct-transposition-closure.md"
+              }
+            },
+            {
+              "concept_id": "motif.ordered_rewriting",
+              "evidence_ref": {
+                "concept_id": "motif.ordered_rewriting",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "motif.prefix_variation",
+              "evidence_ref": {
+                "concept_id": "motif.prefix_variation",
+                "line": 3,
+                "path": "analysis/examples/anchor-preserving-figuration.md"
+              }
+            },
+            {
+              "concept_id": "motif.piecewise_transformations",
+              "evidence_ref": {
+                "concept_id": "motif.piecewise_transformations",
+                "detector": "motif_family_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "motif_cellule_transformations",
+          "status": "prouve",
+          "unit_id": "motif_transformation_ordonnee"
+        }
+      ],
+      "vocabulary_units": []
+    },
+    {
+      "bars": 32,
+      "chord_label_fill": "generic_unproven",
+      "chord_labels": [
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "V",
+        "I"
+      ],
+      "closing": "final",
+      "evaluation": {
+        "cadence_at_final": "authentic",
+        "cadences": [
+          {
+            "at": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 8,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 12,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 16,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 20,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 24,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 28,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 31,
+            "kind": "authentic",
+            "label": "V-I",
+            "notes": [
+              "qualité de la cadence selon la voix supérieure : voir voices",
+              "tonique fondamentale : candidat cadence authentique parfaite"
+            ]
+          }
+        ],
+        "chord_labels": [
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "I"
+        ],
+        "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+        "key": {
+          "mode": "major",
+          "tonic": "G"
+        },
+        "motions": [
+          {
+            "index": 1,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 2,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 3,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 5,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 6,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 7,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 8,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 9,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 10,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 11,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 12,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 13,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 14,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 15,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 16,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 17,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 18,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 19,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 20,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 21,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 22,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 23,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 24,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 25,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 26,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 27,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 28,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 29,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 30,
+            "kind": "predominant_to_dominant",
+            "label": "ii-V",
+            "notes": [],
+            "prepared": true,
+            "source": "ii",
+            "target": "V"
+          },
+          {
+            "index": 31,
+            "kind": "dominant_to_tonic",
+            "label": "V-I",
+            "notes": [
+              "qualité de la cadence selon la voix supérieure : voir voices"
+            ],
+            "prepared": true,
+            "source": "V",
+            "target": "I"
+          }
+        ],
+        "realization": [
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 4,
+            "label": "vi",
+            "pcs": [
+              4,
+              7,
+              11
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "ii",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 2,
+            "label": "V",
+            "pcs": [
+              2,
+              6,
+              9
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "I",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          }
+        ],
+        "sequence": "literal_ii_v_i"
+      },
+      "figuration": {
+        "errors": [],
+        "matched_by": "section_id",
+        "patterns_by_part": {
+          "piano": {
+            "category": "piano",
+            "citations": [
+              {
+                "concept_id": "harmony.sonority",
+                "evidence_ref": {
+                  "concept_id": "harmony.sonority",
+                  "line": 17,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "pitch.vertical_collection",
+                "evidence_ref": {
+                  "concept_id": "pitch.vertical_collection",
+                  "detector": "pitch_paired_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_duration",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_duration",
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "notation.key_events",
+                "evidence_ref": {
+                  "concept_id": "notation.key_events",
+                  "detector": "event_inventory",
+                  "detector_version": 1,
+                  "line": 27,
+                  "path": "analysis/examples/harmony.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_attacks",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_attacks",
+                  "detector": "pitch_collection_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "arpege",
+            "pattern": "arpege",
+            "status": "prouve",
+            "unit_ids": [
+              "sonorite_classes_hauteurs",
+              "evenement_attaque_duree"
+            ]
+          },
+          "violin": {
+            "category": "melodique",
+            "citations": [
+              {
+                "concept_id": "harmony.sonority",
+                "evidence_ref": {
+                  "concept_id": "harmony.sonority",
+                  "line": 17,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "pitch.vertical_collection",
+                "evidence_ref": {
+                  "concept_id": "pitch.vertical_collection",
+                  "detector": "pitch_paired_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_duration",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_duration",
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "notation.key_events",
+                "evidence_ref": {
+                  "concept_id": "notation.key_events",
+                  "detector": "event_inventory",
+                  "detector_version": 1,
+                  "line": 27,
+                  "path": "analysis/examples/harmony.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_attacks",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_attacks",
+                  "detector": "pitch_collection_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "arpege",
+            "pattern": "arpege",
+            "status": "prouve",
+            "unit_ids": [
+              "sonorite_classes_hauteurs",
+              "evenement_attaque_duree"
+            ]
+          }
+        },
+        "status": "declared",
+        "vocabulary_schema": "anamu.composition-vocabulary/1"
+      },
+      "fill_detail": "cycle _fill_labels libelle generic_unproven : remplissage interieur non presente comme trajectoire composee prouvee ; clotures et schemas cites relus par les evaluateurs communs",
+      "generic_unproven_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "key": "reexposition",
+      "label_origins": [
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        }
+      ],
+      "role": "reprise",
+      "section_id": "S3",
+      "vocabulary_citations": [],
+      "vocabulary_status": "prouve_r47",
+      "vocabulary_unit_details": [
+        {
+          "citations": [
+            {
+              "concept_id": "form.independent_returns",
+              "evidence_ref": {
+                "concept_id": "form.independent_returns",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.contrasting_continuations",
+              "evidence_ref": {
+                "concept_id": "form.contrasting_continuations",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.attack_block_order",
+              "evidence_ref": {
+                "concept_id": "form.attack_block_order",
+                "detector": "formal_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "section_forme_region_tonale",
+          "status": "prouve",
+          "unit_id": "section_forme_retours_contrastes"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.functional_unit_candidate",
+              "evidence_ref": {
+                "concept_id": "harmony.functional_unit_candidate",
+                "line": 3,
+                "path": "analysis/examples/altered-dominant-execution.md"
+              }
+            }
+          ],
+          "niveau": "accord_fonction_en_contexte",
+          "status": "prouve",
+          "unit_id": "accord_fonction_en_contexte"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.predominant_path",
+              "evidence_ref": {
+                "concept_id": "harmony.predominant_path",
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              }
+            },
+            {
+              "concept_id": "harmony.dominant_continuation",
+              "evidence_ref": {
+                "concept_id": "harmony.dominant_continuation",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "accord_fonction_en_contexte",
+          "status": "prouve",
+          "unit_id": "schema_predominant_dominante"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "form.harmonic_phrase_hierarchy",
+              "evidence_ref": {
+                "concept_id": "form.harmonic_phrase_hierarchy",
+                "line": 11,
+                "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+              }
+            }
+          ],
+          "niveau": "phrase_unite_fonctionnelle_cadence",
+          "status": "prouve",
+          "unit_id": "phrase_hierarchie_harmonique"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.cadential_arrival_shape",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_arrival_shape",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.cadential_trajectory",
+              "evidence_ref": {
+                "concept_id": "form.cadential_trajectory",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.terminal_dominant_direction",
+              "evidence_ref": {
+                "concept_id": "harmony.terminal_dominant_direction",
+                "detector": "cadential_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.cadential_anchor_alignment",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_anchor_alignment",
+                "detector": "jazz_voicing_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/altered-dominant-execution.md"
+              }
+            }
+          ],
+          "niveau": "phrase_unite_fonctionnelle_cadence",
+          "status": "prouve",
+          "unit_id": "cadence_schema_arrivee"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "motif.exact_recurrence",
+              "evidence_ref": {
+                "concept_id": "motif.exact_recurrence",
+                "line": 184,
+                "path": "analysis/examples/compact-report-metrics.md"
+              }
+            }
+          ],
+          "niveau": "motif_cellule_transformations",
+          "status": "prouve",
+          "unit_id": "motif_reprise_exacte"
+        }
+      ],
+      "vocabulary_units": []
+    }
+  ],
+  "sources": {
+    "index_fingerprint": null,
+    "intent_canonical_sha256": "1fd0065cdbdf8aeaa2be3e84054b429a2ec6b6de1eeda90bf629fce6f2c2250a",
+    "trait_search_status": "not_provided",
+    "traits": [],
+    "vocabulary": {
+      "extra_citations": [],
+      "extra_units": [],
+      "schema_version": null,
+      "source": null,
+      "status": "not_loaded"
+    }
+  },
+  "status": "proposed",
+  "texture_and_roles": {
+    "density": "moderate",
+    "figuration_by_section": {
+      "S1": {
+        "patterns_by_part": {
+          "piano": {
+            "citations": [
+              {
+                "concept_id": "orchestration.synchronized_layer_relation",
+                "evidence_ref": {
+                  "concept_id": "orchestration.synchronized_layer_relation",
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "orchestration.active_texture_density",
+                "evidence_ref": {
+                  "concept_id": "orchestration.active_texture_density",
+                  "detector": "orchestral_texture_context",
+                  "detector_version": 1,
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "orchestration.layer_inventory_transition",
+                "evidence_ref": {
+                  "concept_id": "orchestration.layer_inventory_transition",
+                  "detector": "orchestral_texture_context",
+                  "detector_version": 1,
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.polyphonic_rhythmic_roles",
+                "evidence_ref": {
+                  "concept_id": "voices.polyphonic_rhythmic_roles",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "rhythm.layer_pulse_relation",
+                "evidence_ref": {
+                  "concept_id": "rhythm.layer_pulse_relation",
+                  "detector": "pulse_context",
+                  "detector_version": 1,
+                  "line": 359,
+                  "path": "analysis/examples/compact-report-metrics.md"
+                }
+              },
+              {
+                "concept_id": "harmony.sonority",
+                "evidence_ref": {
+                  "concept_id": "harmony.sonority",
+                  "line": 17,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "pitch.vertical_collection",
+                "evidence_ref": {
+                  "concept_id": "pitch.vertical_collection",
+                  "detector": "pitch_paired_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              }
+            ],
+            "pattern": "plaque",
+            "status": "prouve",
+            "unit_ids": [
+              "texture_couches_synchrones",
+              "sonorite_classes_hauteurs"
+            ]
+          },
+          "violin": {
+            "citations": [
+              {
+                "concept_id": "harmony.sonority",
+                "evidence_ref": {
+                  "concept_id": "harmony.sonority",
+                  "line": 17,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "pitch.vertical_collection",
+                "evidence_ref": {
+                  "concept_id": "pitch.vertical_collection",
+                  "detector": "pitch_paired_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_duration",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_duration",
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "notation.key_events",
+                "evidence_ref": {
+                  "concept_id": "notation.key_events",
+                  "detector": "event_inventory",
+                  "detector_version": 1,
+                  "line": 27,
+                  "path": "analysis/examples/harmony.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_attacks",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_attacks",
+                  "detector": "pitch_collection_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              }
+            ],
+            "pattern": "arpege",
+            "status": "prouve",
+            "unit_ids": [
+              "sonorite_classes_hauteurs",
+              "evenement_attaque_duree"
+            ]
+          }
+        },
+        "status": "declared"
+      },
+      "S2": {
+        "patterns_by_part": {
+          "piano": {
+            "citations": [
+              {
+                "concept_id": "orchestration.synchronized_layer_relation",
+                "evidence_ref": {
+                  "concept_id": "orchestration.synchronized_layer_relation",
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "orchestration.active_texture_density",
+                "evidence_ref": {
+                  "concept_id": "orchestration.active_texture_density",
+                  "detector": "orchestral_texture_context",
+                  "detector_version": 1,
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "orchestration.layer_inventory_transition",
+                "evidence_ref": {
+                  "concept_id": "orchestration.layer_inventory_transition",
+                  "detector": "orchestral_texture_context",
+                  "detector_version": 1,
+                  "line": 7,
+                  "path": "analysis/examples/reorchestration-material-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.polyphonic_rhythmic_roles",
+                "evidence_ref": {
+                  "concept_id": "voices.polyphonic_rhythmic_roles",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "rhythm.layer_pulse_relation",
+                "evidence_ref": {
+                  "concept_id": "rhythm.layer_pulse_relation",
+                  "detector": "pulse_context",
+                  "detector_version": 1,
+                  "line": 359,
+                  "path": "analysis/examples/compact-report-metrics.md"
+                }
+              }
+            ],
+            "pattern": "pulsation",
+            "status": "prouve",
+            "unit_ids": [
+              "texture_couches_synchrones"
+            ]
+          },
+          "violin": {
+            "citations": [
+              {
+                "concept_id": "harmony.chromatic_elaboration_context",
+                "evidence_ref": {
+                  "concept_id": "harmony.chromatic_elaboration_context",
+                  "line": 3,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "motif.cross_line_transformation",
+                "evidence_ref": {
+                  "concept_id": "motif.cross_line_transformation",
+                  "line": 21,
+                  "path": "analysis/examples/autonomous-motif-families-execution.md"
+                }
+              },
+              {
+                "concept_id": "pitch.scale_membership",
+                "evidence_ref": {
+                  "concept_id": "pitch.scale_membership",
+                  "detector": "pitch_collection_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "harmony.diminished_context",
+                "evidence_ref": {
+                  "concept_id": "harmony.diminished_context",
+                  "detector": "chromatic_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "harmony.augmented_sixth_variants",
+                "evidence_ref": {
+                  "concept_id": "harmony.augmented_sixth_variants",
+                  "detector": "tonal_context",
+                  "detector_version": 1,
+                  "line": 23,
+                  "path": "analysis/examples/aug6-witnesses-execution.md"
+                }
+              }
+            ],
+            "pattern": "passage",
+            "status": "prouve",
+            "unit_ids": [
+              "ligne_tons_etrangers"
+            ]
+          }
+        },
+        "status": "declared"
+      },
+      "S3": {
+        "patterns_by_part": {
+          "piano": {
+            "citations": [
+              {
+                "concept_id": "harmony.sonority",
+                "evidence_ref": {
+                  "concept_id": "harmony.sonority",
+                  "line": 17,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "pitch.vertical_collection",
+                "evidence_ref": {
+                  "concept_id": "pitch.vertical_collection",
+                  "detector": "pitch_paired_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_duration",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_duration",
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "notation.key_events",
+                "evidence_ref": {
+                  "concept_id": "notation.key_events",
+                  "detector": "event_inventory",
+                  "detector_version": 1,
+                  "line": 27,
+                  "path": "analysis/examples/harmony.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_attacks",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_attacks",
+                  "detector": "pitch_collection_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              }
+            ],
+            "pattern": "arpege",
+            "status": "prouve",
+            "unit_ids": [
+              "sonorite_classes_hauteurs",
+              "evenement_attaque_duree"
+            ]
+          },
+          "violin": {
+            "citations": [
+              {
+                "concept_id": "harmony.sonority",
+                "evidence_ref": {
+                  "concept_id": "harmony.sonority",
+                  "line": 17,
+                  "path": "analysis/examples/adjacent-cell-sequences.md"
+                }
+              },
+              {
+                "concept_id": "pitch.vertical_collection",
+                "evidence_ref": {
+                  "concept_id": "pitch.vertical_collection",
+                  "detector": "pitch_paired_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_duration",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_duration",
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              },
+              {
+                "concept_id": "notation.key_events",
+                "evidence_ref": {
+                  "concept_id": "notation.key_events",
+                  "detector": "event_inventory",
+                  "detector_version": 1,
+                  "line": 27,
+                  "path": "analysis/examples/harmony.md"
+                }
+              },
+              {
+                "concept_id": "pitch.support_attacks",
+                "evidence_ref": {
+                  "concept_id": "pitch.support_attacks",
+                  "detector": "pitch_collection_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/anchor-preserving-figuration.md"
+                }
+              }
+            ],
+            "pattern": "arpege",
+            "status": "prouve",
+            "unit_ids": [
+              "sonorite_classes_hauteurs",
+              "evenement_attaque_duree"
+            ]
+          }
+        },
+        "status": "declared"
+      }
+    },
+    "roles": [
+      {
+        "declared_role": "melodie_principale",
+        "instrument": "piano"
+      },
+      {
+        "declared_role": "basse",
+        "instrument": "violin"
+      }
+    ],
+    "trait_texture_cells": []
+  }
+}

@@ -1,0 +1,2363 @@
+{
+  "alerts": [],
+  "conflicts": [],
+  "constraints": {
+    "forbidden_chord_labels": [],
+    "free_text_constraints": [],
+    "strict_locked_fields": [],
+    "strict_recognized": []
+  },
+  "decisions": [
+    {
+      "cadence_kind": "authentic",
+      "id": "001-cadence_finale",
+      "kind": "cadence_finale",
+      "sources": [
+        {
+          "field": "desired_motifs_traits",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "cadence finale visée : authentic (trait désiré Intent)",
+      "vocabulary_version": null
+    },
+    {
+      "id": "002-forme_et_sections",
+      "kind": "forme_et_sections",
+      "sections": [
+        "A",
+        "B"
+      ],
+      "sources": [
+        {
+          "field": "form",
+          "source_kind": "intent_field"
+        },
+        {
+          "field": "duration",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "forme binary : 2 sections, 16 mesures déclarées au total",
+      "total_bars": 16,
+      "vocabulary_version": null
+    },
+    {
+      "generic_unproven_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "id": "003-section_generic_unproven",
+      "kind": "section_generic_unproven",
+      "section_id": "S1",
+      "sources": [
+        {
+          "parameter": "generic_fallback",
+          "source_kind": "plan_default",
+          "value": "generic_unproven"
+        },
+        {
+          "field": "tonality",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "section A (S1) : 8 emplacement(s) issu(s) du cycle générique, libellés generic_unproven (aucun vocabulaire prouvé chargé ou couvrant ce rôle)",
+      "vocabulary_version": null
+    },
+    {
+      "generic_unproven_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "id": "004-section_generic_unproven",
+      "kind": "section_generic_unproven",
+      "section_id": "S2",
+      "sources": [
+        {
+          "parameter": "generic_fallback",
+          "source_kind": "plan_default",
+          "value": "generic_unproven"
+        },
+        {
+          "field": "tonality",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "section B (S2) : 8 emplacement(s) issu(s) du cycle générique, libellés generic_unproven (aucun vocabulaire prouvé chargé ou couvrant ce rôle)",
+      "vocabulary_version": null
+    },
+    {
+      "cadence_kind": "authentic",
+      "expected_cadence": "authentic",
+      "id": "005-cadence_finale_evaluee",
+      "kind": "cadence_finale_evaluee",
+      "sources": [
+        {
+          "field": "desired_motifs_traits",
+          "source_kind": "intent_field"
+        },
+        {
+          "field": "tonality",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "evaluated",
+      "summary": "section finale B : cadence authentic confirmée par l'évaluateur commun (anamu.harmony.progression.analyze (+ harmony.chords.realize))",
+      "vocabulary_version": null
+    },
+    {
+      "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+      "generic_unproven_slots_total": 16,
+      "id": "006-trajectoire_harmonique",
+      "kind": "trajectoire_harmonique",
+      "sources": [
+        {
+          "field": "tonality",
+          "source_kind": "intent_field"
+        },
+        {
+          "field": "duration",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "bars_per_chord",
+          "source_kind": "llm_parameter"
+        }
+      ],
+      "status": "evaluated",
+      "summary": "16 emplacements d'accords sur 16 mesures (rythme harmonique déclaré : 1 accord / 1 mesure(s)) ; 16 emplacement(s) generic_unproven explicite(s)",
+      "vocabulary_version": null
+    },
+    {
+      "chord_label_fill": "generic_unproven",
+      "id": "007-vocabulary_units_section",
+      "kind": "vocabulary_units_section",
+      "section_id": "S1",
+      "sources": [
+        {
+          "field": "form",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "vocabulary_r47",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "declared",
+      "summary": "section S1 (A) : 5 unite(s) prouvee(s) r47 citee(s) concept_id+evidence_ref ; remplissage interieur libelle generic_unproven",
+      "unit_ids": [
+        "section_forme_retours_contrastes",
+        "accord_fonction_en_contexte",
+        "schema_predominant_dominante",
+        "phrase_hierarchie_harmonique",
+        "cadence_schema_arrivee"
+      ],
+      "vocabulary_version": null
+    },
+    {
+      "chord_label_fill": "generic_unproven",
+      "id": "008-vocabulary_units_section",
+      "kind": "vocabulary_units_section",
+      "section_id": "S2",
+      "sources": [
+        {
+          "field": "form",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "vocabulary_r47",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "declared",
+      "summary": "section S2 (B) : 7 unite(s) prouvee(s) r47 citee(s) concept_id+evidence_ref ; remplissage interieur libelle generic_unproven",
+      "unit_ids": [
+        "section_forme_retours_contrastes",
+        "accord_fonction_en_contexte",
+        "schema_predominant_dominante",
+        "phrase_hierarchie_harmonique",
+        "cadence_schema_arrivee",
+        "region_tonale_installation_pivot",
+        "motif_transformation_ordonnee"
+      ],
+      "vocabulary_version": null
+    },
+    {
+      "figuration_status": "homorythmique_defaut",
+      "id": "009-figuration_section",
+      "kind": "figuration_section",
+      "patterns": {
+        "voice_alto": "none",
+        "voice_bass": "none",
+        "voice_soprano": "none",
+        "voice_tenor": "none"
+      },
+      "section_id": "S1",
+      "sources": [
+        {
+          "parameter": "figuration_by_section",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "declared",
+      "summary": "section S1 (A) : figuration homorythmique_defaut patrons={ voice_alto=none, voice_bass=none, voice_soprano=none, voice_tenor=none } ; chaque patron cite son unité prouvée (concept_id+evidence_ref), un patron sans preuve est refusé nommément",
+      "unit_ids": {
+        "voice_alto": [
+          "paire_contrepoint_note_contre_note"
+        ],
+        "voice_bass": [
+          "paire_contrepoint_note_contre_note"
+        ],
+        "voice_soprano": [
+          "paire_contrepoint_note_contre_note"
+        ],
+        "voice_tenor": [
+          "paire_contrepoint_note_contre_note"
+        ]
+      },
+      "vocabulary_version": null
+    },
+    {
+      "figuration_status": "homorythmique_defaut",
+      "id": "010-figuration_section",
+      "kind": "figuration_section",
+      "patterns": {
+        "voice_alto": "none",
+        "voice_bass": "none",
+        "voice_soprano": "none",
+        "voice_tenor": "none"
+      },
+      "section_id": "S2",
+      "sources": [
+        {
+          "parameter": "figuration_by_section",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "declared",
+      "summary": "section S2 (B) : figuration homorythmique_defaut patrons={ voice_alto=none, voice_bass=none, voice_soprano=none, voice_tenor=none } ; chaque patron cite son unité prouvée (concept_id+evidence_ref), un patron sans preuve est refusé nommément",
+      "unit_ids": {
+        "voice_alto": [
+          "paire_contrepoint_note_contre_note"
+        ],
+        "voice_bass": [
+          "paire_contrepoint_note_contre_note"
+        ],
+        "voice_soprano": [
+          "paire_contrepoint_note_contre_note"
+        ],
+        "voice_tenor": [
+          "paire_contrepoint_note_contre_note"
+        ]
+      },
+      "vocabulary_version": null
+    },
+    {
+      "id": "011-rythme_metrique",
+      "kind": "rythme_metrique",
+      "sources": [
+        {
+          "parameter": "meter_numerator",
+          "source_kind": "plan_default"
+        },
+        {
+          "parameter": "meter_denominator",
+          "source_kind": "plan_default"
+        },
+        {
+          "parameter": "bars_per_chord",
+          "source_kind": "llm_parameter"
+        },
+        {
+          "field": "duration",
+          "source_kind": "intent_field"
+        }
+      ],
+      "status": "declared",
+      "summary": "mesure déclarée 4/4, 1 accord / 1 mesure(s), tempo inconnu (durée non convertie)",
+      "vocabulary_version": null
+    },
+    {
+      "id": "012-texture_roles",
+      "kind": "texture_roles",
+      "sources": [
+        {
+          "field": "instrumentation",
+          "source_kind": "intent_field"
+        },
+        {
+          "parameter": "texture_density",
+          "source_kind": "plan_default"
+        }
+      ],
+      "status": "declared",
+      "summary": "rôles déclarés pour 4 instrument(s) de l'Intent, densité moderate",
+      "vocabulary_version": null
+    }
+  ],
+  "executable": true,
+  "harmonic_trajectory": {
+    "dominant_chain": null,
+    "evaluation_stack": "harmony.major_minor",
+    "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+    "flat_chord_labels": [
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "vi",
+      "I",
+      "V",
+      "I",
+      "vi",
+      "I",
+      "ii",
+      "I",
+      "ii",
+      "V",
+      "I"
+    ],
+    "generic_unproven_slots_total": 16,
+    "roles": {
+      "dominant": "V",
+      "plagal_predominant": "IV",
+      "predominant": "ii",
+      "submediant": "vi",
+      "tonic": "I"
+    },
+    "vocabulary": {
+      "extra_citations": [],
+      "extra_units": [],
+      "fill_policy": "generic_unproven_libelle_par_section",
+      "schema_version": null,
+      "source": null,
+      "status": "not_loaded"
+    },
+    "whole_progression_evaluation": {
+      "cadence_at_final": "authentic",
+      "cadences": [
+        {
+          "at": 4,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 8,
+          "kind": "authentic",
+          "label": "V-I",
+          "notes": [
+            "qualité de la cadence selon la voix supérieure : voir voices",
+            "tonique fondamentale : candidat cadence authentique parfaite"
+          ]
+        },
+        {
+          "at": 12,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": []
+        },
+        {
+          "at": 15,
+          "kind": "authentic",
+          "label": "V-I",
+          "notes": [
+            "qualité de la cadence selon la voix supérieure : voir voices",
+            "tonique fondamentale : candidat cadence authentique parfaite"
+          ]
+        }
+      ],
+      "chord_labels": [
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "V",
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "V",
+        "I"
+      ],
+      "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+      "key": {
+        "mode": "major",
+        "tonic": "C"
+      },
+      "motions": [
+        {
+          "index": 1,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 2,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 3,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 4,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 5,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 6,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 7,
+          "kind": "tonic_to_dominant",
+          "label": "I-V",
+          "notes": [
+            "V non préparée par une pré-dominante"
+          ],
+          "prepared": false,
+          "source": "I",
+          "target": "V"
+        },
+        {
+          "index": 8,
+          "kind": "dominant_to_tonic",
+          "label": "V-I",
+          "notes": [
+            "qualité de la cadence selon la voix supérieure : voir voices"
+          ],
+          "prepared": true,
+          "source": "V",
+          "target": "I"
+        },
+        {
+          "index": 9,
+          "kind": "prolongation",
+          "label": "I-vi",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "vi"
+        },
+        {
+          "index": 10,
+          "kind": "prolongation",
+          "label": "vi-I",
+          "notes": [],
+          "prepared": false,
+          "source": "vi",
+          "target": "I"
+        },
+        {
+          "index": 11,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 12,
+          "kind": "plagal",
+          "label": "ii-I",
+          "notes": [
+            "mouvement plagal (IV-I)"
+          ],
+          "prepared": false,
+          "source": "ii",
+          "target": "I"
+        },
+        {
+          "index": 13,
+          "kind": "undetermined",
+          "label": "I-ii",
+          "notes": [],
+          "prepared": false,
+          "source": "I",
+          "target": "ii"
+        },
+        {
+          "index": 14,
+          "kind": "predominant_to_dominant",
+          "label": "ii-V",
+          "notes": [],
+          "prepared": true,
+          "source": "ii",
+          "target": "V"
+        },
+        {
+          "index": 15,
+          "kind": "dominant_to_tonic",
+          "label": "V-I",
+          "notes": [
+            "qualité de la cadence selon la voix supérieure : voir voices"
+          ],
+          "prepared": true,
+          "source": "V",
+          "target": "I"
+        }
+      ],
+      "realization": [
+        {
+          "bass_pc": 0,
+          "label": "I",
+          "pcs": [
+            0,
+            4,
+            7
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "vi",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 0,
+          "label": "I",
+          "pcs": [
+            0,
+            4,
+            7
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 2,
+          "label": "ii",
+          "pcs": [
+            2,
+            5,
+            9
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 0,
+          "label": "I",
+          "pcs": [
+            0,
+            4,
+            7
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "vi",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 0,
+          "label": "I",
+          "pcs": [
+            0,
+            4,
+            7
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "V",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 0,
+          "label": "I",
+          "pcs": [
+            0,
+            4,
+            7
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 9,
+          "label": "vi",
+          "pcs": [
+            9,
+            0,
+            4
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 0,
+          "label": "I",
+          "pcs": [
+            0,
+            4,
+            7
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 2,
+          "label": "ii",
+          "pcs": [
+            2,
+            5,
+            9
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 0,
+          "label": "I",
+          "pcs": [
+            0,
+            4,
+            7
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 2,
+          "label": "ii",
+          "pcs": [
+            2,
+            5,
+            9
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 7,
+          "label": "V",
+          "pcs": [
+            7,
+            11,
+            2
+          ],
+          "root_pc": null
+        },
+        {
+          "bass_pc": 0,
+          "label": "I",
+          "pcs": [
+            0,
+            4,
+            7
+          ],
+          "root_pc": null
+        }
+      ],
+      "sequence": "literal_ii_v_i"
+    }
+  },
+  "intent": {
+    "acceptance_criteria": [
+      "cadence finale authentique relue sans écart"
+    ],
+    "constraints": [],
+    "desired_motifs_traits": [
+      "cadence_authentique"
+    ],
+    "duration": {
+      "bars": 16,
+      "target_seconds": 240.0
+    },
+    "form": "binary",
+    "instrumentation": [
+      "voice_alto",
+      "voice_bass",
+      "voice_soprano",
+      "voice_tenor"
+    ],
+    "lockings": {},
+    "schema_version": "1.0",
+    "style_frame": "campagne r46, cadence finale authentique",
+    "tonality": {
+      "mode": "major",
+      "tonic": "C"
+    }
+  },
+  "intent_canonical_sha256": "a3dd4fcfa25bd07426af3944ac4b52379c3cfc291370b1302cac0d5b79c0657d",
+  "key": {
+    "evaluation_stack": "harmony.major_minor",
+    "evaluators": [
+      "anamu.harmony.chords.realize",
+      "anamu.harmony.progression.analyze",
+      "anamu.harmony.functions.predominant_candidates",
+      "anamu.rootmotion.compose.compose_dominant_chain"
+    ],
+    "mode": "major",
+    "tonic": "C"
+  },
+  "limits": [
+    "figuration par section (r46 roles/figuration) : paramètre additif figuration_by_section validé par la liste blanche (jamais de notes), résolu en unités prouvées du vocabulaire versionné ; absent = squelette homorythmique historique inchangé ; patron sans preuve ou unité hypothèse refusé nommément au plan.",
+    "vocabulaire r47 consomme par section (analysis/knowledge/composition_vocabulary.json) : chaque section cite ses unites prouvees avec concept_id+evidence_ref ; le cycle _fill_labels interieur est libelle generic_unproven, jamais silencieux.",
+    "aucune recherche de traits fournie : provenance limitée à l'Intent ; aucune source externe n'est inventée.",
+    "plan de paramètres seulement : aucune note n'est produite ici ; la réalisation relève des opérateurs (harmonization_document_proposals, instrumentation) sous verrous explicites.",
+    "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : hypothèses explicites, pas des faits de la demande.",
+    "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source.",
+    "vocabulaire r47 : aucun vocabulaire chargé : tous les emplacements sont libellés generic_unproven (repli explicite, jamais silencieux). motifs de trait_index : statut declare_only (jamais realise par le plan)."
+  ],
+  "motifs_and_transformations": [],
+  "plan_parameters": {
+    "accepted": {
+      "bars_per_chord": 1
+    },
+    "effective": {
+      "bars_per_chord": 1,
+      "bars_per_section": 8,
+      "dominant_chain_depth": 1,
+      "figuration_by_section": null,
+      "meter_denominator": 4,
+      "meter_numerator": 4,
+      "predominant_seventh": false,
+      "tempo_bpm": null,
+      "texture_density": "moderate"
+    },
+    "rejected": [],
+    "whitelist": [
+      "bars_per_chord",
+      "bars_per_section",
+      "dominant_chain_depth",
+      "figuration_by_section",
+      "meter_denominator",
+      "meter_numerator",
+      "predominant_seventh",
+      "tempo_bpm",
+      "texture_density"
+    ]
+  },
+  "preferences": [
+    {
+      "kind": "desired_trait",
+      "sources": [
+        {
+          "field": "desired_motifs_traits",
+          "source_kind": "intent_field"
+        }
+      ],
+      "value": "cadence_authentique"
+    },
+    {
+      "kind": "style_frame",
+      "sources": [
+        {
+          "field": "style_frame",
+          "source_kind": "intent_field"
+        }
+      ],
+      "value": "campagne r46, cadence finale authentique"
+    },
+    {
+      "kind": "acceptance_criterion",
+      "sources": [
+        {
+          "field": "acceptance_criteria",
+          "source_kind": "intent_field"
+        }
+      ],
+      "value": "cadence finale authentique relue sans écart"
+    }
+  ],
+  "rhythm": {
+    "duration_estimate": {
+      "status": "unknown_no_tempo"
+    },
+    "harmonic_rhythm_bars_per_chord": 1,
+    "meter": {
+      "denominator": 4,
+      "numerator": 4,
+      "source": "plan_default"
+    },
+    "tempo_bpm": null,
+    "total_bars": 16
+  },
+  "schema_version": "anamu.composition-plan/1",
+  "sections": [
+    {
+      "bars": 8,
+      "chord_label_fill": "generic_unproven",
+      "chord_labels": [
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "vi",
+        "I",
+        "V"
+      ],
+      "closing": "open",
+      "evaluation": {
+        "cadence_at_final": "half",
+        "cadences": [
+          {
+            "at": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 7,
+            "kind": "half",
+            "label": "I-V",
+            "notes": [
+              "demi-cadence : suite ouverte sur V",
+              "V non préparée par une pré-dominante"
+            ]
+          }
+        ],
+        "chord_labels": [
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "vi",
+          "I",
+          "V"
+        ],
+        "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+        "key": {
+          "mode": "major",
+          "tonic": "C"
+        },
+        "motions": [
+          {
+            "index": 1,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 2,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 3,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 5,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 6,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 7,
+            "kind": "tonic_to_dominant",
+            "label": "I-V",
+            "notes": [
+              "V non préparée par une pré-dominante"
+            ],
+            "prepared": false,
+            "source": "I",
+            "target": "V"
+          }
+        ],
+        "realization": [
+          {
+            "bass_pc": 0,
+            "label": "I",
+            "pcs": [
+              0,
+              4,
+              7
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "vi",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 0,
+            "label": "I",
+            "pcs": [
+              0,
+              4,
+              7
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 2,
+            "label": "ii",
+            "pcs": [
+              2,
+              5,
+              9
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 0,
+            "label": "I",
+            "pcs": [
+              0,
+              4,
+              7
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "vi",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 0,
+            "label": "I",
+            "pcs": [
+              0,
+              4,
+              7
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "V",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          }
+        ],
+        "sequence": "none"
+      },
+      "figuration": {
+        "errors": [],
+        "matched_by": null,
+        "patterns_by_part": {
+          "voice_alto": {
+            "category": "melodique",
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "none",
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_bass": {
+            "category": "melodique",
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "none",
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_soprano": {
+            "category": "melodique",
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "none",
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_tenor": {
+            "category": "melodique",
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "none",
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          }
+        },
+        "status": "homorythmique_defaut",
+        "vocabulary_schema": "anamu.composition-vocabulary/1"
+      },
+      "fill_detail": "cycle _fill_labels libelle generic_unproven : remplissage interieur non presente comme trajectoire composee prouvee ; clotures et schemas cites relus par les evaluateurs communs",
+      "generic_unproven_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "key": "A",
+      "label_origins": [
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        }
+      ],
+      "role": "exposition",
+      "section_id": "S1",
+      "vocabulary_citations": [],
+      "vocabulary_status": "prouve_r47",
+      "vocabulary_unit_details": [
+        {
+          "citations": [
+            {
+              "concept_id": "form.independent_returns",
+              "evidence_ref": {
+                "concept_id": "form.independent_returns",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.contrasting_continuations",
+              "evidence_ref": {
+                "concept_id": "form.contrasting_continuations",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.attack_block_order",
+              "evidence_ref": {
+                "concept_id": "form.attack_block_order",
+                "detector": "formal_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "section_forme_region_tonale",
+          "status": "prouve",
+          "unit_id": "section_forme_retours_contrastes"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.functional_unit_candidate",
+              "evidence_ref": {
+                "concept_id": "harmony.functional_unit_candidate",
+                "line": 3,
+                "path": "analysis/examples/altered-dominant-execution.md"
+              }
+            }
+          ],
+          "niveau": "accord_fonction_en_contexte",
+          "status": "prouve",
+          "unit_id": "accord_fonction_en_contexte"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.predominant_path",
+              "evidence_ref": {
+                "concept_id": "harmony.predominant_path",
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              }
+            },
+            {
+              "concept_id": "harmony.dominant_continuation",
+              "evidence_ref": {
+                "concept_id": "harmony.dominant_continuation",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "accord_fonction_en_contexte",
+          "status": "prouve",
+          "unit_id": "schema_predominant_dominante"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "form.harmonic_phrase_hierarchy",
+              "evidence_ref": {
+                "concept_id": "form.harmonic_phrase_hierarchy",
+                "line": 11,
+                "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+              }
+            }
+          ],
+          "niveau": "phrase_unite_fonctionnelle_cadence",
+          "status": "prouve",
+          "unit_id": "phrase_hierarchie_harmonique"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.cadential_arrival_shape",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_arrival_shape",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.cadential_trajectory",
+              "evidence_ref": {
+                "concept_id": "form.cadential_trajectory",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.terminal_dominant_direction",
+              "evidence_ref": {
+                "concept_id": "harmony.terminal_dominant_direction",
+                "detector": "cadential_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.cadential_anchor_alignment",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_anchor_alignment",
+                "detector": "jazz_voicing_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/altered-dominant-execution.md"
+              }
+            }
+          ],
+          "niveau": "phrase_unite_fonctionnelle_cadence",
+          "status": "prouve",
+          "unit_id": "cadence_schema_arrivee"
+        }
+      ],
+      "vocabulary_units": []
+    },
+    {
+      "bars": 8,
+      "chord_label_fill": "generic_unproven",
+      "chord_labels": [
+        "I",
+        "vi",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "V",
+        "I"
+      ],
+      "closing": "final",
+      "evaluation": {
+        "cadence_at_final": "authentic",
+        "cadences": [
+          {
+            "at": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 7,
+            "kind": "authentic",
+            "label": "V-I",
+            "notes": [
+              "qualité de la cadence selon la voix supérieure : voir voices",
+              "tonique fondamentale : candidat cadence authentique parfaite"
+            ]
+          }
+        ],
+        "chord_labels": [
+          "I",
+          "vi",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "I"
+        ],
+        "evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+        "key": {
+          "mode": "major",
+          "tonic": "C"
+        },
+        "motions": [
+          {
+            "index": 1,
+            "kind": "prolongation",
+            "label": "I-vi",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "vi"
+          },
+          {
+            "index": 2,
+            "kind": "prolongation",
+            "label": "vi-I",
+            "notes": [],
+            "prepared": false,
+            "source": "vi",
+            "target": "I"
+          },
+          {
+            "index": 3,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": [
+              "mouvement plagal (IV-I)"
+            ],
+            "prepared": false,
+            "source": "ii",
+            "target": "I"
+          },
+          {
+            "index": 5,
+            "kind": "undetermined",
+            "label": "I-ii",
+            "notes": [],
+            "prepared": false,
+            "source": "I",
+            "target": "ii"
+          },
+          {
+            "index": 6,
+            "kind": "predominant_to_dominant",
+            "label": "ii-V",
+            "notes": [],
+            "prepared": true,
+            "source": "ii",
+            "target": "V"
+          },
+          {
+            "index": 7,
+            "kind": "dominant_to_tonic",
+            "label": "V-I",
+            "notes": [
+              "qualité de la cadence selon la voix supérieure : voir voices"
+            ],
+            "prepared": true,
+            "source": "V",
+            "target": "I"
+          }
+        ],
+        "realization": [
+          {
+            "bass_pc": 0,
+            "label": "I",
+            "pcs": [
+              0,
+              4,
+              7
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 9,
+            "label": "vi",
+            "pcs": [
+              9,
+              0,
+              4
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 0,
+            "label": "I",
+            "pcs": [
+              0,
+              4,
+              7
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 2,
+            "label": "ii",
+            "pcs": [
+              2,
+              5,
+              9
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 0,
+            "label": "I",
+            "pcs": [
+              0,
+              4,
+              7
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 2,
+            "label": "ii",
+            "pcs": [
+              2,
+              5,
+              9
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 7,
+            "label": "V",
+            "pcs": [
+              7,
+              11,
+              2
+            ],
+            "root_pc": null
+          },
+          {
+            "bass_pc": 0,
+            "label": "I",
+            "pcs": [
+              0,
+              4,
+              7
+            ],
+            "root_pc": null
+          }
+        ],
+        "sequence": "literal_ii_v_i"
+      },
+      "figuration": {
+        "errors": [],
+        "matched_by": null,
+        "patterns_by_part": {
+          "voice_alto": {
+            "category": "melodique",
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "none",
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_bass": {
+            "category": "melodique",
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "none",
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_soprano": {
+            "category": "melodique",
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "none",
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_tenor": {
+            "category": "melodique",
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "claimed_vocabulary_unit": null,
+            "declared_pattern": "none",
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          }
+        },
+        "status": "homorythmique_defaut",
+        "vocabulary_schema": "anamu.composition-vocabulary/1"
+      },
+      "fill_detail": "cycle _fill_labels libelle generic_unproven : remplissage interieur non presente comme trajectoire composee prouvee ; clotures et schemas cites relus par les evaluateurs communs",
+      "generic_unproven_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "key": "B",
+      "label_origins": [
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
+        }
+      ],
+      "role": "developpement",
+      "section_id": "S2",
+      "vocabulary_citations": [],
+      "vocabulary_status": "prouve_r47",
+      "vocabulary_unit_details": [
+        {
+          "citations": [
+            {
+              "concept_id": "form.independent_returns",
+              "evidence_ref": {
+                "concept_id": "form.independent_returns",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.contrasting_continuations",
+              "evidence_ref": {
+                "concept_id": "form.contrasting_continuations",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.attack_block_order",
+              "evidence_ref": {
+                "concept_id": "form.attack_block_order",
+                "detector": "formal_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "section_forme_region_tonale",
+          "status": "prouve",
+          "unit_id": "section_forme_retours_contrastes"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.functional_unit_candidate",
+              "evidence_ref": {
+                "concept_id": "harmony.functional_unit_candidate",
+                "line": 3,
+                "path": "analysis/examples/altered-dominant-execution.md"
+              }
+            }
+          ],
+          "niveau": "accord_fonction_en_contexte",
+          "status": "prouve",
+          "unit_id": "accord_fonction_en_contexte"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.predominant_path",
+              "evidence_ref": {
+                "concept_id": "harmony.predominant_path",
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              }
+            },
+            {
+              "concept_id": "harmony.dominant_continuation",
+              "evidence_ref": {
+                "concept_id": "harmony.dominant_continuation",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "accord_fonction_en_contexte",
+          "status": "prouve",
+          "unit_id": "schema_predominant_dominante"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "form.harmonic_phrase_hierarchy",
+              "evidence_ref": {
+                "concept_id": "form.harmonic_phrase_hierarchy",
+                "line": 11,
+                "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+              }
+            }
+          ],
+          "niveau": "phrase_unite_fonctionnelle_cadence",
+          "status": "prouve",
+          "unit_id": "phrase_hierarchie_harmonique"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.cadential_arrival_shape",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_arrival_shape",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "form.cadential_trajectory",
+              "evidence_ref": {
+                "concept_id": "form.cadential_trajectory",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.terminal_dominant_direction",
+              "evidence_ref": {
+                "concept_id": "harmony.terminal_dominant_direction",
+                "detector": "cadential_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.cadential_anchor_alignment",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_anchor_alignment",
+                "detector": "jazz_voicing_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/altered-dominant-execution.md"
+              }
+            }
+          ],
+          "niveau": "phrase_unite_fonctionnelle_cadence",
+          "status": "prouve",
+          "unit_id": "cadence_schema_arrivee"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "harmony.diatonic_pivot",
+              "evidence_ref": {
+                "concept_id": "harmony.diatonic_pivot",
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              }
+            },
+            {
+              "concept_id": "harmony.tonicization",
+              "evidence_ref": {
+                "concept_id": "harmony.tonicization",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "harmony.tonal_installation_evidence",
+              "evidence_ref": {
+                "concept_id": "harmony.tonal_installation_evidence",
+                "detector": "tonal_context",
+                "detector_version": 1,
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              }
+            },
+            {
+              "concept_id": "harmony.modulation",
+              "evidence_ref": {
+                "concept_id": "harmony.modulation",
+                "detector": "tonal_continuation",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "section_forme_region_tonale",
+          "status": "prouve",
+          "unit_id": "region_tonale_installation_pivot"
+        },
+        {
+          "citations": [
+            {
+              "concept_id": "motif.direct_pitch_transposition",
+              "evidence_ref": {
+                "concept_id": "motif.direct_pitch_transposition",
+                "line": 7,
+                "path": "analysis/examples/direct-transposition-closure.md"
+              }
+            },
+            {
+              "concept_id": "motif.ordered_rewriting",
+              "evidence_ref": {
+                "concept_id": "motif.ordered_rewriting",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            },
+            {
+              "concept_id": "motif.prefix_variation",
+              "evidence_ref": {
+                "concept_id": "motif.prefix_variation",
+                "line": 3,
+                "path": "analysis/examples/anchor-preserving-figuration.md"
+              }
+            },
+            {
+              "concept_id": "motif.piecewise_transformations",
+              "evidence_ref": {
+                "concept_id": "motif.piecewise_transformations",
+                "detector": "motif_family_context",
+                "detector_version": 1,
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              }
+            }
+          ],
+          "niveau": "motif_cellule_transformations",
+          "status": "prouve",
+          "unit_id": "motif_transformation_ordonnee"
+        }
+      ],
+      "vocabulary_units": []
+    }
+  ],
+  "sources": {
+    "index_fingerprint": null,
+    "intent_canonical_sha256": "a3dd4fcfa25bd07426af3944ac4b52379c3cfc291370b1302cac0d5b79c0657d",
+    "trait_search_status": "not_provided",
+    "traits": [],
+    "vocabulary": {
+      "extra_citations": [],
+      "extra_units": [],
+      "schema_version": null,
+      "source": null,
+      "status": "not_loaded"
+    }
+  },
+  "status": "proposed",
+  "texture_and_roles": {
+    "density": "moderate",
+    "figuration_by_section": {
+      "S1": {
+        "patterns_by_part": {
+          "voice_alto": {
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_bass": {
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_soprano": {
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_tenor": {
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          }
+        },
+        "status": "homorythmique_defaut"
+      },
+      "S2": {
+        "patterns_by_part": {
+          "voice_alto": {
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_bass": {
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_soprano": {
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "voice_tenor": {
+            "citations": [
+              {
+                "concept_id": "voices.pair_motion_geometry",
+                "evidence_ref": {
+                  "concept_id": "voices.pair_motion_geometry",
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.aligned_note_against_note",
+                "evidence_ref": {
+                  "concept_id": "voices.aligned_note_against_note",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              },
+              {
+                "concept_id": "voices.independence",
+                "evidence_ref": {
+                  "concept_id": "voices.independence",
+                  "detector": "contrapuntal_context",
+                  "detector_version": 1,
+                  "line": 3,
+                  "path": "analysis/examples/contextual-continuation-execution.md"
+                }
+              }
+            ],
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          }
+        },
+        "status": "homorythmique_defaut"
+      }
+    },
+    "roles": [
+      {
+        "declared_role": "melodie_principale",
+        "instrument": "voice_alto"
+      },
+      {
+        "declared_role": "basse",
+        "instrument": "voice_bass"
+      },
+      {
+        "declared_role": "melodie_principale",
+        "instrument": "voice_soprano"
+      },
+      {
+        "declared_role": "basse",
+        "instrument": "voice_tenor"
+      }
+    ],
+    "trait_texture_cells": []
+  }
+}
