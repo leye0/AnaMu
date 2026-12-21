@@ -71,6 +71,16 @@ PRODUCT_VERSION = "1.0"
 
 MAX_REPORT_BYTES = 25 * 1024 * 1024  # 25 Mio, porte chantier 43
 MAX_WALL_SECONDS = 60.0
+TIME_BUDGETS_VERSION = "anamu.composition-time-budgets/1"
+SYMBOLIC_MAX_SLOTS = 32
+SYMBOLIC_BUDGET_SECONDS = {(0, 16): 2.0, (17, 32): 5.0}
+AUDIO_BUDGET_SECONDS = 20.0
+PLAN_BUDGET_SECONDS = 10.0
+CRITIQUE_BUDGET_SECONDS = 30.0
+FACADE_BUDGET_SECONDS = 60.0
+BUDGET_STATUS_OK = "within_budget"
+BUDGET_STATUS_EXCEEDED = "budget_exceeded"
+BUDGET_STATUS_REFUSED = "refused_over_symbolic_limit"
 
 # Instruments déclarés -> parties SATB par défaut (orchestration produit).
 # Aucun instrument n'est déduit d'un canal/programme MIDI : la clé vient
@@ -114,6 +124,59 @@ def _now() -> str:
 
 def _json_text(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True, default=str) + "\n"
+
+
+def _symbolic_budget(slots: int, *, override: Optional[float] = None) -> Optional[float]:
+    if override is not None:
+        return float(override)
+    if slots > SYMBOLIC_MAX_SLOTS:
+        return None
+    if slots <= 16:
+        return SYMBOLIC_BUDGET_SECONDS[(0, 16)]
+    return SYMBOLIC_BUDGET_SECONDS[(17, 32)]
+
+
+def _time_budgets_public(slots: Optional[int] = None) -> dict[str, Any]:
+    return {
+        "version": TIME_BUDGETS_VERSION,
+        "symbolic": {
+            "<=16_slots_seconds": SYMBOLIC_BUDGET_SECONDS[(0, 16)],
+            "17-32_slots_seconds": SYMBOLIC_BUDGET_SECONDS[(17, 32)],
+            "max_slots": SYMBOLIC_MAX_SLOTS,
+            "slots": slots,
+            "published_budget_seconds": _symbolic_budget(slots) if slots is not None else None,
+        },
+        "plan_seconds": PLAN_BUDGET_SECONDS,
+        "critique_seconds": CRITIQUE_BUDGET_SECONDS,
+        "facade_seconds": FACADE_BUDGET_SECONDS,
+        "reanalyse_seconds": MAX_WALL_SECONDS,
+        "reanalyse": "chantier 43 : ≤60 s, ≤25 Mio, enveloppe 50 %, hors budget symbolique",
+        "audio_seconds": AUDIO_BUDGET_SECONDS,
+        "audio": "plafond déterministe publié, hors budget symbolique",
+        "llm": {"timeout_default_seconds": 30.0, "timeout_max_seconds": 120.0,
+                "excluded_from_symbolic": True},
+        "excluded_from_symbolic": ["intent_llm_network", "reanalyse", "audio"],
+    }
+
+
+def _budget_row(name: str, wall: float, budget: Optional[float], *,
+                slots: Optional[int] = None) -> dict[str, Any]:
+    over = budget is not None and wall > budget
+    row: dict[str, Any] = {
+        "step": name, "wall_seconds": round(float(wall), 3),
+        "budget_seconds": (None if budget is None else round(float(budget), 3)),
+        "budget_status": (BUDGET_STATUS_EXCEEDED if over else BUDGET_STATUS_OK),
+        "within_budget": not over,
+    }
+    if slots is not None:
+        row["slots"] = int(slots)
+    return row
+
+
+def _check_step_budget(name: str, wall: float, budget: Optional[float]) -> Optional[dict[str, Any]]:
+    if budget is None or wall <= budget:
+        return None
+    return _budget_row(name, wall, budget)
 
 
 def _step(name: str, status: str, *, started: float, detail: str = "",
@@ -335,7 +398,9 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
             tempo_bpm: Optional[float] = None,
             prepared_by: str = "agent-compose",
             keep_reanalyse: bool = True,
-            skip_reanalyse: bool = False) -> dict[str, Any]:
+            skip_reanalyse: bool = False,
+            symbolic_budget_seconds: Optional[float] = None,
+            audio_budget_seconds: Optional[float] = None) -> dict[str, Any]:
     """Orchestre le parcours produit complet ; retourne le rapport de run.
 
     Étapes (chacune bornée, séquentielle, motif explicite en cas
@@ -400,6 +465,8 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
                        detail=f"mode={intent_report.mode} llm_used={intent_report.llm_used}",
                        artifact="intent.json",
                        extra={"intent_sha256": intent.canonical_sha256(),
+                              "llm_timeout_seconds": 30.0 if intent_report.mode == "llm" else None,
+                              "llm_timeout_max_seconds": 120.0,
                               "report": _public_intent_report(intent_report)}))
     limits.append("Intent valide champ par champ par le noyau ; le LLM (si utilise) "
                   "n'a produit aucune note, seulement un candidat JSON au meme schema")
@@ -444,10 +511,39 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
     steps.append(_step("plan", "ok", started=t0,
                        detail=f"sections={len(plan.sections)} executable=True",
                        artifact="plan.json",
-                       extra={"plan_sha256": plan.canonical_sha256()}))
+                       extra={"plan_sha256": plan.canonical_sha256(),
+                              "budget": _budget_row("plan", time.monotonic() - t0,
+                                                    PLAN_BUDGET_SECONDS),
+                              "slots": sum(len(s.get("chord_labels") or [])
+                                           for s in plan.sections)}))
+    plan_slots = sum(len(s.get("chord_labels") or []) for s in plan.sections)
+    limits.append(
+        f"budgets temps r44 publiés : symbolique ≤2,0 s (≤16 créneaux) / "
+        f"≤5,0 s (17-32 créneaux) ; plan de {plan_slots} créneau(x) ; "
+        f"réanalyse ≤60 s/25 Mio hors symbolique ; audio ≤{AUDIO_BUDGET_SECONDS:g} s "
+        f"hors symbolique ; LLM timeout 30 s/120 s hors symbolique")
 
     # ------------------------------------------------- 4. Symbolique + exports
     t0 = time.monotonic()
+    if plan_slots > SYMBOLIC_MAX_SLOTS and symbolic_budget_seconds is None:
+        error = (f"symbolic_refused_over_limit: plan de {plan_slots} créneaux > "
+                 f"{SYMBOLIC_MAX_SLOTS} créneaux budgétés (≤16: ≤2,0 s ; "
+                 f"17-32: ≤5,0 s) ; refus explicite, aucun artefact promu, "
+                 f"aucune attente non bornée ; hors budget nommés : réanalyse "
+                 f"≤60 s, audio, réseau LLM")
+        steps.append(_step("symbolic", BUDGET_STATUS_REFUSED, started=t0,
+                           detail=error,
+                           extra={"slots": plan_slots,
+                                  "budget": {"step": "symbolic", "slots": plan_slots,
+                                             "budget_seconds": None,
+                                             "budget_status": BUDGET_STATUS_REFUSED,
+                                             "within_budget": False}}))
+        return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
+                       started_all, extra={"time_budgets": _time_budgets_public(plan_slots)})
+    if symbolic_budget_seconds is not None and plan_slots > SYMBOLIC_MAX_SLOTS:
+        limits.append(f"budget symbolique forcé explicite : {symbolic_budget_seconds:g} s "
+                      f"pour {plan_slots} créneaux (> {SYMBOLIC_MAX_SLOTS}) ; "
+                      f"publie dans ce run, jamais silencieux")
     try:
         realisation = generate_realisation(plan, seed=seed)
     except GenerationRejected as exc:
@@ -465,6 +561,19 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
                            artifact="realisation.json"))
         return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
                        started_all)
+    symbolic_wall = time.monotonic() - t0
+    symbolic_budget = _symbolic_budget(plan_slots, override=symbolic_budget_seconds)
+    symbolic_over = _check_step_budget("symbolic", symbolic_wall, symbolic_budget)
+    if symbolic_over is not None:
+        error = (f"symbolic_budget_exceeded: étape symbolique {symbolic_wall:.3f} s > "
+                 f"budget {symbolic_budget:.3f} s pour {plan_slots} créneaux ; "
+                 f"aucun artefact promu, aucune relance parallèle")
+        steps.append(_step("symbolic", BUDGET_STATUS_EXCEEDED, started=t0,
+                           detail=error,
+                           extra={"slots": plan_slots, "budget": symbolic_over,
+                                  "generation_metrics": dict(realisation.metrics or {})}))
+        return _finish(out_dir, steps, artifacts, limits, seed, "failed", error,
+                       started_all, extra={"time_budgets": _time_budgets_public(plan_slots)})
     midi_bytes, midi_info = realisation.export_midi()
     xml_bytes, xml_info = realisation.export_musicxml()
     midi_rel, xml_rel = "composition.mid", "composition.musicxml"
@@ -480,7 +589,11 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
                        artifact=midi_rel,
                        extra={"midi": midi_info, "musicxml": xml_info,
                               "realisation_sha256": realisation.canonical_sha256(),
-                              "document_id": realisation.document.document_id}))
+                              "document_id": realisation.document.document_id,
+                              "slots": plan_slots,
+                              "budget": _budget_row("symbolic", symbolic_wall,
+                                                    symbolic_budget, slots=plan_slots),
+                              "generation_metrics": dict(realisation.metrics or {})}))
     limits.extend(list(realisation.limits))
 
     # ------------------------------------------------- 5. Facade (AnaMuClient)
@@ -518,7 +631,9 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
                                detail=f"traits seuls, rapport "
                                       f"{result.get('report_bytes')} o <= 25 Mio",
                                artifact="reanalyse/traits.json",
-                               extra={"result": _slim_reanalyse(result),
+                               extra={"budget": _budget_row("reanalyse", time.monotonic() - t0,
+                                                            MAX_WALL_SECONDS),
+                                      "result": _slim_reanalyse(result),
                                       "metrics": result.get("metrics")}))
 
     # ------------------------------------------------- 5bis. Facade
@@ -530,7 +645,9 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
     steps.append(_step("facade", facade.get("status", "failed"), started=t0,
                        detail=str(facade.get("detail") or "AnaMuClient execute (relecture declaree)"),
                        artifact="facade.json",
-                       extra={"facade": facade}))
+                       extra={"budget": _budget_row("facade", time.monotonic() - t0,
+                                                    FACADE_BUDGET_SECONDS),
+                              "facade": facade}))
 
     # ------------------------------------------------- 7. Critique + revision
     t0 = time.monotonic()
@@ -552,7 +669,9 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
                               f"{critique.get('blocking_kinds')} revision_bornee="
                               f"{revision_proposed.get('status')}",
                        artifact="critique.json",
-                       extra={"critique_status": critique.get("status"),
+                       extra={                              "budget": _budget_row("critique", time.monotonic() - t0,
+                                                    CRITIQUE_BUDGET_SECONDS),
+                              "critique_status": critique.get("status"),
                               "blocking_kinds": critique.get("blocking_kinds"),
                               "revision_proposee": revision_proposed}))
 
@@ -561,11 +680,26 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
     audio_status, audio_detail, stems, mix, measures = _render_audio(
         realisation, out_dir, parts_data, intent_doc, seed=seed,
         sample_rate=sample_rate, tempo_bpm=tempo_bpm)
+    audio_wall = time.monotonic() - t0
+    audio_budget = (AUDIO_BUDGET_SECONDS if audio_budget_seconds is None
+                    else float(audio_budget_seconds))
+    audio_over = _check_step_budget("audio", audio_wall, audio_budget)
+    audio_extra: dict[str, Any] = {"stems": stems, "mix": mix,
+                                   "budget": _budget_row("audio", audio_wall, audio_budget)}
+    if audio_over is not None:
+        audio_status = BUDGET_STATUS_EXCEEDED
+        audio_detail = (f"{audio_detail} ; budget audio dépassé "
+                        f"({audio_wall:.3f} s > {audio_budget:.3f} s) : "
+                        f"rendu partiel jamais promu comme succès")
+        stems_promoted: list[Any] = []
+        mix_promoted: Optional[Any] = None
+    else:
+        stems_promoted, mix_promoted = stems, mix
     steps.append(_step("audio", audio_status, started=t0, detail=audio_detail,
-                       extra={"stems": stems, "mix": mix}))
-    if stems:
+                       extra=audio_extra))
+    if stems_promoted:
         artifacts["stems"] = "stems/"
-    if mix:
+    if mix_promoted:
         artifacts["mix"] = "mix.wav"
 
     # ------------------------------------------------- 9. Paquet de revision
@@ -574,10 +708,10 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
         steps.append(_step("review", "skipped", started=t0,
                            detail="critique bloquante : paquet refuse (prepare_review_packet "
                                   "exigerait un rendu acceptable) ; fiche non preparee"))
-    elif not stems or not mix:
+    elif not stems_promoted or not mix_promoted:
         steps.append(_step("review", "failed", started=t0,
-                           detail="stems/mix absents : paquet de revision impossible "
-                                  "(jamais un rendu accepte a l'aveugle)"))
+                           detail="stems/mix absents ou budget audio dépassé : paquet "
+                                  "de revision impossible (jamais un rendu accepte a l'aveugle)"))
     else:
         from anamu.composition_generation import prepare_review_packet
 
@@ -597,13 +731,14 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
 
     limits.append("statut final = proposition en attente de revision humaine ; "
                   "aucune ecoute ni acceptation revendiquee par la commande")
-    final = "proposed" if (critique.get("status") == "ok" and stems) else "failed"
+    final = "proposed" if (critique.get("status") == "ok" and stems_promoted) else "failed"
     if critique.get("status") != "ok":
         final = "blocked"
     return _finish(out_dir, steps, artifacts, limits, seed, final, None,
                    started_all, extra={"critique": critique.get("status"),
                                        "facade": facade.get("status"),
-                                       "reanalyse": reanalyse.get("status")})
+                                       "reanalyse": reanalyse.get("status"),
+                                       "time_budgets": _time_budgets_public(plan_slots)})
 
 
 def _public_intent_report(report: Any) -> dict[str, Any]:
@@ -800,6 +935,10 @@ def _add_compose_arguments(parser: Any) -> None:
     parser.add_argument("--seed", type=int, default=0, help="Graine deterministe (defaut 0)")
     parser.add_argument("--budget-cents", type=int, default=None,
                         help="Budget explicite (cents) borne pour la facade ; requis avant tout appel LLM")
+    parser.add_argument("--symbolic-budget-seconds", type=float, default=None,
+                        help="Budget temps symbolique force explicite (garde-fou r44)")
+    parser.add_argument("--audio-budget-seconds", type=float, default=None,
+                        help="Budget temps audio force explicite (garde-fou r44)")
     parser.add_argument("--sample-rate", type=int, default=22050,
                         help="Frequence d'echantillonnage des stems (defaut 22050)")
     parser.add_argument("--tempo-bpm", type=float, default=None,
@@ -867,7 +1006,9 @@ def compose_main(argv: Optional[Sequence[str]] = None) -> int:
             plan_parameters=plan_params if isinstance(plan_params, Mapping) else None,
             budget_cents=args.budget_cents, sample_rate=int(args.sample_rate),
             tempo_bpm=args.tempo_bpm, prepared_by=str(args.prepared_by),
-            skip_reanalyse=bool(args.skip_reanalyse))
+            skip_reanalyse=bool(args.skip_reanalyse),
+            symbolic_budget_seconds=args.symbolic_budget_seconds,
+            audio_budget_seconds=args.audio_budget_seconds)
     except ProductRejected as exc:
         print(json.dumps({"status": "failed", "error": str(exc)},
                          ensure_ascii=False), file=sys.stderr)
