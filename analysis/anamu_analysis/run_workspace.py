@@ -254,14 +254,16 @@ def guard_heavy_run(command, primary_input, inputs, *, light_max_bytes,
     """Return a HeavyLock for a heavy run, or None for light/bypassed runs.
 
     Budget refusal applies to heavy runs even under --allow-parallel-heavy.
-    Light runs return None before the budget check: their estimate is by
-    construction below the heavy threshold's expansion, and they must
-    never be blocked by the heavy guard.
+    Light runs return None before the budget check, the lock-dir
+    resolution and the lock itself: their estimate is by construction
+    below the heavy threshold's expansion, and they must never be
+    blocked by the heavy guard -- not even when no run space is imposed.
+    The missing-run-space refusal therefore targets heavy runs only.
     """
-    directory = lock_dir(lock_directory)
     estimate = estimate_run(inputs, light_max_bytes, expansion_factor)
     if not estimate["is_heavy"]:
         return None
+    directory = lock_dir(lock_directory)
     check_budget(estimate, memory_budget_mb, expansion_factor, command,
                  primary_input, directory)
     if allow_parallel:
