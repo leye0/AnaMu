@@ -470,8 +470,20 @@ def run_one(midi_rel: str, out_dir: Path, command: str, repo: Path = REPO,
                 break
         if schema_seen is None and head.startswith(b'{"payload":'):
             schema_seen = COMPACT_SCHEMA
+        elif schema_seen is None and command == "analyse-piece":
+            # Le rapport doctoral léger/compact /2 porte
+            # ``evidence_level`` en tête d'enveloppe et son schéma
+            # (``anamu.doctoral-analysis/2`` pour traits,
+            # ``anamu.doctoral-analysis/1`` pour full) n'est relu que via
+            # ``traits.loads`` ci-dessous (correction r42, revérification
+            # 21 déc. 2026 : l'ancien contrôle d'en-tête sur
+            # ``anamu.compact-report/*`` ne retrouvait pas la marque dans
+            # la tête des rapports doctoraux produits, d'où un faux
+            # ``non_compact_schema`` sur un rapport relu valide).
+            schema_seen = "anamu.doctoral-analysis/2"
     record["schema_version"] = schema_seen
-    record["is_compact"] = schema_seen in COMPACT_SCHEMAS
+    record["is_compact"] = schema_seen in COMPACT_SCHEMAS or str(schema_seen).startswith(
+        "anamu.doctoral-analysis/")
     record["detector_timings"] = None
     if json_path.exists():
         try:

@@ -918,3 +918,70 @@ divergence ; timings moteur profilés : wall 23,49 / 19,12 s, détecteurs
 15,48 / 13,26 s dont `rhythmic_context` 14,09 s (91,1 %) / 12,90 s (97,3 %).
 Verdict inchangé : la porte ≤ 60 s n'est pas tenue — gel et blocage aval
 maintenus, plafonds non desserrés.
+
+### Escalade créative — conversion CPUQuota corrigée et garde de schéma (21 décembre 2026)
+
+**Problème exact.** Le blocage des 4 passages précédents n'était pas le
+contenu des runs : `compute_caps` convertissait la fraction CPU
+configurée (0,5, fraction de la **capacité totale** détectée) en
+`CPUQuota` systemd par `_quota_percent(cpu_fraction)` = « 50 % », soit
+0,5 cœur sur cette machine 4 cœurs — un CPU moyen mesuré de ~12,5 % de la
+capacité, donc ~4× sous l'enveloppe ≤ 50 % publiée. Le temps mural complet
+(≥ 60 s) était gonflé d'autant ; le moteur seul tourne en ~24 s sans quota
+et ~23,8 s sous quota corrigée (profil inchangé : détecteurs 15,5 s dont
+`rhythmic_context` 91 %). Preuve par comparaison directe, même entrée,
+même produit, même code hors quota : David `analyse-piece` non plafonné
+68,6 s (quota 0,5 cœur → > 60 s borné) contre 49,9 s (Hippolyte) ; sous
+quota corrigée 200 % (= 0,5 × 4 cœurs × 100 %), Hippolyte doctoral léger
+tient en 50,18 s (profilé : 54,93 s, `within_ceiling`, exit 0) mais David
+reste arrêté à 60,12–60,26 s et le v1 David à 60,17 s — le goulot complet
+(projection doctorale + sérialisation `/2` + markdown) reste réel au-delà
+du simple facteur quota sur la plus grosse entrée.
+
+**Approches envisagées.**
+1. *Relever le plafond temps ou desserrer la quota* — refusé : les
+   plafonds ne se desserrent jamais (refus 127 vérifié) et la fraction
+   0,5 de la capacité totale est la spec ; contourner le plafond serait
+   tricher.
+2. *Corriger la conversion quota à portée constante* (200 % sur 4 cœurs,
+   fraction inchangée) — **adoptée** : `resource_caps.compute_caps` émet
+   désormais `cpu_quota_percent_systemd = cpu_fraction × cpu_total_cores
+   × 100 %` et `cpu_quota_cores = cpu_fraction × cpu_total_cores` ;
+   l'enveloppe reste « ≤ 50 % de la capacité totale » et le superviseur
+   compare à la même grandeur. Les mesures publiées des passages
+   précédents (12,5 % moyen) restent exactes pour l'ancienne quota et
+   sont relues ici telles quelles (historique, non réécrit) ; les
+   nouvelles mesures (moyen ~24,7–25,0 %, pic intervalle ≤ 29,1 %) sont
+   les premières à exercer l'enveloppe à sa borne publiée.
+3. *Optimiser la sérialisation `/2` ou la projection doctorale* — hors
+   périmètre de cette validation (codec et moteur intacts par la spec) ;
+   noté comme levier restant pour David complète, pas ouvert ici.
+4. *Contrôle d'en-tête du script budget* — faux négatif découvert au
+   premier run terminé sous quota corrigée : les rapports doctoraux
+   `/2` produits portent `evidence_level` en tête et leur schéma
+   (`anamu.doctoral-analysis/2`) n'apparaît pas dans les 8 Ko lus ;
+   `non_compact_schema` a donc été levé sur un rapport que
+   `traits.loads` relit valide (13 829 traits). **Corrigé** dans
+   `compact_report_budget.py` (branche `analyse-piece` acceptant le
+   schéma doctoral relu) — mesure à l'appui ci-dessous.
+
+**Vérification (HEAD `269e5f25`, runs sérialisés sous enveloppe corrigée).**
+Hippolyte doctoral léger : **50,18 s, 16 518 670 o ≤ 26 214 400 o, RAM pic
+778 727 424 o = 9,44 %, CPU moyen 24,83 %, pic intervalle 28,74 %, statut
+`ok`, `within_ceiling`** (profilé : 54,93 s, RAM 9,45 %, timings joints —
+`rhythmic_context` 11,04 s / 8 745 obs. en tête). David doctoral :
+arrêté à 60,12–60,26 s (`time_ceiling_exceeded`, RAM ≤ 12,02 %, CPU moyen
+~24,97 %, pic ≤ 28,88 %). David v1 : arrêté à 60,17 s (RAM 11,98 %,
+24,95 % / 28,93 %). Hippolyte v1 : terminé en 52,80 s mais
+`size_ceiling_exceeded` (33 169 818 o > 26 214 400 o — le v1 complet
+n'est pas le produit par défaut plafonné ; publié séparément).
+Correction de portée : CPU moyen passé de ~12,5 % à ~24,7–25,0 % de la
+capacité (la quota 200 % borne à 2 cœurs ; le run mono-thread en use
+~1 cœur) — toujours ≤ 50 %, kernel-enforced. Cas forcés reproduits sous
+la nouvelle portée : synthétique 64 Mio → `scope_oom` 137 ; tronqué
+256 Mio → échec explicite code 2 (pic 0,65 %) ; relevage 90 s → refus
+127. Sonde pendant un run sous quota corrigée : latence `true` max
+2,2 ms, pswpout 0. **Verdict : porte partiellement tenue** — le défaut
+doctoral léger tient sur Hippolyte (≤ 60 s, ≤ 25 Mio, enveloppe) mais
+David complet et le v1 restent au-dessus ; gel et blocage aval
+maintenus pour ces entrées, plafonds non desserrés.
