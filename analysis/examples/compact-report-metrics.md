@@ -847,3 +847,26 @@ plafonds ne sont pas desserrés.
 
 Métriques JSON sous `$TMPDIR/r42caps/` (purgées après publication) ; aucun
 artefact volumineux conservé dans le dépôt.
+
+### Addendum de revérification (21 décembre 2026, commit `7b45f8d3`)
+
+Revérification sérialisée bornée sur HEAD `7b45f8d3` (aucun changement du
+moteur, du scan ou du codec depuis `4657e229` — seuls le script budget, la
+sonde et cette section ont bougé) : les 4 runs complets sont de nouveau
+arrêtés `time_ceiling_exceeded` (code 124, aucun rapport promu) — David
+doctoral 60,33 s (RAM pic 872 546 304 o = 10,58 %, CPU moyen 12,48 %, pic
+intervalle 18,30 %), David v1 60,37 s (411 512 832 o = 4,99 %, 12,48 % /
+19,11 %), Hippolyte doctoral 60,22 s (681 320 448 o = 8,26 %, 12,50 % /
+22,85 %), Hippolyte v1 60,18 s (572 637 184 o = 6,94 %, 12,49 % / 27,17 %) —
+tous sous l'enveloppe ≤ 50 %/≤ 50 %, scope systemd `kernel_enforced`. Sonde
+pendant le run David doctoral : 4 échantillons, latence `true` max 2,6 ms,
+load1 max 1,22, pswpin 11 pages / pswpout 0. Dépassements forcés reproduits :
+allocateur synthétique 64 Mio → `scope_oom` 137 (pic 54 210 560 o, 0,19 s) ;
+entrée tronquée 256 Mio → échec explicite code 2 (`heavy_run_failed_under_caps`,
+pic 0,61 %, staging jeté) ; relevage 90 s → refus 127 avant lancement.
+Équivalence : empreintes pré-scan figées reproduites à l'identique
+(light_scan, traits 13 829 / 9 429, `midi_reads=1`), expansion à la demande
+de traits `rhythmic_context` sans divergence ; timings moteur profilés :
+wall 23,40 / 19,16 s, détecteurs 15,42 / 13,28 s dont `rhythmic_context`
+14,05 s (91,1 %) / 12,93 s (97,3 %). Verdict inchangé : la porte ≤ 60 s
+n'est pas tenue — gel et blocage aval maintenus, plafonds non desserrés.
