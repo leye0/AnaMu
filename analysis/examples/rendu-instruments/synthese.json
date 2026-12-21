@@ -1,0 +1,358 @@
+{
+  "task": "r32-rendu-instruments",
+  "generated_by": "analysis/validation/r32_rendu_instruments.py",
+  "serialisation": "stems WAV + meta.json + rapport JSON sous $TMPDIR/r32-rendu-instruments ; synthèse courte déposée",
+  "cas_moteur": {
+    "distribution_conflits": [],
+    "rapport": {
+      "source_affectations": "document:instrumental_distribution",
+      "tempo_source": "defaut-120bpm (aucune carte declaree dans le document)",
+      "compteurs": {
+        "parties_declares": 3,
+        "parties_rendues": 3,
+        "parties_en_echec": 0,
+        "evenements_document": 32
+      },
+      "pistes": [
+        {
+          "part_id": "flute_1",
+          "instrument_key": "flute",
+          "statut": "rendu",
+          "motif_echec": null,
+          "rendus": 8,
+          "evenements_entres": 8,
+          "pic": 0.124667,
+          "sha256": "8b4424a93ebf7ba591c782b10384ef5cab8a9a20595148fbd8248feed4612034",
+          "octets": 2910644,
+          "conflits_plan": [],
+          "waveform": "sine",
+          "profil": "persistant-doux",
+          "graine": 760774290,
+          "refuses": []
+        },
+        {
+          "part_id": "alto_1",
+          "instrument_key": "viola",
+          "statut": "rendu",
+          "motif_echec": null,
+          "rendus": 8,
+          "evenements_entres": 8,
+          "pic": 0.124517,
+          "sha256": "51bf3650e46422a993e406b32fa2c51bb2933eb5d3eb895555a2a8d64626a987",
+          "octets": 2910644,
+          "conflits_plan": [],
+          "waveform": "saw",
+          "profil": "persistant-corde",
+          "graine": 3813720629,
+          "refuses": []
+        },
+        {
+          "part_id": "cello_1",
+          "instrument_key": "violoncello",
+          "statut": "rendu",
+          "motif_echec": null,
+          "rendus": 16,
+          "evenements_entres": 16,
+          "pic": 0.238146,
+          "sha256": "669a94a277d83785db8e7f7d1ef795fad32ac142099e08b26b3009697e9ca342",
+          "octets": 2910644,
+          "conflits_plan": [],
+          "waveform": "saw",
+          "profil": "persistant-corde-grave",
+          "graine": 1216522221,
+          "refuses": []
+        }
+      ],
+      "mix": "rendu",
+      "evenements_hors_plan": []
+    },
+    "wav": {
+      "alto_1.wav": {
+        "frames": 727650,
+        "sample_rate": 44100,
+        "canaux": 2,
+        "largeur_octets": 2,
+        "pic": 0.1245,
+        "rms_fenetre": 0.0518,
+        "octets": 2910644,
+        "sha256": "51bf3650e46422a993e406b32fa2c51bb2933eb5d3eb895555a2a8d64626a987"
+      },
+      "cello_1.wav": {
+        "frames": 727650,
+        "sample_rate": 44100,
+        "canaux": 2,
+        "largeur_octets": 2,
+        "pic": 0.2381,
+        "rms_fenetre": 0.0728,
+        "octets": 2910644,
+        "sha256": "669a94a277d83785db8e7f7d1ef795fad32ac142099e08b26b3009697e9ca342"
+      },
+      "flute_1.wav": {
+        "frames": 727650,
+        "sample_rate": 44100,
+        "canaux": 2,
+        "largeur_octets": 2,
+        "pic": 0.1247,
+        "rms_fenetre": 0.0705,
+        "octets": 2910644,
+        "sha256": "8b4424a93ebf7ba591c782b10384ef5cab8a9a20595148fbd8248feed4612034"
+      },
+      "mix.wav": {
+        "frames": 727650,
+        "sample_rate": 44100,
+        "canaux": 2,
+        "largeur_octets": 2,
+        "pic": 0.9,
+        "rms_fenetre": 0.2526,
+        "octets": 2910644,
+        "sha256": "8caf13755d505281040ceb1dca59e7400a29b0627bd7808135fc84eea301a25b"
+      }
+    }
+  },
+  "cas_libre_mid": {
+    "fichier": "analysis/examples/composition-generation/libre.mid",
+    "ppq": 480,
+    "notes_decodees": 32,
+    "evenements": 32,
+    "sha256_entree": "210636e94161a809a94ea8d971f749e563abd55a12404ed0367fdba8d0fa0a67",
+    "distribution_conflits": [],
+    "rapport": {
+      "source_affectations": "document:instrumental_distribution",
+      "tempo_source": "defaut-120bpm (aucune carte declaree dans le document)",
+      "compteurs": {
+        "parties_declares": 4,
+        "parties_rendues": 4,
+        "parties_en_echec": 0,
+        "evenements_document": 32
+      },
+      "pistes": [
+        {
+          "part_id": "soprano_1",
+          "instrument_key": "flute",
+          "statut": "rendu",
+          "motif_echec": null,
+          "rendus": 8,
+          "evenements_entres": 8,
+          "pic": 0.124712,
+          "sha256": "4b720be167ee881c2d1aeba5adbaa1e0d7b48bbd94c51e064e4b24ea893b647c",
+          "octets": 2910644,
+          "conflits_plan": [],
+          "waveform": "sine",
+          "profil": "persistant-doux",
+          "graine": 2227243720,
+          "refuses": []
+        },
+        {
+          "part_id": "alto_1",
+          "instrument_key": "viola",
+          "statut": "rendu",
+          "motif_echec": null,
+          "rendus": 8,
+          "evenements_entres": 8,
+          "pic": 0.124393,
+          "sha256": "ea1d9bb75e2f8bc4272ce1f22ef41e106b01a78fadffa23d5c439d32bed0e6b0",
+          "octets": 2910644,
+          "conflits_plan": [],
+          "waveform": "saw",
+          "profil": "persistant-corde",
+          "graine": 3813720629,
+          "refuses": []
+        },
+        {
+          "part_id": "tenor_1",
+          "instrument_key": "violoncello",
+          "statut": "rendu",
+          "motif_echec": null,
+          "rendus": 8,
+          "evenements_entres": 8,
+          "pic": 0.124497,
+          "sha256": "e31718139fb71fa5dd907ab9bf6159440580a18a9b32b8dd7d55ce1f86f21f51",
+          "octets": 2910644,
+          "conflits_plan": [],
+          "waveform": "saw",
+          "profil": "persistant-corde-grave",
+          "graine": 2084588457,
+          "refuses": []
+        },
+        {
+          "part_id": "bass_1",
+          "instrument_key": "double_bass",
+          "statut": "rendu",
+          "motif_echec": null,
+          "rendus": 8,
+          "evenements_entres": 8,
+          "pic": 0.124518,
+          "sha256": "57d56a249ce260de28c13ea6c3d2a709cdf5b56628739eb3e11e43e7f8704eb9",
+          "octets": 2910644,
+          "conflits_plan": [],
+          "waveform": "triangle",
+          "profil": "persistant-grave-doux",
+          "graine": 1792516946,
+          "refuses": []
+        }
+      ],
+      "mix": "rendu",
+      "evenements_hors_plan": []
+    },
+    "wav": {
+      "alto_1.wav": {
+        "frames": 727650,
+        "sample_rate": 44100,
+        "canaux": 2,
+        "largeur_octets": 2,
+        "pic": 0.1244,
+        "rms_fenetre": 0.0518,
+        "octets": 2910644,
+        "sha256": "ea1d9bb75e2f8bc4272ce1f22ef41e106b01a78fadffa23d5c439d32bed0e6b0"
+      },
+      "bass_1.wav": {
+        "frames": 727650,
+        "sample_rate": 44100,
+        "canaux": 2,
+        "largeur_octets": 2,
+        "pic": 0.1245,
+        "rms_fenetre": 0.0468,
+        "octets": 2910644,
+        "sha256": "57d56a249ce260de28c13ea6c3d2a709cdf5b56628739eb3e11e43e7f8704eb9"
+      },
+      "mix.wav": {
+        "frames": 727650,
+        "sample_rate": 44100,
+        "canaux": 2,
+        "largeur_octets": 2,
+        "pic": 0.9,
+        "rms_fenetre": 0.2429,
+        "octets": 2910644,
+        "sha256": "ddc12fdb2a40de24c5cec4cba6c2f97fe79e87d4a5a03e6f6a1d6dd5b83cf1e5"
+      },
+      "soprano_1.wav": {
+        "frames": 727650,
+        "sample_rate": 44100,
+        "canaux": 2,
+        "largeur_octets": 2,
+        "pic": 0.1247,
+        "rms_fenetre": 0.0706,
+        "octets": 2910644,
+        "sha256": "4b720be167ee881c2d1aeba5adbaa1e0d7b48bbd94c51e064e4b24ea893b647c"
+      },
+      "tenor_1.wav": {
+        "frames": 727650,
+        "sample_rate": 44100,
+        "canaux": 2,
+        "largeur_octets": 2,
+        "pic": 0.1245,
+        "rms_fenetre": 0.0504,
+        "octets": 2910644,
+        "sha256": "e31718139fb71fa5dd907ab9bf6159440580a18a9b32b8dd7d55ce1f86f21f51"
+      }
+    }
+  },
+  "cas_echecs": {
+    "pistes": [
+      {
+        "part_id": "flute_ok",
+        "instrument_key": "flute",
+        "statut": "rendu",
+        "motif_echec": null,
+        "rendus": 1,
+        "evenements_entres": 2,
+        "pic": 0.175273,
+        "sha256": "2a11a88c84791f4299d8c7023162646da29c20d896e9c74ae46199f20e016a45",
+        "octets": 352844,
+        "conflits_plan": [],
+        "waveform": "sine",
+        "profil": "persistant-doux",
+        "graine": 882713029,
+        "refuses": [
+          {
+            "id": "duree-nulle-1",
+            "champ": "duration",
+            "raison": "duree inconnue (duration null) : note non rendue, aucun zero ni fin inventes"
+          }
+        ]
+      },
+      {
+        "part_id": "vide_1",
+        "instrument_key": "harp",
+        "statut": "echec",
+        "motif_echec": "partie declaree sans aucun evenement correspondant (voices=['inexistant'], event_ids=[])",
+        "rendus": 0,
+        "evenements_entres": 0,
+        "pic": null,
+        "sha256": null,
+        "octets": null,
+        "conflits_plan": [],
+        "waveform": null,
+        "profil": null,
+        "graine": null,
+        "refuses": []
+      },
+      {
+        "part_id": "absent_1",
+        "instrument_key": "harp",
+        "statut": "echec",
+        "motif_echec": "evenement(s) declare(s) absent(s) du document : ['evenement-absent']",
+        "rendus": 0,
+        "evenements_entres": 1,
+        "pic": null,
+        "sha256": null,
+        "octets": null,
+        "conflits_plan": [],
+        "waveform": null,
+        "profil": null,
+        "graine": null,
+        "refuses": []
+      },
+      {
+        "part_id": "voix_1",
+        "instrument_key": "voice_soprano",
+        "statut": "rendu",
+        "motif_echec": null,
+        "rendus": 1,
+        "evenements_entres": 1,
+        "pic": 0.175063,
+        "sha256": "d6c404dcaa11b4b5397ddab065bd57955184af6efbbbf401b25d91ffb7d89669",
+        "octets": 352844,
+        "conflits_plan": [],
+        "waveform": "sine",
+        "profil": "oscillateur-doux-non-vocal",
+        "graine": 366222040,
+        "refuses": []
+      }
+    ],
+    "evenements_hors_plan": [
+      "hors-plan-1"
+    ],
+    "mix_sans_piste": {
+      "statut": "echec",
+      "fichier": null,
+      "motif_echec": "aucune piste rendue : mix non produit (jamais un silence presente comme un rendu)"
+    }
+  },
+  "checks": {
+    "moteur_3_stems_rendus": true,
+    "moteur_profils_distincts": true,
+    "moteur_stems_non_silencieux": true,
+    "moteur_frames_alignes": true,
+    "moteur_meta_presentes": true,
+    "reproductible_meme_graine": true,
+    "graine_effective": true,
+    "graine_serialisee_par_piste": true,
+    "libre_mid_4_stems": true,
+    "libre_mid_sans_silence": true,
+    "echec_partie_vide_nommee": true,
+    "echec_evenement_absent_nomme": true,
+    "duree_inconnue_refusee_dans_stem": true,
+    "hors_plan_liste": true,
+    "partie_vocale_non_presentee_comme_voix": true,
+    "staccato_compte": true,
+    "mix_refuse_sans_piste": true,
+    "aucun_plan_sans_affectation": true
+  },
+  "wall_seconds": 2.89,
+  "limites": [
+    "Mesures descriptives (pic, RMS fenêtre, en-têtes) : aucune écoute humaine dans cette validation (r32-revision-humaine-sons), aucune jouabilité ni interprétation vocale revendiquée.",
+    "Pièce moteur : réalisation courte déjà validée (8 créneaux SATB) ; pièce réelle libre.mid : 32 notes, 1 piste source, aucun tempo écrit (120 BPM par défaut déclaré), réaffectation SATB de validation explicite.",
+    "Profils de timbre = formes d'onde + ADSR par famille déclarée, pas des instruments réels (voir choix r32-choix-rendu-sonore)."
+  ]
+}
