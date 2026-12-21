@@ -5,11 +5,17 @@ Additive serialization layer over the historical report dicts (v1
 ``anamu.doctoral-analysis/1`` from :mod:`anamu_analysis.traits`).  The
 in-memory dicts are unchanged; only their file projection changes:
 
-* a ``notes`` table defines every note record (a dict carrying ``id``,
-  ``onset_tick`` and ``release_tick``) exactly once, deduplicated by its
-  native stable id -- exact-content duplicates share the entry, and the
-  same id with different content is an explicit error, never a silent
-  overwrite;
+* a ``notes`` table defines every native MIDI note record (a dict carrying
+  ``id``, ``onset_tick`` and ``release_tick`` plus the native MIDI fields
+  ``track``/``channel``/``midi_key``/``velocity`` emitted by
+  :mod:`anamu_analysis.midi_io`) exactly once, deduplicated by its native
+  stable id -- exact-content duplicates share the entry, and the same id
+  with different native content is an explicit error, never a silent
+  overwrite.  Enriched graph nodes that merely reuse a note id (the
+  ``metric``/``vertical_context``/``counterpoint_role_candidates`` nodes of
+  ``motif_reduction``) are derived projections, not native note records:
+  they stay inline, so a v1 report carrying both shapes for one id stays
+  exactly expandable (confrontation r42-equivalence, 2026-12-20);
 * a ``contexts`` table defines every repeated derived context exactly
   once, deduplicated by exact canonical content (JSON with sorted keys;
   list order preserved, as emitted).  Contexts are recognized by the
@@ -67,9 +73,15 @@ def _canonical(value) -> str:
 
 
 def _is_note_record(value) -> bool:
+    # Native MIDI note records only (midi_io.read_midi): the enriched
+    # motif_reduction graph nodes share the same native id/onset/release
+    # but are projections (metric/vertical_context/...), not the note
+    # itself -- interning them by id would collide with the native record.
     return (isinstance(value, dict)
             and isinstance(value.get("id"), str)
-            and "onset_tick" in value and "release_tick" in value)
+            and "onset_tick" in value and "release_tick" in value
+            and "midi_key" in value and "track" in value
+            and "channel" in value and "velocity" in value)
 
 
 def _is_context_shape(value) -> bool:
