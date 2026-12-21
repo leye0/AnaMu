@@ -6,13 +6,14 @@ from urllib.request import urlopen
 from hashlib import sha1
 from collections import Counter
 import subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 
 sources=[('josquin-research-project/jrp-scores',REV,n,h) for n,h in CASES]
 sources.append(('humdrum-tools/bach-wtc-fugues','5095752e0503c63663f28f4b8d21a5b6ea081a08',
                 'kern/wtc1f01.krn','3070752d4acc73f654f21e44ce11b4c9831e07b9'))
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c10') as tmp:
     for repo,rev,name,expected in sources:
         try:
             with urlopen('https://raw.githubusercontent.com/'+repo+'/'+rev+'/'+name,timeout=30) as response:

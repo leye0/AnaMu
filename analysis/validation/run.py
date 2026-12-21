@@ -13,7 +13,9 @@ sys.path.insert(0, str(ROOT / "analysis"))
 from anamu_analysis.compact_report import read_report_value
 REQUESTS = Path(__file__).resolve().parent / "requests"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from anamu_analysis.run_workspace import enforce_quota, resolve_run_root  # noqa: E402
+from anamu_analysis.run_workspace import (dated_run_dir, enforce_quota,
+                                          keep_requested, measure_runs,
+                                          purge_run, resolve_run_root)  # noqa: E402
 COMMANDS = {
     "analyse", "score-notation", "score-counterpoint", "score-entries",
     "score-motifs", "score-collections", "percussion-study", "audio-study",
@@ -63,11 +65,21 @@ def fields(report, selectors):
 def main():
     # Mandated run root ($ANAMU_RUN_ROOT/$TMPDIR/project data/tmp), never the
     # repo .cache by default; RUNNER_TEMP (GitHub Actions) stays accepted as
-    # an explicit host choice. Kept runs are quota-evicted oldest-first.
+    # an explicit host choice. Each validation run writes in a dated folder
+    # under anamu-runs/ (exist_ok-safe, never a fixed shared folder): purged
+    # at the end by default, kept only on explicit opt-in (--keep /
+    # $ANAMU_RUN_KEEP=1 / proof marking), and quota-evicted oldest-first when
+    # kept. On GitHub Actions the folder is uploaded as an artifact before
+    # any purge (workflow path uses the dated glob).
     runner_temp = os.environ.get("RUNNER_TEMP", "").strip()
-    base = Path(runner_temp) if runner_temp else resolve_run_root()
-    out = base / "anamu-runs" / "anamu-musical" if not runner_temp else base / "anamu-musical"
-    out.mkdir(parents=True, exist_ok=True)
+    keep = keep_requested()
+    if runner_temp:
+        base = Path(runner_temp)
+        out = dated_run_dir("anamu-musical", root=base)
+    else:
+        base = resolve_run_root()
+        out = dated_run_dir("anamu-musical", root=base)
+        enforce_quota(base)
     print(json.dumps({"run_root": str(base), "run_out": str(out),
                       "quota_bytes": enforce_quota(base)["quota_bytes"]}), flush=True)
     request = select_request()
@@ -94,7 +106,7 @@ def main():
     write_json(out / "execution.json", meta)
     for name, args, selectors in prepared:
         folder = out / name
-        folder.mkdir()
+        folder.mkdir(exist_ok=True)
         cmd = [sys.executable, "-m", "anamu_analysis", "--repo", str(ROOT), *args, "--out", str(folder)]
         print("\n=== " + name + " ===\n" + json.dumps(cmd, ensure_ascii=False), flush=True)
         start = time.monotonic()
@@ -121,7 +133,16 @@ def main():
         print(summary if len(summary) <= 16000 else summary[:16000] + " … (full metadata in artifact)", flush=True)
     quota_report = enforce_quota(base)
     print(json.dumps({"quota": quota_report}), flush=True)
-    return 0 if all(c["exit_code"] == 0 and c["report_present"] for c in meta["cases"]) else 1
+    measured = measure_runs(base)
+    print(json.dumps({"runs_total_bytes": measured["total_bytes"],
+                      "runs_evictable_bytes": measured["evictable_bytes"],
+                      "runs_quota_bytes": measured["quota_bytes"],
+                      "run_kept": keep, "run_out": str(out)}), flush=True)
+    ok = all(c["exit_code"] == 0 and c["report_present"] for c in meta["cases"])
+    if not keep and not runner_temp:
+        purged = purge_run(out)
+        print(json.dumps({"run_purged": purged, "run_out": str(out)}), flush=True)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

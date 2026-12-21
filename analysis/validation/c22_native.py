@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 import json, subprocess
+from anamu_analysis.run_workspace import run_tempdir as _run_tempdir
 from anamu_analysis.score_counterpoint_report import analyse_counterpoint_score
 from anamu_analysis.score_entries import analyse_score_entries
 
@@ -31,7 +32,7 @@ def summarize(report,case,route):
             'literal_mark':one(b,lambda x:x['literal_marks']),
             'formula_with_literal_mark':one(a,lambda x:any(w['literal_closure_marks'] for w in x['witnesses']))}})
 emit({'checkout':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()})
-with TemporaryDirectory() as tmp:
+with _run_tempdir('c22') as tmp:
     for repo,rev,name,digest in cases:
         raw=urlopen('https://raw.githubusercontent.com/'+repo+'/'+rev+'/'+name,timeout=30).read()
         if sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!=digest:raise ValueError('Source blob mismatch')
