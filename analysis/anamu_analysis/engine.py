@@ -11,7 +11,7 @@ from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, sha256
 from .midi_io import read_midi
 
 
-def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None, spectral_setup=None, harmonic_intent=None, profile_detectors=False):
+def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None, spectral_setup=None, harmonic_intent=None, profile_detectors=False, light_scan=False):
     repo = repo.resolve()
     knowledge = compile_knowledge(repo)
     for concept in knowledge["concepts"]:
@@ -19,6 +19,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         if unknown:
             raise ValueError(f"Unknown detector contract {concept['id']}: {sorted(unknown)}")
     features = read_midi(path, profile)
+    midi_reads = 1
     resolved = path.resolve()
     features["input_path"] = resolved.relative_to(repo).as_posix() if resolved.is_relative_to(repo) else resolved.name
     modalities = {"midi": {"state": "parsed", "sha256": features["sha256"]}}
@@ -88,7 +89,9 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         score=score_notation["score"]
         overviews.append(harmonic_overview(observations,score["end_tick"],score["ticks_per_quarter"],"score_ticks"))
     by_detector = {d["id"]: d for d in execution}
-    counts = Counter(c for observation in observations for c in observation["concept_ids"])
+    from .scan import SCAN_VERSION, project_observations
+    scan_traits, scan_stats = project_observations(observations, features)
+    counts = Counter(c for trait in scan_traits for c in trait["concept_ids"])
     known_ids = {c["id"] for c in knowledge["concepts"]}
     if not set(counts) <= known_ids:
         raise ValueError("Observation not bound to a curated concept")
@@ -120,7 +123,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
             "source_fragment_count": course["fragment_count"], "semantic_integration": course["semantic_integration"],
             "linked_concepts": [{"id": c, "state": by_concept[c]["state"]} for c in course["concept_ids"]],
             "complete_course_analysis": False})
-    return {"schema_version": 1, "engine_version": __version__,
+    report = {"schema_version": 1, "engine_version": __version__,
         "implementation_sha256": {p.name: sha256(p.read_bytes()) for p in sorted((MODULE_ROOT / "anamu_analysis").glob("*.py"))},
         "knowledge_source_fingerprint": knowledge["source_fingerprint"],
         "coverage": knowledge["coverage"], "input_modalities": modalities,
@@ -151,6 +154,15 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
             "Linear uncompressed MusicXML is interpreted when supplied; exact unshifted score/MIDI attacks are compared only under explicit GM1. Audio can be decoded for signal measurements, with explicit windows and no implicit synchronization. Other score formats, lyrics and context are not interpreted by this command. Score-entries separately handles restricted voiced kern.",
             "No composition generator or external model is called.",
         ]}
+    if light_scan:
+        report["scan"] = {"scan_version": SCAN_VERSION, "midi_reads": midi_reads, "traits": scan_traits,
+            "detector_execution": execution,
+            "stats_by_detector": [scan_stats[k] for k in sorted(scan_stats, key=lambda v: str(v))],
+            "totals": {"traits": len(scan_traits),
+                       "light_bytes": sum(r["light_bytes"] for r in scan_stats.values()),
+                       "heavy_candidate_count": sum(r["heavy_candidate_count"] for r in scan_stats.values()),
+                       "heavy_observed_keys": sum(r["heavy_observed_keys"] for r in scan_stats.values())}}
+    return report
 
 
 STATE_FR = {
