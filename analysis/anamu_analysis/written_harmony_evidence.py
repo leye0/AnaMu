@@ -802,6 +802,41 @@ def _adjacent_respelling_examples(rows, limit=5):
     return out
 
 
+def attach_neighbor_to_ornamental(rows, neighbors):
+    """Join written neighbor evidence to ornamental comparison rows.
+
+    Join key is exact, on score frames only: ``middle_frame_index``
+    equals the neighbor ``frame_index`` and the middle frame span
+    (``frame_evidence[1]['span']``) equals the neighbor ``span_ticks``.
+    A row without an exact neighbor at its middle frame gets an
+    explicit ``written_neighbor_evidence: []`` and
+    ``written_neighbor_join_status: 'no_exact_written_neighbor_at_middle_frame'``
+    -- no neighbor candidate is fabricated for a leading-tone slice.
+    Matched rows keep the written block unchanged (legs with written/
+    concert intervals, ``same_event``/``same_tie_chain``,
+    ``retained_across_all_three``); nothing certifies a spelling or a
+    harmonic function here.
+    """
+    by_frame = {}
+    for nb in neighbors or []:
+        by_frame.setdefault(nb.get('frame_index'), []).append(nb)
+    out = []
+    for row in rows or []:
+        mid = (row.get('frame_evidence') or [None, None])[1] if row.get('frame_evidence') else None
+        mid_span = list(mid['span']) if mid and mid.get('span') else None
+        matched = [nb for nb in by_frame.get(row.get('middle_frame_index'), [])
+                   if list(nb.get('span_ticks') or []) == mid_span]
+        new = dict(row)
+        new['written_neighbor_evidence'] = matched
+        new['written_neighbor_join_status'] = (
+            'joined_exact_frame_index_and_span' if matched
+            else 'no_exact_written_neighbor_at_middle_frame')
+        new['written_spelling_certified'] = False
+        new['harmonic_function'] = 'not_established'
+        out.append(new)
+    return out
+
+
 def summarize_written_harmony(row):
     ds=row['dominant_readings'];paths=row['guide_paths']
     neighbors=row.get('common_tone_diminished_neighbors') or []
@@ -870,6 +905,8 @@ def summarize_written_harmony(row):
             return {'status':x['status'],'reason':x.get('reason'),
                 'written_interval':x['written_interval'],
                 'concert_interval':x['concert_interval'],
+                'same_event':x.get('same_event'),'same_tie_chain':x.get('same_tie_chain'),
+                'written_spelling_certified':False,'harmonic_function':'not_established',
                 'source_note_id':(x['source'] or {}).get('score_note_id'),
                 'destination_note_id':(x['destination'] or {}).get('score_note_id')}
         neighbor_examples.append({

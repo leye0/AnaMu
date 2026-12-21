@@ -79,7 +79,7 @@ from .harmonic_reduction import metric_reduction
 from .harmonic_rhythm import harmonic_rhythm, summarize_harmonic_rhythm
 from .harmonic_phrase_hierarchy import phrase_hierarchy, summarize_phrase_hierarchy, written_phrase_roles
 from .register_continuity import register_continuity
-from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation
+from .written_harmony_evidence import written_harmonic_evidence, summarize_written_harmony, confront_declared_shells, summarize_declared_shell_confrontation, attach_neighbor_to_ornamental
 from .harmony_symbols import symbol_contexts, summarize_symbols
 from .jazz_idioms import jazz_idiom_context, summarize_jazz_idioms, midi_idiom_context, summarize_midi_idioms, midi_idiom_limits, confront_idiom_symbols_with_midi, summarize_symbol_midi_confrontation, symbol_midi_confrontation_limits
 from .harmonic_hierarchy import hierarchy_context, summarize_hierarchies, confront_phrase_hierarchy, confront_tonal_region_hierarchy, attach_resolution_evidence
@@ -467,18 +467,48 @@ def tonal_continuation(features):
 
 def chromatic_context(features):
     result = []
-    for segment in pitched_segments(features):
-        for row in ornamental_harmony_context(segment):
+    segments = pitched_segments(features)
+    # Build the candidate phrase hierarchy once over the full piece frames,
+    # reusing the exact tonal_continuation route; segments share its ticks.
+    hierarchy = None
+    if segments:
+        try:
+            all_frames = [f for seg in segments for f in seg]
+            grid = sorted({tuple(s["span_ticks"])
+                           for r in formal_observations(features, include_partial=True) for s in r["spans"]})
+            notes = [n for n in features["notes"] if n["channel"]!=9
+                     and n["release_tick"] is not None and n["release_tick"]>n["onset_tick"]]
+            if grid and notes:
+                reduction = metric_reduction(all_frames,
+                     [(n["onset_tick"],n["midi_key"],n["id"]) for n in notes], grid,
+                     CHORD_TEMPLATES, note_keys={n["id"]:n["midi_key"] for n in notes})
+                roles = []
+                if not any(w["kind"] in {"unmatched_attack", "unmatched_release", "overlapping_same_key"}
+                           for w in features["warnings"]):
+                    lines, _ = monophonic_source_lines(features)
+                    roles = list(phrase_windows(all_frames, lines, features, SCALES))
+                hierarchy = phrase_hierarchy(reduction, all_frames, roles,
+                                             [0,features["end_tick"]])
+        except Exception:
+            hierarchy = None
+    for segment in segments:
+        for row in ornamental_harmony_context(segment, hierarchy):
             last = max([row["span_ticks"][1]] + [r["span_ticks"][1] for r in row["enclosing_returns"]])
             first = min([row["span_ticks"][0]] + [r["span_ticks"][0] for r in row["enclosing_returns"]])
-            result.append(finding("chromatic_context", "chromatic_elaboration_function_comparison",
-                ["harmony.chromatic_elaboration_context"], row, [first,last], candidates=[row],
-                limits=["linked evidence over the same events, not independent confirmation",
+            elaboration_limits=["linked evidence over the same events, not independent confirmation",
                         "exact collections only (diminished seventh, augmented triad, enharmonic Ger+6/V7), contiguous three-slice local context",
                         "one source-line event differs from pitch reattack; source lines are not inferred voices",
                         "local return and enclosing tonal return do not establish structural rank",
                         "exact neighbor motif is reported present or absent per family; it does not establish ornamental function",
-                        "ornamental function, spelling and global key not established"]))
+                        "phrase containment annotates candidate partitions and nested returns only; no unique structural rank is deduced from containment alone",
+                        "ornamental function, spelling and global key not established"]
+            if row.get("neighbor_evidence_collection_level"):
+                elaboration_limits.append(
+                    "collection-level neighbor return: lines unavailable (unavailable_line); "
+                    "no voice correspondence, stable line or voice identity established")
+            result.append(finding("chromatic_context", "chromatic_elaboration_function_comparison",
+                ["harmony.chromatic_elaboration_context"], row, [first,last], candidates=[row],
+                limits=elaboration_limits))
         for row in augmented_triad_context(segment):
             result.append(finding("chromatic_context", "augmented_triad_context",
                 ["harmony.augmented_symmetry", "harmony.augmented_triad_destinations"],
@@ -506,13 +536,18 @@ def chromatic_context(features):
                 if prior is not None and concept == "harmony.enharmonic_sixth_context":
                     indices.update((prior, prior+1))
                 evidence = [{"segment_frame_index": j, **segment[j]} for j in sorted(indices)]
+                chromatic_limits=["notated enharmonic spelling", "established key", "phrase closure",
+                             "non-chord-tone reduction", "independent voice identity"]
+                if any(c.get("relation") == "diminished_neighbor_collection_candidate" for c in candidates):
+                    chromatic_limits.append(
+                        "collection-level neighbor return only: lines unavailable (unavailable_line); "
+                        "no voice correspondence or stable line established")
                 result.append(finding("chromatic_context", "chromatic_context", [concept],
                     {"chord_span_ticks": current["span"], "evidence": evidence,
                      "provisional_reference_pc": ref.get("reference_center_pc"),
                      "line_contract": "one active key per track/channel; source-line correspondence only"},
                     [evidence[0]["span"][0], evidence[-1]["span"][1]], candidates=candidates,
-                    limits=["notated enharmonic spelling", "established key", "phrase closure",
-                            "non-chord-tone reduction", "independent voice identity"]))
+                    limits=chromatic_limits))
     return result
 
 
@@ -1928,7 +1963,7 @@ def score_notation_context(report, features=None):
                     "insufficient simultaneous written guides are not a certified rootless shell",
                     "idiom and hierarchy links are co-location witnesses, not proof of function or voicing",
                     "MIDI spelling not inferred"]))
-    if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling")):
+    if any(written_harmony[k] for k in ("dominant_readings","rootless_dominant_readings","guide_paths","adjacent_written_respelling","common_tone_diminished_neighbors")):
         result.append(finding("score_notation_context","written_harmonic_evidence",
             ["harmony.notated_enharmonic_context","harmony.notated_dominant_degree"],
             dict(summarize_written_harmony(written_harmony),coordinate_system="score_ticks",
@@ -1998,6 +2033,9 @@ def score_notation_context(report, features=None):
         score["ticks_per_quarter"],"score_ticks",
         list(written_phrase_roles(score,reduction_frames,SCALES)), [0,score["end_tick"]]))
     phrase = next((f for f in result if f['kind']=='harmonic_phrase_hierarchy'),None)
+    written_ornamental_rows = attach_neighbor_to_ornamental(
+        list(ornamental_harmony_context(reduction_frames)),
+        written_harmony.get("common_tone_diminished_neighbors") or [])
     declared = next((f for f in result if f['kind']=='declared_harmonic_hierarchy'),None)
     if phrase and declared:
         confront_phrase_hierarchy(hierarchies,phrase['candidate_interpretations'][0])
@@ -2015,6 +2053,13 @@ def score_notation_context(report, features=None):
         result.append(finding("score_notation_context","notated_percussion_layout",
             ["notation.unpitched_part_layout"],dict(row,coordinate_system="score_ticks",
                 ticks_per_quarter=score["ticks_per_quarter"]),limits=["physical performer count","playing gesture","acoustic decay"]))
+    for row in written_ornamental_rows:
+        result.append(finding("score_notation_context","written_chromatic_elaboration_comparison",
+            ["harmony.chromatic_elaboration_context","harmony.notated_enharmonic_context"],
+            row,row["span_ticks"],candidates=[row],
+            limits=limits+["written neighbor evidence is joined on exact middle frame_index and score_ticks span only; no candidate is fabricated at a leading-tone slice",
+                "written_spelling_certified is false and harmonic_function is not_established on the joined neighbor block",
+                "local neighbor return and enclosing return do not establish ornamental function or structural rank"]))
     if report["midi_alignment"] is not None:
         result.append(finding("score_notation_context","exact_score_midi_comparison",
             ["notation.exact_score_midi_alignment"],report["midi_alignment"],
