@@ -4,6 +4,11 @@ Do not infer a mode from a collection alone or reconstruct an unheard pedal.
 A bass-free variant below evaluates the same collections on a declared
 active-frame window without any recurring-bass condition; it likewise
 elects no centre and does not reconstruct a pedal.
+The bass-conditioned comparison also confronts each source line counted
+over its frames with every candidate rotation: attacks and clipped ticks
+by degree interval relative to the conditional bass pitch class, the
+line's outside notes per candidate, and its first/last pitch. These are
+per-line facts only; no line elects a centre or a melodic mode verdict.
 """
 from collections import Counter
 from .bass_support_relations import persistent_bass_support
@@ -30,6 +35,171 @@ def bass_support_groups(segments, notes, ppq):
     if group:yield group
 
 
+def _source_line_key(note):
+    return (note.get('track'), note.get('channel'))
+
+
+def _melody_confrontation_by_source_line(counted_by_line, notes, center,
+                                         candidates, span_ticks,
+                                         bass_partition):
+    """Per-source-line melodic facts over the counted bass-support frames.
+
+    ``counted_by_line`` maps a ``(track, channel)`` source line to
+    ``{note_id: [clipped_ticks, attack_in_span]}`` accumulated over exactly
+    the upper-sonority frames of ``compare_bass_modes``, so per-line sums
+    reconcile with the global attack/tick counts by pitch class. Degrees
+    are semitone intervals from the bass pitch class taken only as the
+    conditional centre of the candidates. A line with no counted note in
+    the span is an explicit abstention, never silence. Characteristic
+    degrees are published as per-line outside-collection facts (for
+    example the degree-9 notes a line holds against the aeolian rotation
+    on the same conditional centre); no line elects a centre and no
+    melodic mode verdict is issued.
+    """
+    universe = set(counted_by_line)
+    for note in notes.values():
+        if note.get('channel') == 9:
+            continue
+        universe.add(_source_line_key(note))
+    bass_key = (bass_partition.get('track'), bass_partition.get('channel'))
+    lines = []
+    characteristic_facts = []
+    try:
+        ordered_keys = sorted(universe)
+    except TypeError:
+        ordered_keys = sorted(universe,
+                              key=lambda k: (str(k[0]), str(k[1])))
+    for key in ordered_keys:
+        track, channel = key
+        line_id = f'track:{track}:channel:{channel}'
+        entries = counted_by_line.get(key, {})
+        ordered = sorted(
+            entries.items(),
+            key=lambda item: (notes[item[0]]['onset_tick'],
+                              notes[item[0]]['midi_key'], item[0]))
+        details = []
+        for uid, (clipped_ticks, attack_in_span) in ordered:
+            n = notes[uid]
+            pc = n['midi_key'] % 12
+            details.append({
+                'note_id': uid, 'midi_key': n['midi_key'], 'pitch_class': pc,
+                'degree_interval': (pc - center) % 12,
+                'onset_tick': n['onset_tick'], 'release_tick': n['release_tick'],
+                'clipped_note_ticks': clipped_ticks,
+                'attack_in_span': bool(attack_in_span)})
+        if not details:
+            lines.append({
+                'source_line': {'track': track, 'channel': channel},
+                'line_id': line_id, 'status': 'abstention',
+                'abstention_reason': 'no_counted_note_over_bass_support_frames_in_span',
+                'is_bass_source_partition': key == bass_key,
+                'attack_count': 0, 'counted_note_count': 0,
+                'first_pitch': None, 'last_pitch': None,
+                'attack_counts_by_degree_interval': {},
+                'note_ticks_by_degree_interval': {},
+                'attack_counts_by_pitch_class': {},
+                'note_ticks_by_pitch_class': {},
+                'notes': [], 'candidate_confrontations': [],
+                'elected_center_pc': None,
+                'center_established_by_this_line': False,
+                'melodic_mode_verdict': 'not_established'})
+            continue
+        line_pcs = {d['pitch_class'] for d in details}
+        attack_details = [d for d in details if d['attack_in_span']]
+        confrontations = []
+        for candidate in candidates:
+            collection_set = set(candidate['collection'])
+            outside = [d for d in details
+                       if d['pitch_class'] not in collection_set]
+            outside_attacks = [d for d in outside if d['attack_in_span']]
+            confrontations.append({
+                'mode_rotation': candidate['mode_rotation'],
+                'conditional_center_pc': center,
+                'equivalent_ionian_center_pc':
+                    candidate['equivalent_ionian_center_pc'],
+                'collection': candidate['collection'],
+                'observed_degree_intervals': sorted(
+                    (pc - center) % 12 for pc in line_pcs & collection_set),
+                'outside_pitch_classes': sorted(
+                    {d['pitch_class'] for d in outside}),
+                'outside_degree_intervals': sorted(
+                    {d['degree_interval'] for d in outside}),
+                'outside_attack_count': len(outside_attacks),
+                'outside_note_ticks': sum(
+                    d['clipped_note_ticks'] for d in outside),
+                'outside_note_ids': [d['note_id'] for d in outside],
+                'outside_notes': outside,
+                'elected_center_pc': None,
+                'center_established_by_this_line': False,
+                'melodic_mode_verdict': 'not_established'})
+            by_degree = {}
+            for d in outside:
+                by_degree.setdefault(d['degree_interval'], []).append(d)
+            for degree_interval in sorted(by_degree):
+                group = by_degree[degree_interval]
+                characteristic_facts.append({
+                    'source_line': {'track': track, 'channel': channel},
+                    'line_id': line_id,
+                    'mode_rotation': candidate['mode_rotation'],
+                    'conditional_center_pc': center,
+                    'degree_interval': degree_interval,
+                    'pitch_class': (center + degree_interval) % 12,
+                    'attack_count': sum(
+                        1 for d in group if d['attack_in_span']),
+                    'note_ticks': sum(
+                        d['clipped_note_ticks'] for d in group),
+                    'note_ids': [d['note_id'] for d in group],
+                    'midi_keys': [d['midi_key'] for d in group],
+                    'fact_scope': (
+                        'outside_notes_of_this_line_against_candidate_'
+                        'collection; no melodic_mode_verdict')})
+        lines.append({
+            'source_line': {'track': track, 'channel': channel},
+            'line_id': line_id, 'status': 'observed',
+            'abstention_reason': None,
+            'is_bass_source_partition': key == bass_key,
+            'attack_count': len(attack_details),
+            'counted_note_count': len(details),
+            'first_pitch': details[0], 'last_pitch': details[-1],
+            'attack_counts_by_degree_interval': dict(sorted(Counter(
+                d['degree_interval'] for d in attack_details).items())),
+            'note_ticks_by_degree_interval': dict(sorted(Counter(
+                {interval: sum(d['clipped_note_ticks'] for d in details
+                               if d['degree_interval'] == interval)
+                 for interval in {d['degree_interval'] for d in details}}
+            ).items())),
+            'attack_counts_by_pitch_class': dict(sorted(Counter(
+                d['pitch_class'] for d in attack_details).items())),
+            'note_ticks_by_pitch_class': dict(sorted(Counter(
+                {pc: sum(d['clipped_note_ticks'] for d in details
+                         if d['pitch_class'] == pc) for pc in line_pcs}
+            ).items())),
+            'notes': details,
+            'candidate_confrontations': confrontations,
+            'elected_center_pc': None,
+            'center_established_by_this_line': False,
+            'melodic_mode_verdict': 'not_established'})
+    return {
+        'relation': 'melodic_evidence_by_source_line_over_bass_conditioned_span',
+        'span_ticks': list(span_ticks),
+        'conditional_bass_center_pc': center,
+        'basis': ('same upper-sonority frames and clipped ticks as the '
+                  'global comparison; degree intervals are semitones from '
+                  'the bass pitch class as conditional centre only'),
+        'lines': lines,
+        'line_count': len(lines),
+        'observed_line_count': sum(
+            1 for row in lines if row['status'] == 'observed'),
+        'abstention_line_count': sum(
+            1 for row in lines if row['status'] == 'abstention'),
+        'characteristic_degree_facts': characteristic_facts,
+        'elected_center_pc': None,
+        'elected_mode_rotation': None,
+        'center_established_by_any_line': False,
+        'melodic_mode_verdict': 'not_established',
+        'center_and_modal_function': 'not_established'}
+
+
 def compare_bass_modes(group, notes, ppq):
     """Count unique events and clipped active-note time; do not double count frames."""
     first,last=group[0],group[-1];bass=first['bass_midi_key'];center=bass%12
@@ -37,6 +207,7 @@ def compare_bass_modes(group, notes, ppq):
     support_ticks=sum(b-a for a,b in spans)
     if support_ticks<4*ppq:return None
     duration=Counter(); ids=set(); attack_ids=set(); upper_pcs=set(); upper_events=set()
+    counted_by_line={}
     for run in group:
         for row in run['upper_sonorities']:
             a,b=row['span_ticks']
@@ -45,7 +216,9 @@ def compare_bass_modes(group, notes, ppq):
                 if ticks<=0:continue
                 pc=n['midi_key']%12
                 duration[pc]+=ticks;ids.add(uid)
-                if a<=n['onset_tick']<b:attack_ids.add(uid)
+                slot=counted_by_line.setdefault(_source_line_key(n),{}).setdefault(uid,[0,False])
+                slot[0]+=ticks
+                if a<=n['onset_tick']<b:attack_ids.add(uid);slot[1]=True
                 if uid!=row['bass_note_id']:upper_pcs.add(pc);upper_events.add(uid)
     observed=set(duration)
     if len(observed)<5:return None
@@ -70,6 +243,9 @@ def compare_bass_modes(group, notes, ppq):
         c['best_by_both_observation_counts']=(c['outside_attack_count']==best_attacks and c['outside_note_ticks']==best_ticks)
     exact=[c['mode_rotation'] for c in candidates if not c['outside_pitch_classes']]
     complete=[c['mode_rotation'] for c in candidates if c['complete_collection_observed']]
+    melody=_melody_confrontation_by_source_line(
+        counted_by_line,notes,center,candidates,
+        [spans[0][0],spans[-1][1]],first['source_partition'])
     return {'relation':'modal_collection_over_recurring_bass_candidate','span_ticks':[spans[0][0],spans[-1][1]],
             'bass_midi_key':bass,'bass_center_pc':center,'source_partition':first['source_partition'],
             'bass_support_ticks':support_ticks,'support_spans_ticks':spans,
@@ -78,6 +254,7 @@ def compare_bass_modes(group, notes, ppq):
             'upper_pitch_classes':sorted(upper_pcs),'observed_pitch_classes':sorted(observed),
             'attack_counts_by_pc':dict(sorted(attack_counts.items())), 'note_ticks_by_pc':dict(sorted(duration.items())),
             'upper_note_ids':sorted(upper_events),'candidates':candidates,
+            'melody_confrontation_by_source_line':melody,
             'exact_compatible_modes_at_bass':exact,'complete_observed_modes_at_bass':complete,
             'center_and_modal_function':'not_established'}
 
@@ -304,6 +481,8 @@ def confront_bass_cadence(segments, notes, ppq):
     candidate does not make the bass an established modal centre. No rule
     opposes modal and cadential readings, and interior supports are not
     extended to. Centre and function/phrase closure stay not established.
+    The per-source-line melody confrontation of the same modal span is
+    carried through unchanged; it likewise elects no centre.
     """
     if ppq<=0:raise ValueError('Positive PPQ required')
     frames_by_segment=[]
@@ -372,6 +551,7 @@ def confront_bass_cadence(segments, notes, ppq):
                'upper_pitch_classes':modal['upper_pitch_classes'],
                'upper_note_ids':modal['upper_note_ids'],
                'modal_candidates':modal['candidates'],
+               'melody_confrontation_by_source_line':modal['melody_confrontation_by_source_line'],
                'exact_compatible_modes_at_bass':modal['exact_compatible_modes_at_bass'],
                'complete_observed_modes_at_bass':modal['complete_observed_modes_at_bass'],
                'cadential_candidates':strict,
