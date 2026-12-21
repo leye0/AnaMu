@@ -69,6 +69,22 @@ pas ne se substitue pas au produit par défaut (`both` en une invocation)
 mesuré par le script budget canonique : la porte opéras reste non
 tenue pour ce produit par défaut complet (voir §1).
 
+Voie créative supplémentaire essayée et rejetée avec preuve : rendre le
+markdown directement depuis les traits légers, sans expansion. Mesuré en
+processus sur deux petites pièces du dépôt (jazz AR-201, MUTH-251) :
+le markdown léger diffère du markdown expansé (jazz : 144 763 o contre
+210 845 o ; premier écart aux colonnes `observed` des tables d'axes,
+« observed non fourni » côté léger contre les valeurs observées côté
+expansé) — le rendu léger dégrade le document, il est donc écarté.
+Le coût de l'expansion est linéaire mais lourd par trait
+(0,429 s pour 369 traits de jazz, ~1,16 ms/trait, soit ~16 s à l'échelle
+des 13 829 traits de David — cohérent avec la marge ≥15,2 s mesurée) :
+`expand_report` (`analysis/anamu_analysis/traits.py:1219`) convertit en
+profondeur l'`observed` de chaque observation référencée. Réduire ce coût
+serait une optimisation du moteur, hors du périmètre de cette tâche de
+validation ; elle est consignée ici comme piste précise pour un chantier
+moteur, non appliquée.
+
 ## Parcours exécutés (exécution séquentielle finale consignée dans parcours.json)
 
 | Parcours | Entrée | Mur | `traits.json` | RAM pic | CPU pic intervalle | Timings module |
@@ -131,6 +147,16 @@ promu (timeout David, contre-cas) sont extraites du JSON consigné en
    présent. Tant que cette porte n'est pas re-tenue, le gel s'applique :
    aucun nouveau module détecteur ajouté (aucun ici) et aucun run lourd
    consommateur ne doit démarrer en se réclamant de cette porte.
+   Voies créatives épuisées sur ce point, avec leurs refus attestés :
+   JSON seul (44,9 s, OK mais format non par défaut), markdown seul
+   (49,4 s, OK mais format non par défaut), flux en deux invocations
+   (~94 s au total, chaque run ≤60 s mais le `both` en une invocation
+   reste >60 s), rendu markdown depuis traits légers (document dégradé,
+   rejeté sur preuve), `expand-traits` en second pas (relance les
+   détecteurs et n'écrit que du JSON, aucun markdown). Le levier restant
+   est une optimisation moteur de l'expansion par trait
+   (`traits.py:1219`, ~1,16 ms/trait mesuré sur jazz), hors périmètre
+   de cette tâche de validation.
 2. **Environnement par défaut (sans limite de threads BLAS)** : le pic CPU
    intervalle du parcours multimodal a dépassé 50 % lors d'exécutions
    antérieures le même jour (52,665 % MP3 direct, 69,285 % WAV). La
