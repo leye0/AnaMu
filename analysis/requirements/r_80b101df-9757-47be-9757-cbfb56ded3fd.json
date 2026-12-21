@@ -1,0 +1,1577 @@
+{
+ "requirement_id": "r_80b101df-9757-47be-9757-cbfb56ded3fd",
+ "summary": "Promotion totale cours→générateur (analyse seulement, rien de livré) : 270 tâches done et la tâche bloquée r48 d'écoute conservées inchangées (keep par id exact, aucun update/remove) ; nouveau chantier 49 en 5 maillons ordonnés — couverture exhaustive des 424 documents/419 identités avec familles PIxx nommées et lacunes nommées, preuves classées des 220 concepts et des nouveaux attestés (modernes au même titre, preuve MIDI localisée ou décision nommée), extension additive du vocabulaire et de la hiérarchie H×V jusqu'à couverture ou décision par concept prouvé (163 hors unités aujourd'hui, 1 promotion r48 sur 164 décisions), consommation du corps entier des sections par le planificateur via le défaut produit (référence actuelle : sonate r48 85/96 generic_unproven, seules les queues prédominante/cadence gouvernées), garde-fous prolongés et pièce moderne bout en bout avec conversion MIDI réelle, relecture section par section et écoute humaine delivery_only. Benchmark figé avant promotion pour mesurer la baisse de generic_unproven sans relabeling ; budgets r42–r46, Intent v1.0 et refus explicites inchangés ; aucun quota de promotions, aucun concept/cours inventé.",
+ "chantiers": [
+  {
+   "key": "c_mxuzfs45_49",
+   "title": "Promotion totale cours→générateur : couverture complète des 424 documents, preuves des concepts modernes, vocabulaire étendu consommé par défaut sur le corps entier et pièce moderne bout en bout",
+   "brief": "Chaîne complète en cinq maillons ordonnés, sans exception ni raccourci (besoin r_80b101df, 21 décembre 2026), avec preuve à chaque maillon plutôt que promotion par décret : (1) couverture cours→concepts exhaustive des 424 documents / 419 identités (Berklee, Berklee Online, McGill, MIT, UdeM) depuis les fragments structurés existants — chaque document reçoit une ligne nommée (concepts attestés cités path+heading ou lacune motivée), les 8 familles PIxx-111/112/211/212/ILxx/ENxx/LMAS-xxx/AMAS-xxx restent nommées comme familles, jamais déclinées en cours individuels inventés ; (2) concepts→preuves pour les 220 concepts de concepts.json et tout concept nouveau attesté par la couverture — classés prouvé (observation d'analyse audible localisée : détecteur/module existant + version, témoin/pièce du dépôt et span cités) / déclaré seul / sans preuve, modernes (structures intro/couplet/refrain/bridge, métriques changeantes et silences-événements, rôles solo/alternances, idiomatismes par instrument, formes actuelles/film/vocales) au même titre que classiques ; (3) preuves→langage : extension additive de composition_vocabulary.json et de la hiérarchie H×V (relations d'imbrication et points de contact avec preuves) jusqu'à ce que chaque concept prouvé soit dans au moins une unité prouvée ou porte une décision nommée (hors périmètre MIDI actuel, conservé au catalogue sans preuve possible, redondant avec fusion explicite) — zéro concept sans décision, zéro quota de promotions ; (4) langage→générateur : le planificateur consomme le vocabulaire étendu par défaut pour le corps entier des sections (plus de remplissage I–ii en boucle, repli générique seulement en zone nommée avec motif), chaque section citant ses unités par position ; (5) preuve bout en bout moderne : pièce complète (structure moderne prouvée, métriques changeantes ou silences écrits, rôles alternés/solo, conversion MIDI réelle Timidity/SoundFont), relue section par section contre le vocabulaire promu, temps par étape publiés, budgets r42–r46 tenus, puis écoute humaine delivery_only (WAV dans le dépôt) avant toute acceptation. Benchmark figé avant promotion (part generic_unproven de référence r48 : sonate 85/96) pour justifier toute baisse par la promotion et non par relabeling. Garde-fous r47/r48 prolongés au corps entier ; Intent v1.0, LLM=Intent validé champ par champ, RAM/CPU ≤ 50 %, un run lourd à la fois, timeouts explicites inchangés. Dépend des chantiers 40–48 conservés ; ne rouvre aucune tâche done."
+  }
+ ],
+ "tasks": [
+  {
+   "key": "t_b7192187-7cf4-4d06-b649-5c808b7ea32d",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_b540db1d-91d7-4eba-a25e-585efb8b8c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_93048092-9607-40a0-8bc0-848edeadbbc2",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_51424966-136d-468d-8527-7bc0b8a77df0",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_828404e4-1f57-4397-98e2-f06e7e2960f8",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_94fda58f-c8c3-4c0f-82b0-c72322ad2868",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_ae1e98ab-b99d-4a7b-a35f-658ca950e233",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_d107c38e-e9bf-4627-8b05-cb8ae596b774",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_3b4ebeba-60e9-4868-858a-44c997083404",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_57e7af9c-e0b7-418a-ab05-f5571c0e8654",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_49318ea3-3596-44e0-8bbd-b4d42c78acec",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_8add70cd-f853-40ae-9d24-4d99c31528c7",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_eba3bbed-782c-402a-b2f9-285d71a50d07",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a4fd2735-75a1-411a-8493-46418add7ece",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_bebcbe7e-40e8-46dc-9056-30d57325c4a6",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_4a5cd582-c977-4171-a2db-81e741f19d42",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_80462417-c05a-4cc4-b65f-f2d71858b763",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_14238613-a68a-4ae0-99e6-53a6d819a461",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_90bfd890-9b30-4423-b34c-e20775d0cc62",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_8b078cab-943e-45dc-bf44-6c5f44f2c06f",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_c428b654-1836-4f75-bc68-d9bb86968999",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_39960b91-0149-4f20-a8d9-d8d301f4c06b",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_2e7af238-2cb7-4ace-9955-8dc93fe055ba",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_670e43d2-c157-43bd-adef-5e6f93c42d76",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_6b6eb59c-aafb-421c-99ae-1b4545992790",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_1db34652-94a6-4c44-af6a-616503c9c5d1",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_38eb4c66-c99a-45f2-b900-d48dbe9d301c",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_994c0c49-d182-4481-a17f-5be73d66ffb1",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a533c3c9-4573-41f8-b193-60b7ae9e8312",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_0f869fb2-b9af-415e-94db-81824bc2f2c6",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_95b1a634-2169-417b-94b9-50b66b056e5f",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_52f66992-e96e-44b3-9335-7035a63ff766",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_73bd04be-18a0-4f21-8093-d590c861b456",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_1519bc78-55f5-4fa1-b1c8-894f00174f79",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_566e0a17-b01c-48ec-888a-40eeac077625",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_4ba340ff-6240-4e3a-ad95-aeae53b5074b",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a690b8f4-04b9-49e2-8861-0cf28110c3d3",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a1d73278-baae-4294-8a65-db50ea7be33d",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_ed89493f-308a-4def-9521-637f4664087c",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_76333c1e-4d64-4969-831d-ea6437805af3",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_3e4bc3b9-0830-4e6f-a236-6c00178854a8",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_ce5ba998-b08e-4cbe-aef6-a90cd998e901",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_94323b05-dcda-496a-b50b-aa73dff606b6",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_27f68d94-c0c0-4202-bd83-d2dd36629fb4",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_fe231a75-fd67-4044-9629-6da3d6f01e81",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_d9542a01-f5b1-4386-86bb-e4dd5c397c06",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_f20b2542-021f-417b-8252-9a5f5a5b21ba",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_4e54afaf-089e-4ca9-84d6-9373ef4be061",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_100db659-9080-47d1-9f68-89ef484fc64f",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_20c35647-2db4-4120-be96-24f9c587645f",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_f58bc054-7e42-46e3-9a3d-a348304127dd",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_feaa37a8-b66b-436a-bb8b-593789a9a81e",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_f59c040b-ed14-4744-9928-54c05748a455",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_f2032596-d5aa-42c0-b8df-9019b4ad1dde",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_024ddda3-6e3c-4a51-9952-f21910e4d39b",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_6840d473-9add-4ae0-9c74-611aebef3e05",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_325b8634-a1c1-475b-a348-27bcb7917318",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_37c32248-8ee8-458d-8d75-3320902e0d1e",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_88a9a107-5e76-4699-af03-023aa1bd6fc9",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_9943a146-22dc-4156-9308-f2f2a28eaf1e",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_ab5e0ebc-0949-4340-9cdc-74ac6694437d",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_ab47b47b-adfe-41bb-8b29-f16b47199dfd",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_0b7b111b-a489-4b8e-bb1e-d1b92084464a",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_cfab20d0-0e97-4336-a586-955591ec4e59",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_f98434c1-70ce-41e3-97cd-ae406accdf2b",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_4bb34798-5726-484a-8615-57f84aad9352",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_e65dafdf-5090-493c-923b-d44c7f4dda07",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_04051d7f-40b5-4a1d-809f-50be12dd8675",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_fcddc376-96fa-413d-96af-085876c9d6a8",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_5aed9142-d046-49e8-9555-6dcc2ec0f09b",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_09aa0fd7-da02-47ee-b7a2-b55418173e43",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_840f6de8-3777-4384-9c1e-c47352b910da",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_0ec1bdf2-b4e8-47be-94cc-8510badb094e",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_d688e238-10eb-4d97-a204-6ef58caf1426",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_2e6257fe-3fe0-47f4-9d0d-12416ee92886",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_efd5922e-c151-444c-8b78-663cf2d63046",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_c6301031-1f41-4c27-946c-e0568e929036",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_1356ddb9-2668-46ca-9f2b-77653196e71f",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_6f631858-4d19-4f2f-a63b-77bc94690946",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_0830618b-3864-4824-b3dc-7cea27aadc3b",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_3e68e099-0747-493e-9ef5-647495faf494",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_7bf60a3f-f39a-44f3-a8ef-0080381f2313",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_c06d3239-6de1-4825-a0cb-9b9c11224c00",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_b3611efd-3c8a-4873-adc3-4870e68658fc",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_b47f6c5c-2aa9-4188-b120-93f8fa00d512",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_0afea335-d497-4f0b-a529-e629be29b6e8",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a1e9b9be-a043-4e70-96b3-48f55104d0b3",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_3cc851e7-41be-450d-8e5f-8fb4d6153b91",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_29ea1794-f67d-481c-842f-bca4f66f8166",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_7466eb42-8599-450d-85fe-0ebafdd15804",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_883a41ae-d275-4600-b10b-3fbc93be97d7",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_200b6a4c-eced-44fd-b9cb-1fdff2794081",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_9b7bfe6e-a02a-42e6-97ff-193460ca0434",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_45515fe6-c2f2-40da-81d8-adef316e0e78",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_69341058-678f-4f16-86ec-25628d3bb9a0",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_7ce61470-2e0c-4985-a62d-f1aed78792ed",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_73af59d5-73af-4da4-a4bc-096645a29190",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_9447cd00-2140-4e57-a2d8-a1e532917039",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_4f89bdff-f6e0-4f39-9969-7557fa6f7399",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_eec71f29-c76e-45db-ad04-c1a7688feba1",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_c5845959-0aa7-4601-a369-2289e9da9e80",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a9b7127a-3487-4fa9-9280-5f37779f9c5f",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_578217a3-ca86-482d-b20f-8f5cd119f4a7",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_9306303d-e723-41b7-acae-bf6f353d55cf",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_ddafb54a-4197-4155-9b14-b135c8acda28",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_2512ea23-9d5a-4868-abfa-121d9d91a1a4",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_c2d015ad-4a26-4fb9-ba46-3770f79982ef",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_c838878f-256d-48f8-bf7a-b5059f0d1753",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_d1094f51-db67-4208-9209-c7b1b7d71592",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_35b94450-5697-4f5a-b035-813f78c5dcdc",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_fd113286-27d5-4384-ab9d-10447c6e59ea",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_e31b83a5-fba3-4e11-8d9a-3af4699e6201",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_1478dce2-c529-43fc-891a-2f57767f2ba5",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_efffbbe5-2222-4346-85b6-693578750f76",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_67206ed8-e7e6-44ae-815a-423cf658ee8b",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_45df9778-0041-42c3-8fd5-31602127b3f0",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_699570e9-d0a2-495a-900f-f14c7f1f9214",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_8b46334a-d624-462b-9c4c-a53c5acb5555",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_fdf6cf12-9005-4cd2-b38a-553179bf9818",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_c6ffc394-f537-4788-8082-525828c84676",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_32a76a3f-9916-4449-ae40-20e1852acbf8",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_1e88136a-e35e-47d3-9d83-9210ba450262",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_7f2bbe4a-8ccc-48a2-898d-9df12207d920",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_25c379bb-10ff-4e34-b1c5-c2de723dc094",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_783338dc-fdd7-4603-b996-711aff13b68a",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_28da4256-42ac-4fe2-b3b4-760008201a07",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_24087ff3-0e5f-4a11-a5b5-902d617f01cb",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_bb16fbec-c32d-41e3-a5df-1717f6233828",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_462d15b1-54ff-4159-88e3-e49c2b9f675b",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a786265f-d86a-4e1c-bf80-904582e81892",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a85393a2-bcd3-403a-b955-8287875f44e3",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_a99e3fa3-b37b-4e1d-a371-db938eff3a33",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_cc9e0699-c7d5-42a0-9533-c0d89223d87b",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_4c5c2089-798f-4a6d-ad14-60333327ef20",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_adcffae6-3063-4027-b868-e0441d95fc51",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_e9111246-92d4-44fb-8641-0334ac845064",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_1c0be33b-db64-4306-bae3-545e934a2f94",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_be564074-56bb-436e-ab0a-8b6b3b868769",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_c4240e94-100d-4b06-a9a2-89a6667698c6",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_8f851593-1881-4fd9-bcf9-e4b626085aa0",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_61fc9519-b8f1-453b-8b87-6366c2380e87",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_9559811c-b882-4716-81db-2b0345c1e603",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_bf6572df-feea-4f01-9ed7-cff9be887f8e",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_fb85b055-56ee-45dc-95cc-32eb6c9a050b",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_28df7928-f01c-4cbd-8bd8-d1237452cbaa",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_4d8f0ec2-591c-4463-b87c-97028239a915",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_171212a5-53ec-40fe-8158-efa7179c9182",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_c6d95375-998d-4df1-90c7-ae7587bffe26",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_73e52172-4006-4123-94e1-a261a4af9121",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_29e523d3-7a7b-45ad-b322-bce09bbe5a98",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_b0778d74-6366-4bda-ac02-2371c1ddb026",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_f866f97d-9226-4828-9afc-fe71fbee1434",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_5df6d45e-6e31-46c9-bc0a-a3372cde2613",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_1442a1d6-2b4b-448d-a973-c7424019eb16",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_081d95da-75b5-4adf-9370-1dd2f1c3449c",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_d2533af1-f138-4810-a569-8bc1b77cebbe",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_e9658ea6-acd7-4670-a683-ae8e9f3fba03",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_0aba418a-e1d7-4d1a-8a66-f070b9fda232",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "t_4a0b54f2-6820-41ce-8c04-6c707b843e21",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-traits-schema",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-assemblage-traits",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-cli-analyse-piece",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-rapport-doctoral",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-confrontation-analyses-exhaustives",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-validation-repertoire-produit",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-intent-prompt-contrat",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-recherche-traits-exemples",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-plan-composition",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-realisation-symbolique",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-choix-rendu-sonore",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-rendu-instruments",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-mixage-effets",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-revision-humaine-sons",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-cli-generation-produit",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r32-validation-generation-confrontation",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r42-audit-representation-et-temporaires",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r42-codec-compact-interning",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r42-budgets-metriques-dimensions",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r42-cycle-vie-temporaires-quota",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r42-concurrence-serialisation-budgets",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r42-equivalence-semantique-compatibilite",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r42-resource-caps-runner",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r42-resource-caps-cli-integration",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r42-resource-caps-validation-operas",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r43-profilage-timings-modules",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r43-scan-une-passe-traits-legers",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r43-expansion-paresseuse-evidence",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r43-internement-rhythmic-context-codec",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r43-equivalence-traits-statuts-scan",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r43-budgets-temps-taille-modules",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r44-benchmark-reference-generation",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r44-harmonize-dp-memoisation",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r44-generation-incrementale-sans-revalidation",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r44-budgets-temps-etape-gardefous",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r44-validation-rejeu-ecoute",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r45-contrat-schema-prompt-intent",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r45-reessais-bornes-adaptateur",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r45-test-contrat-intent",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r45-campagne-llm-bout-en-bout",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r45-validation-acceptation-ecoute",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r46-benchmark-echelle-longueur",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r46-export-midi-programmes-pistes",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r46-rendu-midi-reel-stems",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r46-longueur-plan-sonate-budgets",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r46-realisation-roles-figuration",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r46-garde-fou-conversion-midi",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r46-campagne-sonate-trio-vocal",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r46-validation-ecoute-sonate",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r47-inventaire-modules-preuves",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r47-hierarchie-hv-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r47-planificateur-vocabulaire-rejeu",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r48-benchmark-avant-consommation",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r48-planificateur-defaut-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r48-instanciation-hv-niveaux",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r48-promotion-164-decisions",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r48-garde-fou-consommation",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r48-campagne-rejeu-via-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée/done : conservée inchangée, jamais altérée (registre de référence). Le besoin r_80b101df ajoute le chantier 49 en complément ; aucun travail livré n'est rouvert ni retiré."
+  },
+  {
+   "key": "r48-validation-ecoute-via-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche bloquée en attente d'écoute humaine (delivery_only r48) : conservée inchangée comme trace/preuve requise ; son verdict éventuel ne vaudra acceptation ni du chantier 49 ni de la pièce moderne (G22). Aucun critère modifié — le travail complémentaire est porté par les tâches r49 nouvelles."
+  },
+  {
+   "key": "r49-benchmark-avant-promotion",
+   "action": "add",
+   "reason": "Le besoin exige une baisse justifiée de la part generic_unproven (pas par décret) et des temps par étape publiés : il faut figer la référence avant toute promotion, sur la même demande que la campagne moderne visée. Sans benchmark préalable, aucun progrès ne sera prouvable.",
+   "chantier_id": "c_mxuzfs45_49",
+   "title": "Benchmark figé avant promotion totale : part generic_unproven et temps par étape de référence sur demandes bornées",
+   "objective": "Figer, avant toute extension de couverture/vocabulaire, la consommation actuelle du générateur sur des demandes bornées rejouables (demande sonate r48 96 créneaux et demande de pièce moderne de référence définie à la tâche de couverture) : part generic_unproven par section et par position, unités pilotantes, temps par étape (intent/plan/symbolique/critique/exports) sous timeouts explicites, un seul run lourd à la fois. Aucun code produit modifié.",
+   "scope": "Rejeu lecture seule des chemins r48 (compose() sans vocabulary explicite) + synthèse publiée. Sorties volumineuses sous l'espace temporaire imposé, copies uniques commitées pour la référence chiffrée. Aucune analyse d'œuvre complète, aucun réseau.",
+   "files": [
+    "analysis/examples/r49-benchmark-avant-promotion.json",
+    "analysis/examples/r49-benchmark-avant-promotion.md",
+    "analysis/validation/r49_benchmark_before.py"
+   ],
+   "acceptance_criteria": [
+    "Part generic_unproven publiée par section/position et par demande (référence r48 comparable : sonate 85/96, trio 25/36, benchmark 32 créneaux 23/32)",
+    "Temps par étape publiés et budgets r44/r46 confrontés ; tout dépassement nommé avec mesure",
+    "Aucun code produit modifié ; reproduction rejouable par la commande unique publiée"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r49_benchmark_before.py",
+    "timeout 300 python3 analysis/validation/r48_benchmark_before.py"
+   ],
+   "depends_on": []
+  },
+  {
+   "key": "r49-couverture-cours-concepts",
+   "action": "add",
+   "reason": "Maillon manquant n°1 vérifié : 403/424 documents indexed_not_reconciled, concept_ids vide hors 21 lignes, 0 cours pleinement intégré. Sans cartographie exhaustive cours→concepts, aucune promotion moderne ne peut citer sa source attestée.",
+   "chantier_id": "c_mxuzfs45_49",
+   "title": "Couverture complète cours→concepts : les 424 documents et 419 identités cartographiés, familles nommées, lacunes nommées",
+   "objective": "Produire la cartographie exhaustive document→concepts attestés pour les 424 documents / 419 identités (Berklee, Berklee Online, McGill, MIT, UdeM + supplémentaires), depuis les fragments déjà structurés (concepts.json.sources path+heading, coverage.json 4416 fragments, course-coverage.csv) et les apprentissages attestés dans chaque fiche (headings, catégories du gabarit). Chaque document reçoit une ligne nommée : concepts attestés cités (fragments) ou lacune nommée (document sans concept mobilisable établi, avec motif) ; jamais de cours inventé. Les 8 familles de choix (PIxx-111/112/211/212, ILxx, ENxx, LMAS-xxx, AMAS-xxx) sont nommées comme familles, jamais déclinées en cours individuels. Extraction bornée des attestations modernes (songwriting/production/jazz/film/voix/piano…) : un concept nouveau n'entre que s'il est attesté par au moins un fragment cité.",
+   "scope": "Lecture/structuration bornée des registres existants et des fiches docs/courses (aucun run d'analyse d'œuvre, aucun nouveau relevé de syllabus). Nouveaux registres versionnés additifs sous analysis/knowledge/ ; concepts.json lu seul en entrée. Contrôles par échantillonnage nommé (documents modernes de chaque institution relus contre la carte).",
+   "files": [
+    "analysis/knowledge/course-concepts-coverage.json",
+    "analysis/examples/r49-couverture-cours-concepts.md",
+    "analysis/validation/r49_couverture_guard.py"
+   ],
+   "acceptance_criteria": [
+    "424/424 documents et 419/419 identités couverts par une ligne nommée (0 sans couverture) ; 8 familles nommées comme familles, aucun cours individuel inventé",
+    "Chaque concept nouveau attesté cite au moins un fragment path+heading ; chaque document sans concept mobilisable porte une lacune nommée avec motif",
+    "La carte distingue cartographié / concept attesté / lacune nommée par document — aucune intégration sémantique affirmée sans concept cité",
+    "Comptages fermés reproductibles par le garde-fou (424 documents, fragments cités)"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r49_couverture_guard.py",
+    "timeout 120 python3 scripts/validate_project_docs.py"
+   ],
+   "depends_on": []
+  },
+  {
+   "key": "r49-preuves-concepts-modernes",
+   "action": "add",
+   "reason": "Le besoin exige la même preuve pour le moderne que pour le classique : sans classification étayée (observation localisée + détecteur/module + témoin cités) par concept — 220 existants et nouveaux attestés issus de la couverture — aucune unité ne peut être promue (D2).",
+   "chantier_id": "c_mxuzfs45_49",
+   "title": "Concepts→preuves : les 220 concepts et les nouveaux attestés classés prouvé/déclaré/sans preuve, modernes au même titre que classiques",
+   "objective": "Pour chaque concept du périmètre (220 de concepts.json + nouveaux attestés par la couverture r49), établir et publier la classe de preuve : prouvé (observation d'analyse audible localisée : détecteur/module existant + version, témoin/pièce du dépôt et span cités), déclaré seul, ou sans preuve — sans jamais promouvoir sur intuition. Les concepts modernes (structures intro/couplet/refrain/bridge et équivalents prouvés par les cours, métriques changeantes et silences comme événements, rôles solistes et alternances d'instruments, techniques/idiomatismes par instrument prouvables en MIDI, formes actuelles/film/vocales) sont traités au même titre : preuve MIDI localisée sur témoin du dépôt (MIDI pédagogiques docs/courses, corpus, créations r46/r48 relues) ou décision nommée hors périmètre/sans preuve. Aucun détecteur nouveau présumé ; si une preuve exigerait un détecteur nouveau, elle est nommée comme telle (hors périmètre de cette tâche, gel r43).",
+   "scope": "Réutilisation des détecteurs/modules existants (DETECTORS 41 entrées, opérateurs communs) sous budgets r42–r44, un run lourd à la fois, timeouts explicites. Registre r49 additif sous analysis/knowledge/ prolongeant composition_promotion_decisions.json (décisions r48 historisées, jamais réécrites silencieusement).",
+   "files": [
+    "analysis/knowledge/composition_promotion_decisions.json",
+    "analysis/knowledge/r49-concept-proofs.json",
+    "analysis/examples/r49-preuves-concepts.md",
+    "analysis/validation/r49_concept_proofs_guard.py"
+   ],
+   "acceptance_criteria": [
+    "Chaque concept du périmètre (220 + nouveaux attestés) classé prouvé (preuve localisée citée)/déclaré seul/sans preuve ; 0 concept sans classe nommée",
+    "Chaque promotion proposée à ce stade cite détecteur+version, témoin et span ; tout concept moderne sans observable MIDI reçoit une décision (d) motivée, jamais une promotion",
+    "Aucun concept ni cours inventé : tout concept nouveau cite son fragment de cours (tâche couverture)",
+    "Temps par étape publiés sous les budgets r43/r44 ; dépassements nommés avec mesure"
+   ],
+   "validation": [
+    "timeout 600 python3 analysis/validation/r49_concept_proofs_guard.py",
+    "timeout 300 python3 analysis/validation/r47_vocabulary_guard.py"
+   ],
+   "depends_on": [
+    "r49-couverture-cours-concepts",
+    "r49-benchmark-avant-promotion"
+   ]
+  },
+  {
+   "key": "r49-vocabulaire-etendu-hierarchie",
+   "action": "add",
+   "reason": "Preuves→langage : 163 concepts prouvés restent hors unités (r47/r48 : 57 concepts couverts, 1 promotion r48). Le besoin exige que chaque concept prouvé appartienne à une unité prouvée ou porte une décision nommée — c'est ce maillon qui transforme les preuves des tâches précédentes en langage composable.",
+   "chantier_id": "c_mxuzfs45_49",
+   "title": "Vocabulaire étendu et hiérarchie complète : chaque concept prouvé dans une unité prouvée ou sous décision nommée",
+   "objective": "Étendre composition_vocabulary.json (additif, schéma /2 conservé sauf bump /3 justifié avec acceptation des deux) jusqu'à ce que chaque concept prouvé (tâche preuves) appartienne à au moins une unité prouvée ou porte une décision (d) nommée du registre r49. Étendre la hiérarchie (niveaux et relations d'imbrication) et les points de contact horizontal↔vertical avec leurs preuves : chaque nouvelle unité/relation cite sa preuve d'analyse (tâche preuves) ou porte le statut hypothese_a_verifier non promu. Unités modernes prouvées attendues selon les preuves établies (ex. structures de chanson, métriques changeantes/silences-événements, rôles/alternances, idiomatismes prouvables) — aucune unité sans preuve citée, aucun quota de promotions.",
+   "scope": "Vocabulaire machine versionné sous analysis/knowledge/ + synthèse lisible ; garde-fou r47 prolongé (rouge sur unité promue sans preuve). Concepts.json et inventaire r47 en lecture seule ; décisions r48 historisées dans le registre r49.",
+   "files": [
+    "analysis/knowledge/composition_vocabulary.json",
+    "analysis/knowledge/composition_promotion_decisions.json",
+    "analysis/examples/r49-vocabulaire-etendu.md",
+    "analysis/validation/r49_vocabulary_guard.py"
+   ],
+   "acceptance_criteria": [
+    "Chaque concept prouvé du périmètre est dans ≥1 unité prouvée (concept+preuve cités) ou porte une décision (d) nommée : 0 prouvé sans décision",
+    "Chaque relation d'imbrication et point de contact H↔V étendu cite sa preuve ou est marqué hypothèse non promue",
+    "Garde-fou vert sur le vocabulaire étendu et rouge sur contre-cas (unité sans preuve présentée comme prouvée)",
+    "Anciens registres/plans lisibles inchangés (schéma accepté /2 et /3 si bump)"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r49_vocabulary_guard.py",
+    "timeout 300 python3 analysis/validation/r47_vocabulary_guard.py",
+    "timeout 300 python3 analysis/validation/r48_promotion_guard.py"
+   ],
+   "depends_on": [
+    "r49-preuves-concepts-modernes"
+   ]
+  },
+  {
+   "key": "r49-planificateur-corps-entier",
+   "action": "add",
+   "reason": "Langage→générateur : le planificateur r48 ne gouverne que les queues cadentielles/prédominantes (2 unités pilotantes, alternance intérieure générique nommée). Sans consommation du corps entier par les unités étendues, les promotions restent catalogue.",
+   "chantier_id": "c_mxuzfs45_49",
+   "title": "Planificateur : consommation du vocabulaire étendu par défaut sur le corps entier des sections (repli générique seulement en zone nommée)",
+   "objective": "Brancher les unités prouvées étendues dans build_composition_plan pour le corps entier des sections (alternance intérieure gouvernée par les combinatoires prouvées des unités, pas seulement prédominante→dominante et queues de cadence). Provenance honnête par emplacement conservée : prouvé seulement si une combinatoire prouvée gouverne le choix ; _fill_labels ne survit qu'en zone nommée generic_unproven avec motif publié au plan et au run-report. Chaque section publiée cite ses unités instanciées par position (instanciation_hv existante étendue au corps), de sorte que la relecture retrouve les concepts dans la pièce, pas seulement en queue. Signature et refus nommés conservés ; aucun champ Intent nouveau.",
+   "scope": "Modifications bornées à composition_plan.py (et, si nécessaire, composition_vocabulary.py pour l'acceptation /3) + scripts r49. Intent v1.0, validateur, détecteurs/opérateurs et chemin sans LLM inchangés ; le LLM ne produit toujours que l'Intent validé champ par champ.",
+   "files": [
+    "analysis/anamu/composition_plan.py",
+    "analysis/anamu/composition_vocabulary.py",
+    "analysis/examples/r49-planificateur-corps-entier.md",
+    "analysis/validation/r49_body_consumption_guard.py"
+   ],
+   "acceptance_criteria": [
+    "Sur la demande de référence moderne bornée, le corps des sections cite des unités prouvées étendues par position ; les zones génériques restantes sont nommées avec motif",
+    "Part generic_unproven de la campagne de référence publiée en comparaison avant/après contre le benchmark figé (baisse uniquement par promotions gouvernantes, jamais par relabeling)",
+    "Garde-fou rouge sur contre-cas : alternance mécanique libellée prouvée ; build_composition_plan sans vocabulary explicite charge le registre étendu par défaut",
+    "Temps par étape dans les budgets plan/symbolique r44/r46, ou dépassement nommé avec mesure et cause profilée"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r49_body_consumption_guard.py",
+    "timeout 300 python3 analysis/validation/r48_consumption_guard.py",
+    "timeout 300 python3 analysis/validation/r44_benchmark_generation.py --assert-budgets"
+   ],
+   "depends_on": [
+    "r49-vocabulaire-etendu-hierarchie"
+   ]
+  },
+  {
+   "key": "r49-campagne-piece-moderne",
+   "action": "add",
+   "reason": "La preuve bout en bout moderne (§5 du besoin) est le seul moyen d'attester que les concepts modernes promus sont audibles et consommés : une sonate classique r46/r48 ne prouve ni structure de chanson, ni métriques changeantes, ni rôles alternés.",
+   "chantier_id": "c_mxuzfs45_49",
+   "title": "Pièce moderne complète via le vocabulaire étendu : structure prouvée par les cours modernes, conversion MIDI réelle, relecture section par section",
+   "objective": "Produire au moins une pièce moderne complète au sens du dépôt — structure intro/couplet/refrain/bridge ou équivalent prouvé par les cours modernes livrés à la couverture, métriques changeantes ou silences écrits comme événements, rôles alternés/solo entre instruments identifiables — générée via le défaut produit consommant le vocabulaire étendu (compose() sans vocabulary explicite, Intent structuré, aucun réseau), rendue en conversion MIDI réelle Timidity/SoundFont (chaîne r46 : programmes GM écrits, stems, mix = MIDI complet), relue section par section contre le vocabulaire promu (unités annoncées retrouvées par position ou écarts nommés), avec temps par étape publiés et budgets r44/r46 tenus ou dépassements nommés. Suivi GOAL/ARCHITECTURE/AVANCEMENT mis à jour dans la même tâche pour refléter la promotion totale et ses restes nommés.",
+   "scope": "Création originale bornée (palier ≤120 créneaux prouvé r46) sous l'espace temporaire imposé puis copies uniques commitées dans le dépôt ; un run lourd à la fois, timeouts explicites. Aucune acceptation musicale avant l'écoute de la tâche suivante.",
+   "files": [
+    "analysis/examples/r49-piece-moderne/piece-moderne-mix.wav",
+    "analysis/examples/r49-piece-moderne/piece-moderne.mid",
+    "analysis/examples/r49-piece-moderne/campagne.md",
+    "analysis/examples/r49-piece-moderne/campagne.json",
+    "analysis/validation/r49_campaign_moderne.py",
+    "goal.md",
+    "architecture.md",
+    "AVANCEMENT.md"
+   ],
+   "acceptance_criteria": [
+    "Pièce moderne générée via le défaut étendu ; structure, métriques/silences et rôles annoncés relus section par section (unités retrouvées par position ou écarts nommés)",
+    "Conversion MIDI réelle vérifiée (programme GM par piste relu au rapport, stems + mix sha-entrée identique) ; moteur/SoundFont absents = échec explicite nommé",
+    "Part generic_unproven de la pièce publiée avec comparaison avant/après contre le benchmark figé ; temps par étape dans les budgets ou dépassements nommés",
+    "GOAL.md (§15/G22), ARCHITECTURE.md (section r_80b101df) et AVANCEMENT.md reflètent la promotion totale et les restes catalogue nommés, sans survendre de promu"
+   ],
+   "validation": [
+    "timeout 600 python3 analysis/validation/r49_campaign_moderne.py",
+    "timeout 300 python3 analysis/validation/r46_midi_conversion_guard.py",
+    "timeout 300 python3 analysis/validation/r49_body_consumption_guard.py"
+   ],
+   "depends_on": [
+    "r49-planificateur-corps-entier"
+   ]
+  },
+  {
+   "key": "r49-validation-ecoute-piece-moderne",
+   "action": "add",
+   "reason": "L'acceptation musicale exige un verdict d'écoute humaine sur fichiers livrés (G13/G19/G22) : la pièce moderne consomme des concepts nouveaux dont l'identifiabilité audible ne peut pas être auto-certifiée par la campagne.",
+   "chantier_id": "c_mxuzfs45_49",
+   "title": "Validation d'acceptation : écoute humaine de la pièce moderne générée via le vocabulaire étendu",
+   "objective": "Soumettre la pièce moderne (WAV commités dans le dépôt, chemins relatifs) à l'écoute humaine avec critères perceptuels nommés : structure audible (intro/couplet/refrain/bridge ou équivalent annoncé aux sections), métriques changeantes ou silences écrits perceptibles aux positions annoncées, rôles alternés/solo et identité des timbres en conversion MIDI, concepts annoncés identifiables ou écarts nommés au verdict. La tâche livre les fichiers sonores et la synthèse puis s'arrête en delivery_only : l'acceptation est le verdict ListeningReview enregistré ensuite par le relecteur, jamais par la commande.",
+   "scope": "Rejeu lecture seule de la campagne r49 + confrontation aux artefacts commités (plans, programmes GM relus, temps/budgets publiés). Aucun nouveau run musical.",
+   "files": [
+    "analysis/examples/r49-piece-moderne/piece-moderne-mix.wav",
+    "analysis/examples/r49-piece-moderne/piece-moderne.mid",
+    "analysis/examples/r49-piece-moderne/campagne.md"
+   ],
+   "acceptance_criteria": [
+    "WAV/MID de la pièce moderne commités et relus (programmes GM, durées cohérentes au tempo)",
+    "Synthèse d'écoute publiée avec critères perceptuels nommés ; verdict humain enregistré par le relecteur avant toute acceptation",
+    "Concepts annoncés non identifiables à l'écoute nommés comme écarts au verdict, jamais maquillés"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r49_campaign_moderne.py --verify-only",
+    "timeout 300 python3 analysis/validation/r49_body_consumption_guard.py"
+   ],
+   "depends_on": [
+    "r49-campagne-piece-moderne"
+   ],
+   "human_review": {
+    "required": true,
+    "files": [
+     "analysis/examples/r49-piece-moderne/piece-moderne-mix.wav",
+     "analysis/examples/r49-piece-moderne/campagne.md"
+    ],
+    "criteria": [
+     "Écoute du mix : structure moderne annoncée (intro/couplet/refrain/bridge ou équivalent prouvé) identifiable aux sections annoncées par la table d'instanciation",
+     "Métriques changeantes ou silences écrits perceptibles aux positions annoncées ; rôles alternés/solo et identité audible des timbres aux pistes déclarées",
+     "Motifs/concepts annoncés identifiables dans la pièce, pas seulement cités au plan ; tout concept annoncé non identifiable est nommé comme écart au verdict",
+     "Densité et figuration conformes aux comptes publiés ; aucun concept annoncé non audible accepté silencieusement : verdict explicite par pièce"
+    ]
+   },
+   "delivery_only": true
+  }
+ ]
+}
