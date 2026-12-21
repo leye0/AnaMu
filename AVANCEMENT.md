@@ -25,6 +25,19 @@ Chaque pourcentage est un **palier de maturité du sujet**, non une mesure stati
 - Si deux agents interviennent dans le même domaine, se répartir les identifiants de sujets et modifier des lignes distinctes ; vérifier les lignes concurrentes avant publication. N'attribuer ni palier ni tâche détaillée aux domaines d'autrui.
 - Le suivi ne remplace pas l'analyse musicale réelle ; il doit rester léger et être actualisé avec les livraisons. Pas de quota de preuves, pas de nouveau formulaire obligatoire.
 
+## Interfaces produit — nouveaux chantiers 40 et 41 (besoin r_32fc577b, 20 décembre 2026)
+
+Analyse d'impact : [analysis/requirements/r_32fc577b-fa04-41c7-9e95-3ecb351195a1.md](analysis/requirements/r_32fc577b-fa04-41c7-9e95-3ecb351195a1.md) et son JSON de plan. Les 39 chantiers analytiques (212 tâches) sont **terminés et conservés tels quels** ; aucun palier D01–D13 n'est relevé ni abaissé par ce besoin. **Aucun des deux chantiers ci-dessous n'est livré** : statuts « À faire », avancement « — » (non évalué).
+
+| # | Chantier | Statut | Avancement | Brief |
+|---|----------|--------|------------|-------|
+| 40 | `c_mxuzfs45_40` — Interface produit d'analyse : CLI pièce complète et traits doctoraux | À faire | — | Schéma de traits versionné additif au report.json v1 → assemblage des détecteurs/opérateurs livrés (aucune théorie nouvelle) → `anamu-analyze analyse-piece` (JSON + markdown doctoral, preuves localisées, alternatives et limites) → confrontation trait par trait à des analyses exhaustives publiées de morceaux classiques → validation sur répertoire réel diversifié. |
+| 41 | `c_mxuzfs45_41` — Interface produit de génération musicale guidée par prompt (dépend du 40) | À faire | — | Prompt → `Intent` validé par le noyau (LLM optionnel en frontière, chemin sans LLM équivalent, `.env` gitignoré jamais commité) → traits/morceaux inspirants recherchés dans les analyses de l'outil 1 (provenance, alertes de similarité) → plan et réalisation symbolique par les opérateurs communs, réanalysés en boucle → rendu sonore par instruments déclarés (stack simple choisie par licences + écoute) et mixage mesuré → **révision humaine des sons** conditionnant l'acceptation → confrontation finale Intent↔traits. |
+
+<!-- BEGIN PRODUIT-40-41 -->
+Sections réservées aux agents des chantiers 40 et 41 : y consigner, au fil des livraisons, les commandes réelles exécutées, les pièces analysées/générées, les écarts constatés et les verdicts de révision humaine. Ne pas y inscrire de palier tant que le parcours correspondant n'est pas démontré sur pièces réelles.
+<!-- END PRODUIT-40-41 -->
+
 ## D01 — Harmonie tonale, chromatique et jazz
 
 <!-- BEGIN D01 -->

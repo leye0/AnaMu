@@ -1,0 +1,1462 @@
+{
+ "requirement_id": "r_32fc577b-fa04-41c7-9e95-3ecb351195a1",
+ "summary": "Impact : les 39 chantiers analytiques (212 tâches) sont déclarés terminés et conservés tels quels. Le besoin n'ajoute pas de théorie musicale nouvelle : il ajoute deux interfaces produit au-dessus du noyau existant. Outil 1 (c_mxuzfs45_40) : un CLI produit qui assemble les détecteurs/opérateurs livrés en traits multi-échelles localisés et un rapport doctoral (JSON+markdown), compatible avec le report.json v1, confronté à des analyses exhaustives publiées. Outil 2 (c_mxuzfs45_41, dépend de l'outil 1) : une génération musicale guidée par prompt où un LLM optionnel ne remplit qu'un Intent validé par le noyau (chemin sans LLM préservé, G10), la recherche de traits inspirants s'appuie sur les analyses de l'outil 1, la réalisation reste symbolique par les opérateurs communs réanalysée en boucle, puis rendue en son par instruments avec mixage simple ; l'acceptation exige une révision humaine des sons. Risques principaux : hallucination LLM (neutralisée par validation du schéma), secrets .env (gitignoré, jamais commité/journalisé), similarité/copyright (provenance, alertes, abstractions), qualité sonore subjective (décision par écoute, fiche humaine), et divergence entre « analyse complète » déclarée au registre et les limites encore écrites dans engine.py (complete_piece_analysis=False) — l'outil 1 doit résorber cette divergence par les traits réellement produits, sans relever artificiellement les paliers.",
+ "chantiers": [
+  {
+   "key": "c_mxuzfs45_40",
+   "title": "Interface produit d'analyse : CLI pièce complète et traits doctoraux",
+   "brief": "Transformer le moteur d'analyse existant (CLI fragmentée par sous-commandes spécialisées, report.json v1 déclarant explicitement une première lecture non complète) en un produit unique : `anamu-analyze analyse-piece` produisant un rapport JSON de traits multi-échelles localisés (avec alternatives, limites, provenance) et sa projection markdown doctorale, sans réimplémenter la théorie livrée par les 39 chantiers. Critères : compatibilité v1, aucune affirmation sans trait localisé, confrontation documentée à des analyses exhaustives publiées de morceaux classiques, validation sur répertoire réel diversifié."
+  },
+  {
+   "key": "c_mxuzfs45_41",
+   "title": "Interface produit de génération musicale guidée par prompt (dépend de l'outil 1)",
+   "brief": "Construire, uniquement après l'outil 1, la génération musicale de bout en bout : prompt → Intent validé (LLM optionnel, chemin structuré sans LLM préservé, .env gitignoré jamais commité) → recherche de traits et morceaux inspirants dans les analyses de l'outil 1 → plan élaboré par les opérateurs du noyau → réalisation symbolique réanalysée et révisée en boucle → rendu sonore par instruments (stack simple choisie par écoute et licences) et mixage/effets élémentaires mesurés → paquet de révision humaine dont le verdict conditionne l'acceptation. Critères : verrouillages respectés, provenance des inspirations, reproductibilité (seed/versions), confrontation finale Intent↔traits par réanalyse."
+  }
+ ],
+ "tasks": [
+  {
+   "key": "t_b7192187-7cf4-4d06-b649-5c808b7ea32d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_b540db1d-91d7-4eba-a25e-585efb8b8c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_93048092-9607-40a0-8bc0-848edeadbbc2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_51424966-136d-468d-8527-7bc0b8a77df0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sonorités, fondamentales, renversements et accords incomplets » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_828404e4-1f57-4397-98e2-f06e7e2960f8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_94fda58f-c8c3-4c0f-82b0-c72322ad2868",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_ae1e98ab-b99d-4a7b-a35f-658ca950e233",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Cadences, demi-cadences, arrivées évitées et clôture » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_d107c38e-e9bf-4627-8b05-cb8ae596b774",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_3b4ebeba-60e9-4868-858a-44c997083404",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_57e7af9c-e0b7-418a-ab05-f5571c0e8654",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_49318ea3-3596-44e0-8bbd-b4d42c78acec",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes secondaires, tonicisation et cibles locales » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_8add70cd-f853-40ae-9d24-4d99c31528c7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_eba3bbed-782c-402a-b2f9-285d71a50d07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a4fd2735-75a1-411a-8493-46418add7ece",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Modulation, pivots et confirmations multi-échelles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_bebcbe7e-40e8-46dc-9056-30d57325c4a6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_4a5cd582-c977-4171-a2db-81e741f19d42",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_80462417-c05a-4cc4-b65f-f2d71858b763",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_14238613-a68a-4ae0-99e6-53a6d819a461",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixte et quarte cadentielle, de passage, de pédale et arpégiante (figures triadiques exactes) » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_90bfd890-9b30-4423-b34c-e20775d0cc62",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_8b078cab-943e-45dc-bf44-6c5f44f2c06f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Emprunts modaux et échange majeur/mineur » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_c428b654-1836-4f75-bc68-d9bb86968999",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_39960b91-0149-4f20-a8d9-d8d301f4c06b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_2e7af238-2cb7-4ace-9955-8dc93fe055ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_670e43d2-c157-43bd-adef-5e6f93c42d76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_6b6eb59c-aafb-421c-99ae-1b4545992790",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_1db34652-94a6-4c44-af6a-616503c9c5d1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Septièmes diminuées, symétrie, note commune et réinterprétation » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_38eb4c66-c99a-45f2-b900-d48dbe9d301c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_994c0c49-d182-4481-a17f-5be73d66ffb1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a533c3c9-4573-41f8-b193-60b7ae9e8312",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_0f869fb2-b9af-415e-94db-81824bc2f2c6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_95b1a634-2169-417b-94b9-50b66b056e5f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_52f66992-e96e-44b3-9335-7035a63ff766",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades augmentées, ambiguïté de fondamentale et destinations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_73bd04be-18a0-4f21-8093-d590c861b456",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_1519bc78-55f5-4fa1-b1c8-894f00174f79",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_566e0a17-b01c-48ec-888a-40eeac077625",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Sixtes augmentées italienne, française, allemande ; équivalences enharmoniques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_4ba340ff-6240-4e3a-ad95-aeae53b5074b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a690b8f4-04b9-49e2-8861-0cf28110c3d3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a1d73278-baae-4294-8a65-db50ea7be33d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_ed89493f-308a-4def-9521-637f4664087c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_76333c1e-4d64-4969-831d-ea6437805af3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_3e4bc3b9-0830-4e6f-a236-6c00178854a8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_ce5ba998-b08e-4cbe-aef6-a90cd998e901",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitutions tritoniques et notes-guides » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_94323b05-dcda-496a-b50b-aa73dff606b6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_27f68d94-c0c0-4202-bd83-d2dd36629fb4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_fe231a75-fd67-4044-9629-6da3d6f01e81",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_d9542a01-f5b1-4386-86bb-e4dd5c397c06",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_f20b2542-021f-417b-8252-9a5f5a5b21ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_4e54afaf-089e-4ca9-84d6-9373ef4be061",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prédominantes, ii/IV, napolitaine, préparation de V » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_100db659-9080-47d1-9f68-89ef484fc64f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_20c35647-2db4-4120-be96-24f9c587645f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_f58bc054-7e42-46e3-9a3d-a348304127dd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_feaa37a8-b66b-436a-bb8b-593789a9a81e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « ii–V–I majeurs/mineurs, ii associés et préparations imbriquées » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_f59c040b-ed14-4744-9928-54c05748a455",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_f2032596-d5aa-42c0-b8df-9019b4ad1dde",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_024ddda3-6e3c-4a51-9952-f21910e4d39b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_6840d473-9add-4ae0-9c74-611aebef3e05",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Chaînes de dominantes et mouvements de fondamentales » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_325b8634-a1c1-475b-a348-27bcb7917318",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_37c32248-8ee8-458d-8d75-3320902e0d1e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_88a9a107-5e76-4699-af03-023aa1bd6fc9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords-gammes, coquilles, extensions et tensions disponibles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_9943a146-22dc-4156-9308-f2f2a28eaf1e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_ab5e0ebc-0949-4340-9cdc-74ac6694437d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes altérées, ♭9/♯9/♯11/♭13 et trajectoires de tension » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_ab47b47b-adfe-41bb-8b29-f16b47199dfd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Notes mélodiques, notes étrangères et tensions contre un fond stable » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_0b7b111b-a489-4b8e-bb1e-d1b92084464a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Notes mélodiques, notes étrangères et tensions contre un fond stable » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_cfab20d0-0e97-4336-a586-955591ec4e59",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Notes mélodiques, notes étrangères et tensions contre un fond stable » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_f98434c1-70ce-41e3-97cd-ae406accdf2b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_4bb34798-5726-484a-8615-57f84aad9352",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_e65dafdf-5090-493c-923b-d44c7f4dda07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_04051d7f-40b5-4a1d-809f-50be12dd8675",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_fcddc376-96fa-413d-96af-085876c9d6a8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_5aed9142-d046-49e8-9555-6dcc2ec0f09b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Voicings enregistrés, omissions, doublures et redistribution » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_09aa0fd7-da02-47ee-b7a2-b55418173e43",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_840f6de8-3777-4384-9c1e-c47352b910da",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_0ec1bdf2-b4e8-47be-94cc-8510badb094e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_d688e238-10eb-4d97-a204-6ef58caf1426",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_2e6257fe-3fe0-47f4-9d0d-12416ee92886",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_efd5922e-c151-444c-8b78-663cf2d63046",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réharmonisation d'une ligne invariante » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_c6301031-1f41-4c27-946c-e0568e929036",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_1356ddb9-2668-46ca-9f2b-77653196e71f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Structures constantes, quartes, secondes et parallélisme » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_6f631858-4d19-4f2f-a63b-77bc94690946",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_0830618b-3864-4824-b3dc-7cea27aadc3b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_3e68e099-0747-493e-9ef5-647495faf494",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Triades supérieures, accords composites et polyaccords » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_7bf60a3f-f39a-44f3-a8ef-0080381f2313",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_c06d3239-6de1-4825-a0cb-9b9c11224c00",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_b3611efd-3c8a-4873-adc3-4870e68658fc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_b47f6c5c-2aa9-4188-b120-93f8fa00d512",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_0afea335-d497-4f0b-a529-e629be29b6e8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Pédales, ostinatos et mobilité harmonique au-dessus d'un appui » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a1e9b9be-a043-4e70-96b3-48f55104d0b3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_3cc851e7-41be-450d-8e5f-8fb4d6153b91",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_29ea1794-f67d-481c-842f-bca4f66f8166",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_7466eb42-8599-450d-85fe-0ebafdd15804",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_883a41ae-d275-4600-b10b-3fbc93be97d7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Dominantes non fonctionnelles et harmonie de couleur » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_200b6a4c-eced-44fd-b9cb-1fdff2794081",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_9b7bfe6e-a02a-42e6-97ff-193460ca0434",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_45515fe6-c2f2-40da-81d8-adef316e0e78",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_69341058-678f-4f16-86ec-25628d3bb9a0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_7ce61470-2e0c-4985-a62d-f1aed78792ed",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_73af59d5-73af-4da4-a4bc-096645a29190",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_9447cd00-2140-4e57-a2d8-a1e532917039",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_4f89bdff-f6e0-4f39-9969-7557fa6f7399",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Blues, harmonie de jazz non cadentielle et tournures idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_eec71f29-c76e-45db-ad04-c1a7688feba1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_c5845959-0aa7-4601-a369-2289e9da9e80",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a9b7127a-3487-4fa9-9280-5f37779f9c5f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_578217a3-ca86-482d-b20f-8f5cd119f4a7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_9306303d-e723-41b7-acae-bf6f353d55cf",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_ddafb54a-4197-4155-9b14-b135c8acda28",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Mineur naturel, harmonique, mélodique et inflexions de degrés » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_2512ea23-9d5a-4868-abfa-121d9d91a1a4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_c2d015ad-4a26-4fb9-ba46-3770f79982ef",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_c838878f-256d-48f8-bf7a-b5059f0d1753",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_d1094f51-db67-4208-9209-c7b1b7d71592",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Prolongation harmonique, hiérarchie et réduction » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_35b94450-5697-4f5a-b035-813f78c5dcdc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_fd113286-27d5-4384-ab9d-10447c6e59ea",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_e31b83a5-fba3-4e11-8d9a-3af4699e6201",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_1478dce2-c529-43fc-891a-2f57767f2ba5",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_efffbbe5-2222-4346-85b6-693578750f76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_67206ed8-e7e6-44ae-815a-423cf658ee8b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_45df9778-0041-42c3-8fd5-31602127b3f0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_699570e9-d0a2-495a-900f-f14c7f1f9214",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Ambiguïtés de graphie, symboles et confrontation MIDI/partition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_8b46334a-d624-462b-9c4c-a53c5acb5555",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Analyse harmonique sur œuvres complètes et répertoire diversifié » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_fdf6cf12-9005-4cd2-b38a-553179bf9818",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Analyse harmonique sur œuvres complètes et répertoire diversifié » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Analyse harmonique sur œuvres complètes et répertoire diversifié » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_c6ffc394-f537-4788-8082-525828c84676",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_32a76a3f-9916-4449-ae40-20e1852acbf8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_1e88136a-e35e-47d3-9d83-9210ba450262",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_7f2bbe4a-8ccc-48a2-898d-9df12207d920",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_25c379bb-10ff-4e34-b1c5-c2de723dc094",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Convergence harmonique avec motifs, forme, rythme, contrepoint et mémoire » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_783338dc-fdd7-4603-b996-711aff13b68a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réemploi de l'intelligence harmonique pour évaluer des réalisations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_28da4256-42ac-4fe2-b3b4-760008201a07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réemploi de l'intelligence harmonique pour évaluer des réalisations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_24087ff3-0e5f-4a11-a5b5-902d617f01cb",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Réemploi de l'intelligence harmonique pour évaluer des réalisations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_bb16fbec-c32d-41e3-a5df-1717f6233828",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Médiantes chromatiques, relations de tierces et régions éloignées » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_462d15b1-54ff-4159-88e3-e49c2b9f675b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a786265f-d86a-4e1c-bf80-904582e81892",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a85393a2-bcd3-403a-b955-8287875f44e3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_a99e3fa3-b37b-4e1d-a371-db938eff3a33",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_cc9e0699-c7d5-42a0-9533-c0d89223d87b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Unités structurelles harmoniques (U.S.H.) et frontières fonctionnelles » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_4c5c2089-798f-4a6d-ad14-60333327ef20",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_adcffae6-3063-4027-b868-e0441d95fc51",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_e9111246-92d4-44fb-8641-0334ac845064",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_1c0be33b-db64-4306-bae3-545e934a2f94",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_be564074-56bb-436e-ab0a-8b6b3b868769",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_c4240e94-100d-4b06-a9a2-89a6667698c6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_8f851593-1881-4fd9-bcf9-e4b626085aa0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Substitution, interpolation, déviation et réduction du cycle fonctionnel » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_61fc9519-b8f1-453b-8b87-6366c2380e87",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_9559811c-b882-4716-81db-2b0345c1e603",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_bf6572df-feea-4f01-9ed7-cff9be887f8e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_fb85b055-56ee-45dc-95cc-32eb6c9a050b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Constantes, formules harmoniques, marches et leurs transformations » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_28df7928-f01c-4cbd-8bd8-d1237452cbaa",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_4d8f0ec2-591c-4463-b87c-97028239a915",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_171212a5-53ec-40fe-8158-efa7179c9182",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_c6d95375-998d-4df1-90c7-ae7587bffe26",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Installation et pivotement tonal : imbrication, jonction, juxtaposition » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_73e52172-4006-4123-94e1-a261a4af9121",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Rythme harmonique, durée des fonctions et accentuation métrique » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_29e523d3-7a7b-45ad-b322-bce09bbe5a98",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_b0778d74-6366-4bda-ac02-2371c1ddb026",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Accords chromatiques de note commune et fonction ornementale » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_f866f97d-9226-4828-9afc-fe71fbee1434",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_5df6d45e-6e31-46c9-bc0a-a3372cde2613",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_1442a1d6-2b4b-448d-a973-c7424019eb16",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_081d95da-75b5-4adf-9370-1dd2f1c3449c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_d2533af1-f138-4810-a569-8bc1b77cebbe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Harmonie modale de jazz, centres modaux et emprunts non fonctionnels » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_e9658ea6-acd7-4670-a683-ae8e9f3fba03",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_0aba418a-e1d7-4d1a-8a66-f070b9fda232",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "t_4a0b54f2-6820-41ce-8c04-6c707b843e21",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) du chantier « Tournures harmoniques de jazz, turnarounds et réharmonisations idiomatiques » : conservée inchangée ; le nouveau besoin ajoute des interfaces produit par-dessus, sans rouvrir ni invalider ce travail."
+  },
+  {
+   "key": "r32-traits-schema",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_40",
+   "title": "Schéma versionné des traits et du rapport d'analyse produit",
+   "objective": "Définir le contrat de données de sortie du CLI produit : traits musicaux localisés, multi-échelles, avec alternatives, limites, preuves, provenance et empreintes.",
+   "scope": "Nouveau module produit (ex. analysis/anamu_analysis/traits.py) définissant Trait, DoctoralAnalysisReport et codec JSON versionné, additif par rapport au report.json v1 existant (engine.py) qui reste inchangé. États unknown/not_provided/not_applicable distincts, coordonnées explicites (ticks/rational), concept_ids et versions.",
+   "files": [
+    "analysis/anamu_analysis/traits.py",
+    "analysis/anamu_analysis/engine.py"
+   ],
+   "acceptance_criteria": [
+    "Le schéma sérialise observations existantes en traits localisés sans inventer de donnée absente.",
+    "Le rapport v1 historique reste lisible et inchangé ; le nouveau rapport porte schema_version propre.",
+    "Chaque trait porte : kind, portée, preuves (IDs d'observations), alternatives, limites, concept_ids, empreinte d'entrée."
+   ],
+   "validation": [
+    "Relecture du schéma contre trois report.json réels existants ; round-trip JSON du nouveau codec sur un rapport produit. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": []
+  },
+  {
+   "key": "r32-assemblage-traits",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_40",
+   "title": "Assembler les opérateurs existants en traits multi-échelles",
+   "objective": "Composer, sans réimplémenter la théorie, les observations des détecteurs/opérateurs déjà livrés (harmonie, tonalité, cadences, contrepoint, rythme, motifs, forme, voicings) en traits du rapport produit.",
+   "scope": "Adaptateur d'assemblage au-dessus de engine.analyse/run_detectors, harmonic_overview et des opérateurs anamu (harmony, tonal, cadences, sixfour, rootmotion…) via leurs contrats publics. Déduplication par identité de preuve, hiérarchie note→phrase→section→œuvre, lectures concurrentes conservées.",
+   "files": [
+    "analysis/anamu_analysis/traits.py",
+    "analysis/anamu_analysis/engine.py",
+    "analysis/anamu_analysis/detectors.py"
+   ],
+   "acceptance_criteria": [
+    "Un même fait n'est pas compté deux fois sous deux modules ; les routes de preuve partagées sont déclarées non indépendantes.",
+    "Les traits couvrent les échelles DOM attestées par les opérateurs réellement invoqués ; aucune échelle n'est déclarée sans mécanisme.",
+    "Aucune théorie musicale nouvelle n'est dupliquée : tout trait renvoie à un opérateur existant identifié/versionné."
+   ],
+   "validation": [
+    "Parcours assemblé sur au moins deux pièces contrastées du répertoire du dépôt, relecture trait par trait contre les observations sources. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-traits-schema"
+   ]
+  },
+  {
+   "key": "r32-cli-analyse-piece",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_40",
+   "title": "CLI produit d'analyse d'une pièce (anamu-analyze)",
+   "objective": "Livrer la commande produit unique qui analyse une pièce et produit les éléments d'une analyse musicale de niveau doctoral.",
+   "scope": "Nouveau sous-commande dans cli.py (et entrée pyproject existante anamu-analyze), ex. `analyse-piece <fichier> [--score F] [--audio F] [--context F] [--profile] [--out DIR] [--format json|md|both]`. Délègue à engine/traits ; conserve la sous-commande historique `analyse` en compatibilité. Codes d'erreur explicites, sortie hors sources selon output_directory existant.",
+   "files": [
+    "analysis/anamu_analysis/cli.py",
+    "analysis/pyproject.toml"
+   ],
+   "acceptance_criteria": [
+    "Une commande unique produit, pour une pièce MIDI (et score/audio fournis), un dossier contenant rapport JSON de traits et rapport markdown.",
+    "La commande historique `analyse` continue de produire le report.json v1 inchangé.",
+    "Entrée manquante, profil incompatible ou modalité non interprétée : erreur ou limite explicite, jamais d'analyse fabriquée.",
+    "Le résumé stdout n'annonce pas « analyse complète » au-delà des traits effectivement produits (complete_piece_analysis honnête)."
+   ],
+   "validation": [
+    "`anamu-analyze analyse-piece` sur pièces réelles MIDI puis MIDI+MusicXML ; comparaison du v1 historique avant/après. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-assemblage-traits"
+   ]
+  },
+  {
+   "key": "r32-rapport-doctoral",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_40",
+   "title": "Rendu doctoral structuré du rapport d'analyse",
+   "objective": "Produire un document lisible de niveau doctoral : synthèse, forme, harmonie, mélodie/motifs, contrepoint, rythme/métrique, texture/instrumentation déclarée, interprétation, limites et preuves localisées.",
+   "scope": "Rendu markdown généré uniquement depuis les traits (aucune théorie dans le template), avec tables de preuves localisées (mesure/ticks), alternatives et incertitudes. Le JSON reste la source machine ; le MD est une projection fidèle.",
+   "files": [
+    "analysis/anamu_analysis/engine.py",
+    "analysis/anamu_analysis/traits.py"
+   ],
+   "acceptance_criteria": [
+    "Chaque affirmation du rendu renvoie à au moins un trait localisé ; aucune affirmation sans trait.",
+    "Les limites, entrées non interprétées et lectures concurrentes apparaissent dans le document, pas seulement en annexe machine.",
+    "Un lecteur humain peut reconstruire d'où vient chaque trait (opérateur, version, empreinte)."
+   ],
+   "validation": [
+    "Relecture humaine/agent du rapport généré pour deux œuvres classiques du répertoire disponible ; écarts trait/rendu corrigés ou déclarés. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-cli-analyse-piece"
+   ]
+  },
+  {
+   "key": "r32-confrontation-analyses-exhaustives",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_40",
+   "title": "Confronter les traits à des analyses exhaustives publiées",
+   "objective": "Permettre à un agent de vérifier si les traits produits ressemblent aux éléments d'analyses exhaustives et poussées existantes sur des morceaux classiques.",
+   "scope": "Constituer un petit corpus de références sourcées (analyses publiées identifiées par URL/publication, licence/provenance notées, extraits limités à ce que la licence permet — pas de copie d'œuvres). Grille de comparaison : élément publié → trait AnaMu correspondant (confirmé/partiel/absent/contradictoire avec justification localisée).",
+   "files": [
+    "analysis/examples/traits-confrontation/",
+    "docs/STATUS.md"
+   ],
+   "acceptance_criteria": [
+    "Chaque référence publiée est tracée (titre, auteur/publication, locator, licence d'usage des extraits).",
+    "Le rapport de confrontation distingue traits confirmés, partiels, absents et contradictoires, sans transformer une grille en quota.",
+    "Les écarts alimentent une liste de lacunes explicites ; aucun palier AVANCEMENT n'est relevé sur la seule confrontation."
+   ],
+   "validation": [
+    "Confrontation exécutée sur au moins deux morceaux classiques documentés ; relecture des écarts contre les traits JSON. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-rapport-doctoral"
+   ]
+  },
+  {
+   "key": "r32-validation-repertoire-produit",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_40",
+   "title": "Validation du CLI produit sur répertoire diversifié",
+   "objective": "Démontrer le CLI produit sur un répertoire diversifié réel et consigner capacités et limites par modalité.",
+   "scope": "Parcours sur œuvres complètes variées déjà au dépôt/corpus autorisés (classique, jazz/grid, pédagogique), MIDI seul puis avec score/audio quand disponibles ; contre-cas (fichier vide, modalité absente, profil incohérent).",
+   "files": [
+    "analysis/examples/traits-confrontation/",
+    "analysis/planning/WORK_PLAN.json"
+   ],
+   "acceptance_criteria": [
+    "Chaque parcours produit un dossier rapport + limites ; les échecs sont explicites et inhibent toute revendication.",
+    "La synthèse déposée distingue ce qui est démontré sur ces pièces de toute généralisation au répertoire entier."
+   ],
+   "validation": [
+    "Exécutions réelles documentées (commandes, commits, sorties relues) ; workflow musical dédié seulement si le local est impossible, selon AGENTS.md. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-confrontation-analyses-exhaustives"
+   ]
+  },
+  {
+   "key": "r32-intent-prompt-contrat",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Contrat d'intention depuis un prompt (LLM optionnel, noyau autonome préservé)",
+   "objective": "Traduire une demande en langage naturel en Intent compositionnel validé par le noyau, sans rendre le LLM indispensable (G10 préservé).",
+   "scope": "Schéma Intent (style/cadre, forme, instrumentation, durée, tonalité/mode, motifs/traits souhaités, contraintes, verrouillages, critères d'acceptation). Deux voies : (a) paramètres structurés déterministes sans LLM ; (b) adaptateur LLM optionnel qui remplit le même schéma, validé champ par champ par le noyau, rejet explicite si invalide. Configuration par variables d'environnement (noms seuls dans .env.example) ; un .env local initial copié depuis ~/projects/devagent est accepté par le propriétaire mais .env est gitignoré, jamais commité ni journalisé (valeurs, prompts sensibles non loggés).",
+   "files": [
+    "analysis/anamu/composition_intent.py",
+    ".gitignore",
+    ".env.example"
+   ],
+   "acceptance_criteria": [
+    "Sans aucun LLM configuré, le parcours structuré produit le même Intent et fonctionne hors ligne.",
+    "Toute sortie LLM hors schéma est rejetée avec motif, jamais exécutée comme notes musicales brutes.",
+    "Aucune valeur de secret n'apparaît dans le dépôt, les rapports ou les logs ; .env est dans .gitignore.",
+    "Le rapport de run enregistre fournisseur/modèle/version et haché du prompt si LLM utilisé, graine sinon."
+   ],
+   "validation": [
+    "Parcours sans LLM puis, si configuré localement, un appel borné réel ; vérification `git status` sans .env et absence de secrets dans les sorties. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-validation-repertoire-produit"
+   ]
+  },
+  {
+   "key": "r32-recherche-traits-exemples",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Repérer les traits pertinents et analyser les morceaux inspirants",
+   "objective": "À partir de l'Intent, retrouver dans les analyses produites par l'outil 1 les traits et morceaux pertinents dont s'inspirer.",
+   "scope": "Index de rapports de traits (dossiers produits par r32-cli-analyse-piece) : recherche par critères Intent (domaine, échelle, fonction, forme, instrumentation déclarée), classement explicable, provenance par trait. Alerte de proximité/similarité avec les œuvres sources ; aucune copie de passage par défaut, seulement des abstractions (plans, motifs transformables, textures). Le LLM peut proposer une reformulation de recherche, le classement reste déterministe et auditable.",
+   "files": [
+    "analysis/anamu/trait_index.py",
+    "analysis/anamu_analysis/traits.py"
+   ],
+   "acceptance_criteria": [
+    "Chaque suggestion cite les traits et pièces sources (IDs, empreintes, droits/limites).",
+    "Une alerte de similarité est émise quand les traits retenus proviennent d'une seule œuvre source identifiable.",
+    "Recherche impossible (index vide) : échec explicite, pas d'invention de références."
+   ],
+   "validation": [
+    "Recherche sur l'index construit à r32-validation-repertoire-produit pour 2-3 prompts contrastés ; relecture du classement. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-intent-prompt-contrat"
+   ]
+  },
+  {
+   "key": "r32-plan-composition",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Élaborer le plan musical à partir des traits retenus",
+   "objective": "Transformer Intent + traits inspirants en plan compositionnel exécutable par les opérateurs du noyau.",
+   "scope": "Plan typé : forme/sections, trajectoire harmonique et cadences, cellules/motifs et transformations, rythme/métrique, texture et rôles instrumentaux déclarés, contraintes et préférences, verrouillages. Construit avec les opérateurs existants (harmony.realize/progression, cadence proposals, harmonization_document_proposals, rootmotion.compose, tonal.realize_roman…) ; le LLM éventuel ne fournit que des paramètres du plan, validés par les évaluateurs communs.",
+   "files": [
+    "analysis/anamu/composition_plan.py",
+    "analysis/anamu/application/harmonization.py"
+   ],
+   "acceptance_criteria": [
+    "Le plan est sérialisable et chaque décision référence un trait source ou une contrainte Intent.",
+    "Un plan incompatible avec un verrou ou une contrainte stricte est rejeté/conflictuel, jamais appliqué silencieusement.",
+    "Aucune règle musicale n'est dupliquée dans le planificateur : réemploi des évaluateurs analyse."
+   ],
+   "validation": [
+    "Plans générés pour prompts contrastés, évalués par les mêmes opérateurs que l'analyse ; conflits relus. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-recherche-traits-exemples"
+   ]
+  },
+  {
+   "key": "r32-realisation-symbolique",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Réaliser la musique symbolique et la boucler avec l'analyse",
+   "objective": "Produire la réalisation (MusicalDocument/proposition, MIDI et MusicXML dérivés) puis la réanalyser avec l'outil 1 pour critique et révision.",
+   "scope": "Génération par les opérateurs noyau sous contraintes du plan (mélodie verrouillée supportée), proposition non adoptée sans validation ; export MIDI/MusicXML avec pertes déclarées via adaptateurs existants ; puis analyse par le CLI produit et rapport d'écarts Intent↔traits obtenus ; révision bornée proposée (patch), adoption explicite.",
+   "files": [
+    "analysis/anamu/composition_generation.py",
+    "analysis/anamu/integration/adaptateurs.py"
+   ],
+   "acceptance_criteria": [
+    "La réalisation produite est un artefact original traçable (seed, versions, plan, Intent).",
+    "La boucle analyse→critique→révision est démontrée sur au moins un cas où une révision corrige un écart détecté.",
+    "Les verrouillages Intent restent intacts dans toutes les révisions."
+   ],
+   "validation": [
+    "Run complet prompt→symbolique→réanalyse sur un prompt réel ; écarts relus avant tout rendu sonore. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-plan-composition"
+   ]
+  },
+  {
+   "key": "r32-choix-rendu-sonore",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Choisir la stack de rendu sonore la plus simple et plaisante",
+   "objective": "Décider, avec critères audibles et licences, l'outil de synthèse/rendu par instrument, avant toute implémentation.",
+   "scope": "Comparaison bornée et documentée : (a) synthèse algorithmique locale (numpy, enveloppes ADSR, harmoniques) ; (b) FluidSynth + SoundFont sous licence libre vérifiée si disponible localement. Critères : licence des ressources, portabilité local/CI, qualité d'écoute par famille d'instruments (piano, cordes synthétiques, cuivres, percussions), déterminisme, coût. Aucun téléchargement de samples non licenciés. Décision consignée (architecture du chantier) avant implémentation.",
+   "files": [
+    "analysis/anamu/rendering.py",
+    "analysis/pyproject.toml"
+   ],
+   "acceptance_criteria": [
+    "La décision cite licences exactes des ressources retenues et écarte toute ressource non vérifiée.",
+    "Le choix est justifié par une écoute comparative documentée, pas par la seule facilité d'installation.",
+    "Les dépendances restent un extra optionnel ; le noyau symbolique fonctionne sans elles."
+   ],
+   "validation": [
+    "Écoute comparative agent/humaine de courts rendus des deux voies sur la même réalisation ; décision relue. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-realisation-symbolique"
+   ]
+  },
+  {
+   "key": "r32-rendu-instruments",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Rendre le son par instrument/piste",
+   "objective": "Convertir la réalisation symbolique en pistes audio écoutables, une par partie/instrument déclaré.",
+   "scope": "Backend de rendu hors temps réel branché sur la stack choisie : performance (vélocité, articulation déclarée) → synthétiseur par piste → WAV par piste + métadonnées (instrument, paramètres, versions). Pas de devination d'instrument depuis le canal MIDI : seules les affectations du plan comptent.",
+   "files": [
+    "analysis/anamu/rendering.py"
+   ],
+   "acceptance_criteria": [
+    "Chaque piste déclarée du plan a un WAV ou un motif d'échec explicite dans le rapport.",
+    "Les paramètres de synthèse (enveloppe, timbre, graine) sont sérialisés et reproductibles.",
+    "Aucun rendu n'est présenté comme jouabilité humaine ni comme interprétation vocale."
+   ],
+   "validation": [
+    "Rendu d'une pièce complète multi-instruments ; écoute des stems et du mix par un humain (voir r32-revision-humaine-sons). Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-choix-rendu-sonore"
+   ]
+  },
+  {
+   "key": "r32-mixage-effets",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Utilitaires de mixage et d'effets simples",
+   "objective": "Fournir les opérations sonores élémentaires pour assembler les pistes en un mix écoutable et mesuré.",
+   "scope": "Utilitaires purs et bornés : gain/normalisation par piste avec headroom, panoramique, fondu entrée/sortie, mixdown WAV, mesure de niveau/crêtes/clipping, et au plus un effet simple justifié (ex. réverbération algorithmique bornée) si l'écoute le motive. Graphe explicite sérialisé (pistes, gains, pan, effets, versions).",
+   "files": [
+    "analysis/anamu/rendering.py",
+    "analysis/anamu/mixdown.py"
+   ],
+   "acceptance_criteria": [
+    "Le mix produit signale tout clipping et ses crêtes mesurées ; aucun objectif de loudness imposé.",
+    "Chaque réglage est tracé dans le graphe de mix et modifiable sans régénérer le symbolique.",
+    "Les opérations restent déterministes à paramètres égaux."
+   ],
+   "validation": [
+    "Mixage d'une pièce rendue, mesures relues, écoute comparative avant/après réglages. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-rendu-instruments"
+   ]
+  },
+  {
+   "key": "r32-revision-humaine-sons",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Révision humaine des sons produits (critère d'acceptation)",
+   "objective": "Rendre l'acceptation du rendu dépendante d'une écoute humaine explicite, jamais d'un auto-verdict de l'agent.",
+   "scope": "Paquet de révision : WAV stems+mix, plan/Intent, écarts d'analyse, mesures audio ; fiche de révision (verdict par pièce : écouté/accepté/à réviser/rejeté, commentaires libres et par instrument). Run bouclé : un refus motive une révision (prompt/plan/paramètres) et un nouveau rendu. La fiche est un artefact daté dans le dossier de run, pas un score automatique.",
+   "files": [
+    "analysis/anamu/composition_generation.py",
+    "analysis/examples/composition-runs/"
+   ],
+   "acceptance_criteria": [
+    "Aucun rendu n'est déclaré accepté sans verdict humain enregistré dans la fiche.",
+    "Un verdict négatif laisse une trace auditable et déclenche au plus une révision bornée proposée.",
+    "L'agent peut préparer et mesurer, mais ne signe pas la révision à la place de l'humain."
+   ],
+   "validation": [
+    "Au moins une fiche de révision humaine complète sur un rendu réel ; si l'humain n'a pas encore écouté, le statut reste « en attente » et le chantier n'est pas clos. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-mixage-effets"
+   ]
+  },
+  {
+   "key": "r32-cli-generation-produit",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "CLI produit de génération guidée par prompt",
+   "objective": "Livrer la commande produit unique de génération : prompt → traits inspirants → plan → symbolique → son → paquet de révision humaine.",
+   "scope": "Nouvelle commande (ex. `anamu-compose` dans pyproject, ou sous-commande cli) avec options : prompt ou fichier Intent structuré, --no-llm, budget/seed, instruments déclarés, --out. Orchestre les étapes précédentes et la façade AnaMuClient existante ; chemin sans LLM obligatoire. Échecs par étape explicites, résumé sans revendication au-delà des artefacts produits et du verdict humain.",
+   "files": [
+    "analysis/anamu_analysis/cli.py",
+    "analysis/pyproject.toml",
+    "analysis/anamu/composition_generation.py"
+   ],
+   "acceptance_criteria": [
+    "Une seule commande produit dossier complet : Intent, traits sources, plan, MIDI/MusicXML, WAV stems+mix, mesures, fiche de révision en attente.",
+    "Le parcours sans LLM fonctionne de bout en bout avec un Intent structuré.",
+    "Aucun secret dans les artefacts ; modèle/graine/versions enregistrés pour reproductibilité."
+   ],
+   "validation": [
+    "Exécution de bout en bout sur deux prompts contrastés (avec et sans LLM si configuré) ; relecture du dossier et des limites. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-revision-humaine-sons"
+   ]
+  },
+  {
+   "key": "r32-validation-generation-confrontation",
+   "action": "add",
+   "reason": "Nouveau travail requis par le besoin r_32fc577b-fa04-41c7-9e95-3ecb351195a1, absent du registre terminé.",
+   "chantier_id": "c_mxuzfs45_41",
+   "title": "Valider la génération par réanalyse et confrontation aux critères",
+   "objective": "Vérifier que les pièces générées possèdent les traits demandés, par réanalyse outil 1 et confrontation Intent↔traits, sous réserve du verdict humain d'écoute.",
+   "scope": "Pour chaque run de démonstration : réanalyse CLI produit de la pièce générée, table Intent→traits obtenus/manquants/contradictoires, mesures audio, et statut de révision humaine séparé. Les écarts alimentent le backlog du chantier ; aucun taux de réussite inventé.",
+   "files": [
+    "analysis/examples/composition-runs/"
+   ],
+   "acceptance_criteria": [
+    "Chaque critère Intent est classé obtenu/partiel/absent/contradictoire avec preuves localisées.",
+    "Le verdict musical sonore reste distinct : traits symboliques conformes ≠ rendu accepté à l'écoute.",
+    "Les prompts, plans et rendus de démonstration sont conservés comme preuves datées du chantier."
+   ],
+   "validation": [
+    "Réanalyse complète des pièces générées de démonstration et relecture croisée avec les fiches de révision humaine. Exécution musicale réelle du parcours sur pièces réelles du dépôt (MIDI/MusicXML disponibles), relecture des sorties et des limites ; aucun nouveau jeu de tests unitaires sans autorisation distincte (AGENTS.md)."
+   ],
+   "depends_on": [
+    "r32-cli-generation-produit"
+   ]
+  }
+ ]
+}
