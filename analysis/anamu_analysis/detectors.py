@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 
 from .harmonic_geometry import six_four_evidence, augmented_triad_context
 from .six_four_inventory import inventory as six_four_inventory, figure_key as six_four_figure_key
-from .modal_bass_context import modal_bass_context, confront_bass_cadence
+from .modal_bass_context import modal_bass_context, confront_bass_cadence, bass_free_modal_windows
 from .tonal_relations import contextual_relations
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
@@ -636,6 +636,22 @@ def tonal_context(features):
                     "temporal overlap and common note identities only; no rule opposes modal and cadential readings",
                     "absence of a cadential candidate does not refute modal compatibility, and vice versa",
                     "no established modal center, tonal center, function or phrase closure; cadential candidates remain conditional shapes"]))
+    # Bass-free companion: the same collections on declared active-frame
+    # windows with no recurring-bass condition at all. It runs concurrently
+    # with the bass-conditioned readings above (same or overlapping spans
+    # do not refute each other); equivalent centres are listed and none is
+    # elected, and a window under five distinct pitch classes abstains.
+    for row in bass_free_modal_windows(segments, notes, features["ticks_per_quarter"]):
+        result.append(finding("tonal_context", "bass_free_modal_compatibility",
+            ["harmony.modal_bass_center"],
+            {k:v for k,v in row.items() if k not in ("candidates", "collection_evaluations")},
+            row["span_ticks"], candidates=row["candidates"],
+            limits=["no recurring-bass condition: window declared only by active/stable frames; no persistent bass, lowest pitch or pedal is required, assumed or reconstructed",
+                    "center_and_modal_function=not_established",
+                    "retained collections and their seven equivalent rotations are compatibility candidates only; no center or mode is elected",
+                    "at least five distinct pitch classes required; fewer yields explicit abstention, never an elected center",
+                    "unique attacks and clipped active-note ticks; short segment gaps are explicit ticks, with no acoustic sustain through them",
+                    "seven modern diatonic rotations of one collection per retained collection, not historical modes, cadence, style or function"]))
     return result
 
 
