@@ -743,11 +743,16 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
 
 def _public_intent_report(report: Any) -> dict[str, Any]:
     d = report.to_dict() if hasattr(report, "to_dict") else {}
-    # Jamais de valeur de secret : RunReport ne porte que provider/modele/hash.
+    # Jamais de valeur de secret : RunReport ne porte que provider/modele/hash
+    # et, depuis le chantier 45, l'historique borne des essais (empreintes
+    # sha256 et sortie brute tronquee au plafond declare, jamais le prompt).
     return {k: d.get(k) for k in ("mode", "llm_used", "provider", "model",
                                   "api_version", "adapter_version",
                                   "prompt_sha256", "intent_sha256",
-                                  "llm_status", "errors")}
+                                  "llm_status", "errors",
+                                  "attempts", "max_attempts", "temperature",
+                                  "timeout_per_attempt_seconds",
+                                  "global_budget_seconds", "selected_attempt")}
 
 
 def _search_traits(intent: Any, trait_index_path: Optional[Path],
