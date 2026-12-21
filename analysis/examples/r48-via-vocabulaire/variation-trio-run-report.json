@@ -1,0 +1,2927 @@
+{
+  "task": "r48-campagne-trio-via-vocabulaire-defaut",
+  "case": "trio",
+  "label": "Variation trio violon/violoncelle/piano",
+  "seed": 42,
+  "generated_by": "analysis/validation/r48_campaign_vocabulaire.py",
+  "chemin": "compose() SANS vocabulaire explicite (no_llm=True, Intent structuré, réalité : aucun réseau)",
+  "status_claimed": "proposed — aucune acceptation musicale revendiquée (écoute humaine séparée)",
+  "run_status": "proposed",
+  "run_error": null,
+  "wall_seconds": 5.128,
+  "sources_vocabulary": {
+    "extra_citations": [],
+    "extra_units": [],
+    "fallback": null,
+    "fallback_reason": null,
+    "schema_version": "anamu.composition-vocabulary/2",
+    "source": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r48-campagne-rejeu-via-vocabulaire/analysis/knowledge/composition_vocabulary.json",
+    "status": "loaded"
+  },
+  "timings": {
+    "intent": {
+      "status": "ok",
+      "wall_seconds": 0.0,
+      "budget_seconds": null,
+      "budget_status": null,
+      "within_budget": null
+    },
+    "traits": {
+      "status": "skipped",
+      "wall_seconds": 0.003,
+      "budget_seconds": null,
+      "budget_status": null,
+      "within_budget": null
+    },
+    "plan": {
+      "status": "ok",
+      "wall_seconds": 0.036,
+      "budget_seconds": 10.0,
+      "budget_status": "within_budget",
+      "within_budget": true
+    },
+    "symbolic": {
+      "status": "ok",
+      "wall_seconds": 0.786,
+      "budget_seconds": 5.0,
+      "budget_status": "within_budget",
+      "within_budget": true
+    },
+    "reanalyse": {
+      "status": "skipped",
+      "wall_seconds": 0.0,
+      "budget_seconds": null,
+      "budget_status": null,
+      "within_budget": null
+    },
+    "facade": {
+      "status": "skipped",
+      "wall_seconds": 0.009,
+      "budget_seconds": 60.0,
+      "budget_status": "within_budget",
+      "within_budget": true
+    },
+    "critique": {
+      "status": "ok",
+      "wall_seconds": 0.103,
+      "budget_seconds": 30.0,
+      "budget_status": "within_budget",
+      "within_budget": true
+    },
+    "audio": {
+      "status": "ok",
+      "wall_seconds": 3.749,
+      "budget_seconds": 20.0,
+      "budget_status": "within_budget",
+      "within_budget": true
+    },
+    "review": {
+      "status": "ok",
+      "wall_seconds": 0.091,
+      "budget_seconds": null,
+      "budget_status": null,
+      "within_budget": null
+    }
+  },
+  "time_budgets_publies": {
+    "audio": "plafond déterministe publié, hors budget symbolique",
+    "audio_seconds": 20.0,
+    "critique_seconds": 30.0,
+    "excluded_from_symbolic": [
+      "intent_llm_network",
+      "reanalyse",
+      "audio"
+    ],
+    "facade_seconds": 60.0,
+    "llm": {
+      "excluded_from_symbolic": true,
+      "timeout_default_seconds": 30.0,
+      "timeout_max_seconds": 120.0
+    },
+    "plan_seconds": 10.0,
+    "reanalyse": "chantier 43 : ≤60 s, ≤25 Mio, enveloppe 50 %, hors budget symbolique",
+    "reanalyse_seconds": 60.0,
+    "symbolic": {
+      "17-32_slots_seconds": 5.0,
+      "33-64_slots_seconds": 5.0,
+      "65-120_slots_seconds": 16.0,
+      "<=16_slots_seconds": 2.0,
+      "benchmark_provenance": {
+        "envelope": "un worker sequentiel a la fois, threads bornes a 1, reanalyse bornee chantier 42/43 interne",
+        "formula": "ceil(mur_mesure x 1,5 x 2) / 2",
+        "machine": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39, python 3.14.6, 4 cpus, numpy 2.5.5",
+        "max_proven_slots": 120,
+        "measured": {
+          "120_slots_wall_seconds": 10.589,
+          "64_slots_wall_seconds": 3.158
+        },
+        "source": "analysis/examples/r46-benchmark-echelle.md"
+      },
+      "max_slots": 120,
+      "published_budget_seconds": 5.0,
+      "slots": 36
+    },
+    "version": "anamu.composition-time-budgets/2"
+  },
+  "budgets": {
+    "symbolic_seconds_palier": 5.0,
+    "plan_seconds": 10.0,
+    "critique_seconds": 30.0,
+    "reanalyse_seconds_separee": 60.0,
+    "audio_seconds": 20.0,
+    "conversion_midi_par_conversion_seconds": 20.0
+  },
+  "slots": 36,
+  "metrics": {
+    "slots": 36,
+    "total_events": 348,
+    "skeleton_events": 144,
+    "figured_events": 204,
+    "events_by_part": {
+      "cello_1": 36,
+      "piano_1": 216,
+      "violin_1": 96
+    },
+    "events_by_pattern": {
+      "arpege": 144,
+      "none": 48,
+      "passage": 36,
+      "plaque": 24,
+      "pulsation": 96
+    },
+    "distinct_onsets": 132,
+    "figuration_patterns_by_section": {
+      "S1": {
+        "cello": "none",
+        "piano": "plaque",
+        "violin": "none"
+      },
+      "S2": {
+        "cello": "none",
+        "piano": "pulsation",
+        "violin": "passage"
+      },
+      "S3": {
+        "cello": "none",
+        "piano": "arpege",
+        "violin": "arpege"
+      }
+    },
+    "duration_partition": {
+      "checked_slot_part_voice_lines": 144,
+      "failures": [],
+      "ok": true,
+      "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes)"
+    }
+  },
+  "events_per_slot": 9.6667,
+  "midi_relu": {
+    "type": 1,
+    "nb_pistes": 3,
+    "pistes": [
+      {
+        "index": 0,
+        "nom": "cello_1",
+        "programmes": [
+          {
+            "canal": 0,
+            "programme": 42
+          }
+        ],
+        "note_on": 36
+      },
+      {
+        "index": 1,
+        "nom": "piano_1",
+        "programmes": [
+          {
+            "canal": 1,
+            "programme": 0
+          }
+        ],
+        "note_on": 216
+      },
+      {
+        "index": 2,
+        "nom": "violin_1",
+        "programmes": [
+          {
+            "canal": 2,
+            "programme": 40
+          }
+        ],
+        "note_on": 96
+      }
+    ],
+    "program_changes": [
+      {
+        "track": 0,
+        "channel": 0,
+        "program": 42
+      },
+      {
+        "track": 1,
+        "channel": 1,
+        "program": 0
+      },
+      {
+        "track": 2,
+        "channel": 2,
+        "program": 40
+      }
+    ],
+    "sha256": "f6194dcb985b93144e4c0cd851c88340bdb05a9ec5346f80765e82d1273c022d",
+    "octets": 2925
+  },
+  "rendu": {
+    "statut": "ok",
+    "moteur": "midi-reel-timidity",
+    "moteur_detail": {
+      "chemin_binaire": "/usr/bin/timidity",
+      "code_sortie_sonde_version": 0,
+      "moteur": "midi-reel-timidity",
+      "nom": "timidity",
+      "sonde_version_timeout_secondes": 10.0,
+      "version": "TiMidity++ version 2.14.0"
+    },
+    "soundfont": {
+      "chemin": "/usr/share/sounds/sf2/FluidR3_GM.sf2",
+      "config_timidity_vues": [
+        "/etc/timidity/timidity.cfg",
+        "/etc/timidity/fluidr3_gm.cfg"
+      ],
+      "licence": "MIT",
+      "licence_extrait": "This package was debianized by Toby Smithe <tsmithe@ubuntu.com> on Fri, 08 Feb 2008 00:08:09 +0000. It was downloaded from <http://www.musescore.org/download/fluid-soundfont.tar.gz> Upstream Author: Frank Wen <getfrank@gmail.com> Copyright: Copyright © 2000-2002, 2008 Frank Wen Copyright © 2008 Toby Smithe Contributors (quoting from README): \"Fluid was constructed in part from samples found in the public domain that I edited/cleaned/remixed/programmed and largely from recordings of my own and in conjunction with the people below who helped along the way: Suren M. Seron Scott Hanan Steve Aupper",
+      "licence_source": "/usr/share/doc/fluid-soundfont-gm/copyright",
+      "note": "licence citee depuis le fichier de licence local du paquet SoundFont",
+      "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+      "source_resolution": "config systeme Timidity (/etc/timidity/timidity.cfg; /etc/timidity/fluidr3_gm.cfg)",
+      "taille_octets": 148398306
+    },
+    "midi_entree_sha256": "f6194dcb985b93144e4c0cd851c88340bdb05a9ec5346f80765e82d1273c022d",
+    "mix_sha256_entree_midi": "f6194dcb985b93144e4c0cd851c88340bdb05a9ec5346f80765e82d1273c022d",
+    "conversions": [
+      {
+        "label": "stem:cello_1",
+        "statut": "converti",
+        "temps_mural_secondes": 0.647,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 74.000454,
+        "ecart_duree_secondes": 2.000454
+      },
+      {
+        "label": "stem:piano_1",
+        "statut": "converti",
+        "temps_mural_secondes": 0.826,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 74.000454,
+        "ecart_duree_secondes": 2.000454
+      },
+      {
+        "label": "stem:violin_1",
+        "statut": "converti",
+        "temps_mural_secondes": 0.815,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 74.000454,
+        "ecart_duree_secondes": 2.000454
+      },
+      {
+        "label": "mix",
+        "statut": "converti",
+        "temps_mural_secondes": 1.172,
+        "budget_secondes": 20.0,
+        "duree_wav_secondes": 74.000454,
+        "ecart_duree_secondes": 2.000454
+      }
+    ]
+  },
+  "modulation": {},
+  "critique_status": "ok",
+  "instanciation_hv_run_block": {
+    "compteur_zones_generiques": 15,
+    "compteur_zones_non_prouvees": 15,
+    "detail": "chaque section porte instanciation_hv sur les 9 niveaux ; toute zone non gouvernee est nommee generic_unproven/declare_only/refuse_nom ; aucune unite citee sans choix pilote n'est comptee instanciee",
+    "par_section": [
+      {
+        "instanciation_hv": {
+          "compteur_zones_generiques": 5,
+          "compteur_zones_non_prouvees": 5,
+          "detail": "chaque niveau non prouve est nomme generic_unproven/declare_only/refuse_nom ; les unites de contexte ne sont jamais comptees instanciees",
+          "jeu_ferme_combinatoires": [
+            "enchainement",
+            "reprise",
+            "sequence",
+            "transformation",
+            "imitation",
+            "accord",
+            "espacement_voicing",
+            "conduite",
+            "couches"
+          ],
+          "niveaux": {
+            "accord_fonction": {
+              "citations": [
+                {
+                  "concept_id": "harmony.dominant_continuation",
+                  "evidence_ref": {
+                    "concept_id": "harmony.dominant_continuation",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                },
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                }
+              ],
+              "combinatoire_horizontale": [
+                "enchainement"
+              ],
+              "combinatoire_verticale": [],
+              "detail": "adjacence predominant->dominant et continuation dominante gouvernees (label_origins d'origine vocabulary, schema_predominant_dominante) ; l'alternance interieure residuelle est generic_unproven",
+              "points_de_contact": [
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  },
+                  "niveau": "accord_fonction",
+                  "nom": "articulation predominant->dominant",
+                  "unite": "schema_predominant_dominante"
+                }
+              ],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "harmony.dominant_continuation",
+                  "evidence_ref": {
+                    "concept_id": "harmony.dominant_continuation",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                },
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                }
+              ]
+            },
+            "evenement": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "attaques/durees pilotees seulement via un patron de figuration prouve (arpege/plaque/pulsation/passage) consomme en generation ; aucun patron de figuration prouve ne pilote ce niveau dans cette section",
+              "points_de_contact": [
+                {
+                  "concept_id": "notation.grouped_attack_positions",
+                  "evidence_ref": {
+                    "concept_id": "notation.grouped_attack_positions",
+                    "line": 15,
+                    "path": "analysis/examples/combined-rewrites-execution.md"
+                  },
+                  "niveau": "evenement",
+                  "nom": "ponctuation metrique (position groupee)",
+                  "unite": "grille_notation_metrique"
+                }
+              ],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            },
+            "ligne": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "aucun patron passage prouve : ligne_melodie/tons etrangers non pilotee (generic_unproven nomme) ; aucune conduite revendiquee",
+              "points_de_contact": [],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            },
+            "motif": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "aucun motif de trait dans cette section : motif non instancie (generic_unproven nomme) ; aucun statut realise sans materiau genere relu",
+              "points_de_contact": [],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            },
+            "oeuvre": {
+              "citations": [
+                {
+                  "concept_id": "form.harmonic_reduction_metric",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_reduction_metric",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "oeuvre_reduction_trajectoire"
+                }
+              ],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "reduction oeuvre/form citee en contexte (oeuvre_reduction_trajectoire) : declare_only, jamais une unite pilotante de cette section",
+              "points_de_contact": [
+                {
+                  "concept_id": "form.harmonic_reduction_metric",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_reduction_metric",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "niveau": "oeuvre",
+                  "nom": "ponctuation globale (reduction metrique)",
+                  "unite": "oeuvre_reduction_trajectoire"
+                }
+              ],
+              "statut": "declare_only",
+              "unites_context_only": [
+                {
+                  "concept_id": "form.harmonic_reduction_metric",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_reduction_metric",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "oeuvre_reduction_trajectoire"
+                }
+              ],
+              "unites_pilotantes": []
+            },
+            "phrase_cadence": {
+              "citations": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "cadence_schema_arrivee"
+                }
+              ],
+              "combinatoire_horizontale": [
+                "enchainement"
+              ],
+              "combinatoire_verticale": [],
+              "detail": "queue de cadence aux articulations gouvernee (cadence_schema_arrivee, relue par l'evaluateur commun) ; cadence aux fermetures marquee en points_de_contact",
+              "points_de_contact": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "niveau": "phrase_cadence",
+                  "nom": "cadence (arrivee cadentielle)",
+                  "unite": "cadence_schema_arrivee"
+                },
+                {
+                  "concept_id": "form.harmonic_phrase_hierarchy",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_phrase_hierarchy",
+                    "line": 11,
+                    "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+                  },
+                  "niveau": "phrase_cadence",
+                  "nom": "ponctuation (coupe candidate de partition)",
+                  "unite": "phrase_hierarchie_harmonique"
+                }
+              ],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "cadence_schema_arrivee"
+                }
+              ]
+            },
+            "section_forme": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "premiere occurrence : forme declaree par l'Intent (paramètre plan), aucune reutilisation pilotee ; generic_unproven nomme, contexte cite en unites_de_contexte jamais compte instancie",
+              "points_de_contact": [
+                {
+                  "concept_id": "form.independent_returns",
+                  "evidence_ref": {
+                    "concept_id": "form.independent_returns",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "niveau": "section_forme",
+                  "nom": "articulation formelle (frontiere/retour de section)",
+                  "unite": "section_forme_retours_contrastes"
+                }
+              ],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            },
+            "sonorite": {
+              "citations": [
+                {
+                  "concept_id": "harmony.sonority",
+                  "evidence_ref": {
+                    "concept_id": "harmony.sonority",
+                    "line": 17,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "sonorite_classes_hauteurs"
+                },
+                {
+                  "concept_id": "pitch.vertical_collection",
+                  "evidence_ref": {
+                    "concept_id": "pitch.vertical_collection",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  },
+                  "unit_id": "sonorite_classes_hauteurs"
+                }
+              ],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [
+                "espacement_voicing"
+              ],
+              "detail": "classes et espacement du voicing pilote seulement via un patron prouve ; le squelette SATB homorythmique par defaut est declare, non prouve a ce niveau",
+              "points_de_contact": [],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "harmony.sonority",
+                  "evidence_ref": {
+                    "concept_id": "harmony.sonority",
+                    "line": 17,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "sonorite_classes_hauteurs"
+                },
+                {
+                  "concept_id": "pitch.vertical_collection",
+                  "evidence_ref": {
+                    "concept_id": "pitch.vertical_collection",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  },
+                  "unit_id": "sonorite_classes_hauteurs"
+                }
+              ]
+            },
+            "texture": {
+              "citations": [
+                {
+                  "concept_id": "orchestration.synchronized_layer_relation",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.synchronized_layer_relation",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "orchestration.active_texture_density",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.active_texture_density",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "orchestration.layer_inventory_transition",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.layer_inventory_transition",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "voices.polyphonic_rhythmic_roles",
+                  "evidence_ref": {
+                    "concept_id": "voices.polyphonic_rhythmic_roles",
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "rhythm.layer_pulse_relation",
+                  "evidence_ref": {
+                    "concept_id": "rhythm.layer_pulse_relation",
+                    "line": 359,
+                    "path": "analysis/examples/compact-report-metrics.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                }
+              ],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [
+                "couches"
+              ],
+              "detail": "couches synchrones pilotees seulement via un patron plaque/pulsation prouve consomme en generation",
+              "points_de_contact": [],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "orchestration.synchronized_layer_relation",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.synchronized_layer_relation",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "orchestration.active_texture_density",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.active_texture_density",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "orchestration.layer_inventory_transition",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.layer_inventory_transition",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "voices.polyphonic_rhythmic_roles",
+                  "evidence_ref": {
+                    "concept_id": "voices.polyphonic_rhythmic_roles",
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "rhythm.layer_pulse_relation",
+                  "evidence_ref": {
+                    "concept_id": "rhythm.layer_pulse_relation",
+                    "line": 359,
+                    "path": "analysis/examples/compact-report-metrics.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                }
+              ]
+            }
+          },
+          "non_instancies": {
+            "imitation": "aucun operateur d'imitation existant ni relation prouvee dans le registre : imitation non instanciee, jamais revendiquee",
+            "motif": "aucun motif de trait dans cette section : motif non instancie",
+            "sequence": "sequence horizontale pilotee seulement si relation prouvee rel_sequence_* consommee ; aucune sequence de motifs n'est instanciee par le planificateur (motifs declare_only)",
+            "transformation": "transformation de motif non instanciee par le planificateur (motifs declare_only, aucun operateur de transformation de motif consomme en generation)"
+          },
+          "points_de_contact": [
+            {
+              "concept_id": "harmony.cadential_arrival_shape",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_arrival_shape",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              },
+              "niveau": "phrase_cadence",
+              "nom": "cadence (arrivee cadentielle)",
+              "unite": "cadence_schema_arrivee"
+            },
+            {
+              "concept_id": "form.harmonic_phrase_hierarchy",
+              "evidence_ref": {
+                "concept_id": "form.harmonic_phrase_hierarchy",
+                "line": 11,
+                "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+              },
+              "niveau": "phrase_cadence",
+              "nom": "ponctuation (coupe candidate de partition)",
+              "unite": "phrase_hierarchie_harmonique"
+            },
+            {
+              "concept_id": "form.independent_returns",
+              "evidence_ref": {
+                "concept_id": "form.independent_returns",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              },
+              "niveau": "section_forme",
+              "nom": "articulation formelle (frontiere/retour de section)",
+              "unite": "section_forme_retours_contrastes"
+            },
+            {
+              "concept_id": "harmony.predominant_path",
+              "evidence_ref": {
+                "concept_id": "harmony.predominant_path",
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              },
+              "niveau": "accord_fonction",
+              "nom": "articulation predominant->dominant",
+              "unite": "schema_predominant_dominante"
+            },
+            {
+              "concept_id": "notation.grouped_attack_positions",
+              "evidence_ref": {
+                "concept_id": "notation.grouped_attack_positions",
+                "line": 15,
+                "path": "analysis/examples/combined-rewrites-execution.md"
+              },
+              "niveau": "evenement",
+              "nom": "ponctuation metrique (position groupee)",
+              "unite": "grille_notation_metrique"
+            },
+            {
+              "concept_id": "form.harmonic_reduction_metric",
+              "evidence_ref": {
+                "concept_id": "form.harmonic_reduction_metric",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              },
+              "niveau": "oeuvre",
+              "nom": "ponctuation globale (reduction metrique)",
+              "unite": "oeuvre_reduction_trajectoire"
+            }
+          ],
+          "schema_version": "anamu.instanciation-hv/1",
+          "unites_de_contexte": [
+            {
+              "citations": [
+                {
+                  "concept_id": "form.independent_returns",
+                  "evidence_ref": {
+                    "concept_id": "form.independent_returns",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "form.contrasting_continuations",
+                  "evidence_ref": {
+                    "concept_id": "form.contrasting_continuations",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "form.attack_block_order",
+                  "evidence_ref": {
+                    "concept_id": "form.attack_block_order",
+                    "detector": "formal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                }
+              ],
+              "niveau": "section_forme_region_tonale",
+              "status": "prouve",
+              "unit_id": "section_forme_retours_contrastes"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "harmony.functional_unit_candidate",
+                  "evidence_ref": {
+                    "concept_id": "harmony.functional_unit_candidate",
+                    "line": 3,
+                    "path": "analysis/examples/altered-dominant-execution.md"
+                  }
+                }
+              ],
+              "niveau": "accord_fonction_en_contexte",
+              "status": "prouve",
+              "unit_id": "accord_fonction_en_contexte"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.dominant_continuation",
+                  "evidence_ref": {
+                    "concept_id": "harmony.dominant_continuation",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                }
+              ],
+              "niveau": "accord_fonction_en_contexte",
+              "status": "prouve",
+              "unit_id": "schema_predominant_dominante"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "form.harmonic_phrase_hierarchy",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_phrase_hierarchy",
+                    "line": 11,
+                    "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+                  }
+                }
+              ],
+              "niveau": "phrase_unite_fonctionnelle_cadence",
+              "status": "prouve",
+              "unit_id": "phrase_hierarchie_harmonique"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "form.cadential_trajectory",
+                  "evidence_ref": {
+                    "concept_id": "form.cadential_trajectory",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.terminal_dominant_direction",
+                  "evidence_ref": {
+                    "concept_id": "harmony.terminal_dominant_direction",
+                    "detector": "cadential_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.cadential_anchor_alignment",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_anchor_alignment",
+                    "detector": "jazz_voicing_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/altered-dominant-execution.md"
+                  }
+                }
+              ],
+              "niveau": "phrase_unite_fonctionnelle_cadence",
+              "status": "prouve",
+              "unit_id": "cadence_schema_arrivee"
+            }
+          ],
+          "zones_generiques": [
+            {
+              "niveau": "evenement",
+              "statut": "generic_unproven"
+            },
+            {
+              "niveau": "ligne",
+              "statut": "generic_unproven"
+            },
+            {
+              "niveau": "motif",
+              "statut": "generic_unproven"
+            },
+            {
+              "niveau": "section_forme",
+              "statut": "generic_unproven"
+            },
+            {
+              "niveau": "oeuvre",
+              "statut": "declare_only"
+            }
+          ]
+        },
+        "key": "A",
+        "section_id": "S1"
+      },
+      {
+        "instanciation_hv": {
+          "compteur_zones_generiques": 5,
+          "compteur_zones_non_prouvees": 5,
+          "detail": "chaque niveau non prouve est nomme generic_unproven/declare_only/refuse_nom ; les unites de contexte ne sont jamais comptees instanciees",
+          "jeu_ferme_combinatoires": [
+            "enchainement",
+            "reprise",
+            "sequence",
+            "transformation",
+            "imitation",
+            "accord",
+            "espacement_voicing",
+            "conduite",
+            "couches"
+          ],
+          "niveaux": {
+            "accord_fonction": {
+              "citations": [
+                {
+                  "concept_id": "harmony.dominant_continuation",
+                  "evidence_ref": {
+                    "concept_id": "harmony.dominant_continuation",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                },
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                }
+              ],
+              "combinatoire_horizontale": [
+                "enchainement"
+              ],
+              "combinatoire_verticale": [],
+              "detail": "adjacence predominant->dominant et continuation dominante gouvernees (label_origins d'origine vocabulary, schema_predominant_dominante) ; l'alternance interieure residuelle est generic_unproven",
+              "points_de_contact": [
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  },
+                  "niveau": "accord_fonction",
+                  "nom": "articulation predominant->dominant",
+                  "unite": "schema_predominant_dominante"
+                }
+              ],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "harmony.dominant_continuation",
+                  "evidence_ref": {
+                    "concept_id": "harmony.dominant_continuation",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                },
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                }
+              ]
+            },
+            "evenement": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "attaques/durees pilotees seulement via un patron de figuration prouve (arpege/plaque/pulsation/passage) consomme en generation ; aucun patron de figuration prouve ne pilote ce niveau dans cette section",
+              "points_de_contact": [
+                {
+                  "concept_id": "notation.grouped_attack_positions",
+                  "evidence_ref": {
+                    "concept_id": "notation.grouped_attack_positions",
+                    "line": 15,
+                    "path": "analysis/examples/combined-rewrites-execution.md"
+                  },
+                  "niveau": "evenement",
+                  "nom": "ponctuation metrique (position groupee)",
+                  "unite": "grille_notation_metrique"
+                }
+              ],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            },
+            "ligne": {
+              "citations": [
+                {
+                  "concept_id": "harmony.chromatic_elaboration_context",
+                  "evidence_ref": {
+                    "concept_id": "harmony.chromatic_elaboration_context",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "ligne_tons_etrangers"
+                },
+                {
+                  "concept_id": "motif.cross_line_transformation",
+                  "evidence_ref": {
+                    "concept_id": "motif.cross_line_transformation",
+                    "line": 21,
+                    "path": "analysis/examples/autonomous-motif-families-execution.md"
+                  },
+                  "unit_id": "ligne_tons_etrangers"
+                },
+                {
+                  "concept_id": "pitch.scale_membership",
+                  "evidence_ref": {
+                    "concept_id": "pitch.scale_membership",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  },
+                  "unit_id": "ligne_tons_etrangers"
+                },
+                {
+                  "concept_id": "harmony.diminished_context",
+                  "evidence_ref": {
+                    "concept_id": "harmony.diminished_context",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "ligne_tons_etrangers"
+                },
+                {
+                  "concept_id": "harmony.augmented_sixth_variants",
+                  "evidence_ref": {
+                    "concept_id": "harmony.augmented_sixth_variants",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  },
+                  "unit_id": "ligne_tons_etrangers"
+                }
+              ],
+              "combinatoire_horizontale": [
+                "conduite"
+              ],
+              "combinatoire_verticale": [],
+              "detail": "conduite/broderie pilotee seulement via patron passage (ligne_tons_etrangers relu par harmony.voices en generation) ou paire prouvee ; la ligne squelette libre n'est pas presentee comme conduite prouvee",
+              "points_de_contact": [],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "harmony.chromatic_elaboration_context",
+                  "evidence_ref": {
+                    "concept_id": "harmony.chromatic_elaboration_context",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "ligne_tons_etrangers"
+                },
+                {
+                  "concept_id": "motif.cross_line_transformation",
+                  "evidence_ref": {
+                    "concept_id": "motif.cross_line_transformation",
+                    "line": 21,
+                    "path": "analysis/examples/autonomous-motif-families-execution.md"
+                  },
+                  "unit_id": "ligne_tons_etrangers"
+                },
+                {
+                  "concept_id": "pitch.scale_membership",
+                  "evidence_ref": {
+                    "concept_id": "pitch.scale_membership",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  },
+                  "unit_id": "ligne_tons_etrangers"
+                },
+                {
+                  "concept_id": "harmony.diminished_context",
+                  "evidence_ref": {
+                    "concept_id": "harmony.diminished_context",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "ligne_tons_etrangers"
+                },
+                {
+                  "concept_id": "harmony.augmented_sixth_variants",
+                  "evidence_ref": {
+                    "concept_id": "harmony.augmented_sixth_variants",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  },
+                  "unit_id": "ligne_tons_etrangers"
+                }
+              ]
+            },
+            "motif": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "aucun motif de trait dans cette section : motif non instancie (generic_unproven nomme) ; aucun statut realise sans materiau genere relu",
+              "points_de_contact": [],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            },
+            "oeuvre": {
+              "citations": [
+                {
+                  "concept_id": "form.harmonic_reduction_metric",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_reduction_metric",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "oeuvre_reduction_trajectoire"
+                }
+              ],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "reduction oeuvre/form citee en contexte (oeuvre_reduction_trajectoire) : declare_only, jamais une unite pilotante de cette section",
+              "points_de_contact": [
+                {
+                  "concept_id": "form.harmonic_reduction_metric",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_reduction_metric",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "niveau": "oeuvre",
+                  "nom": "ponctuation globale (reduction metrique)",
+                  "unite": "oeuvre_reduction_trajectoire"
+                }
+              ],
+              "statut": "declare_only",
+              "unites_context_only": [
+                {
+                  "concept_id": "form.harmonic_reduction_metric",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_reduction_metric",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "oeuvre_reduction_trajectoire"
+                }
+              ],
+              "unites_pilotantes": []
+            },
+            "phrase_cadence": {
+              "citations": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "cadence_schema_arrivee"
+                }
+              ],
+              "combinatoire_horizontale": [
+                "enchainement"
+              ],
+              "combinatoire_verticale": [],
+              "detail": "queue de cadence aux articulations gouvernee (cadence_schema_arrivee, relue par l'evaluateur commun) ; cadence aux fermetures marquee en points_de_contact",
+              "points_de_contact": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "niveau": "phrase_cadence",
+                  "nom": "cadence (arrivee cadentielle)",
+                  "unite": "cadence_schema_arrivee"
+                },
+                {
+                  "concept_id": "form.harmonic_phrase_hierarchy",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_phrase_hierarchy",
+                    "line": 11,
+                    "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+                  },
+                  "niveau": "phrase_cadence",
+                  "nom": "ponctuation (coupe candidate de partition)",
+                  "unite": "phrase_hierarchie_harmonique"
+                }
+              ],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "cadence_schema_arrivee"
+                }
+              ]
+            },
+            "section_forme": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "premiere occurrence : forme declaree par l'Intent (paramètre plan), aucune reutilisation pilotee ; generic_unproven nomme, contexte cite en unites_de_contexte jamais compte instancie",
+              "points_de_contact": [
+                {
+                  "concept_id": "form.independent_returns",
+                  "evidence_ref": {
+                    "concept_id": "form.independent_returns",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "niveau": "section_forme",
+                  "nom": "articulation formelle (frontiere/retour de section)",
+                  "unite": "section_forme_retours_contrastes"
+                }
+              ],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            },
+            "sonorite": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "classes et espacement du voicing pilote seulement via un patron prouve ; le squelette SATB homorythmique par defaut est declare, non prouve a ce niveau ; aucun patron de figuration prouve ne pilote ce niveau dans cette section",
+              "points_de_contact": [],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            },
+            "texture": {
+              "citations": [
+                {
+                  "concept_id": "orchestration.synchronized_layer_relation",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.synchronized_layer_relation",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "orchestration.active_texture_density",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.active_texture_density",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "orchestration.layer_inventory_transition",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.layer_inventory_transition",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "voices.polyphonic_rhythmic_roles",
+                  "evidence_ref": {
+                    "concept_id": "voices.polyphonic_rhythmic_roles",
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "rhythm.layer_pulse_relation",
+                  "evidence_ref": {
+                    "concept_id": "rhythm.layer_pulse_relation",
+                    "line": 359,
+                    "path": "analysis/examples/compact-report-metrics.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                }
+              ],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [
+                "couches"
+              ],
+              "detail": "couches synchrones pilotees seulement via un patron plaque/pulsation prouve consomme en generation",
+              "points_de_contact": [],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "orchestration.synchronized_layer_relation",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.synchronized_layer_relation",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "orchestration.active_texture_density",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.active_texture_density",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "orchestration.layer_inventory_transition",
+                  "evidence_ref": {
+                    "concept_id": "orchestration.layer_inventory_transition",
+                    "line": 7,
+                    "path": "analysis/examples/reorchestration-material-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "voices.polyphonic_rhythmic_roles",
+                  "evidence_ref": {
+                    "concept_id": "voices.polyphonic_rhythmic_roles",
+                    "line": 3,
+                    "path": "analysis/examples/contextual-continuation-execution.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                },
+                {
+                  "concept_id": "rhythm.layer_pulse_relation",
+                  "evidence_ref": {
+                    "concept_id": "rhythm.layer_pulse_relation",
+                    "line": 359,
+                    "path": "analysis/examples/compact-report-metrics.md"
+                  },
+                  "unit_id": "texture_couches_synchrones"
+                }
+              ]
+            }
+          },
+          "non_instancies": {
+            "imitation": "aucun operateur d'imitation existant ni relation prouvee dans le registre : imitation non instanciee, jamais revendiquee",
+            "motif": "aucun motif de trait dans cette section : motif non instancie",
+            "sequence": "sequence horizontale pilotee seulement si relation prouvee rel_sequence_* consommee ; aucune sequence de motifs n'est instanciee par le planificateur (motifs declare_only)",
+            "transformation": "transformation de motif non instanciee par le planificateur (motifs declare_only, aucun operateur de transformation de motif consomme en generation)"
+          },
+          "points_de_contact": [
+            {
+              "concept_id": "harmony.cadential_arrival_shape",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_arrival_shape",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              },
+              "niveau": "phrase_cadence",
+              "nom": "cadence (arrivee cadentielle)",
+              "unite": "cadence_schema_arrivee"
+            },
+            {
+              "concept_id": "form.harmonic_phrase_hierarchy",
+              "evidence_ref": {
+                "concept_id": "form.harmonic_phrase_hierarchy",
+                "line": 11,
+                "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+              },
+              "niveau": "phrase_cadence",
+              "nom": "ponctuation (coupe candidate de partition)",
+              "unite": "phrase_hierarchie_harmonique"
+            },
+            {
+              "concept_id": "form.independent_returns",
+              "evidence_ref": {
+                "concept_id": "form.independent_returns",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              },
+              "niveau": "section_forme",
+              "nom": "articulation formelle (frontiere/retour de section)",
+              "unite": "section_forme_retours_contrastes"
+            },
+            {
+              "concept_id": "harmony.predominant_path",
+              "evidence_ref": {
+                "concept_id": "harmony.predominant_path",
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              },
+              "niveau": "accord_fonction",
+              "nom": "articulation predominant->dominant",
+              "unite": "schema_predominant_dominante"
+            },
+            {
+              "concept_id": "notation.grouped_attack_positions",
+              "evidence_ref": {
+                "concept_id": "notation.grouped_attack_positions",
+                "line": 15,
+                "path": "analysis/examples/combined-rewrites-execution.md"
+              },
+              "niveau": "evenement",
+              "nom": "ponctuation metrique (position groupee)",
+              "unite": "grille_notation_metrique"
+            },
+            {
+              "concept_id": "form.harmonic_reduction_metric",
+              "evidence_ref": {
+                "concept_id": "form.harmonic_reduction_metric",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              },
+              "niveau": "oeuvre",
+              "nom": "ponctuation globale (reduction metrique)",
+              "unite": "oeuvre_reduction_trajectoire"
+            }
+          ],
+          "schema_version": "anamu.instanciation-hv/1",
+          "unites_de_contexte": [
+            {
+              "citations": [
+                {
+                  "concept_id": "form.independent_returns",
+                  "evidence_ref": {
+                    "concept_id": "form.independent_returns",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "form.contrasting_continuations",
+                  "evidence_ref": {
+                    "concept_id": "form.contrasting_continuations",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "form.attack_block_order",
+                  "evidence_ref": {
+                    "concept_id": "form.attack_block_order",
+                    "detector": "formal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                }
+              ],
+              "niveau": "section_forme_region_tonale",
+              "status": "prouve",
+              "unit_id": "section_forme_retours_contrastes"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "harmony.functional_unit_candidate",
+                  "evidence_ref": {
+                    "concept_id": "harmony.functional_unit_candidate",
+                    "line": 3,
+                    "path": "analysis/examples/altered-dominant-execution.md"
+                  }
+                }
+              ],
+              "niveau": "accord_fonction_en_contexte",
+              "status": "prouve",
+              "unit_id": "accord_fonction_en_contexte"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.dominant_continuation",
+                  "evidence_ref": {
+                    "concept_id": "harmony.dominant_continuation",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                }
+              ],
+              "niveau": "accord_fonction_en_contexte",
+              "status": "prouve",
+              "unit_id": "schema_predominant_dominante"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "form.harmonic_phrase_hierarchy",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_phrase_hierarchy",
+                    "line": 11,
+                    "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+                  }
+                }
+              ],
+              "niveau": "phrase_unite_fonctionnelle_cadence",
+              "status": "prouve",
+              "unit_id": "phrase_hierarchie_harmonique"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "form.cadential_trajectory",
+                  "evidence_ref": {
+                    "concept_id": "form.cadential_trajectory",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.terminal_dominant_direction",
+                  "evidence_ref": {
+                    "concept_id": "harmony.terminal_dominant_direction",
+                    "detector": "cadential_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.cadential_anchor_alignment",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_anchor_alignment",
+                    "detector": "jazz_voicing_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/altered-dominant-execution.md"
+                  }
+                }
+              ],
+              "niveau": "phrase_unite_fonctionnelle_cadence",
+              "status": "prouve",
+              "unit_id": "cadence_schema_arrivee"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "harmony.diatonic_pivot",
+                  "evidence_ref": {
+                    "concept_id": "harmony.diatonic_pivot",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.tonicization",
+                  "evidence_ref": {
+                    "concept_id": "harmony.tonicization",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.tonal_installation_evidence",
+                  "evidence_ref": {
+                    "concept_id": "harmony.tonal_installation_evidence",
+                    "detector": "tonal_context",
+                    "detector_version": 1,
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.modulation",
+                  "evidence_ref": {
+                    "concept_id": "harmony.modulation",
+                    "detector": "tonal_continuation",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                }
+              ],
+              "niveau": "section_forme_region_tonale",
+              "status": "prouve",
+              "unit_id": "region_tonale_installation_pivot"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "motif.direct_pitch_transposition",
+                  "evidence_ref": {
+                    "concept_id": "motif.direct_pitch_transposition",
+                    "line": 7,
+                    "path": "analysis/examples/direct-transposition-closure.md"
+                  }
+                },
+                {
+                  "concept_id": "motif.ordered_rewriting",
+                  "evidence_ref": {
+                    "concept_id": "motif.ordered_rewriting",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "motif.prefix_variation",
+                  "evidence_ref": {
+                    "concept_id": "motif.prefix_variation",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  }
+                },
+                {
+                  "concept_id": "motif.piecewise_transformations",
+                  "evidence_ref": {
+                    "concept_id": "motif.piecewise_transformations",
+                    "detector": "motif_family_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                }
+              ],
+              "niveau": "motif_cellule_transformations",
+              "status": "prouve",
+              "unit_id": "motif_transformation_ordonnee"
+            }
+          ],
+          "zones_generiques": [
+            {
+              "niveau": "evenement",
+              "statut": "generic_unproven"
+            },
+            {
+              "niveau": "sonorite",
+              "statut": "generic_unproven"
+            },
+            {
+              "niveau": "motif",
+              "statut": "generic_unproven"
+            },
+            {
+              "niveau": "section_forme",
+              "statut": "generic_unproven"
+            },
+            {
+              "niveau": "oeuvre",
+              "statut": "declare_only"
+            }
+          ]
+        },
+        "key": "B",
+        "section_id": "S2"
+      },
+      {
+        "instanciation_hv": {
+          "compteur_zones_generiques": 5,
+          "compteur_zones_non_prouvees": 5,
+          "detail": "chaque niveau non prouve est nomme generic_unproven/declare_only/refuse_nom ; les unites de contexte ne sont jamais comptees instanciees",
+          "jeu_ferme_combinatoires": [
+            "enchainement",
+            "reprise",
+            "sequence",
+            "transformation",
+            "imitation",
+            "accord",
+            "espacement_voicing",
+            "conduite",
+            "couches"
+          ],
+          "niveaux": {
+            "accord_fonction": {
+              "citations": [
+                {
+                  "concept_id": "harmony.dominant_continuation",
+                  "evidence_ref": {
+                    "concept_id": "harmony.dominant_continuation",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                },
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                }
+              ],
+              "combinatoire_horizontale": [
+                "enchainement"
+              ],
+              "combinatoire_verticale": [],
+              "detail": "adjacence predominant->dominant et continuation dominante gouvernees (label_origins d'origine vocabulary, schema_predominant_dominante) ; l'alternance interieure residuelle est generic_unproven",
+              "points_de_contact": [
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  },
+                  "niveau": "accord_fonction",
+                  "nom": "articulation predominant->dominant",
+                  "unite": "schema_predominant_dominante"
+                }
+              ],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "harmony.dominant_continuation",
+                  "evidence_ref": {
+                    "concept_id": "harmony.dominant_continuation",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                },
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  },
+                  "unit_id": "schema_predominant_dominante"
+                }
+              ]
+            },
+            "evenement": {
+              "citations": [
+                {
+                  "concept_id": "pitch.support_duration",
+                  "evidence_ref": {
+                    "concept_id": "pitch.support_duration",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  },
+                  "unit_id": "evenement_attaque_duree"
+                },
+                {
+                  "concept_id": "notation.key_events",
+                  "evidence_ref": {
+                    "concept_id": "notation.key_events",
+                    "line": 27,
+                    "path": "analysis/examples/harmony.md"
+                  },
+                  "unit_id": "evenement_attaque_duree"
+                },
+                {
+                  "concept_id": "pitch.support_attacks",
+                  "evidence_ref": {
+                    "concept_id": "pitch.support_attacks",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  },
+                  "unit_id": "evenement_attaque_duree"
+                }
+              ],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [
+                "accord"
+              ],
+              "detail": "attaques/durees pilotees seulement via un patron de figuration prouve (arpege/plaque/pulsation/passage) consomme en generation",
+              "points_de_contact": [
+                {
+                  "concept_id": "notation.grouped_attack_positions",
+                  "evidence_ref": {
+                    "concept_id": "notation.grouped_attack_positions",
+                    "line": 15,
+                    "path": "analysis/examples/combined-rewrites-execution.md"
+                  },
+                  "niveau": "evenement",
+                  "nom": "ponctuation metrique (position groupee)",
+                  "unite": "grille_notation_metrique"
+                }
+              ],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "pitch.support_duration",
+                  "evidence_ref": {
+                    "concept_id": "pitch.support_duration",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  },
+                  "unit_id": "evenement_attaque_duree"
+                },
+                {
+                  "concept_id": "notation.key_events",
+                  "evidence_ref": {
+                    "concept_id": "notation.key_events",
+                    "line": 27,
+                    "path": "analysis/examples/harmony.md"
+                  },
+                  "unit_id": "evenement_attaque_duree"
+                },
+                {
+                  "concept_id": "pitch.support_attacks",
+                  "evidence_ref": {
+                    "concept_id": "pitch.support_attacks",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  },
+                  "unit_id": "evenement_attaque_duree"
+                }
+              ]
+            },
+            "ligne": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "aucun patron passage prouve : ligne_melodie/tons etrangers non pilotee (generic_unproven nomme) ; aucune conduite revendiquee",
+              "points_de_contact": [],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            },
+            "motif": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "aucun motif de trait dans cette section : motif non instancie (generic_unproven nomme) ; aucun statut realise sans materiau genere relu",
+              "points_de_contact": [],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            },
+            "oeuvre": {
+              "citations": [
+                {
+                  "concept_id": "form.harmonic_reduction_metric",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_reduction_metric",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "oeuvre_reduction_trajectoire"
+                }
+              ],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "reduction oeuvre/form citee en contexte (oeuvre_reduction_trajectoire) : declare_only, jamais une unite pilotante de cette section",
+              "points_de_contact": [
+                {
+                  "concept_id": "form.harmonic_reduction_metric",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_reduction_metric",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "niveau": "oeuvre",
+                  "nom": "ponctuation globale (reduction metrique)",
+                  "unite": "oeuvre_reduction_trajectoire"
+                }
+              ],
+              "statut": "declare_only",
+              "unites_context_only": [
+                {
+                  "concept_id": "form.harmonic_reduction_metric",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_reduction_metric",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "oeuvre_reduction_trajectoire"
+                }
+              ],
+              "unites_pilotantes": []
+            },
+            "phrase_cadence": {
+              "citations": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "cadence_schema_arrivee"
+                }
+              ],
+              "combinatoire_horizontale": [
+                "enchainement"
+              ],
+              "combinatoire_verticale": [],
+              "detail": "queue de cadence aux articulations gouvernee (cadence_schema_arrivee, relue par l'evaluateur commun) ; cadence aux fermetures marquee en points_de_contact",
+              "points_de_contact": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "niveau": "phrase_cadence",
+                  "nom": "cadence (arrivee cadentielle)",
+                  "unite": "cadence_schema_arrivee"
+                },
+                {
+                  "concept_id": "form.harmonic_phrase_hierarchy",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_phrase_hierarchy",
+                    "line": 11,
+                    "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+                  },
+                  "niveau": "phrase_cadence",
+                  "nom": "ponctuation (coupe candidate de partition)",
+                  "unite": "phrase_hierarchie_harmonique"
+                }
+              ],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "cadence_schema_arrivee"
+                }
+              ]
+            },
+            "section_forme": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "role reprise declare sans reutilisation exacte de trajectoire : aucune reprise pilotee ici, generic_unproven nomme",
+              "points_de_contact": [
+                {
+                  "concept_id": "form.independent_returns",
+                  "evidence_ref": {
+                    "concept_id": "form.independent_returns",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "niveau": "section_forme",
+                  "nom": "articulation formelle (frontiere/retour de section)",
+                  "unite": "section_forme_retours_contrastes"
+                }
+              ],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            },
+            "sonorite": {
+              "citations": [
+                {
+                  "concept_id": "harmony.sonority",
+                  "evidence_ref": {
+                    "concept_id": "harmony.sonority",
+                    "line": 17,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "sonorite_classes_hauteurs"
+                },
+                {
+                  "concept_id": "pitch.vertical_collection",
+                  "evidence_ref": {
+                    "concept_id": "pitch.vertical_collection",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  },
+                  "unit_id": "sonorite_classes_hauteurs"
+                }
+              ],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [
+                "espacement_voicing"
+              ],
+              "detail": "classes et espacement du voicing pilote seulement via un patron prouve ; le squelette SATB homorythmique par defaut est declare, non prouve a ce niveau",
+              "points_de_contact": [],
+              "statut": "prouve",
+              "unites_pilotantes": [
+                {
+                  "concept_id": "harmony.sonority",
+                  "evidence_ref": {
+                    "concept_id": "harmony.sonority",
+                    "line": 17,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  },
+                  "unit_id": "sonorite_classes_hauteurs"
+                },
+                {
+                  "concept_id": "pitch.vertical_collection",
+                  "evidence_ref": {
+                    "concept_id": "pitch.vertical_collection",
+                    "line": 3,
+                    "path": "analysis/examples/anchor-preserving-figuration.md"
+                  },
+                  "unit_id": "sonorite_classes_hauteurs"
+                }
+              ]
+            },
+            "texture": {
+              "citations": [],
+              "combinatoire_horizontale": [],
+              "combinatoire_verticale": [],
+              "detail": "couches synchrones pilotees seulement via un patron plaque/pulsation prouve consomme en generation ; aucun patron de figuration prouve ne pilote ce niveau dans cette section",
+              "points_de_contact": [],
+              "statut": "generic_unproven",
+              "unites_pilotantes": []
+            }
+          },
+          "non_instancies": {
+            "imitation": "aucun operateur d'imitation existant ni relation prouvee dans le registre : imitation non instanciee, jamais revendiquee",
+            "motif": "aucun motif de trait dans cette section : motif non instancie",
+            "sequence": "sequence horizontale pilotee seulement si relation prouvee rel_sequence_* consommee ; aucune sequence de motifs n'est instanciee par le planificateur (motifs declare_only)",
+            "transformation": "transformation de motif non instanciee par le planificateur (motifs declare_only, aucun operateur de transformation de motif consomme en generation)"
+          },
+          "points_de_contact": [
+            {
+              "concept_id": "harmony.cadential_arrival_shape",
+              "evidence_ref": {
+                "concept_id": "harmony.cadential_arrival_shape",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              },
+              "niveau": "phrase_cadence",
+              "nom": "cadence (arrivee cadentielle)",
+              "unite": "cadence_schema_arrivee"
+            },
+            {
+              "concept_id": "form.harmonic_phrase_hierarchy",
+              "evidence_ref": {
+                "concept_id": "form.harmonic_phrase_hierarchy",
+                "line": 11,
+                "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+              },
+              "niveau": "phrase_cadence",
+              "nom": "ponctuation (coupe candidate de partition)",
+              "unite": "phrase_hierarchie_harmonique"
+            },
+            {
+              "concept_id": "form.independent_returns",
+              "evidence_ref": {
+                "concept_id": "form.independent_returns",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              },
+              "niveau": "section_forme",
+              "nom": "articulation formelle (frontiere/retour de section)",
+              "unite": "section_forme_retours_contrastes"
+            },
+            {
+              "concept_id": "harmony.predominant_path",
+              "evidence_ref": {
+                "concept_id": "harmony.predominant_path",
+                "line": 23,
+                "path": "analysis/examples/aug6-witnesses-execution.md"
+              },
+              "niveau": "accord_fonction",
+              "nom": "articulation predominant->dominant",
+              "unite": "schema_predominant_dominante"
+            },
+            {
+              "concept_id": "notation.grouped_attack_positions",
+              "evidence_ref": {
+                "concept_id": "notation.grouped_attack_positions",
+                "line": 15,
+                "path": "analysis/examples/combined-rewrites-execution.md"
+              },
+              "niveau": "evenement",
+              "nom": "ponctuation metrique (position groupee)",
+              "unite": "grille_notation_metrique"
+            },
+            {
+              "concept_id": "form.harmonic_reduction_metric",
+              "evidence_ref": {
+                "concept_id": "form.harmonic_reduction_metric",
+                "line": 3,
+                "path": "analysis/examples/adjacent-cell-sequences.md"
+              },
+              "niveau": "oeuvre",
+              "nom": "ponctuation globale (reduction metrique)",
+              "unite": "oeuvre_reduction_trajectoire"
+            }
+          ],
+          "schema_version": "anamu.instanciation-hv/1",
+          "unites_de_contexte": [
+            {
+              "citations": [
+                {
+                  "concept_id": "form.independent_returns",
+                  "evidence_ref": {
+                    "concept_id": "form.independent_returns",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "form.contrasting_continuations",
+                  "evidence_ref": {
+                    "concept_id": "form.contrasting_continuations",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "form.attack_block_order",
+                  "evidence_ref": {
+                    "concept_id": "form.attack_block_order",
+                    "detector": "formal_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                }
+              ],
+              "niveau": "section_forme_region_tonale",
+              "status": "prouve",
+              "unit_id": "section_forme_retours_contrastes"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "harmony.functional_unit_candidate",
+                  "evidence_ref": {
+                    "concept_id": "harmony.functional_unit_candidate",
+                    "line": 3,
+                    "path": "analysis/examples/altered-dominant-execution.md"
+                  }
+                }
+              ],
+              "niveau": "accord_fonction_en_contexte",
+              "status": "prouve",
+              "unit_id": "accord_fonction_en_contexte"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "harmony.predominant_path",
+                  "evidence_ref": {
+                    "concept_id": "harmony.predominant_path",
+                    "line": 23,
+                    "path": "analysis/examples/aug6-witnesses-execution.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.dominant_continuation",
+                  "evidence_ref": {
+                    "concept_id": "harmony.dominant_continuation",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                }
+              ],
+              "niveau": "accord_fonction_en_contexte",
+              "status": "prouve",
+              "unit_id": "schema_predominant_dominante"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "form.harmonic_phrase_hierarchy",
+                  "evidence_ref": {
+                    "concept_id": "form.harmonic_phrase_hierarchy",
+                    "line": 11,
+                    "path": "analysis/examples/harmonic-phrase-hierarchy-execution.md"
+                  }
+                }
+              ],
+              "niveau": "phrase_unite_fonctionnelle_cadence",
+              "status": "prouve",
+              "unit_id": "phrase_hierarchie_harmonique"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "harmony.cadential_arrival_shape",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_arrival_shape",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "form.cadential_trajectory",
+                  "evidence_ref": {
+                    "concept_id": "form.cadential_trajectory",
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.terminal_dominant_direction",
+                  "evidence_ref": {
+                    "concept_id": "harmony.terminal_dominant_direction",
+                    "detector": "cadential_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/adjacent-cell-sequences.md"
+                  }
+                },
+                {
+                  "concept_id": "harmony.cadential_anchor_alignment",
+                  "evidence_ref": {
+                    "concept_id": "harmony.cadential_anchor_alignment",
+                    "detector": "jazz_voicing_context",
+                    "detector_version": 1,
+                    "line": 3,
+                    "path": "analysis/examples/altered-dominant-execution.md"
+                  }
+                }
+              ],
+              "niveau": "phrase_unite_fonctionnelle_cadence",
+              "status": "prouve",
+              "unit_id": "cadence_schema_arrivee"
+            },
+            {
+              "citations": [
+                {
+                  "concept_id": "motif.exact_recurrence",
+                  "evidence_ref": {
+                    "concept_id": "motif.exact_recurrence",
+                    "line": 184,
+                    "path": "analysis/examples/compact-report-metrics.md"
+                  }
+                }
+              ],
+              "niveau": "motif_cellule_transformations",
+              "status": "prouve",
+              "unit_id": "motif_reprise_exacte"
+            }
+          ],
+          "zones_generiques": [
+            {
+              "niveau": "ligne",
+              "statut": "generic_unproven"
+            },
+            {
+              "niveau": "motif",
+              "statut": "generic_unproven"
+            },
+            {
+              "niveau": "section_forme",
+              "statut": "generic_unproven"
+            },
+            {
+              "niveau": "oeuvre",
+              "statut": "declare_only"
+            },
+            {
+              "niveau": "texture",
+              "statut": "generic_unproven"
+            }
+          ]
+        },
+        "key": "A",
+        "section_id": "S3"
+      }
+    ],
+    "piece": {
+      "compteur_zones_generiques": 15,
+      "compteur_zones_non_prouvees": 15,
+      "detail": "resume piece : unites pilotantes par niveau (seules citees avec concept+preuve), zones generiques/declarees/refusees nommees par niveau",
+      "niveaux": [
+        "evenement",
+        "sonorite",
+        "accord_fonction",
+        "ligne",
+        "motif",
+        "phrase_cadence",
+        "section_forme",
+        "oeuvre",
+        "texture"
+      ],
+      "unites_pilotantes_par_niveau": {
+        "accord_fonction": [
+          "schema_predominant_dominante"
+        ],
+        "evenement": [
+          "evenement_attaque_duree"
+        ],
+        "ligne": [
+          "ligne_tons_etrangers"
+        ],
+        "motif": [],
+        "oeuvre": [],
+        "phrase_cadence": [
+          "cadence_schema_arrivee"
+        ],
+        "section_forme": [],
+        "sonorite": [
+          "sonorite_classes_hauteurs"
+        ],
+        "texture": [
+          "texture_couches_synchrones"
+        ]
+      },
+      "zones_generiques_total": 15,
+      "zones_non_prouvees_total": 15,
+      "zones_par_statut": {
+        "declare_only": 3,
+        "generic_unproven": 12,
+        "prouve": 12,
+        "refuse_nom": 0
+      }
+    }
+  },
+  "instanciation": {
+    "sections": [
+      {
+        "section_id": "S1",
+        "key": "A",
+        "role": "exposition",
+        "bars": 12,
+        "closing": "open",
+        "n_slots": 12,
+        "chord_labels": [
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "V"
+        ],
+        "obtained_labels": [
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "V"
+        ],
+        "slots_match_plan": true,
+        "generic_unproven_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "generic_count": 9,
+        "chord_label_fill": "mixte_9_generic_unproven",
+        "label_origin_counts": {
+          "vocabulary": 3,
+          "generic_unproven": 9
+        },
+        "pilot_units": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "pilot_positions_retrouvees": [
+          9,
+          10,
+          11
+        ],
+        "pilot_positions_manquantes": [],
+        "vocabulary_citations": 4,
+        "vocabulary_unit_details": [
+          "section_forme_retours_contrastes",
+          "accord_fonction_en_contexte",
+          "schema_predominant_dominante",
+          "phrase_hierarchie_harmonique",
+          "cadence_schema_arrivee"
+        ],
+        "figuration_patterns_by_part": {
+          "cello": {
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "piano": {
+            "pattern": "plaque",
+            "status": "prouve",
+            "unit_ids": [
+              "texture_couches_synchrones",
+              "sonorite_classes_hauteurs"
+            ]
+          },
+          "violin": {
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          }
+        },
+        "figuration_statuses": {
+          "cello": "prouve",
+          "piano": "prouve",
+          "violin": "prouve"
+        },
+        "evaluation_cadence_at_final": "half",
+        "evaluation_cadences": [
+          {
+            "at": 2,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 6,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 8,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 11,
+            "kind": "half",
+            "label": "V-V",
+            "notes": [
+              "demi-cadence : suite ouverte sur V",
+              "V non préparée par une pré-dominante"
+            ]
+          }
+        ],
+        "evaluation_evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+        "hv_statuts_par_niveau": {
+          "evenement": "generic_unproven",
+          "sonorite": "prouve",
+          "accord_fonction": "prouve",
+          "ligne": "generic_unproven",
+          "motif": "generic_unproven",
+          "phrase_cadence": "prouve",
+          "section_forme": "generic_unproven",
+          "oeuvre": "declare_only",
+          "texture": "prouve"
+        },
+        "hv_zones_generiques": [
+          {
+            "niveau": "evenement",
+            "statut": "generic_unproven"
+          },
+          {
+            "niveau": "ligne",
+            "statut": "generic_unproven"
+          },
+          {
+            "niveau": "motif",
+            "statut": "generic_unproven"
+          },
+          {
+            "niveau": "section_forme",
+            "statut": "generic_unproven"
+          },
+          {
+            "niveau": "oeuvre",
+            "statut": "declare_only"
+          }
+        ],
+        "hv_compteur_zones_generiques": 5,
+        "hv_unites_pilotantes_par_niveau": {
+          "accord_fonction": [
+            "schema_predominant_dominante"
+          ],
+          "phrase_cadence": [
+            "cadence_schema_arrivee"
+          ],
+          "sonorite": [
+            "sonorite_classes_hauteurs"
+          ],
+          "texture": [
+            "texture_couches_synchrones"
+          ]
+        },
+        "texture_hv_statut": "prouve",
+        "ecarts": []
+      },
+      {
+        "section_id": "S2",
+        "key": "B",
+        "role": "developpement",
+        "bars": 12,
+        "closing": "middle",
+        "n_slots": 12,
+        "chord_labels": [
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "ii"
+        ],
+        "obtained_labels": [
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "ii"
+        ],
+        "slots_match_plan": true,
+        "generic_unproven_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "generic_count": 9,
+        "chord_label_fill": "mixte_9_generic_unproven",
+        "label_origin_counts": {
+          "vocabulary": 3,
+          "generic_unproven": 9
+        },
+        "pilot_units": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "pilot_positions_retrouvees": [
+          9,
+          10,
+          11
+        ],
+        "pilot_positions_manquantes": [],
+        "vocabulary_citations": 4,
+        "vocabulary_unit_details": [
+          "section_forme_retours_contrastes",
+          "accord_fonction_en_contexte",
+          "schema_predominant_dominante",
+          "phrase_hierarchie_harmonique",
+          "cadence_schema_arrivee",
+          "region_tonale_installation_pivot",
+          "motif_transformation_ordonnee"
+        ],
+        "figuration_patterns_by_part": {
+          "cello": {
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "piano": {
+            "pattern": "pulsation",
+            "status": "prouve",
+            "unit_ids": [
+              "texture_couches_synchrones"
+            ]
+          },
+          "violin": {
+            "pattern": "passage",
+            "status": "prouve",
+            "unit_ids": [
+              "ligne_tons_etrangers"
+            ]
+          }
+        },
+        "figuration_statuses": {
+          "cello": "prouve",
+          "piano": "prouve",
+          "violin": "prouve"
+        },
+        "evaluation_cadence_at_final": null,
+        "evaluation_cadences": [
+          {
+            "at": 2,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 6,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 8,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          }
+        ],
+        "evaluation_evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+        "hv_statuts_par_niveau": {
+          "evenement": "generic_unproven",
+          "sonorite": "generic_unproven",
+          "accord_fonction": "prouve",
+          "ligne": "prouve",
+          "motif": "generic_unproven",
+          "phrase_cadence": "prouve",
+          "section_forme": "generic_unproven",
+          "oeuvre": "declare_only",
+          "texture": "prouve"
+        },
+        "hv_zones_generiques": [
+          {
+            "niveau": "evenement",
+            "statut": "generic_unproven"
+          },
+          {
+            "niveau": "sonorite",
+            "statut": "generic_unproven"
+          },
+          {
+            "niveau": "motif",
+            "statut": "generic_unproven"
+          },
+          {
+            "niveau": "section_forme",
+            "statut": "generic_unproven"
+          },
+          {
+            "niveau": "oeuvre",
+            "statut": "declare_only"
+          }
+        ],
+        "hv_compteur_zones_generiques": 5,
+        "hv_unites_pilotantes_par_niveau": {
+          "accord_fonction": [
+            "schema_predominant_dominante"
+          ],
+          "ligne": [
+            "ligne_tons_etrangers"
+          ],
+          "phrase_cadence": [
+            "cadence_schema_arrivee"
+          ],
+          "texture": [
+            "texture_couches_synchrones"
+          ]
+        },
+        "texture_hv_statut": "prouve",
+        "ecarts": []
+      },
+      {
+        "section_id": "S3",
+        "key": "A",
+        "role": "reprise",
+        "bars": 12,
+        "closing": "final",
+        "n_slots": 12,
+        "chord_labels": [
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "ii",
+          "V",
+          "I"
+        ],
+        "obtained_labels": [
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "ii",
+          "V",
+          "I"
+        ],
+        "slots_match_plan": true,
+        "generic_unproven_slots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "generic_count": 7,
+        "chord_label_fill": "mixte_7_generic_unproven",
+        "label_origin_counts": {
+          "vocabulary": 5,
+          "generic_unproven": 7
+        },
+        "pilot_units": [
+          "cadence_schema_arrivee",
+          "schema_predominant_dominante"
+        ],
+        "pilot_positions_retrouvees": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "pilot_positions_manquantes": [],
+        "vocabulary_citations": 4,
+        "vocabulary_unit_details": [
+          "section_forme_retours_contrastes",
+          "accord_fonction_en_contexte",
+          "schema_predominant_dominante",
+          "phrase_hierarchie_harmonique",
+          "cadence_schema_arrivee",
+          "motif_reprise_exacte"
+        ],
+        "figuration_patterns_by_part": {
+          "cello": {
+            "pattern": "none",
+            "status": "prouve",
+            "unit_ids": [
+              "paire_contrepoint_note_contre_note"
+            ]
+          },
+          "piano": {
+            "pattern": "arpege",
+            "status": "prouve",
+            "unit_ids": [
+              "sonorite_classes_hauteurs",
+              "evenement_attaque_duree"
+            ]
+          },
+          "violin": {
+            "pattern": "arpege",
+            "status": "prouve",
+            "unit_ids": [
+              "sonorite_classes_hauteurs",
+              "evenement_attaque_duree"
+            ]
+          }
+        },
+        "figuration_statuses": {
+          "cello": "prouve",
+          "piano": "prouve",
+          "violin": "prouve"
+        },
+        "evaluation_cadence_at_final": "authentic",
+        "evaluation_cadences": [
+          {
+            "at": 2,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 4,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 6,
+            "kind": "plagal",
+            "label": "ii-I",
+            "notes": []
+          },
+          {
+            "at": 11,
+            "kind": "authentic",
+            "label": "V-I",
+            "notes": [
+              "qualité de la cadence selon la voix supérieure : voir voices",
+              "tonique fondamentale : candidat cadence authentique parfaite"
+            ]
+          }
+        ],
+        "evaluation_evaluator": "anamu.harmony.progression.analyze (+ harmony.chords.realize)",
+        "hv_statuts_par_niveau": {
+          "evenement": "prouve",
+          "sonorite": "prouve",
+          "accord_fonction": "prouve",
+          "ligne": "generic_unproven",
+          "motif": "generic_unproven",
+          "phrase_cadence": "prouve",
+          "section_forme": "generic_unproven",
+          "oeuvre": "declare_only",
+          "texture": "generic_unproven"
+        },
+        "hv_zones_generiques": [
+          {
+            "niveau": "ligne",
+            "statut": "generic_unproven"
+          },
+          {
+            "niveau": "motif",
+            "statut": "generic_unproven"
+          },
+          {
+            "niveau": "section_forme",
+            "statut": "generic_unproven"
+          },
+          {
+            "niveau": "oeuvre",
+            "statut": "declare_only"
+          },
+          {
+            "niveau": "texture",
+            "statut": "generic_unproven"
+          }
+        ],
+        "hv_compteur_zones_generiques": 5,
+        "hv_unites_pilotantes_par_niveau": {
+          "accord_fonction": [
+            "schema_predominant_dominante"
+          ],
+          "evenement": [
+            "evenement_attaque_duree"
+          ],
+          "phrase_cadence": [
+            "cadence_schema_arrivee"
+          ],
+          "sonorite": [
+            "sonorite_classes_hauteurs"
+          ]
+        },
+        "texture_hv_statut": "generic_unproven",
+        "ecarts": []
+      }
+    ],
+    "ecarts": [],
+    "vocabulary_anomalies": [],
+    "motifs_relire": [],
+    "motifs_bruts": []
+  },
+  "artefacts_publies": {
+    "plan": {
+      "fichier": "variation-trio-plan.json",
+      "sha256": "c0d529bc56d0a5d8ec972fe8a4f47f6cf78ab3524fa612fb90e2d88d516db584",
+      "octets": 211474
+    },
+    "midi": {
+      "fichier": "variation-trio.mid",
+      "sha256": "f6194dcb985b93144e4c0cd851c88340bdb05a9ec5346f80765e82d1273c022d",
+      "octets": 2925
+    },
+    "musicxml": {
+      "fichier": "variation-trio.musicxml",
+      "sha256": "7604a207bcacc07653e95be817883ff5e17ea975b16d9c8ca3b7d469a36c679b",
+      "octets": 37561
+    },
+    "mix": {
+      "fichier": "variation-trio-mix.wav",
+      "sha256": "8866a0b3cc09fa86f64f7c4a07038d5fc6d5378513e1ee8cbf549af152167f59",
+      "octets": 13053724
+    }
+  },
+  "stems_publies": {
+    "cello_1": {
+      "fichier": "variation-trio_cello_1.wav",
+      "sha256": "c95f60e34d3a39569a7f6b16d55b39dfaf6020f822a4f297358016e1f8a0e743",
+      "octets": 13053724
+    },
+    "piano_1": {
+      "fichier": "variation-trio_piano_1.wav",
+      "sha256": "86a236cea1f81bfff3786411913b7de396f0e73f2ffad99f21da554473554423",
+      "octets": 13053724
+    },
+    "violin_1": {
+      "fichier": "variation-trio_violin_1.wav",
+      "sha256": "bdc76741d97af12be9e6c1a6653ec124b39104517003ebf1797aa8f28f478747",
+      "octets": 13053724
+    }
+  }
+}
