@@ -29,7 +29,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
-VOCABULARY_SCHEMA_VERSION = "anamu.composition-vocabulary/1"
+VOCABULARY_SCHEMA_VERSION = "anamu.composition-vocabulary/2"
+SUPPORTED_VOCABULARY_SCHEMA_VERSIONS = frozenset({
+    "anamu.composition-vocabulary/1",
+    "anamu.composition-vocabulary/2",
+})
+PROMOTION_DECISIONS_SCHEMA_VERSION = "anamu.composition-promotion-decisions/1"
 
 # Concepts hors du langage MIDI symbolique prouvé : jamais citables comme
 # prouvés, même s'ils apparaissaient un jour dans une unité.
@@ -43,6 +48,10 @@ def default_vocabulary_path() -> Path:
 
 class VocabularyRejected(ValueError):
     """Registre illisible/invalide ou sélection prouvée refusée nommément."""
+
+
+def default_promotion_decisions_path() -> Path:
+    return Path(__file__).resolve().parents[1] / "knowledge" / "composition_promotion_decisions.json"
 
 
 def _is_hors_perimetre(concept_id: str) -> bool:
@@ -165,8 +174,8 @@ class CompositionVocabulary:
     # -------------------------------------------------------------- validation
     def validate(self) -> list[str]:
         errors: list[str] = []
-        if self.version != VOCABULARY_SCHEMA_VERSION:
-            errors.append(f"schema_version {self.version!r} != {VOCABULARY_SCHEMA_VERSION!r}")
+        if self.version not in SUPPORTED_VOCABULARY_SCHEMA_VERSIONS:
+            errors.append(f"schema_version {self.version!r} hors versions supportées")
         seen: set[str] = set()
         for unit in self.units_prouvees:
             uid = str(unit.get("id"))
@@ -197,15 +206,71 @@ class CompositionVocabulary:
             for side in ("from_unite", "to_unite"):
                 if rel.get(side) not in known:
                     errors.append(f"relation {rel.get('id')!r} : {side}={rel.get(side)!r} inconnu")
+        errors.extend(self._validate_promotions_r48())
+        return errors
+
+    def _validate_promotions_r48(self) -> list[str]:
+        """r48 : tout concept promu (hors les 56 concepts déjà en unités r47)
+        doit figurer au registre de décisions avec double preuve relue :
+        décision ``promu_double_preuve``, témoin (path/line/concept_id),
+        unité prouvée nommée, statut inventaire ``prouve``, non hors périmètre.
+        Les vocabulaires /1 (antérieurs à r48) ne sont pas soumis à cette
+        exigence nouvelle ; les /2 le sont."""
+        if self.version != VOCABULARY_SCHEMA_VERSION:
+            return []
+        errors: list[str] = []
+        try:
+            decisions_data = json.loads(
+                default_promotion_decisions_path().read_text(encoding="utf-8"))
+        except Exception as exc:  # registre absent/illisible : promotion /2 refusée
+            return [f"registre de decisions r48 illisible : {exc}"]
+        if decisions_data.get("schema_version") != PROMOTION_DECISIONS_SCHEMA_VERSION:
+            errors.append("registre de decisions r48 : schema_version invalide")
+        by_concept: dict[str, Mapping[str, Any]] = {}
+        for entry in decisions_data.get("decisions") or []:
+            if isinstance(entry, Mapping) and entry.get("concept_id"):
+                cid = str(entry["concept_id"])
+                if cid in by_concept:
+                    errors.append(f"decision r48 dupliquee : {cid}")
+                by_concept[cid] = entry
+        promoted = {str(c) for u in self.units_prouvees for c in u.get("concept_ids") or []}
+        for unit in self.units_prouvees:
+            promo = unit.get("promotion_r48")
+            for concept in [str(c) for c in unit.get("concept_ids") or []]:
+                if promo and str(promo.get("concept_id", concept)) == concept:
+                    entry = promo
+                elif concept in by_concept and by_concept[concept].get("decision") == "promu_double_preuve" \
+                        and by_concept[concept].get("unite_prouvee_nommee") == str(unit.get("id")):
+                    entry = by_concept[concept]
+                else:
+                    continue
+                dec = by_concept.get(concept)
+                if dec is None:
+                    errors.append(f"concept promu sans decision r48 nommee : {concept}")
+                elif dec.get("decision") != "promu_double_preuve":
+                    errors.append(f"concept promu sans double preuve r48 : {concept} ({dec.get('decision')})")
+                elif dec.get("statut_inventaire") != "prouve":
+                    errors.append(f"concept promu non prouve a l'inventaire r48 : {concept}")
+                elif _is_hors_perimetre(concept) or dec.get("hors_perimetre"):
+                    errors.append(f"concept hors perimetre promu r48 : {concept}")
+                elif not (dec.get("temoin") or {}).get("path") or not (dec.get("temoin") or {}).get("line") \
+                        or (dec.get("temoin") or {}).get("concept_id") != concept \
+                        or not dec.get("unite_prouvee_nommee"):
+                    errors.append(f"temoin de double preuve r48 incomplet : {concept}")
+                promo_ref = (promo or {}).get("temoin") or {}
+                dec_ref = dec.get("temoin") or {}
+                if promo_ref and (str(promo_ref.get("path")) != str(dec_ref.get("path"))
+                                  or promo_ref.get("line") != dec_ref.get("line")):
+                    errors.append(f"temoin promo/decision divergent r48 : {concept}")
         return errors
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any], *, source_path: Optional[str] = None
                   ) -> "CompositionVocabulary":
-        if not isinstance(data, Mapping) or data.get("schema_version") != VOCABULARY_SCHEMA_VERSION:
+        if not isinstance(data, Mapping) or data.get("schema_version") not in SUPPORTED_VOCABULARY_SCHEMA_VERSIONS:
             got = data.get("schema_version") if isinstance(data, Mapping) else type(data).__name__
             raise VocabularyRejected(
-                f"vocabulaire r47 invalide : schema_version {got!r} != {VOCABULARY_SCHEMA_VERSION!r}")
+                f"vocabulaire invalide : schema_version {got!r} hors {sorted(SUPPORTED_VOCABULARY_SCHEMA_VERSIONS)!r}")
         not_promues = frozenset(str(e.get("concept_id")) for e in data.get("not_promues") or []
                                 if isinstance(e, Mapping) and e.get("concept_id"))
         catalogue: dict[str, str] = {}

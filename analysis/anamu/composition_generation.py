@@ -536,19 +536,47 @@ def _choose_soprano(plan: CompositionPlan, slots: Sequence[Mapping[str, Any]],
 
 
 def _modal_voicing(slot: Mapping[str, Any], soprano: int) -> dict[str, int]:
-    """Voicing modal direct depuis les classes du Chord.stack (non relu SATB)."""
+    """Voicing modal direct depuis les classes du Chord.stack (non relu SATB).
+
+    Les deux voix internes couvrent les deux premières classes restantes
+    sous la soprano, au-dessus de la basse. L'ordre historique (ordre du
+    slot) est tenté d'abord et inchangé quand il est complet ; sinon, les
+    permutations des classes restantes sont essayées (retour borné : au
+    plus deux classes, donc deux ordres) — l'assignation séquentielle en
+    plafond seul pouvait perdre une voix interne quand la première classe
+    retenue bloquait la seconde entre basse et plafond (ex. v dorien,
+    soprano racine : tierce à 51, quinte sans candidat dans (48, 51)).
+    Aucune hauteur hors (basse, soprano) n'est jamais inventée ; sans
+    assignation complète, le repli partiel historique est conservé.
+    """
+    from itertools import permutations
+
     pcs = [int(pc) for pc in slot["pcs"]]
     root_pc = int(slot["root_pc"])
     bass = min((p for p in range(36, 56) if p % 12 == root_pc), key=lambda p: abs(p - 45))
     remaining = [pc for pc in pcs if pc != soprano % 12]
-    inner: list[int] = []
-    ceiling = soprano
-    for pc in remaining[:2]:
-        candidates = [p for p in range(bass + 1, ceiling) if p % 12 == pc]
-        if candidates:
-            chosen = max(candidates)
-            inner.append(chosen)
-            ceiling = chosen
+    wanted = remaining[:2]
+
+    def _assign(order: Sequence[int]) -> list[int]:
+        inner: list[int] = []
+        ceiling = soprano
+        for pc in order:
+            candidates = [p for p in range(bass + 1, ceiling) if p % 12 == pc]
+            if candidates:
+                chosen = max(candidates)
+                inner.append(chosen)
+                ceiling = chosen
+        return inner
+
+    inner = _assign(wanted)
+    if len(inner) < len(wanted):
+        for perm in permutations(wanted):
+            if list(perm) == wanted:
+                continue
+            full = _assign(list(perm))
+            if len(full) == len(wanted):
+                inner = full
+                break
     voices = {"soprano": soprano, "bass": bass}
     if inner:
         voices["tenor"] = inner[-1]
@@ -766,6 +794,13 @@ def generate_realisation(
                              or s.get("cadence_at_final")}
                             for s in plan.sections],
                          "plan_roles": dict(plan.harmonic_trajectory.get("roles") or {}),
+                         "instanciation_hv_by_section": {
+                             str(s.get("section_id")): dict(s.get("instanciation_hv") or {})
+                             for s in plan.sections
+                             if isinstance(s.get("instanciation_hv"), Mapping)},
+                         "instanciation_hv_piece": dict(
+                             (plan.harmonic_trajectory.get("instanciation_hv_piece") or {})
+                             if isinstance(plan.harmonic_trajectory, Mapping) else {}),
                          "declared_parts_allocation": [dict(p) for p in declared_parts],
                          "figuration_by_section": {
                              sid: {"status": blk.get("status"),

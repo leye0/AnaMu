@@ -1,6 +1,6 @@
 # Langage de composition — hiérarchie horizontal/vertical et vocabulaire exécutable (chantier 47, r47)
 
-Registre machine : `analysis/knowledge/composition_vocabulary.json` (`anamu.composition-vocabulary/1`), consommé par `analysis/anamu/composition_plan.py` via `select_vocabulary_units` (refus nommé hors sélection prouvée). Source unique : l'inventaire r47 `analysis/knowledge/composition_inventory.json` (188 prouvés / 21 `declare_seul` / 11 `sans_preuve` ; 41 détecteurs v1). Aucune nouvelle analyse ad hoc ; les preuves citées sont des rapports d'exécution déjà produits (convergence H29, hiérarchies/réductions H26, U.S.H. H32, installation/pivotement H35, six-quatre H07, cadences/contunuations, contrepoint et rythmes attestés).
+Registre machine : `analysis/knowledge/composition_vocabulary.json` (`anamu.composition-vocabulary/2`, chargeur acceptant `/1` et `/2`), consommé par `analysis/anamu/composition_plan.py` via `select_vocabulary_units` (refus nommé hors sélection prouvée). Source unique : l'inventaire r47 `analysis/knowledge/composition_inventory.json` (188 prouvés / 21 `declare_seul` / 11 `sans_preuve` ; 41 détecteurs v1). Aucune nouvelle analyse ad hoc ; les preuves citées sont des rapports d'exécution déjà produits (convergence H29, hiérarchies/réductions H26, U.S.H. H32, installation/pivotement H35, six-quatre H07, cadences/contunuations, contrepoint et rythmes attestés). Depuis r48 (`r48-promotion-164-decisions`), chaque concept du catalogue de 164 a une décision nommée au registre `analysis/knowledge/composition_promotion_decisions.json` ; une seule promotion sur double preuve a été appliquée (`centre_modal_appui_grave`), voir ci-dessous. Le catalogue restant est nommé comme tel : jamais présenté comme langage branché.
 
 ## Niveaux admis (opérateur existant obligatoire)
 
@@ -196,6 +196,15 @@ Registre machine : `analysis/knowledge/composition_vocabulary.json` (`anamu.comp
 - Incompatibilités prouvées : Sur BWV 846 (H32), la lecture coattaque stricte donne 1 ancre, 0 unité, 0 partition : incompatibilité de cette lecture avec l'unité fonctionnelle sur cette pièce. (analysis/examples/bwv846-ush-execution.md:58).
 - Preuves : memory.within_work_continuation via `memory_context` v1 (analysis/examples/harmonic-convergence-native-execution.md:5) ; memory.contextual_continuation via `relational_memory_context` v1 (analysis/examples/contextual-continuation-execution.md:3) ; form.harmonic_reduction_metric via `tonal_continuation` v1 (analysis/examples/adjacent-cell-sequences.md:3) ; form.written_harmonic_phrase_hierarchy via `score_notation_context` v1 (analysis/examples/composite-harmony-execution.md:9) ; form.local_linear_reduction via `contrapuntal_context` v1 (analysis/examples/contextual-continuation-execution.md:3).
 
+### centre_modal_appui_grave — centre modal sous appui grave récurrent, confronté à l’arrivée cadentielle [phrase_unite_fonctionnelle_cadence] (promotion r48, double preuve)
+- Concepts prouvés : harmony.modal_bass_center.
+- Conditions d'emploi : appui grave récurrent observé sur le span (modal_bass_context) ; rotations diatoniques conditionnées au grave, aucun centre élu sans appui cadentiel conjoint.
+- Combinatoire horizontale : rotations modales du span d'appui grave confrontées, sur le même span, aux formes d'arrivée cadentielle et arêtes dominantes (h38).
+- Combinatoire verticale : centre modal conditionné au grave lu contre l'arrivée cadentielle du même span temporel (confrontation).
+- Transformations attestées : confrontation modal_bass_cadential_confrontation.
+- Incompatibilités prouvées : aucune publiée dans l'inventaire pour cette unité (champ publié vide).
+- Preuves : harmony.modal_bass_center via `tonal_context` v1 (analysis/examples/h38-cadence-confrontation-execution.md:14) — ligne relue : le joint `modal_bass_cadential_confrontation` (`harmony.modal_bass_center + harmony.cadential_arrival_shape`) vers l'unité prouvée `cadence_schema_arrivee`. Relation `rel_confrontation_centre_modal_cadence` (confrontation/imbrication, prouve).
+
 ## Relations d'imbrication et horizontal/vertical
 
 Chaque relation `prouve` cite une preuve d'inventaire ; toute autre porte `statut = hypothese_a_verifier` et n'est pas sélectionnable comme prouvée.
@@ -215,6 +224,7 @@ Chaque relation `prouve` cite une preuve d'inventaire ; toute autre porte `statu
 - `rel_hyp_fonction_globale` contenance/imbrication phrase_hierarchie_harmonique → hyp_fonction_cadence_globale — **hypothese_a_verifier** : harmony.function / harmony.cadence / form.phrase_hierarchy sont sans_preuve à l'inventaire : relation non sélectionnable comme prouvée.
 - `rel_hyp_theme_identite` reprise_variation/horizontal motif_reprise_exacte → hyp_identite_thematique — **hypothese_a_verifier** : motif.thematic_identity est sans_preuve à l'inventaire.
 - `rel_hyp_voicing_spectral` superposition/vertical texture_couches_synchrones → hyp_voicing_spectral — **hypothese_a_verifier** : orchestration.conditional_spectral_voicing est declare_seul et hors langage symbolique prouvé.
+- `rel_confrontation_centre_modal_cadence` confrontation/imbrication centre_modal_appui_grave → cadence_schema_arrivee — prouve, preuve analysis/examples/h38-cadence-confrontation-execution.md:14 (concept harmony.modal_bass_center).
 
 ## Points de contact par niveau
 
@@ -233,9 +243,9 @@ Chaque relation `prouve` cite une preuve d'inventaire ; toute autre porte `statu
 
 ## Ce qui resterait catalogue sans combinatoire prouvée
 
-Sur 188 concepts prouvés, 56 entrent dans au moins une unité ci-dessus ; les **164 autres concepts prouvés** ne sont pas promus en unités dans cette synthèse : sans relation d'imbrication ni combinatoire horizontale/verticale prouvée ici, ils restent un catalogue de concepts détectables, pas un vocabulaire composable. Liste complète au registre machine (`catalogue_sans_combinatoire_prouvee_dans_cette_synthese`). Les 21 `declare_seul` et 11 `sans_preuve` (dont `harmony.function`, `harmony.cadence`, `form.phrase_hierarchy`, `motif.thematic_identity`) et les modules `a_retirer_du_langage`/`hors_perimetre_midi_symbolique` (audio, spectral, microtonal, realization) ne sont jamais promus dans le langage symbolique ; ils sont listés en `not_promues` au registre. Aucun module audio/spectral/microtonal n'est une unité prouvée.
+Sur 188 concepts prouvés, 57 entrent dans au moins une unité ci-dessus (56 r47 + 1 promotion r48) ; les **163 autres concepts du catalogue de 164** ne sont pas promus en unités dans cette synthèse : sans relation d'imbrication ni combinatoire horizontale/verticale prouvée ici, ils restent un catalogue de concepts détectables, pas un vocabulaire composable. Liste complète au registre machine (`catalogue_sans_combinatoire_prouvee_dans_cette_synthese`, 163 entrées en `/2`) et décisions nommées une par concept au registre r48 `analysis/knowledge/composition_promotion_decisions.json` (164/164 : 1 promu sur double preuve, 129 conservés au catalogue sans combinatoire prouvée, 19 hors périmètre MIDI actuel, 13 conservés sans preuve, 2 redondants avec un concept promu nommé). Les 21 `declare_seul` et 11 `sans_preuve` (dont `harmony.function`, `harmony.cadence`, `form.phrase_hierarchy`, `motif.thematic_identity`) et les modules `a_retirer_du_langage`/`hors_perimetre_midi_symbolique` (audio, spectral, microtonal, realization) ne sont jamais promus dans le langage symbolique ; ils sont listés en `not_promues` au registre. Aucun module audio/spectral/microtonal n'est une unité prouvée. Le catalogue restant est nommé comme tel, jamais présenté comme langage branché : seules les unités prouvées ci-dessus sont sélectionnables.
 
 ## Rejeu section par section
 
-1. `python3 -m json.tool analysis/knowledge/composition_vocabulary.json` ; 2. garde-fou vert : `python3 analysis/validation/r47_vocabulary_guard.py` ; 3. contre-cas rouge attendu : `python3 analysis/validation/r47_vocabulary_guard.py --countercase` (échec nommé, code 1) ; 4. relecture des `evidence_refs` contre l'inventaire et les rapports cités.
+1. `python3 -m json.tool analysis/knowledge/composition_vocabulary.json` ; 2. garde-fous verts : `python3 analysis/validation/r47_vocabulary_guard.py` et `python3 analysis/validation/r48_promotion_guard.py` ; 3. contre-cas rouges attendus : `python3 analysis/validation/r47_vocabulary_guard.py --countercase` et `python3 analysis/validation/r48_promotion_guard.py --countercase` (échec nommé, code 1) ; 4. relecture des `evidence_refs` contre l'inventaire et les rapports cités.
 

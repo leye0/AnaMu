@@ -2,13 +2,13 @@
   "task": "r47-planificateur-vocabulaire-rejeu",
   "generated_by": "analysis/validation/r47_replay_sections.py",
   "status_claimed": "proposed — aucune acceptation musicale revendiquée (écoute = chantier 46)",
-  "wall_seconds_total": 0.67,
+  "wall_seconds_total": 0.68,
   "timings": {
     "intent_seconds": 0.0,
-    "plan_seconds": 0.004,
-    "symbolic_seconds": 0.204,
-    "critique_seconds": 0.064,
-    "exports_seconds": 0.027
+    "plan_seconds": 0.015,
+    "symbolic_seconds": 0.215,
+    "critique_seconds": 0.063,
+    "exports_seconds": 0.026
   },
   "budgets": {
     "symbolic_max_slots": 32,
@@ -19,7 +19,7 @@
     "symbolic_budget_respected": true
   },
   "host_budget_note": "réanalyse (chantier 43, ≤60 s) séparée et non imputée au symbolique ; ce rejeu ne relance pas de réanalyse complète, il relit par critique_realisation sur la réalisation générée",
-  "vocabulary_version": "anamu.composition-vocabulary/1",
+  "vocabulary_version": "anamu.composition-vocabulary/2",
   "extra_units_requested": [
     "texture_couches_synchrones",
     "paire_contrepoint_note_contre_note"
@@ -32,8 +32,8 @@
   "critique_blocking_kinds": [],
   "exports": {
     "midi": {
-      "bytes": 358,
-      "sha256": "sha256:9ae46a16f12b15fb86130b3ca84ac54c2caf930506ffe68374d9f7870bf661c2",
+      "bytes": 372,
+      "sha256": "sha256:ca6537f5ad35b80bd212514cbfaf07986377736927b5eea380e05b188ed59fb8",
       "produits": 48
     },
     "musicxml": {
@@ -69,27 +69,20 @@
         "cadence_schema_arrivee",
         "schema_predominant_dominante"
       ],
-      "generic_unproven_slots": [],
+      "generic_unproven_slots": [
+        0,
+        1,
+        2
+      ],
       "label_origins": [
         {
-          "origin": "vocabulary",
-          "unit_id": "schema_predominant_dominante",
-          "concept_id": "harmony.predominant_path",
-          "evidence_ref": {
-            "path": "analysis/examples/aug6-witnesses-execution.md",
-            "line": 23,
-            "concept_id": "harmony.predominant_path"
-          }
+          "origin": "generic_unproven"
         },
         {
-          "origin": "vocabulary",
-          "unit_id": "schema_predominant_dominante",
-          "concept_id": "harmony.dominant_continuation",
-          "evidence_ref": {
-            "path": "analysis/examples/adjacent-cell-sequences.md",
-            "line": 3,
-            "concept_id": "harmony.dominant_continuation"
-          }
+          "origin": "generic_unproven"
+        },
+        {
+          "origin": "generic_unproven"
         },
         {
           "origin": "vocabulary",
@@ -109,26 +102,16 @@
             "path": "analysis/examples/adjacent-cell-sequences.md",
             "line": 3,
             "concept_id": "harmony.dominant_continuation"
-          }
-        },
-        {
-          "origin": "vocabulary",
-          "unit_id": "schema_predominant_dominante",
-          "concept_id": "harmony.predominant_path",
-          "evidence_ref": {
-            "path": "analysis/examples/aug6-witnesses-execution.md",
-            "line": 23,
-            "concept_id": "harmony.predominant_path"
           }
         },
         {
           "origin": "vocabulary",
           "unit_id": "cadence_schema_arrivee",
-          "concept_id": "form.cadential_trajectory",
+          "concept_id": "harmony.cadential_arrival_shape",
           "evidence_ref": {
             "path": "analysis/examples/adjacent-cell-sequences.md",
             "line": 3,
-            "concept_id": "form.cadential_trajectory"
+            "concept_id": "harmony.cadential_arrival_shape"
           }
         }
       ],
@@ -184,8 +167,13 @@
         "cadence_schema_arrivee",
         "schema_predominant_dominante"
       ],
-      "generic_unproven_slots": [],
+      "generic_unproven_slots": [
+        0
+      ],
       "label_origins": [
+        {
+          "origin": "generic_unproven"
+        },
         {
           "origin": "vocabulary",
           "unit_id": "schema_predominant_dominante",
@@ -208,22 +196,12 @@
         },
         {
           "origin": "vocabulary",
-          "unit_id": "schema_predominant_dominante",
-          "concept_id": "harmony.predominant_path",
-          "evidence_ref": {
-            "path": "analysis/examples/aug6-witnesses-execution.md",
-            "line": 23,
-            "concept_id": "harmony.predominant_path"
-          }
-        },
-        {
-          "origin": "vocabulary",
           "unit_id": "cadence_schema_arrivee",
-          "concept_id": "form.cadential_trajectory",
+          "concept_id": "harmony.cadential_arrival_shape",
           "evidence_ref": {
             "path": "analysis/examples/adjacent-cell-sequences.md",
             "line": 3,
-            "concept_id": "form.cadential_trajectory"
+            "concept_id": "harmony.cadential_arrival_shape"
           }
         },
         {
@@ -239,11 +217,11 @@
         {
           "origin": "vocabulary",
           "unit_id": "cadence_schema_arrivee",
-          "concept_id": "form.cadential_trajectory",
+          "concept_id": "harmony.cadential_arrival_shape",
           "evidence_ref": {
             "path": "analysis/examples/adjacent-cell-sequences.md",
             "line": 3,
-            "concept_id": "form.cadential_trajectory"
+            "concept_id": "harmony.cadential_arrival_shape"
           }
         }
       ],

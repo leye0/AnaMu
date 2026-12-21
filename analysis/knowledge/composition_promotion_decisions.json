@@ -1,0 +1,2153 @@
+{
+  "schema_version": "anamu.composition-promotion-decisions/1",
+  "task_id": "r48-promotion-164-decisions",
+  "source": {
+    "vocabulary": "analysis/knowledge/composition_vocabulary.json (anamu.composition-vocabulary/1, catalogue_sans_combinatoire_prouvee_dans_cette_synthese, 164 concepts)",
+    "inventory": "analysis/knowledge/composition_inventory.json (188 prouve / 21 declare_seul / 11 sans_preuve)",
+    "analyses": "analysis/examples/*.md existantes, lecture bornee des temoins"
+  },
+  "regle_promotion": "Promu seulement si (a) statut inventaire prouve avec detecteur+preuve, (b) une analyse existante atteste une relation d'imbrication/combinatoire entre ce concept et une unite/concept deja prouve (temoin path+line+concept_id cites et relus), (c) pas hors perimetre (audio.* spectral/electroacoustique et microtonal exclus). Partage d'un en-tete de preuve ou d'un detecteur ne suffit pas.",
+  "counts": {
+    "total": 164,
+    "par_decision": {
+      "conserve_catalogue_sans_combinatoire_prouvee": 129,
+      "conserve_sans_preuve": 13,
+      "redondant_avec_concept_promu": 2,
+      "hors_perimetre_midi_actuel": 19,
+      "promu_double_preuve": 1
+    },
+    "prouves_sans_decision_nommee": 0
+  },
+  "decisions": [
+    {
+      "concept_id": "harmony.augmented_symmetry",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "sonority_candidates v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (sonority_candidates v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.diminished_symmetry",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "sonority_candidates v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (sonority_candidates v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.function",
+      "statut_inventaire": "sans_preuve",
+      "hors_perimetre": false,
+      "detecteurs": [],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Sans preuve a l'inventaire (aucun detecteur, aucune preuve d'execution citee) : non promu (condition a) non remplie)."
+    },
+    {
+      "concept_id": "harmony.cadence",
+      "statut_inventaire": "sans_preuve",
+      "hors_perimetre": false,
+      "detecteurs": [],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Sans preuve a l'inventaire (aucun detecteur, aucune preuve d'execution citee) : non promu (condition a) non remplie)."
+    },
+    {
+      "concept_id": "harmony.modal_mixture",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "tonal_context v1",
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (tonal_context v1, jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.suspension",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "contrapuntal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (contrapuntal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.thematic_identity",
+      "statut_inventaire": "sans_preuve",
+      "hors_perimetre": false,
+      "detecteurs": [],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Sans preuve a l'inventaire (aucun detecteur, aucune preuve d'execution citee) : non promu (condition a) non remplie)."
+    },
+    {
+      "concept_id": "rhythm.accent_grouping",
+      "statut_inventaire": "sans_preuve",
+      "hors_perimetre": false,
+      "detecteurs": [],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Sans preuve a l'inventaire (aucun detecteur, aucune preuve d'execution citee) : non promu (condition a) non remplie)."
+    },
+    {
+      "concept_id": "rhythm.microtiming",
+      "statut_inventaire": "sans_preuve",
+      "hors_perimetre": false,
+      "detecteurs": [],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Sans preuve a l'inventaire (aucun detecteur, aucune preuve d'execution citee) : non promu (condition a) non remplie)."
+    },
+    {
+      "concept_id": "orchestration.local_roles",
+      "statut_inventaire": "sans_preuve",
+      "hors_perimetre": false,
+      "detecteurs": [],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Sans preuve a l'inventaire (aucun detecteur, aucune preuve d'execution citee) : non promu (condition a) non remplie)."
+    },
+    {
+      "concept_id": "orchestration.register",
+      "statut_inventaire": "sans_preuve",
+      "hors_perimetre": false,
+      "detecteurs": [],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Sans preuve a l'inventaire (aucun detecteur, aucune preuve d'execution citee) : non promu (condition a) non remplie)."
+    },
+    {
+      "concept_id": "sound.velocity",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "velocity_commands v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (velocity_commands v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "sound.sustain",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "sustain_commands v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (sustain_commands v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "sound.masking",
+      "statut_inventaire": "sans_preuve",
+      "hors_perimetre": false,
+      "detecteurs": [],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Sans preuve a l'inventaire (aucun detecteur, aucune preuve d'execution citee) : non promu (condition a) non remplie)."
+    },
+    {
+      "concept_id": "form.phrase_hierarchy",
+      "statut_inventaire": "sans_preuve",
+      "hors_perimetre": false,
+      "detecteurs": [],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Sans preuve a l'inventaire (aucun detecteur, aucune preuve d'execution citee) : non promu (condition a) non remplie)."
+    },
+    {
+      "concept_id": "form.adaptive_transition",
+      "statut_inventaire": "sans_preuve",
+      "hors_perimetre": false,
+      "detecteurs": [],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Sans preuve a l'inventaire (aucun detecteur, aucune preuve d'execution citee) : non promu (condition a) non remplie)."
+    },
+    {
+      "concept_id": "vocal.text_alignment",
+      "statut_inventaire": "sans_preuve",
+      "hors_perimetre": false,
+      "detecteurs": [],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Sans preuve a l'inventaire (aucun detecteur, aucune preuve d'execution citee) : non promu (condition a) non remplie)."
+    },
+    {
+      "concept_id": "harmony.enharmonic_sixth_context",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "chromatic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (chromatic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.tritone_substitution",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "tonal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (tonal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.ornament",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "contrapuntal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (contrapuntal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.rhythmic_relation",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "contrapuntal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (contrapuntal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.metric_hierarchy",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.subdivision_alternatives",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.interlayer_timing",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.performance_timing_profile",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.preparation_contrast",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.measure_period_recurrence",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.local_spacing_contrast",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.attack_rate_contrast",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.reference_projection",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.two_measure_timeline",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.metric_grouping_change",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.competing_pulse_levels",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.contextual_pulse_evidence",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.encoded_grouping",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.grid_residual",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "rhythmic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (rhythmic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.cross_boundary_cycle",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "pulse_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (pulse_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "rhythm.metric_clock_relation",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "clock_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (clock_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "orchestration.reciprocal_exchange",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "formal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (formal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "orchestration.register_anchor_exchange",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "formal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (formal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.anchor_preserving_figuration",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "formal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (formal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "form.independent_profile_contrasts",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "formal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (formal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "form.displaced_layer_entry",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "formal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (formal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "form.written_harmonic_reduction_metric",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_notation_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": "form.harmonic_reduction_metric",
+      "decision": "redondant_avec_concept_promu",
+      "rationale": "Redondance nommee avec le concept prouve form.harmonic_reduction_metric (meme relation, voie ecrite) : conserve comme doublure de catalogue, pas de nouvelle unite ; la double preuve d'imbrication nommee vers une unite prouvee n'est pas etabliE pour ce concept seul."
+    },
+    {
+      "concept_id": "form.harmonic_return_context",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "contrapuntal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (contrapuntal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "form.phrase_role_combination",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "formal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (formal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.reference_entry_coverage",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "formal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (formal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.root_motion_chain",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "tonal_continuation v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (tonal_continuation v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.opening_extent_alternatives",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "formal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (formal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.recurring_entry_accompaniment",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "formal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (formal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_entry_variants",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1",
+        "score_motif_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1, score_motif_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "form.notated_entry_architecture",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "form.notated_arrival_context",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.explicit_notated_response_templates",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_endpoint_variants",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_thematic_variants",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "pitch.collection_class",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "pitch_collection_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (pitch_collection_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "pitch.collection_transformations",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "pitch_collection_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (pitch_collection_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "pitch.ordered_twelve_attacks",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "pitch_paired_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (pitch_paired_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "pitch.collection_regions_attacks",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "pitch_collection_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (pitch_collection_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "pitch.collection_regions_duration",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "pitch_paired_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (pitch_paired_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "pitch.inversion_pair_evidence",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "pitch_collection_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (pitch_collection_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "pitch.layer_support_contrast",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "pitch_paired_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (pitch_paired_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.extended_chord_scale_candidates",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.jazz_guide_arrivals",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "orchestration.registral_layer_geometry",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "orchestral_texture_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (orchestral_texture_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "orchestration.reorchestrated_material",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "orchestral_texture_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (orchestral_texture_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "orchestration.active_harmonic_conservation",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "orchestral_texture_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (orchestral_texture_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "percussion.attack_layout",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "percussion_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (percussion_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "percussion.source_reallocation",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "percussion_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (percussion_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "percussion.nominal_key_contrast",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "percussion_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (percussion_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "percussion.gate_contrast",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "percussion_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (percussion_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "sound.cc64_command_contrast",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "percussion_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Declare_seul a l'inventaire (detecteur declare, aucune preuve d'execution citee dans la recherche bornee) : non promu, condition (a) prouve non remplie)."
+    },
+    {
+      "concept_id": "performance.declared_action_budget",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "performance_setup_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (performance_setup_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "performance.declared_transition",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "performance_setup_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (performance_setup_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "notation.written_concert_pitch",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_notation_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_notation_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.notated_enharmonic_context",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_notation_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_notation_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.notated_guide_resolution",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_notation_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_notation_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "notation.unpitched_part_layout",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_notation_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_notation_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "notation.exact_score_midi_alignment",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_notation_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_notation_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "audio.signal_energy",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_signal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.relative_envelope_transition",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_signal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.spectral_distribution",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_signal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.targeted_harmonic_peaks",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_signal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.level_and_spectrum_contrast",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_signal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.corresponding_signal_residual",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_pair_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.sum_energy_interaction",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_pair_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.midi_clock_projection",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_midi_clock_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.post_release_observed_energy",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_gate_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.finite_window_decay_thresholds",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_gate_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.frequency_grid_projection",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "spectral_pitch_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.erb_frequency_proximity",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "spectral_pitch_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.conditional_spectral_roughness",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "spectral_pitch_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.spectral_interval_scan",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "spectral_pitch_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "orchestration.conditional_spectral_voicing",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "spectral_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "orchestration.spectral_scenario_sensitivity",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "spectral_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.relative_pulse_recurrence",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_rhythm_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "audio.subdivision_energy_relief",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "audio_rhythm_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "orchestration.directed_spectral_proximity",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": true,
+      "detecteurs": [
+        "spectral_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "hors_perimetre_midi_actuel",
+      "rationale": "Hors perimetro MIDI symbolique (pectral/microtonal) au vocabulaire : jamais promu, meme declare_seul. Reste au catalogue sans combinatoire."
+    },
+    {
+      "concept_id": "orchestration.temporal_layer_competition",
+      "statut_inventaire": "declare_seul",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "spectral_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_sans_preuve",
+      "rationale": "Declare_seul a l'inventaire (detecteur declare, aucune preuve d'execution citee dans la recherche bornee) : non promu, condition (a) prouve non remplie)."
+    },
+    {
+      "concept_id": "memory.harmonic_expectation_interaction",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "memory_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (memory_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "memory.relational_continuation",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "relational_memory_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (relational_memory_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.extended_dominant_path",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1",
+        "tonal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1, tonal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.associated_ii_preparation",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1",
+        "tonal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1, tonal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.cyclic_process",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "motif_development_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (motif_development_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.diminished_extended_arrival",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.melodic_role_against_background",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.minor_collection_context",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.altered_dominant_tension_context",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_fragment_lineage",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.reharmonized_invariant_line",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.constant_layer_structure",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.layered_triad_context",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1",
+        "score_notation_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1, score_notation_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.neapolitan_preparation",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "tonal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (tonal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.deceptive_mode_arrival",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "tonal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (tonal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.third_related_sonorities",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.functional_cycle_intervention",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.formula_variants",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.beaudet_catalogue_motifs",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.multi_sonority_sequence",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.dominant_context_contrast",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "jazz_voicing_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (jazz_voicing_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.autonomous_families",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "motif_family_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (motif_family_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_family_axes",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_motif_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_motif_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.octave_exchange",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "contrapuntal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (contrapuntal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.pair_suspension_phases",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "contrapuntal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (contrapuntal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.clausula_geometry",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "contrapuntal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (contrapuntal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.articulation_boundaries",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "contrapuntal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (contrapuntal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.entry_companion_association",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "formal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (formal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.observed_pair_disposition",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "formal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (formal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.written_interval_context",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.written_dissonance_trajectories",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.written_patient_network",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.family_variation_bridges",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "motif_family_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (motif_family_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_family_variation_bridges",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_motif_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_motif_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.written_companion_associations",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.written_register_exchange",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.sparse_family_variants",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "motif_family_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (motif_family_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_sparse_family_variants",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_motif_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_motif_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_transformation_network",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_motif_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_motif_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.modal_endpoint_evidence",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "contrapuntal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (contrapuntal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.attack_sampled_envelope",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "contrapuntal_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (contrapuntal_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.measured_block_returns",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "motif_metric_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (motif_metric_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.written_suspension_units",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_counterpoint_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_counterpoint_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.shared_agent_suspensions",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_counterpoint_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_counterpoint_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.augmented_triad_destinations",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "chromatic_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (chromatic_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.modal_bass_center",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "tonal_context v1"
+      ],
+      "temoin": {
+        "path": "analysis/examples/h38-cadence-confrontation-execution.md",
+        "line": 14,
+        "concept_id": "harmony.modal_bass_center",
+        "texte": "joint modal_bass_cadential_confrontation (harmony.modal_bass_center + harmony.cadential_arrival_shape)"
+      },
+      "unite_prouvee_nommee": "cadence_schema_arrivee",
+      "redondant_avec": null,
+      "decision": "promu_double_preuve",
+      "rationale": "Inventaire prouve (detecteur tonal_context v1) ET analyse existante h38 qui joint explicitement harmony.modal_bass_center + harmony.cadential_arrival_shape (unité prouvee cadence_schema_arrivee, niveau phrase_unite_fonctionnelle_cadence) sur le meme span temporel : double preuve relue (temoin ligne 14).",
+      "relation_nommee": {
+        "kind": "confrontation",
+        "type_hv": "imbrication"
+      }
+    },
+    {
+      "concept_id": "voices.written_proportional_prefixes",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_counterpoint_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_counterpoint_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.written_section_modal_endpoints",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_counterpoint_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_counterpoint_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.written_motion_geometry",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1",
+        "score_counterpoint_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1, score_counterpoint_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "voices.unison_order_trajectory",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "contrapuntal_context v1",
+        "score_entry_context v1",
+        "score_counterpoint_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (contrapuntal_context v1, score_entry_context v1, score_counterpoint_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_direct_pitch_transposition",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_motif_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_motif_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_piecewise_transformations",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_motif_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_motif_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "form.harmonic_register_continuity",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "tonal_continuation v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (tonal_continuation v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "form.written_harmonic_register_continuity",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_notation_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_notation_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_ordered_rewriting",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_motif_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_motif_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.free_extent_alternatives",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "motif_family_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (motif_family_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_free_extent_alternatives",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_motif_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_motif_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_formal_extent_context",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_combined_rewrites",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_motif_context v1",
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_motif_context v1, score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.notated_dominant_degree",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_notation_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_notation_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "harmony.written_symbol_context",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_notation_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_notation_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_segmented_rewrites",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_motif_context v1",
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": "motif.segmented_rewrites",
+      "decision": "redondant_avec_concept_promu",
+      "rationale": "Redondance nommee avec le concept prouve motif.segmented_rewrites (meme relation, voie ecrite) : conserve comme doublure de catalogue, pas de nouvelle unite ; la double preuve d'imbrication nommee vers une unite prouvee n'est pas etabliE pour ce concept seul."
+    },
+    {
+      "concept_id": "motif.reduction_alternatives",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "motif_family_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (motif_family_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    },
+    {
+      "concept_id": "motif.notated_reduction_alternatives",
+      "statut_inventaire": "prouve",
+      "hors_perimetre": false,
+      "detecteurs": [
+        "score_motif_context v1",
+        "score_entry_context v1"
+      ],
+      "temoin": null,
+      "unite_prouvee_nommee": null,
+      "redondant_avec": null,
+      "decision": "conserve_catalogue_sans_combinatoire_prouvee",
+      "rationale": "Prouve a l'inventaire (score_motif_context v1, score_entry_context v1) mais aucune relation d'imbrication/combinatoire nommee vers une unite/concept deja prouve n'est attestee par une analyse existante relue (partage d'un header de preuve ou d'un detecteur insuffisant) : conserve au catalogue sans combinatoire prouvee."
+    }
+  ]
+}

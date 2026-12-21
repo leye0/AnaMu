@@ -36,21 +36,27 @@ incompatible avec un verrou ou une contrainte stricte reconnue est
 relecture, jamais applicable silencieusement.
 
 Consommation du vocabulaire r47 (chantier 47, ``anamu.composition_vocabulary``)
-: chaque emplacement d'accord est choisi par le schéma prouvé
-``schema_predominant_dominante`` (chemin prédominant → dominante, concepts
-``harmony.predominant_path`` / ``harmony.dominant_continuation``) ou, aux
-articulations (fermeture de section non finale, clôture finale), par le
-schéma prouvé ``cadence_schema_arrivee`` (``harmony.cadential_arrival_shape``
-/ ``form.cadential_trajectory``), la forme finale restant soumise comme avant
-à l'évaluateur de cadence du domaine. Chaque section cite ses unités choisies
-(``concept_id`` + ``evidence_ref`` vérifiables au garde-fou
-``r47_plan_guard``). Le cycle générique historique (``_fill_labels``) ne sert
-plus que de repli explicite : tout emplacement qu'il remplit est libellé
-``generic_unproven`` dans la section, le journal de décisions et le rapport
-de trajectoire — jamais présenté comme choix prouvé. Sans vocabulaire
-chargé, tout le plan est en repli générique libellé (compatibilité des
-anciens parcours) ; une unité inconnue ou hypothèse demandée explicitement
-est refusée nommément (``PlanRejected``). Les motifs issus de ``trait_index``
+: par défaut (r48, ``vocabulary=None``), le registre versionné du dépôt est
+chargé ; chaque emplacement n'est libellé ``vocabulary`` que si une
+combinatoire prouvée gouverne son choix : adjacence prédominant→dominant
+et continuation dominante pré-terminale (``schema_predominant_dominante``,
+concepts ``harmony.predominant_path`` / ``harmony.dominant_continuation``),
+ou queue de cadence aux articulations (``cadence_schema_arrivee``,
+``harmony.cadential_arrival_shape`` / ``form.cadential_trajectory``), la
+forme finale restant soumise comme avant à l'évaluateur de cadence du
+domaine. L'alternance intérieure résiduelle est ``generic_unproven`` même
+vocabulaire chargé ; ``chord_label_fill`` ∈ {``vocabulary_prouve``,
+``mixte_<n>_generic_unproven``, ``generic_unproven``}. Chaque section cite
+ses unités choisies (``concept_id`` + ``evidence_ref`` vérifiables au
+garde-fou ``r47_plan_guard``). Le cycle générique historique
+(``_fill_labels``) ne sert plus que de repli explicite nommé
+(``generic_fallback_explicit`` journalisé : paramètre explicite forcé ou
+registre par défaut illisible motivé) : tout emplacement qu'il remplit est
+libellé ``generic_unproven`` dans la section, le journal de décisions et le
+rapport de trajectoire — jamais présenté comme choix prouvé, jamais de plan
+générique silencieux. Un vocabulaire explicite illisible/invalide ou une
+unité inconnue/hypothèse demandée explicitement est refusée nommément
+(``PlanRejected``, inchangé r47). Les motifs issus de ``trait_index``
 restent ``declare_only`` (la génération ne les réalise pas comme matériau) :
 aucun statut ``realise`` n'est émis par le planificateur, et un motif sans
 unité prouvée correspondante au vocabulaire est ``refuse_nom`` ou libellé
@@ -472,11 +478,8 @@ def _degree_labels_modal(tonic: str, mode: str) -> dict[int, str]:
 def _fill_labels(labels_by_role: dict[str, str], count: int, closing: str, cadence_kind: str) -> list[str]:
     """Repli générique historique — n'est plus la source par défaut (r47).
 
-    Conservé uniquement comme repli explicite libellé ``generic_unproven``
-    quand le vocabulaire prouvé ne couvre pas un emplacement (ou n'est pas
-    chargé). L'appelant doit journaliser chaque emplacement produit ici
-    comme ``generic_unproven`` ; le garde-fou r47 refuse tout accord issu de
-    ce cycle présenté comme choix prouvé.
+    Conservé uniquement comme repli explicite nommé ``generic_fallback_explicit``
+    (r48 : paramètre explicite forcé ou registre par défaut illisible).
     """
     prefix_cycle = [labels_by_role["tonic"], labels_by_role["submediant"], labels_by_role["tonic"], labels_by_role["predominant"]]
     if closing == "final" and cadence_kind == "plagal":
@@ -517,6 +520,618 @@ _MOTIF_ABSTRACTION_TO_UNIT = {
 }
 
 
+# --- Instanciation horizontal × vertical par niveau (r48 hv-niveaux) ------- #
+# Jeu fermé des combinatoires nommé depuis les unités/relations prouvées du
+# vocabulaire (``relations`` du registre, ``combinatoire_horizontale`` /
+# ``combinatoire_verticale`` des unités) : enchaînement, reprise, séquence,
+# transformation, imitation seulement si opérateur existant + relation
+# prouvée, accord, espacement/voicing, conduite, couches. Aucune combinatoire
+# hors de ce jeu n'est jamais écrite.
+HV_COMBINATORIES_CLOSED = (
+    "enchainement", "reprise", "sequence", "transformation", "imitation",
+    "accord", "espacement_voicing", "conduite", "couches",
+)
+
+# Les 9 niveaux publiés par section (événement, sonorité, accord/fonction,
+# ligne, motif, phrase/cadence, section/forme, œuvre, texture).
+HV_LEVELS = (
+    "evenement", "sonorite", "accord_fonction", "ligne", "motif",
+    "phrase_cadence", "section_forme", "oeuvre", "texture",
+)
+
+# Statuts fermés du bloc ``instanciation_hv`` : prouve (unités pilotantes avec
+# citations concept+preuve), generic_unproven, declare_only, refuse_nom.
+HV_STATUSES = ("prouve", "generic_unproven", "declare_only", "refuse_nom")
+
+# Correspondance niveau publié -> ``niveau`` du registre / unités du niveau.
+_HV_RAW_LEVEL_ALIASES = {
+    "evenement_note": "evenement",
+    "sonorite_voicing": "sonorite",
+    "accord_fonction_en_contexte": "accord_fonction",
+    "ligne_melodie_tons_etrangers": "ligne",
+    "motif_cellule_transformations": "motif",
+    "phrase_unite_fonctionnelle_cadence": "phrase_cadence",
+    "section_forme_region_tonale": "section_forme",
+    "oeuvre_trajectoire": "oeuvre",
+    "texture_couches": "texture",
+}
+
+# Relations prouvées du registre -> combinatoire fermée (réutilisation des
+# relations existantes, aucun nouvel opérateur). Imitation n'a aucune
+# relation/opérateur : jamais employée (nommée non instanciée au bloc).
+_HV_RELATION_TO_COMBINATORY = {
+    "schema_predominant_dominante": ("enchainement", "horizontal"),
+    "accord_fonction_en_contexte": ("accord", "vertical"),
+    "cadence_schema_arrivee": ("enchainement", "horizontal"),
+    "phrase_hierarchie_harmonique": ("enchainement", "horizontal"),
+    "centre_modal_appui_grave": ("enchainement", "horizontal"),
+    "section_forme_retours_contrastes": ("reprise", "horizontal"),
+    "region_tonale_installation_pivot": ("enchainement", "horizontal"),
+    "motif_reprise_exacte": ("reprise", "horizontal"),
+    "ligne_tons_etrangers": ("conduite", "horizontal"),
+    "paire_contrepoint_note_contre_note": ("conduite", "horizontal"),
+    "sonorite_classes_hauteurs": ("espacement_voicing", "vertical"),
+    "voicing_position_grave": ("espacement_voicing", "vertical"),
+    "voicing_reallocation_exacte": ("espacement_voicing", "vertical"),
+    "texture_couches_synchrones": ("couches", "vertical"),
+    "evenement_attaque_duree": ("accord", "vertical"),
+    "grille_notation_metrique": ("enchainement", "horizontal"),
+}
+_HV_RELATION_ID_TO_COMBINATORY = {
+    "rel_sequence_pred_cadence": ("sequence", "horizontal"),
+    "rel_sequence_cellules": ("sequence", "horizontal"),
+    "rel_transformation_motifs": ("transformation", "horizontal"),
+    "rel_reprise_section": ("reprise", "horizontal"),
+    "rel_transformation_ligne_motif": ("transformation", "horizontal"),
+    "rel_superposition_texture": ("couches", "vertical"),
+    "rel_superposition_sonorite_voicing": ("espacement_voicing", "vertical"),
+    "rel_contact_evenement_sonorite": ("accord", "vertical"),
+}
+# Orientation des unités de figuration (conduite horizontale / couches verticales).
+_HV_FIGURATION_ORIENTATION = {
+    "arpege": ("horizontal",),
+}
+# Niveaux publiés dont une combinatoire peut être portée par une unité
+# pilotante (absorption : le niveau hérite des combinaisons déclarées de
+# l'unité / des relations prouvées, nommées ; l'objet n'est jamais inventé).
+_HV_LEVEL_UNITS_NOT_PILOT = frozenset({
+    "evenement", "sonorite", "oeuvre", "texture",
+})
+
+
+def _hv_level_for_unit(unit: Mapping[str, Any]) -> Optional[str]:
+    raw = str(unit.get("niveau") or "")
+    return _HV_RAW_LEVEL_ALIASES.get(raw)
+
+
+def _hv_citations_for(vocabulary: Any, unit_id: str,
+                        concept_ids: Sequence[str]) -> list[dict[str, Any]]:
+    """Citations ``citation_for`` filtrées : seules les citations vérifiables."""
+    out: list[dict[str, Any]] = []
+    for concept_id in concept_ids:
+        try:
+            cit = vocabulary.citation_for(unit_id, str(concept_id))
+        except Exception:
+            continue
+        out.append({"unit_id": cit["unit_id"], "concept_id": cit["concept_id"],
+                    "evidence_ref": dict(cit["evidence_ref"])})
+    return out
+
+
+def _hv_unit_combinatories_raw(unit: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Combinatoires déclarées d'une unité (registre), normalisées au jeu fermé."""
+    out: list[dict[str, Any]] = []
+    for orientation, key in (("horizontal", "combinatoire_horizontale"),
+                             ("vertical", "combinatoire_verticale")):
+        for item in unit.get(key) or []:
+            if isinstance(item, Mapping):
+                name = str(item.get("id") or item.get("nom") or item.get("combinatoire") or "")
+                concept = str(item.get("concept_id") or "")
+                ref = item.get("evidence_ref") if isinstance(item.get("evidence_ref"), Mapping) else {}
+            elif isinstance(item, str):
+                name, concept, ref = item, "", {}
+            else:
+                continue
+            out.append({"name": name, "orientation": orientation,
+                        "concept_id": concept or None,
+                        "evidence_ref": dict(ref) if ref else None})
+    return out
+
+
+def _hv_combinatory_from_raw(raw_name: str) -> Optional[str]:
+    """Normalise un libellé de combinatoire du registre vers le jeu fermé."""
+    text = raw_name.lower()
+    if "imitation" in text:
+        return "imitation"
+    if "reprise" in text or "retour" in text:
+        return "reprise"
+    if "séquence" in text or "sequence" in text:
+        return "sequence"
+    if "transformation" in text:
+        return "transformation"
+    if "couche" in text:
+        return "couches"
+    if "conduite" in text:
+        return "conduite"
+    if "espacement" in text or "voicing" in text:
+        return "espacement_voicing"
+    if "accord" in text:
+        return "accord"
+    return "enchainement"
+
+
+def _hv_level_entry(*, statut: str, unites: Sequence[Mapping[str, Any]],
+                      citations: Sequence[Mapping[str, Any]],
+                      horizontale: Sequence[str], verticale: Sequence[str],
+                      contacts: Sequence[Mapping[str, Any]],
+                      detail: str) -> dict[str, Any]:
+    return {
+        "statut": statut,
+        "unites_pilotantes": [dict(u) for u in unites],
+        "citations": [dict(c) for c in citations],
+        "combinatoire_horizontale": sorted(set(horizontale) & set(HV_COMBINATORIES_CLOSED)),
+        "combinatoire_verticale": sorted(set(verticale) & set(HV_COMBINATORIES_CLOSED)),
+        "points_de_contact": [dict(c) for c in contacts],
+        "detail": detail,
+    }
+
+
+def _hv_contact_entry(vocabulary: Any, *, niveau: str, nom: str,
+                        unit_id: str, concept_id: str) -> Optional[dict[str, Any]]:
+    """Point de contact cité (evidence_ref du vocabulaire), ou None."""
+    if vocabulary is None:
+        return None
+    try:
+        cit = vocabulary.citation_for(unit_id, concept_id)
+    except Exception:
+        return None
+    return {"niveau": niveau, "nom": nom, "unite": unit_id,
+            "concept_id": cit["concept_id"], "evidence_ref": dict(cit["evidence_ref"])}
+
+
+def _hv_points_of_contact(vocabulary: Any, *, closing: str, final_cadence: str,
+                            is_reuse: bool, role: str,
+                            figuration_block: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Points de contact aux articulations (registre ``points_de_contact``).
+
+    Cadence aux fermetures (``cadence_schema_arrivee``), ponctuation
+    (``phrase_hierarchie_harmonique``), articulation formelle
+    (``section_forme_retours_contrastes`` / reprise), articulation
+    prédominant→dominante, ponctuation métrique (grille). Chacun porte son
+    ``evidence_ref`` vérifiable au vocabulaire ; sans vocabulaire, aucun
+    contact n'est inventé (liste vide, zones nommées génériques).
+    """
+    if vocabulary is None:
+        return []
+    contacts: list[dict[str, Any]] = []
+
+    def add(entry: Optional[dict[str, Any]]) -> None:
+        if entry is not None and entry not in contacts:
+            contacts.append(entry)
+
+    if closing in ("open", "middle", "final"):
+        add(_hv_contact_entry(
+            vocabulary, niveau="phrase_cadence", nom="cadence (arrivee cadentielle)",
+            unit_id=_VOCAB_CADENCE_UNIT, concept_id="harmony.cadential_arrival_shape"))
+    add(_hv_contact_entry(
+        vocabulary, niveau="phrase_cadence", nom="ponctuation (coupe candidate de partition)",
+        unit_id="phrase_hierarchie_harmonique", concept_id="form.harmonic_phrase_hierarchy"))
+    add(_hv_contact_entry(
+        vocabulary, niveau="section_forme", nom="articulation formelle (frontiere/retour de section)",
+        unit_id=_VOCAB_SECTION_UNIT, concept_id="form.independent_returns"))
+    add(_hv_contact_entry(
+        vocabulary, niveau="accord_fonction",
+        nom="articulation predominant->dominant",
+        unit_id=_VOCAB_SCHEMA_UNIT, concept_id="harmony.predominant_path"))
+    add(_hv_contact_entry(
+        vocabulary, niveau="evenement", nom="ponctuation metrique (position groupee)",
+        unit_id="grille_notation_metrique", concept_id="notation.grouped_attack_positions"))
+    patterns_by_part = (figuration_block or {}).get("patterns_by_part") or {}
+    if any(isinstance(v, Mapping) and v.get("status") == "prouve"
+           for v in patterns_by_part.values()):
+        add(_hv_contact_entry(
+            vocabulary, niveau="oeuvre",
+            nom="ponctuation globale (reduction metrique)",
+            unit_id="oeuvre_reduction_trajectoire",
+            concept_id="form.harmonic_reduction_metric"))
+    return contacts
+
+
+def _hv_contacts_for_level(contacts: Sequence[Mapping[str, Any]], level: str) -> list[dict[str, Any]]:
+    return [dict(c) for c in contacts if c.get("niveau") == level]
+
+
+def _hv_entry_generic(level: str, *, detail: str,
+                        contacts: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
+    return _hv_level_entry(statut="generic_unproven", unites=(), citations=(),
+                             horizontale=(), verticale=(), contacts=contacts,
+                             detail=detail)
+
+
+def build_instanciation_hv(*, vocabulary: Any,
+                            vocabulary_unit_details: Sequence[Mapping[str, Any]],
+                            label_origins: Sequence[Mapping[str, Any]],
+                            chord_labels: Sequence[str],
+                            generic_slots: Sequence[int],
+                            closing: str, final_cadence: str,
+                            role: str, is_reuse: bool,
+                            is_modulation_section: bool,
+                            chain_labels: Sequence[str],
+                            contamination_origin: Optional[str] = None,
+                            figuration_block: Optional[Mapping[str, Any]] = None,
+                            motifs_for_section: Sequence[Mapping[str, Any]] = ()) -> dict[str, Any]:
+    """Bloc additif ``instanciation_hv`` d'une section (r48 hv-niveaux).
+
+    Distingue strictement :
+
+    - **citations de contexte** (``unites_de_contexte`` = ``vocabulary_unit_details``
+      de la section, héritées de ``_vocabulary_units_for_section``) : jamais
+      comptées instanciées ;
+    - **unités pilotantes** (``unites_pilotantes`` par niveau) : seules les
+      unités dont un choix réel du planificateur a consommé la combinatoire
+      prouvée pour cette section — adjacence prédominant→dominant /
+      continuation dominante et queue de cadence (``label_origins`` d'origine
+      ``vocabulary``), reprise exacte de section existante (réutilisation),
+      modulation par chaîne appliquée composée et réévaluée, figuration
+      résolue ``prouve`` (patron vocabulaire-lié r46, consommé en génération).
+      Chacune porte ses citations concept+preuve vérifiables.
+
+    Toute zone non gouvernée est nommée ``generic_unproven`` / ``declare_only``
+    / ``refuse_nom`` par niveau ; imitation/séquence/motif ne sont revendiqués
+    que s'ils sont réellement instanciés par un opérateur existant relu,
+    sinon nommés non instanciés (``non_instancies`` au bloc).
+    """
+    figuration_block = dict(figuration_block or {})
+    contacts = _hv_points_of_contact(
+        vocabulary, closing=closing, final_cadence=final_cadence,
+        is_reuse=is_reuse, role=role, figuration_block=figuration_block)
+    levels: dict[str, dict[str, Any]] = {}
+
+    # --- unités pilotantes accord/fonction & phrase/cadence (étiquettes) --- #
+    pilot_chord: dict[str, dict[str, Any]] = {}
+    for origin in label_origins:
+        if not isinstance(origin, Mapping) or origin.get("origin") != "vocabulary":
+            continue
+        unit_id = str(origin.get("unit_id") or "")
+        concept_id = str(origin.get("concept_id") or "")
+        ref = origin.get("evidence_ref")
+        if not unit_id or not concept_id or not isinstance(ref, Mapping):
+            continue
+        key = (unit_id, concept_id)
+        if key not in pilot_chord:
+            pilot_chord[key] = {"unit_id": unit_id, "concept_id": concept_id,
+                                "evidence_ref": dict(ref)}
+    # niveau registre de chaque unité pilotante d'étiquette
+    pilot_by_level: dict[str, list[dict[str, Any]]] = {}
+    if vocabulary is None:
+        units_by_id: dict[str, Mapping[str, Any]] = {}
+    else:
+        try:
+            units_by_id = dict(vocabulary.units_by_id)
+        except Exception:
+            units_by_id = {}
+    for unit_id, concept_id in sorted({(u, c) for (u, c) in pilot_chord}):
+        unit = units_by_id.get(unit_id) or {}
+        level = _hv_level_for_unit(unit) or ("phrase_cadence" if unit_id == _VOCAB_CADENCE_UNIT
+                                             else "accord_fonction")
+        pilot_by_level.setdefault(level, []).append(
+            {"unit_id": unit_id, "concept_id": concept_id,
+             "evidence_ref": dict(pilot_chord[(unit_id, concept_id)]["evidence_ref"])})
+
+    def _level_from_pilots(level: str, *, combinatory: str, orientation: str,
+                             detail: str) -> dict[str, Any]:
+        pilots = pilot_by_level.get(level) or []
+        if not pilots:
+            return _hv_level_entry(
+                statut="generic_unproven", unites=(), citations=(),
+                horizontale=(), verticale=(),
+                contacts=_hv_contacts_for_level(contacts, level),
+                detail=detail + " ; aucun emplacement gouverne par une combinatoire prouvee dans cette section")
+        horiz = (combinatory,) if orientation == "horizontal" else ()
+        vert = (combinatory,) if orientation == "vertical" else ()
+        return _hv_level_entry(
+            statut="prouve", unites=pilots, citations=pilots,
+            horizontale=horiz, verticale=vert,
+            contacts=_hv_contacts_for_level(contacts, level), detail=detail)
+
+    levels["accord_fonction"] = _level_from_pilots(
+        "accord_fonction", combinatory="enchainement", orientation="horizontal",
+        detail=("adjacence predominant->dominant et continuation dominante gouvernees "
+                "(label_origins d'origine vocabulary, schema_predominant_dominante) ; "
+                "l'alternance interieure residuelle est generic_unproven"
+                if pilot_by_level.get("accord_fonction") else
+                "aucun emplacement gouverne par schema_predominant_dominante"))
+    levels["phrase_cadence"] = _level_from_pilots(
+        "phrase_cadence", combinatory="enchainement", orientation="horizontal",
+        detail=("queue de cadence aux articulations gouvernee (cadence_schema_arrivee, "
+                "relue par l'evaluateur commun) ; cadence aux fermetures marquee en points_de_contact"
+                if pilot_by_level.get("phrase_cadence") else
+                "queue non gouvernee ou sans citation de cadence : generic_unproven nomme"))
+
+    # --- événement : grille métrique (contexte) vs patron none (piloté) --- #
+    patterns = figuration_block.get("patterns_by_part") or {}
+    # Les citations du bloc figuration sont produites par _unit_citations()
+    # (registre brut) : elles portent concept_id+evidence_ref sans unit_id
+    # (l'unité est connue par le mapping du patron, ``unit_ids``). On les
+    # re-cite donc via ``vocabulary.citation_for`` (preuve vérifiable au
+    # registre) et on ne retient que les concepts réellement dans l'unité.
+    fig_prouve_units: dict[str, list[dict[str, Any]]] = {}
+    _fig_patterns_map: Mapping[str, Any] = {}
+    if vocabulary is not None:
+        try:
+            _fig_patterns_map = dict((vocabulary.raw or {}).get("figuration_patterns") or {})
+        except Exception:
+            _fig_patterns_map = {}
+    for part_key in sorted(patterns):
+        pres = patterns[part_key]
+        if not isinstance(pres, Mapping) or pres.get("status") != "prouve":
+            continue
+        pattern = str(pres.get("pattern") or "none")
+        if pattern == "none":
+            continue
+        spec = _fig_patterns_map.get(pattern) if isinstance(_fig_patterns_map, Mapping) else None
+        mapped_units = [str(u) for u in ((spec or {}).get("unites") or [])] if isinstance(spec, Mapping) else []
+        declared_units = [str(u) for u in (pres.get("unit_ids") or [])]
+        unit_ids = mapped_units or declared_units
+        concepts_seen: list[str] = []
+        for cit in pres.get("citations") or []:
+            if isinstance(cit, Mapping) and cit.get("concept_id"):
+                concepts_seen.append(str(cit["concept_id"]))
+        for unit_id in unit_ids:
+            unit = units_by_id.get(unit_id) or {}
+            held = [str(c) for c in (unit.get("concept_ids") or [])]
+            for concept_id in concepts_seen:
+                if concept_id not in held:
+                    continue
+                if vocabulary is not None:
+                    recited = _hv_citations_for(vocabulary, unit_id, [concept_id])
+                    if not recited:
+                        continue
+                    fig_prouve_units.setdefault(unit_id, []).append(recited[0])
+                else:
+                    ref = next((dict(c.get("evidence_ref") or {}) for c in (pres.get("citations") or [])
+                                if isinstance(c, Mapping) and str(c.get("concept_id") or "") == concept_id), {})
+                    if ref:
+                        fig_prouve_units.setdefault(unit_id, []).append(
+                            {"unit_id": unit_id, "concept_id": concept_id, "evidence_ref": ref})
+    # événement/sonorité : pilotés seulement via la figuration déjà résolue
+    # (patron vocabulaire-lié r46 consommé en génération). Le squelette
+    # homorythmique (none) ne pilote rien au-delà du défaut déclaré.
+    def _hv_from_figuration(level: str, *, combinatory: str, orientation: str,
+                              unit_ids: Sequence[str], detail: str) -> dict[str, Any]:
+        pilots: list[dict[str, Any]] = []
+        seen: set[tuple[str, str]] = set()
+        for uid in unit_ids:
+            for cit in fig_prouve_units.get(str(uid)) or []:
+                k = (cit["unit_id"], cit["concept_id"])
+                if k not in seen:
+                    seen.add(k); pilots.append(cit)
+        if not pilots:
+            return _hv_level_entry(
+                statut="generic_unproven", unites=(), citations=(),
+                horizontale=(), verticale=(),
+                contacts=_hv_contacts_for_level(contacts, level),
+                detail=detail + " ; aucun patron de figuration prouve ne pilote ce niveau dans cette section")
+        horiz = (combinatory,) if orientation == "horizontal" else ()
+        vert = (combinatory,) if orientation == "vertical" else ()
+        return _hv_level_entry(
+            statut="prouve", unites=pilots, citations=pilots,
+            horizontale=horiz, verticale=vert,
+            contacts=_hv_contacts_for_level(contacts, level), detail=detail)
+
+    levels["evenement"] = _hv_from_figuration(
+        "evenement", combinatory="accord", orientation="vertical",
+        unit_ids=("evenement_attaque_duree",),
+        detail="attaques/durees pilotees seulement via un patron de figuration prouve (arpege/plaque/pulsation/passage) consomme en generation")
+    levels["sonorite"] = _hv_from_figuration(
+        "sonorite", combinatory="espacement_voicing", orientation="vertical",
+        unit_ids=("sonorite_classes_hauteurs", "voicing_position_grave",
+                  "voicing_reallocation_exacte"),
+        detail="classes et espacement du voicing pilote seulement via un patron prouve ; le squelette SATB homorythmique par defaut est declare, non prouve a ce niveau")
+
+    # --- ligne : conduite (pilotée via passage / paire, sinon générique) --- #
+    levels["ligne"] = _hv_from_figuration(
+        "ligne", combinatory="conduite", orientation="horizontal",
+        unit_ids=("ligne_tons_etrangers", "paire_contrepoint_note_contre_note"),
+        detail="conduite/broderie pilotee seulement via patron passage (ligne_tons_etrangers relu par harmony.voices en generation) ou paire prouvee ; la ligne squelette libre n'est pas presentee comme conduite prouvee")
+    if levels["ligne"]["statut"] != "prouve":
+        levels["ligne"] = _hv_entry_generic(
+            "ligne",
+            detail=("aucun patron passage prouve : ligne_melodie/tons etrangers non pilotee "
+                    "(generic_unproven nomme) ; aucune conduite revendiquee"),
+            contacts=_hv_contacts_for_level(contacts, "ligne"))
+
+    # --- motif : jamais realise ici ; declare_only / refuse_nom --- #
+    motif_entries: list[dict[str, Any]] = []
+    for motif in motifs_for_section or ():
+        if isinstance(motif, Mapping):
+            motif_entries.append(dict(motif))
+    motif_pilots: list[dict[str, Any]] = []
+    motif_statuses: list[str] = []
+    motif_detail_parts: list[str] = []
+    for motif in motif_entries:
+        status = str(motif.get("realization_status") or "declare_only")
+        motif_statuses.append(status)
+        if status == "declare_only" and motif.get("vocabulary_citation"):
+            cit = motif["vocabulary_citation"]
+            motif_pilots.append({"unit_id": str(cit.get("unit_id") or motif.get("vocabulary_unit_id") or ""),
+                                 "concept_id": str(cit.get("concept_id") or ""),
+                                 "evidence_ref": dict(cit.get("evidence_ref") or {})})
+            motif_detail_parts.append(
+                f"motif {motif.get('cell_id')} declare_only : unite citee en contexte "
+                f"({motif.get('vocabulary_unit_id')}), jamais realise comme materiau")
+        elif status == "refuse_nom":
+            motif_detail_parts.append(
+                f"motif {motif.get('cell_id')} refuse_nom : aucun concept du trait ne correspond "
+                "a une unite motif/texture prouvee du vocabulaire")
+        elif status == "hypothese_a_verifier":
+            motif_detail_parts.append(
+                f"motif {motif.get('cell_id')} hypothese_a_verifier : libelle hypothe se, non realise")
+    if not motif_entries:
+        levels["motif"] = _hv_entry_generic(
+            "motif",
+            detail=("aucun motif de trait dans cette section : motif non instancie "
+                    "(generic_unproven nomme) ; aucun statut realise sans materiau genere relu"))
+    elif motif_statuses and all(s == "refuse_nom" for s in motif_statuses):
+        levels["motif"] = _hv_level_entry(
+            statut="refuse_nom", unites=(), citations=(), horizontale=(), verticale=(),
+            contacts=_hv_contacts_for_level(contacts, "motif"),
+            detail="; ".join(motif_detail_parts) + " ; motif nomme non instancie")
+    else:
+        levels["motif"] = _hv_level_entry(
+            statut="declare_only", unites=motif_pilots, citations=motif_pilots,
+            horizontale=(), verticale=(),
+            contacts=_hv_contacts_for_level(contacts, "motif"),
+            detail="; ".join(motif_detail_parts)
+            + " ; aucun motif n'est realise par le planificateur (generation ne realise pas les motifs de trait)")
+        if motif_pilots:
+            levels["motif"]["unites_context_only"] = [dict(p) for p in motif_pilots]
+            levels["motif"]["unites_pilotantes"] = []
+
+    # --- section/forme : pilotée si reprise exacte réelle --- #
+    if is_reuse:
+        sec_cits: list[dict[str, Any]] = []
+        if vocabulary is not None:
+            sec_cits = _hv_citations_for(vocabulary, _VOCAB_SECTION_UNIT, [_VOCAB_SECTION_CONCEPT])
+        if sec_cits:
+            levels["section_forme"] = _hv_level_entry(
+                statut="prouve", unites=sec_cits, citations=sec_cits,
+                horizontale=("reprise",), verticale=(),
+                contacts=_hv_contacts_for_level(contacts, "section_forme"),
+                detail="reprise exacte de section existante (trajectoire recopiee de la premiere occurrence, generation relit la reprise) : combinatoire reprise pilotee")
+        else:
+            levels["section_forme"] = _hv_entry_generic(
+                "section_forme",
+                detail="reprise de section sans citation section_forme_retours_contrastes verifiable : generic_unproven nomme",
+                contacts=_hv_contacts_for_level(contacts, "section_forme"))
+    elif role == "reprise":
+        levels["section_forme"] = _hv_entry_generic(
+            "section_forme",
+            detail="role reprise declare sans reutilisation exacte de trajectoire : aucune reprise pilotee ici, generic_unproven nomme",
+            contacts=_hv_contacts_for_level(contacts, "section_forme"))
+    else:
+        levels["section_forme"] = _hv_entry_generic(
+            "section_forme",
+            detail="premiere occurrence : forme declaree par l'Intent (paramètre plan), aucune reutilisation pilotee ; generic_unproven nomme, contexte cite en unites_de_contexte jamais compte instancie",
+            contacts=_hv_contacts_for_level(contacts, "section_forme"))
+
+    # --- œuvre : contenance déclarée, jamais pilotée ici --- #
+    oeuvre_cits: list[dict[str, Any]] = []
+    if vocabulary is not None:
+        oeuvre_cits = _hv_citations_for(vocabulary, "oeuvre_reduction_trajectoire",
+                                        ["form.harmonic_reduction_metric"])
+    if oeuvre_cits:
+        levels["oeuvre"] = _hv_level_entry(
+            statut="declare_only", unites=[], citations=oeuvre_cits,
+            horizontale=(), verticale=(),
+            contacts=_hv_contacts_for_level(contacts, "oeuvre"),
+            detail="reduction oeuvre/form citee en contexte (oeuvre_reduction_trajectoire) : declare_only, jamais une unite pilotante de cette section")
+        levels["oeuvre"]["unites_context_only"] = [dict(c) for c in oeuvre_cits]
+    else:
+        levels["oeuvre"] = _hv_entry_generic(
+            "oeuvre",
+            detail="aucune citation oeuvre_reduction_trajectoire verifiable : generic_unproven nomme",
+            contacts=_hv_contacts_for_level(contacts, "oeuvre"))
+
+    # --- texture : couches synchrones seulement via patron prouvé --- #
+    tex_levels = _hv_from_figuration(
+        "texture", combinatory="couches", orientation="vertical",
+        unit_ids=("texture_couches_synchrones",),
+        detail="couches synchrones pilotees seulement via un patron plaque/pulsation prouve consomme en generation")
+    if tex_levels["statut"] == "prouve":
+        levels["texture"] = tex_levels
+    else:
+        # texture de trait (declare_only) éventuelle : nommée, jamais pilotée
+        texture_motifs = [m for m in motif_entries if str(m.get("type") or "") == "texture"]
+        if texture_motifs:
+            levels["texture"] = _hv_level_entry(
+                statut="declare_only", unites=(), citations=(),
+                horizontale=(), verticale=(),
+                contacts=_hv_contacts_for_level(contacts, "texture"),
+                detail="texture issue d'un trait retenu : declare_only (abstraction seule, aucun materiau genere)")
+        else:
+            levels["texture"] = tex_levels
+
+    # --- modulation (section ciblée) : pilote la section/forme si chaîne réelle --- #
+    modulation_detail = None
+    if is_modulation_section and chain_labels:
+        mod_cits: list[dict[str, Any]] = []
+        if vocabulary is not None:
+            mod_cits = _hv_citations_for(vocabulary, "region_tonale_installation_pivot",
+                                         ["harmony.modulation"])
+        if mod_cits:
+            modulation_detail = {
+                "unites_pilotantes": mod_cits,
+                "citations": mod_cits,
+                "combinatoire_horizontale": ["enchainement"],
+                "combinatoire_verticale": [],
+                "chain_labels": [str(c) for c in chain_labels],
+                "detail": "chaine de dominantes appliquees composee et re-evaluee par compose_dominant_chain, inseree a cette section : enchainement pilote vers la region cible",
+            }
+
+    generic_zones = [
+        {"niveau": lvl, "statut": levels[lvl]["statut"]}
+        for lvl in HV_LEVELS if levels[lvl]["statut"] != "prouve"
+    ]
+    return {
+        "schema_version": "anamu.instanciation-hv/1",
+        "niveaux": {lvl: levels[lvl] for lvl in HV_LEVELS},
+        "unites_de_contexte": [dict(u) for u in vocabulary_unit_details or []],
+        "points_de_contact": [dict(c) for c in contacts],
+        "zones_generiques": generic_zones,
+        "compteur_zones_generiques": len(generic_zones),
+        "compteur_zones_non_prouvees": sum(
+            1 for lvl in HV_LEVELS if levels[lvl]["statut"] in ("generic_unproven", "declare_only", "refuse_nom")),
+        "non_instancies": {
+            "imitation": "aucun operateur d'imitation existant ni relation prouvee dans le registre : imitation non instanciee, jamais revendiquee",
+            "sequence": ("sequence horizontale pilotee seulement si relation prouvee rel_sequence_* consommee ; "
+                         "aucune sequence de motifs n'est instanciee par le planificateur (motifs declare_only)")
+            if not is_reuse else
+            "reprise exacte pilotee (voir section_forme) ; sequence de motifs non instanciee par le planificateur",
+            "motif": ("motif non instancie : statut declare_only/refuse_nom au niveau motif, "
+                      "aucun materiau genere relu ne le realise")
+            if motif_entries else "aucun motif de trait dans cette section : motif non instancie",
+            "transformation": "transformation de motif non instanciee par le planificateur (motifs declare_only, aucun operateur de transformation de motif consomme en generation)",
+        },
+        **({"modulation": modulation_detail} if modulation_detail else {}),
+        "jeu_ferme_combinatoires": list(HV_COMBINATORIES_CLOSED),
+        "detail": ("chaque niveau non prouve est nomme generic_unproven/declare_only/refuse_nom ; "
+                   "les unites de contexte ne sont jamais comptees instanciees"),
+    }
+
+
+def _hv_piece_summary(sections: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    pilotees_par_niveau: dict[str, list[str]] = {lvl: [] for lvl in HV_LEVELS}
+    zones_par_statut: dict[str, int] = {s: 0 for s in HV_STATUSES}
+    zones_generiques_total = 0
+    zones_non_prouvees_total = 0
+    for section in sections:
+        hv = section.get("instanciation_hv") or {}
+        niveaux = hv.get("niveaux") or {}
+        zones_generiques_total += int(hv.get("compteur_zones_generiques") or 0)
+        zones_non_prouvees_total += int(hv.get("compteur_zones_non_prouvees") or 0)
+        for lvl in HV_LEVELS:
+            entry = niveaux.get(lvl) or {}
+            statut = str(entry.get("statut") or "generic_unproven")
+            zones_par_statut[statut] = zones_par_statut.get(statut, 0) + 1
+            if statut == "prouve":
+                for unit in entry.get("unites_pilotantes") or []:
+                    uid = str(unit.get("unit_id") or "")
+                    if uid and uid not in pilotees_par_niveau[lvl]:
+                        pilotees_par_niveau[lvl].append(uid)
+    return {
+        "niveaux": list(HV_LEVELS),
+        "unites_pilotantes_par_niveau": pilotees_par_niveau,
+        "zones_par_statut": zones_par_statut,
+        "zones_generiques_total": zones_generiques_total,
+        "zones_non_prouvees_total": zones_non_prouvees_total,
+        "compteur_zones_generiques": zones_generiques_total,
+        "compteur_zones_non_prouvees": zones_non_prouvees_total,
+        "detail": ("resume piece : unites pilotantes par niveau (seules citees avec "
+                   "concept+preuve), zones generiques/declarees/refusees nommees par niveau"),
+    }
+
+
 def _vocabulary_citations(vocabulary: Any, unit_id: str,
                             concept_ids: Sequence[str]) -> list[dict[str, Any]]:
     """Citations vérifiables (unit/concept/evidence_ref) ou [] si indisponibles."""
@@ -536,14 +1151,40 @@ def _vocabulary_source(citation: Mapping[str, Any]) -> dict[str, Any]:
             "concept_id": citation["concept_id"], "evidence_ref": dict(citation["evidence_ref"])}
 
 
+def _vocabulary_head_tail_len(count: int, closing: str, cadence_kind: str) -> tuple[int, int]:
+    """(head_len, tail_len) d'une section — frontière unique tête/queue.
+
+    La queue est l'articulation gouvernée par ``cadence_schema_arrivee`` ;
+    la tête est la zone ``schema_predominant_dominante`` où seuls
+    l'adjacence prédominant→dominant et la continuation dominante
+    pré-terminale sont gouvernées (r48).
+    """
+    if closing == "final" and cadence_kind == "plagal":
+        tail_len = 2
+    elif closing == "final":
+        tail_len = 3 if count >= 3 else 2
+    elif closing == "open":
+        tail_len = 1
+    else:
+        tail_len = 1
+    tail_len = min(tail_len, count)
+    return count - tail_len, tail_len
+
+
 def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str,
-                                 cadence_kind: str, vocabulary: Any) -> tuple[list[str], list[dict[str, Any]], list[str]]:
+                                 cadence_kind: str, vocabulary: Any) -> tuple[list[str], list[dict[str, Any]], list[str], list[int]]:
     """Choisit les étiquettes d'une section depuis des unités prouvées r47.
 
     Retourne (étiquettes, citations des unités consommatrices, concepts
-    couverts). Les emplacements que le schéma prouvé ne couvre pas retombent
-    sur le cycle générique et leurs indices sont retournés pour libellage
-    ``generic_unproven`` par l'appelant — jamais de choix silencieux.
+    couverts, indices génériques). Seuls sont gouvernés par une
+    combinatoire prouvée (r48, provenance honnête) : l'adjacence
+    prédominant→dominant, la continuation dominante pré-terminale
+    (``schema_predominant_dominante``) et la queue de cadence aux
+    articulations (``cadence_schema_arrivee``). L'alternance intérieure
+    résiduelle, les queues sans citation de cadence et les têtes sans
+    schéma citable sont retournées dans les indices génériques pour
+    libellage ``generic_unproven`` par l'appelant — jamais de choix
+    silencieux ni de repli repeint en prouvé.
     """
     schema_citations = _vocabulary_citations(vocabulary, _VOCAB_SCHEMA_UNIT, _VOCAB_SCHEMA_CONCEPTS)
     cadence_citations = _vocabulary_citations(vocabulary, _VOCAB_CADENCE_UNIT, _VOCAB_CADENCE_CONCEPTS)
@@ -553,7 +1194,7 @@ def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str
         if cit not in citations:
             citations.append(cit); concepts.append(cit["concept_id"])
     if count <= 0:
-        return [], citations, concepts
+        return [], citations, concepts, []
     # Queue d'articulation (schéma de cadence prouvé), selon la clôture.
     if closing == "final" and cadence_kind == "plagal":
         tail = [roles["plagal_predominant"], roles["tonic"]]
@@ -565,32 +1206,111 @@ def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str
     else:
         tail = [roles["predominant"]]
     tail = tail[-count:] if count < len(tail) else tail
-    head_room = count - len(tail) if cadence_citations or schema_citations else 0
-    generic_indices: list[int] = list(range(head_room, count)) if not (cadence_citations or schema_citations) else []
+    head_len, tail_len = _vocabulary_head_tail_len(count, closing, cadence_kind)
+    head_room = head_len
+    governed: set[int] = set()
+    generic: list[int] = []
     if not schema_citations:
         # Schéma prédominant → dominante indisponible : tête générique libellée.
         head = [roles["tonic"], roles["submediant"], roles["tonic"], roles["predominant"]]
         body = [head[i % len(head)] for i in range(head_room)]
-        return body + tail, citations, concepts + []
-    # Tête prouvée : alternance tonique/prédominante préparant la dominante
-    # (chemin prédominant), dominante en position pré-terminale quand la
-    # place le permet (continuation dominante vers l'arrivée).
-    body: list[str] = []
-    for i in range(head_room):
-        slot_from_tail = head_room - i
-        if slot_from_tail == 1 and head_room >= 2:
-            body.append(roles["dominant"])          # continuation dominante
-        elif i % 2 == 0:
-            body.append(roles["tonic"])
-        else:
-            body.append(roles["predominant"])       # chemin prédominant
-    return body + tail, citations, concepts
+        generic.extend(range(head_room))
+    else:
+        # Corps alternant (choix mécanique résiduel) ; seuls l'adjacence
+        # prédominant→dominant et la continuation dominante (position
+        # immédiatement avant la queue, quand elle est prédominante) sont
+        # gouvernés. Tout le reste de la tête est générique (r48).
+        body: list[str] = []
+        for i in range(head_room):
+            slot_from_tail = head_room - i
+            if slot_from_tail == 1 and head_room >= 2:
+                body.append(roles["dominant"])          # continuation dominante
+            elif i % 2 == 0:
+                body.append(roles["tonic"])
+            else:
+                body.append(roles["predominant"])       # alternance résiduelle
+        for i in range(head_room):
+            slot_from_tail = head_room - i
+            if slot_from_tail == 1 and head_room >= 2:
+                governed.add(i)  # continuation dominante pré-terminale
+            if body[i] == roles["predominant"] and i + 1 < head_room and body[i + 1] == roles["dominant"]:
+                governed.add(i); governed.add(i + 1)  # adjacence prédominant→dominant
+            # Adjacence prédominant→dominant franchissant la frontière
+            # tête→queue (prédominant en fin de tête, queue dominée par la
+            # dominante de cadence) : gouvernée par le schéma prédominant.
+            if i == head_room - 1 and body[i] == roles["predominant"] and tail and tail[0] == roles["dominant"]:
+                governed.add(i)
+        generic.extend(i for i in range(head_room) if i not in governed)
+    # Queue gouvernée seulement si le schéma de cadence est citable ;
+    # queue de clôture finale dont le prédominant d'ouverture est aussi
+    # l'adjacence prédominant→dominant est gouvernée par le schéma.
+    queue_start = count - tail_len
+    if cadence_citations:
+        governed.update(range(queue_start, count))
+    else:
+        generic.extend(range(queue_start, count))
+        if closing == "final" and schema_citations and tail and cadence_kind != "plagal":
+            # Ouverture de queue prédominant→dominant (tail[0]→tail[1]).
+            if len(tail) >= 2 and tail[0] == roles["predominant"] and tail[1] == roles["dominant"]:
+                governed.add(queue_start); governed.add(queue_start + 1)
+                generic = [g for g in generic if g not in governed]
+    generic = sorted(set(generic) - governed)
+    return body + tail, citations, concepts, generic
 
 
 
 
 _VOCABULARY_CACHE: Optional[dict[str, Any]] = None
 _VOCABULARY_PATH = None
+_DEFAULT_VOCABULARY_CACHE: Optional[Any] = None
+
+
+def _chord_label_fill(generic_slots: Sequence[int], chord_count: int) -> str:
+    """État de remplissage honnête (r48) : trois états seulement.
+
+    - ``generic_unproven`` : tous les emplacements génériques ;
+    - ``vocabulary_prouve`` : aucun emplacement générique ;
+    - ``mixte_<n>_generic_unproven`` : mixte, n = nombre d'emplacements
+      génériques nommés dans ``generic_unproven_slots``.
+    """
+    n_generic = len(generic_slots)
+    if chord_count > 0 and n_generic >= chord_count:
+        return "generic_unproven"
+    if n_generic == 0:
+        return "vocabulary_prouve"
+    return f"mixte_{n_generic}_generic_unproven"
+
+
+def _vocab_fill_detail(generic_slots: Sequence[int], chord_count: int,
+                       vocab_loaded: bool) -> str:
+    fill = _chord_label_fill(generic_slots, chord_count)
+    if fill == "generic_unproven":
+        return (("repli explicite nomme generic_fallback_explicit (r48) : cycle "
+                 "_fill_labels integralement libelle generic_unproven, aucun choix "
+                 "presente comme prouve")
+                if not vocab_loaded else
+                ("aucun emplacement gouverne par une combinatoire prouvee : cycle/"
+                 "alternance residuale integralement libelle generic_unproven"))
+    if fill == "vocabulary_prouve":
+        return ("tous les emplacements gouvernes par une combinatoire prouvee "
+                "(adjacence predominant->dominant, continuation dominante ou queue "
+                "de cadence aux articulations) ; relus par les evaluateurs communs")
+    return (f"remplissage {fill} (r48) : seuls l'adjacence predominant->dominant, la "
+            "continuation dominante pre-terminale et la queue de cadence aux "
+            "articulations sont libelles vocabulary ; l'alternance interieure "
+            "residuelle est generic_unproven")
+
+
+def _load_default_vocabulary_cached(load_vocabulary: Any) -> Any:
+    """Registre versionné par défaut (r48), mis en cache module.
+
+    ``load_vocabulary`` lève ``VocabularyRejected`` si le registre est
+    illisible ; l'appelant décide alors du repli explicite nommé.
+    """
+    global _DEFAULT_VOCABULARY_CACHE
+    if _DEFAULT_VOCABULARY_CACHE is None:
+        _DEFAULT_VOCABULARY_CACHE = load_vocabulary()
+    return _DEFAULT_VOCABULARY_CACHE
 
 
 def _load_composition_vocabulary() -> Optional[dict[str, Any]]:
@@ -617,9 +1337,9 @@ def _vocabulary_units_for_section(section_key: str, role: str, closing: str, *,
 
     Sélection par rôle/clôture uniquement parmi ``units_prouvees`` via
     :func:`select_vocabulary_units` (refus nommé sinon) ; jamais une
-    hypothèse promue. Le remplissage intérieur des étiquettes reste le
-    cycle ``_fill_labels`` et est libellé ``generic_unproven`` par la
-    section, jamais présenté comme trajectoire composée prouvée.
+    hypothèse promue. Le remplissage intérieur des étiquettes est libellé
+    par emplacement (r48) : gouverné = ``vocabulary``, résiduel =
+    ``generic_unproven``, jamais présenté comme trajectoire composée prouvée.
     """
     vocabulary = _load_composition_vocabulary()
     if vocabulary is None:
@@ -783,8 +1503,9 @@ def _figuration_block_for_section(section_id: str, section_key: str,
 
 def build_composition_plan(intent: Any, search_result: Any = None, llm_parameters: Any = None, *,
                            default_bars_per_section: int = 8, vocabulary: Any = None,
-                           vocabulary_unit_ids: Optional[Sequence[str]] = None) -> CompositionPlan:
-    """Construit le plan typé. ``intent`` : ``Intent`` validé ouMapping (validé ici).
+                           vocabulary_unit_ids: Optional[Sequence[str]] = None,
+                           generic_fallback_explicit: bool = False) -> CompositionPlan:
+    """Construit le plan typé. ``intent`` : ``Intent`` validé ou ``Mapping`` (validé ici).
 
     ``search_result`` : sortie de ``trait_index.search`` (traits retenus,
     alertes) ou ``None`` (provenance limitée à l'Intent, signalé).
@@ -793,7 +1514,10 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
     ``vocabulary`` : registre r47 (``anamu.composition_vocabulary`` — objet
     ``CompositionVocabulary``, mapping brut ou chemin) consommé pour choisir
     les unités par section avec citation concept+preuve ; ``None`` (défaut
-    historique) = repli générique entièrement libellé ``generic_unproven``.
+    r48) charge le registre versionné du dépôt par défaut.
+    ``generic_fallback_explicit`` : repli générique explicite nommé
+    (compatibilité/contre-cas) — force ``_fill_labels`` journalisé
+    ``generic_fallback_explicit`` ; jamais le défaut.
     ``vocabulary_unit_ids`` : sélection explicite supplémentaire, validée
     strictement (unité hypothèse/inconnue/sans preuve = ``PlanRejected``).
     """
@@ -822,20 +1546,39 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
     conflicts: list[dict[str, Any]] = [dict(c) for c in param_conflicts]
     limits: list[str] = []
 
-    # --- vocabulaire r47 : chargement borné, sélection stricte --------------- #
+    # --- vocabulaire r47 : défaut branché (r48), repli explicite nommé ------ #
+    # vocabulary=None charge le registre versionné par défaut (cache module).
+    # Un registre explicite illisible/invalide lève PlanRejected (refus nommé
+    # r47 inchangé, jamais un repli silencieux). Le registre par défaut
+    # illisible ou le forçage explicite generic_fallback_explicit basculent
+    # en repli générique intégralement libellé, journalisé ci-dessous.
     vocab_obj = None
     vocab_block: dict[str, Any] = {"status": "not_loaded", "schema_version": None,
-                                   "source": None, "extra_units": [], "extra_citations": []}
+                                   "source": None, "extra_units": [], "extra_citations": [],
+                                   "fallback": None, "fallback_reason": None}
     explicit_citations: list[dict[str, Any]] = []
-    if vocabulary is not None or vocabulary_unit_ids:
+    _generic_fallback_reason: Optional[str] = None
+    _vocab_load_error: Optional[str] = None
+    if generic_fallback_explicit:
+        _generic_fallback_reason = ("generic_fallback_explicit=True force par l'appelant "
+                                    "(compatibilite/contre-cas r48)")
+    else:
         from anamu.composition_vocabulary import (CompositionVocabulary, VocabularyRejected,
                                                   load_vocabulary)
+        _explicit_vocab = vocabulary is not None or bool(vocabulary_unit_ids)
         try:
-            vocab_obj = (vocabulary if isinstance(vocabulary, CompositionVocabulary)
-                         else load_vocabulary(vocabulary))
+            if isinstance(vocabulary, CompositionVocabulary):
+                vocab_obj = vocabulary
+            elif vocabulary is not None:
+                vocab_obj = load_vocabulary(vocabulary)
+            else:
+                vocab_obj = _load_default_vocabulary_cached(load_vocabulary)
         except VocabularyRejected as exc:
-            raise PlanRejected(str(exc)) from exc
-        if vocabulary_unit_ids:
+            if _explicit_vocab:
+                raise PlanRejected(str(exc)) from exc
+            _vocab_load_error = str(exc)
+            _generic_fallback_reason = f"defaut r48 : registre versionne illisible ({exc})"
+        if vocab_obj is not None and vocabulary_unit_ids:
             try:
                 selected_units = vocab_obj.select_units(list(vocabulary_unit_ids))
             except VocabularyRejected as exc:
@@ -843,10 +1586,23 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
             for unit in selected_units:
                 for concept_id in unit.get("concept_ids") or []:
                     explicit_citations.append(vocab_obj.citation_for(str(unit.get("id")), str(concept_id)))
-        vocab_block = {"status": "loaded", "schema_version": vocab_obj.version,
-                       "source": vocab_obj.source_path,
-                       "extra_units": [str(u.get("id")) for u in vocab_obj.select_units(list(vocabulary_unit_ids or []))] if vocabulary_unit_ids else [],
-                       "extra_citations": explicit_citations}
+        if vocab_obj is not None:
+            vocab_block = {"status": "loaded", "schema_version": vocab_obj.version,
+                           "source": vocab_obj.source_path,
+                           "extra_units": [str(u.get("id")) for u in vocab_obj.select_units(list(vocabulary_unit_ids or []))] if vocabulary_unit_ids else [],
+                           "extra_citations": explicit_citations,
+                           "fallback": None, "fallback_reason": None}
+        elif _generic_fallback_reason:
+            vocab_block = {"status": "not_loaded", "schema_version": None,
+                           "source": None, "extra_units": [], "extra_citations": [],
+                           "fallback": "generic_fallback_explicit",
+                           "fallback_reason": _generic_fallback_reason}
+    if generic_fallback_explicit:
+        vocab_obj = None
+        vocab_block = {"status": "not_loaded", "schema_version": None,
+                       "source": None, "extra_units": [], "extra_citations": [],
+                       "fallback": "generic_fallback_explicit",
+                       "fallback_reason": _generic_fallback_reason}
 
     def add_decision(kind: str, summary: str, sources: list[dict[str, Any]], status: str = "declared", **extra: Any) -> dict[str, Any]:
         decision = {"id": f"{len(decisions) + 1:03d}-{kind}", "kind": kind, "summary": summary,
@@ -855,6 +1611,16 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         decision.update(extra)
         decisions.append(decision)
         return decision
+
+    if vocab_block.get("fallback") == "generic_fallback_explicit":
+        add_decision("generic_fallback_explicit",
+                     f"repli generique explicite nomme (r48) : {_generic_fallback_reason} ; "
+                     "tout le plan est libelle generic_unproven, aucun choix presente comme prouve",
+                     [{"source_kind": "plan_default", "parameter": "generic_fallback_explicit",
+                       "value": "generic_unproven"}],
+                     "declared", fallback_reason=_generic_fallback_reason,
+                     load_error=_vocab_load_error,
+                     vocabulary_status=vocab_block.get("status"))
 
     # --- cadence finale : verrou > contrainte stricte > trait désiré > défaut #
     lockings_traits = [str(t) for t in (lockings.get("desired_motifs_traits") or [])] if isinstance(lockings, Mapping) else []
@@ -1034,10 +1800,24 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                               "generic_unproven_slots": list(prior.get("generic_unproven_slots") or []),
                                               "vocabulary_unit_details": _vocab_block["vocabulary_units"],
                                               "vocabulary_status": _vocab_block["vocabulary_status"],
-                                              "chord_label_fill": ("generic_unproven" if (prior.get("generic_unproven_slots") or [])
-                                                                   else "vocabulary_prouve_r47"),
-                                              "fill_detail": _vocab_block["fill_detail"],
-                                              "figuration": _figuration_block}
+                                               "chord_label_fill": _chord_label_fill(
+                                                   list(prior.get("generic_unproven_slots") or []),
+                                                   len(labels)),
+                                               "fill_detail": _vocab_fill_detail(
+                                                   list(prior.get("generic_unproven_slots") or []),
+                                                   len(labels), vocab_obj is not None),
+                                              "figuration": _figuration_block,
+                                              "instanciation_hv": build_instanciation_hv(
+                                                  vocabulary=vocab_obj,
+                                                  vocabulary_unit_details=_vocab_block["vocabulary_units"],
+                                                  label_origins=list(prior.get("label_origins") or []),
+                                                  chord_labels=labels,
+                                                  generic_slots=list(prior.get("generic_unproven_slots") or []),
+                                                  closing=closing, final_cadence=final_cadence,
+                                                  role=role, is_reuse=True,
+                                                  is_modulation_section=False,
+                                                  chain_labels=(),
+                                                  figuration_block=_figuration_block)}
             sections.append(section_record); flat_labels.extend(labels)
             reprise_sources = [_intent_source("form")]
             reprise_extra: dict[str, Any] = {}
@@ -1055,53 +1835,62 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                               "sources": [_intent_source("form"), param_source("bars_per_chord")]})
             chord_count = 2
         if vocab_obj is not None:
-            labels, vocab_citations, _covered = _fill_labels_from_vocabulary(
+            labels, vocab_citations, _covered, generic_from_fill = _fill_labels_from_vocabulary(
                 roles, chord_count, closing, final_cadence, vocab_obj)
-            provenance_by_slot: list[dict[str, Any]] = [
-                {"origin": "vocabulary", "unit_id": c["unit_id"], "concept_id": c["concept_id"],
-                 "evidence_ref": c["evidence_ref"]}
-                for c in vocab_citations for _ in [0]]  # placeholder remplacé ci-dessous
-            # Origine par emplacement : tête = schéma prédominant→dominante,
-            # queue d'articulation = schéma de cadence ; repli = générique.
             schema_cits = [c for c in vocab_citations if c["unit_id"] == _VOCAB_SCHEMA_UNIT]
             cadence_cits = [c for c in vocab_citations if c["unit_id"] == _VOCAB_CADENCE_UNIT]
-            generic_slots: list[int] = []
+            head_len, tail_len = _vocabulary_head_tail_len(chord_count, closing, final_cadence)
+            governed_queue = bool(cadence_cits)
+            generic_set = set(generic_from_fill)
             label_origins: list[dict[str, Any]] = []
-            if not schema_cits and not cadence_cits:
-                generic_slots = list(range(chord_count))
-                label_origins = [{"origin": "generic_unproven"} for _ in labels]
-            else:
-                # Reconstitue la frontière tête/queue comme _fill_labels_from_vocabulary.
-                if closing == "final" and final_cadence == "plagal":
-                    tail_len = 2
-                elif closing == "final":
-                    tail_len = 3 if chord_count >= 3 else 2
-                elif closing == "open":
-                    tail_len = 1
-                else:
-                    tail_len = 1
-                tail_len = min(tail_len, chord_count)
-                head_len = chord_count - tail_len
-                if not schema_cits:
-                    generic_slots.extend(range(head_len))
-                for pos in range(chord_count):
-                    if pos < head_len and schema_cits:
-                        cit = schema_cits[pos % len(schema_cits)]
+            for pos in range(chord_count):
+                if pos in generic_set:
+                    label_origins.append({"origin": "generic_unproven"})
+                elif pos < head_len:
+                    # Tête gouvernée : adjacence prédominant→dominant ou
+                    # continuation dominante (schema_predominant_dominante).
+                    if not schema_cits:
+                        label_origins.append({"origin": "generic_unproven"})
+                        generic_set.add(pos)
+                        continue
+                    # Concept selon le rôle gouverné : dominante pré-terminale
+                    # = continuation, prédominant d'adjacence = chemin prédominant.
+                    if labels[pos] == roles.get("dominant"):
+                        wanted = "harmony.dominant_continuation"
+                    else:
+                        wanted = "harmony.predominant_path"
+                    cit = next((c for c in schema_cits if c["concept_id"] == wanted), schema_cits[0])
+                    label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
+                                          "concept_id": cit["concept_id"],
+                                          "evidence_ref": cit["evidence_ref"]})
+                elif governed_queue:
+                    # Queue d'articulation gouvernée par le schéma de cadence.
+                    if not cadence_cits:
+                        label_origins.append({"origin": "generic_unproven"})
+                        generic_set.add(pos)
+                        continue
+                    cit = cadence_cits[0]
+                    label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
+                                          "concept_id": cit["concept_id"],
+                                          "evidence_ref": cit["evidence_ref"]})
+                elif pos >= head_len and schema_cits and closing == "final" and final_cadence != "plagal":
+                    # Queue finale sans citation de cadence mais dont
+                    # l'ouverture est l'adjacence prédominant→dominant.
+                    rel = pos - head_len
+                    if rel in (0, 1) and len(labels) > pos:
+                        wanted = ("harmony.predominant_path" if labels[pos] == roles.get("predominant")
+                                  else "harmony.dominant_continuation")
+                        cit = next((c for c in schema_cits if c["concept_id"] == wanted), schema_cits[0])
                         label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
-                                              "concept_id": cit["concept_id"], "evidence_ref": cit["evidence_ref"]})
-                    elif cadence_cits:
-                        cit = cadence_cits[pos % len(cadence_cits)] if pos >= head_len else cadence_cits[0]
-                        label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
-                                              "concept_id": cit["concept_id"], "evidence_ref": cit["evidence_ref"]})
+                                              "concept_id": cit["concept_id"],
+                                              "evidence_ref": cit["evidence_ref"]})
                     else:
                         label_origins.append({"origin": "generic_unproven"})
-                        if pos not in generic_slots:
-                            generic_slots.append(pos)
-            if not cadence_cits and closing in ("open", "middle", "final"):
-                # Queue sans schéma de cadence citable : libellée générique.
-                generic_slots = sorted(set(generic_slots) | set(range(head_len, chord_count)) if schema_cits else set(generic_slots))
-                for pos in range(head_len, chord_count):
-                    label_origins[pos] = {"origin": "generic_unproven"}
+                        generic_set.add(pos)
+                else:
+                    label_origins.append({"origin": "generic_unproven"})
+                    generic_set.add(pos)
+            generic_slots = sorted(generic_set)
             vocabulary_units = sorted({c["unit_id"] for c in vocab_citations})
         else:
             labels = _fill_labels(roles, chord_count, closing, final_cadence)
@@ -1125,9 +1914,20 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                          "generic_unproven_slots": sorted(generic_slots),
                                          "vocabulary_unit_details": _vocab_block["vocabulary_units"],
                                          "vocabulary_status": _vocab_block["vocabulary_status"],
-                                         "chord_label_fill": ("generic_unproven" if generic_slots else "vocabulary_prouve_r47"),
-                                         "fill_detail": _vocab_block["fill_detail"],
-                                         "figuration": _figuration_block}
+                                          "chord_label_fill": _chord_label_fill(generic_slots, len(labels)),
+                                          "fill_detail": _vocab_fill_detail(generic_slots, len(labels), vocab_obj is not None),
+                                         "figuration": _figuration_block,
+                                         "instanciation_hv": build_instanciation_hv(
+                                             vocabulary=vocab_obj,
+                                             vocabulary_unit_details=_vocab_block["vocabulary_units"],
+                                             label_origins=label_origins,
+                                             chord_labels=labels,
+                                             generic_slots=sorted(generic_slots),
+                                             closing=closing, final_cadence=final_cadence,
+                                             role=role, is_reuse=False,
+                                             is_modulation_section=(index == modulation_section_index and bool(chain_labels)),
+                                             chain_labels=tuple(chain_labels) if index == modulation_section_index else (),
+                                             figuration_block=_figuration_block)}
         sections.append(section_block)
         if vocab_citations:
             section_sources = [_intent_source("tonality")] + [_vocabulary_source(c) for c in vocab_citations]
@@ -1215,8 +2015,11 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                   "ou unité hypothèse refusé nommément au plan.")
     limits.append("vocabulaire r47 consomme par section (analysis/knowledge/"
                   "composition_vocabulary.json) : chaque section cite ses unites "
-                  "prouvees avec concept_id+evidence_ref ; le cycle _fill_labels "
-                  "interieur est libelle generic_unproven, jamais silencieux.")
+                  "prouvees avec concept_id+evidence_ref ; provenances honnetes par "
+                  "emplacement (r48) : seuls adjacence predominant->dominant, "
+                  "continuation dominante et queue de cadence sont libelles "
+                  "vocabulary, l'alternance interieure residuelle et le repli "
+                  "_fill_labels sont generic_unproven nommes, jamais silencieux.")
 
     # --- motifs : abstractions des traits retenus, jamais des passages ------- #
     motifs: list[dict[str, Any]] = []
@@ -1423,13 +2226,46 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         "mesure et tempo par défaut déclarés du planificateur quand l'Intent ne les porte pas : "
         "hypothèses explicites, pas des faits de la demande.",
         "les abstractions de traits (plan/motif_transformable/texture) ne copient aucun passage source.",
-        "vocabulaire r47 : " + ("registre chargé, unités citées par section avec concept_id+evidence_ref ; "
-                                  "tout emplacement restant est libellé generic_unproven."
+        "vocabulaire r47 : " + ("registre chargé (défaut r48 ou explicite), unités citées par "
+                                  "section avec concept_id+evidence_ref ; seuls les emplacements "
+                                  "gouvernés sont libellés vocabulary, l'alternance intérieure "
+                                  "résiduelle est generic_unproven nommée."
                                   if vocab_obj is not None else
-                                  "aucun vocabulaire chargé : tous les emplacements sont libellés "
-                                  "generic_unproven (repli explicite, jamais silencieux).")
+                                  "repli générique explicite nommé (generic_fallback_explicit "
+                                  "journalisé) : tous les emplacements sont libellés "
+                                  "generic_unproven, jamais silencieux.")
         + " motifs de trait_index : statut declare_only (jamais realise par le plan).",
     ])
+    # --- instanciation hv : motifs par section réinjectés (declare_only) --- #
+    _motifs_by_section: dict[str, list[dict[str, Any]]] = {}
+    for _motif in motifs:
+        _motifs_by_section.setdefault(str(_motif.get("section_id") or ""), []).append(dict(_motif))
+    for _section in sections:
+        _sid = str(_section.get("section_id") or "")
+        _section["instanciation_hv"] = build_instanciation_hv(
+            vocabulary=vocab_obj,
+            vocabulary_unit_details=_section.get("vocabulary_unit_details") or [],
+            label_origins=_section.get("label_origins") or [],
+            chord_labels=_section.get("chord_labels") or [],
+            generic_slots=_section.get("generic_unproven_slots") or [],
+            closing=str(_section.get("closing") or ("middle" if not _section.get("reuse_of_section_key") else "middle")),
+            final_cadence=final_cadence,
+            role=str(_section.get("role") or ""),
+            is_reuse=bool(_section.get("reuse_of_section_key")),
+            is_modulation_section=(_sid == f"S{modulation_section_index + 1}" and bool(chain_labels)),
+            chain_labels=tuple(chain_labels) if (_sid == f"S{modulation_section_index + 1}" and chain_labels) else (),
+            figuration_block=_section.get("figuration") or {},
+            motifs_for_section=tuple(_motifs_by_section.get(_sid) or ()),
+        )
+    _hv_piece = _hv_piece_summary(sections)
+    limits.append("instanciation hv par niveau (r48 hv-niveaux) : chaque section publie "
+                  "instanciation_hv sur les 9 niveaux (evenement, sonorite, accord_fonction, "
+                  "ligne, motif, phrase_cadence, section_forme, oeuvre, texture) ; seules les "
+                  "unites pilotantes portent des citations concept+preuve, les unites de contexte "
+                  "(_vocabulary_units_for_section) ne sont jamais comptees instanciees ; "
+                  "toute zone non gouvernee est nommee generic_unproven/declare_only/refuse_nom "
+                  "par niveau ; imitation/sequence/motif ne sont revendiques que s'ils sont "
+                  "reellement instances par un operateur existant relu, sinon nommes non instancies.")
     conflicts = list({json.dumps(c, sort_keys=True, ensure_ascii=False): c for c in conflicts}.values())
     status = "conflicted" if conflicts else "proposed"
     plan = CompositionPlan(
@@ -1441,7 +2277,8 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                              "flat_chord_labels": flat_labels,
                              "dominant_chain": chain_detail or None,
                              "vocabulary": {**vocab_block, "fill_policy": "generic_unproven_libelle_par_section"},
-                             "generic_unproven_slots_total": _flat_generic_count},
+                             "generic_unproven_slots_total": _flat_generic_count,
+                             "instanciation_hv_piece": _hv_piece},
         motifs=tuple(motifs), rhythm=rhythm, texture=texture,
         constraints_block=constraints_block, preferences=tuple(preferences),
         decisions=tuple(decisions), conflicts=tuple(conflicts),
@@ -1562,7 +2399,7 @@ def evaluate_plan_harmonization(plan: CompositionPlan, document: Any,
             "limits": list(outcome.limits)}
 
 
-VOCABULARY_SCHEMA_VERSION = "anamu.composition-vocabulary/1"
+VOCABULARY_SCHEMA_VERSION = "anamu.composition-vocabulary/2"
 
 
 def select_vocabulary_units(unit_ids: Sequence[str], vocabulary: Mapping[str, Any]) -> list[dict[str, Any]]:

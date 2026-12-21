@@ -4,7 +4,7 @@ Rejeu par `analysis/validation/r47_replay_sections.py` (sous-processus unique bo
 
 **Statut revendiqué : proposition en attente.** Aucune acceptation musicale n'est revendiquée par ce rejeu ; l'écoute humaine est le chantier 46.
 
-- Vocabulaire consommé : `anamu.composition-vocabulary/1` ; unités explicites demandées et validées : ['texture_couches_synchrones', 'paire_contrepoint_note_contre_note'].
+- Vocabulaire consommé : `anamu.composition-vocabulary/2` ; unités explicites demandées et validées : ['texture_couches_synchrones', 'paire_contrepoint_note_contre_note'].
 - Plan : `proposed` (executable=True) ; réalisation : `proposed` ; critique : `ok` (blocking=[]).
 - Écarts de relecture (concept annoncé non retrouvé, nommés jamais maquillés) : `[]`.
 
@@ -13,28 +13,28 @@ Rejeu par `analysis/validation/r47_replay_sections.py` (sous-processus unique bo
 | Étape | Secondes | Budget |
 |---|---:|---|
 | intent (structuré, sans LLM) | 0.0 | ~0 (validé champ par champ) |
-| plan (vocabulaire chargé) | 0.004 | inclus au rejeu |
-| symbolique (generate_realisation) | 0.204 | ≤ 2.0 s (tenu) |
-| critique | 0.064 | — |
-| exports MIDI/MusicXML | 0.027 | — |
-| wall total du rejeu (sous-processus) | 0.67 | timeout explicite 60 s |
+| plan (vocabulaire chargé) | 0.015 | inclus au rejeu |
+| symbolique (generate_realisation) | 0.215 | ≤ 2.0 s (tenu) |
+| critique | 0.063 | — |
+| exports MIDI/MusicXML | 0.026 | — |
+| wall total du rejeu (sous-processus) | 0.68 | timeout explicite 60 s |
 
 ## Table d'instanciation section par section
 
 ### S1 — `A` (exposition, 6 mesures, clôture open)
 
 - Étiquettes du plan : `['I', 'ii', 'I', 'ii', 'V', 'V']` ; relues (slots) : `['I', 'ii', 'I', 'ii', 'V', 'V']`.
-- Unités prouvées consommées : `['cadence_schema_arrivee', 'schema_predominant_dominante']` ; emplacements `generic_unproven` : `[]`.
+- Unités prouvées consommées : `['cadence_schema_arrivee', 'schema_predominant_dominante']` ; emplacements `generic_unproven` : `[0, 1, 2]`.
 - Évaluateur : `anamu.harmony.progression.analyze (+ harmony.chords.realize)` ; cadence relue à la fin : `half`.
 
 | # | Accord | Origine | Concept | Preuve |
 |---:|---|---|---|---|
-| 1 | I | schema_predominant_dominante | `harmony.predominant_path` | `analysis/examples/aug6-witnesses-execution.md:23` |
-| 2 | ii | schema_predominant_dominante | `harmony.dominant_continuation` | `analysis/examples/adjacent-cell-sequences.md:3` |
-| 3 | I | schema_predominant_dominante | `harmony.predominant_path` | `analysis/examples/aug6-witnesses-execution.md:23` |
-| 4 | ii | schema_predominant_dominante | `harmony.dominant_continuation` | `analysis/examples/adjacent-cell-sequences.md:3` |
-| 5 | V | schema_predominant_dominante | `harmony.predominant_path` | `analysis/examples/aug6-witnesses-execution.md:23` |
-| 6 | V | cadence_schema_arrivee | `form.cadential_trajectory` | `analysis/examples/adjacent-cell-sequences.md:3` |
+| 1 | I | **generic_unproven** | — (repli explicite) | — |
+| 2 | ii | **generic_unproven** | — (repli explicite) | — |
+| 3 | I | **generic_unproven** | — (repli explicite) | — |
+| 4 | ii | schema_predominant_dominante | `harmony.predominant_path` | `analysis/examples/aug6-witnesses-execution.md:23` |
+| 5 | V | schema_predominant_dominante | `harmony.dominant_continuation` | `analysis/examples/adjacent-cell-sequences.md:3` |
+| 6 | V | cadence_schema_arrivee | `harmony.cadential_arrival_shape` | `analysis/examples/adjacent-cell-sequences.md:3` |
 
 Relecture des concepts annoncés :
 
@@ -46,17 +46,17 @@ Relecture des concepts annoncés :
 ### S2 — `B` (developpement, 6 mesures, clôture final)
 
 - Étiquettes du plan : `['I', 'ii', 'V', 'ii', 'V', 'I']` ; relues (slots) : `['I', 'ii', 'V', 'ii', 'V', 'I']`.
-- Unités prouvées consommées : `['cadence_schema_arrivee', 'schema_predominant_dominante']` ; emplacements `generic_unproven` : `[]`.
+- Unités prouvées consommées : `['cadence_schema_arrivee', 'schema_predominant_dominante']` ; emplacements `generic_unproven` : `[0]`.
 - Évaluateur : `anamu.harmony.progression.analyze (+ harmony.chords.realize)` ; cadence relue à la fin : `authentic`.
 
 | # | Accord | Origine | Concept | Preuve |
 |---:|---|---|---|---|
-| 1 | I | schema_predominant_dominante | `harmony.predominant_path` | `analysis/examples/aug6-witnesses-execution.md:23` |
-| 2 | ii | schema_predominant_dominante | `harmony.dominant_continuation` | `analysis/examples/adjacent-cell-sequences.md:3` |
-| 3 | V | schema_predominant_dominante | `harmony.predominant_path` | `analysis/examples/aug6-witnesses-execution.md:23` |
-| 4 | ii | cadence_schema_arrivee | `form.cadential_trajectory` | `analysis/examples/adjacent-cell-sequences.md:3` |
+| 1 | I | **generic_unproven** | — (repli explicite) | — |
+| 2 | ii | schema_predominant_dominante | `harmony.predominant_path` | `analysis/examples/aug6-witnesses-execution.md:23` |
+| 3 | V | schema_predominant_dominante | `harmony.dominant_continuation` | `analysis/examples/adjacent-cell-sequences.md:3` |
+| 4 | ii | cadence_schema_arrivee | `harmony.cadential_arrival_shape` | `analysis/examples/adjacent-cell-sequences.md:3` |
 | 5 | V | cadence_schema_arrivee | `harmony.cadential_arrival_shape` | `analysis/examples/adjacent-cell-sequences.md:3` |
-| 6 | I | cadence_schema_arrivee | `form.cadential_trajectory` | `analysis/examples/adjacent-cell-sequences.md:3` |
+| 6 | I | cadence_schema_arrivee | `harmony.cadential_arrival_shape` | `analysis/examples/adjacent-cell-sequences.md:3` |
 
 Relecture des concepts annoncés :
 
