@@ -1211,10 +1211,11 @@ def _analyser_puis_assembler(song: dict, midi_path: Path, lot_dir: Path,
         raise refuse(REFUS_DEPASSEMENT_ENVELOPPE,
                      f"pics RAM {peak_ram} % / CPU {peak_cpu} % > 50 %")
 
-    bloc_midi = extract_midi_direct(
-        midi_path, expected_sha256=song.get("midi_sha256"),
-        expected_bytes=song.get("midi_bytes"))
+    bloc_midi = None
     try:
+        bloc_midi = extract_midi_direct(
+            midi_path, expected_sha256=song.get("midi_sha256"),
+            expected_bytes=song.get("midi_bytes"))
         rapport = lire_rapport_traits(traits_path)
         projection = assemble_projection(bloc_midi, song, rapport)
     finally:
@@ -1225,6 +1226,7 @@ def _analyser_puis_assembler(song: dict, midi_path: Path, lot_dir: Path,
             f"{cid}: rapport non purgé après assemblage")
     return {
         "projection": projection,
+        "bloc_midi": bloc_midi,
         "meta": {
             "wall_seconds_caller": round(wall, 4),
             "report_bytes_before_purge": report_bytes,
@@ -1516,6 +1518,252 @@ def _controle_trait_independant(song: dict, midi_path: Path, lot_dir: Path,
         shutil.rmtree(run_out, ignore_errors=True)
 
 
+def _rejeu_lot(selection_path: Path, out_path: Path, lot_dir: Path) -> int:
+    """Rejeu v2 borné séquentiel du lot de 100 (tâche r56-rejeu-v2-lot100).
+
+    Pour chaque identité de ``selection.json`` : sha revérifié dans
+    ``lot-01`` (lecture seule), un run lourd ``analyse-piece --evidence
+    traits`` à la fois sous l'enveloppe r54.5 (60 s internes, 25 Mio,
+    RAM/CPU ≤50 %, timeout appelant 90 s), assemblage v2 complet depuis le
+    rapport lu avant purge, puis purge vérifiée (même discipline que
+    r54.5 — rapports uniquement sous $TMPDIR imposé, supprimés un à un).
+    Aucun MIDI/parole/rapport n'est écrit dans le dépôt : seul le fichier
+    de sortie committable ``projections-v2.json`` est publié. Le timeout
+    de r54.5 (``livewhilewereyoung-408eb2677ce9``) est rejoué tel quel si
+    il se reproduit : refus nommé, jamais promu en projection partielle.
+    """
+    import collections
+    import shutil
+    import statistics
+
+    selection = json.loads(Path(selection_path).read_text(encoding="utf-8"))
+    songs = selection["songs"] if isinstance(selection, dict) else selection
+    songs = sorted(songs, key=lambda s: s.get("rank_in_lot") or 0)
+    lot_dir = Path(lot_dir)
+    tmp_root = Path(os.environ.get("TMPDIR") or
+                    "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp")
+    run_root = tmp_root / "r56-rejeu-v2-lot100"
+    shutil.rmtree(run_root, ignore_errors=True)
+    run_root.mkdir(parents=True, exist_ok=True)
+    # Checkpoint sous TMPDIR (repris si interruption) : projections déjà
+    # assemblées et purgées, jamais de rapport conservé.
+    ckpt_path = tmp_root / "r56-rejeu-v2-checkpoint.json"
+    projections = []
+    refus_nommes = []
+    murs = []
+    octets_v2 = []
+    if ckpt_path.is_file():
+        try:
+            ck = json.loads(ckpt_path.read_text(encoding="utf-8"))
+            if ck.get("selection_sha256") == _sha256_fichier(Path(selection_path)):
+                projections = ck.get("projections") or []
+                refus_nommes = ck.get("refus_nommes") or []
+                murs = [p.get("wall_seconds_caller_total")
+                        for p in projections
+                        if p.get("wall_seconds_caller_total") is not None]
+                murs += [r.get("wall_seconds_caller") for r in refus_nommes
+                         if r.get("wall_seconds_caller") is not None]
+                octets_v2 = [p["octets_serialises_v2"] for p in projections]
+                if projections or refus_nommes:
+                    print(f"reprise checkpoint: {len(projections)} projections, "
+                          f"{len(refus_nommes)} refus", file=sys.stderr, flush=True)
+        except Exception:
+            projections, refus_nommes, murs, octets_v2 = [], [], [], []
+
+    def _checkpoint():
+        tmp = ckpt_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({
+            "selection_sha256": _sha256_fichier(Path(selection_path)),
+            "projections": projections, "refus_nommes": refus_nommes,
+        }, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(ckpt_path)
+
+    faits = {p["catalogue_id"] for p in projections} | {
+        r["catalogue_id"] for r in refus_nommes}
+    try:
+        for song in songs:
+            if song.get("catalogue_id") in faits:
+                continue
+            cid = song.get("catalogue_id")
+            midi_path = lot_dir / "items" / str(cid) / "score.mid"
+            base = {
+                "catalogue_id": cid,
+                "rank_in_lot": song.get("rank_in_lot"),
+                "midi_sha256": song.get("midi_sha256"),
+                "midi_bytes_catalogue": song.get("midi_bytes"),
+            }
+            started = time.monotonic()
+            if not midi_path.is_file():
+                refus_nommes.append({
+                    **base, "statut": "refus", "refus": "manquant",
+                    "detail": f"score.mid absent pour {cid} dans lot-01 : aucun run lancé",
+                    "wall_seconds_caller": round(time.monotonic() - started, 4),
+                })
+                _checkpoint()
+                print(f"[{song.get('rank_in_lot')}] refus manquant {cid}", file=sys.stderr, flush=True)
+                continue
+            try:
+                bloc_pre = extract_midi_direct(
+                    midi_path, expected_sha256=song.get("midi_sha256"),
+                    expected_bytes=song.get("midi_bytes"))
+            except ProjectionV2Refusal as exc:
+                refus_nommes.append({
+                    **base, "statut": "refus", "refus": exc.reason,
+                    "detail": exc.detail,
+                    "wall_seconds_caller": round(time.monotonic() - started, 4),
+                })
+                _checkpoint()
+                print(f"[{song.get('rank_in_lot')}] refus {exc.reason} {cid}", file=sys.stderr, flush=True)
+                continue
+            # La passe MIDI-directe est refaite à l'identique dans
+            # _analyser_puis_assembler ; bloc_pre sert uniquement au
+            # refus amont sha sans lancer de run d'analyse.
+            del bloc_pre
+            try:
+                assemblage = _analyser_puis_assembler(
+                    song, midi_path, lot_dir, run_root)
+            except ProjectionV2Refusal as exc:
+                wall = round(time.monotonic() - started, 4)
+                murs.append(wall)
+                refus_nommes.append({
+                    **base, "statut": "refus", "refus": exc.reason,
+                    "detail": exc.detail,
+                    "wall_seconds_caller": wall,
+                })
+                _checkpoint()
+                print(f"[{song.get('rank_in_lot')}] refus {exc.reason} {cid} ({wall:.1f}s)", file=sys.stderr, flush=True)
+                continue
+            projection = assemblage["projection"]
+            bloc_midi = assemblage.get("bloc_midi")
+            meta = assemblage["meta"]
+            wall = round(time.monotonic() - started, 4)
+            taille = len(json.dumps(projection, ensure_ascii=False,
+                                     separators=(",", ":")).encode("utf-8"))
+            if taille > BUDGET_BYTES:
+                refus_nommes.append({
+                    **base, "statut": "refus", "refus": REFUS_TROP_VOLUMINEUSE,
+                    "detail": f"{cid}: sérialisation v2 {taille} o > {BUDGET_BYTES} o",
+                    "wall_seconds_caller": wall,
+                })
+                murs.append(wall)
+                print(f"[{song.get('rank_in_lot')}] refus {REFUS_TROP_VOLUMINEUSE} {cid} ({taille} o)", file=sys.stderr, flush=True)
+                continue
+            if bloc_midi is None:
+                refus_nommes.append({
+                    **base, "statut": "refus", "refus": REFUS_RAPPORT_ILLISIBLE,
+                    "detail": f"{cid}: partie MIDI absente de l'assemblage (défense)",
+                    "wall_seconds_caller": wall,
+                })
+                murs.append(wall)
+                continue
+            # Contrôle indépendant avant purge déjà assurée par le helper :
+            # ici on revérifie taille + identité + présence des deux moitiés.
+            ecarts = []
+            if projection.get("midi_sha256") != song.get("midi_sha256"):
+                ecarts.append("midi_sha256 assemblé != catalogue")
+            for nom in MIDI_FIELD_NAMES:
+                if nom not in projection:
+                    ecarts.append(f"champ MIDI manquant: {nom}")
+            if "tempo" not in projection or "effectifs_par_kind_detecteur" not in projection:
+                ecarts.append("moitié MIDI ou traits manquante")
+            texte = json.dumps(projection, ensure_ascii=False).lower()
+            if "couplet" in texte or "refrain" in texte:
+                ecarts.append("nom couplet/refrain présent")
+            if ecarts:
+                refus_nommes.append({
+                    **base, "statut": "refus", "refus": REFUS_RAPPORT_ILLISIBLE,
+                    "detail": f"{cid}: " + "; ".join(ecarts),
+                    "wall_seconds_caller": wall,
+                })
+                murs.append(wall)
+                print(f"[{song.get('rank_in_lot')}] refus controle {cid}", file=sys.stderr, flush=True)
+                continue
+            entrée = {
+                **projection,
+                "purge_verifiee": True,
+                "wall_seconds_caller_total": wall,
+                "octets_serialises_v2": taille,
+                "octets_serialises_partie_midi": len(json.dumps(
+                    bloc_midi, ensure_ascii=False,
+                    separators=(",", ":")).encode("utf-8")),
+            }
+            projections.append(entrée)
+            murs.append(wall)
+            octets_v2.append(taille)
+            _checkpoint()
+            print(f"[{song.get('rank_in_lot')}] ok {cid} ({wall:.1f}s, {taille} o, tempo={projection['tempo'].get('mediane_bpm')})", file=sys.stderr, flush=True)
+    finally:
+        # Le run_root ne doit contenir aucun rapport après purge un à un ;
+        # on vérifie puis on nettoie le conteneur vide.
+        restes = list(run_root.rglob("*")) if run_root.exists() else []
+        shutil.rmtree(run_root, ignore_errors=True)
+
+    refus_par_cause = dict(sorted(collections.Counter(
+        r["refus"] for r in refus_nommes).items()))
+    murs_ok = [p["wall_seconds_caller_total"] for p in projections]
+    doc = {
+        "schema": "anamu-pop-lot100-projections-v2",
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "task": "r56-rejeu-v2-lot100",
+        "inputs": {
+            "selection": "corpus/pop/lot100/selection.json",
+            "selection_sha256": _sha256_fichier(Path(selection_path)),
+            "lot_dir": str(lot_dir),
+            "sha_verifie_avant_run": True,
+        },
+        "envelope_config": {
+            "command": "analyse-piece --evidence traits (profil MIDI par défaut unknown) + passe MIDI-direct bornée",
+            "time_ceiling_seconds": 60.0,
+            "size_ceiling_bytes": 25 * 1024 * 1024,
+            "ram_fraction": 0.5,
+            "cpu_fraction": 0.5,
+            "caller_timeout_seconds": 90,
+            "sequential_one_heavy_at_a_time": True,
+            "outputs_under_tmpdir_only": True,
+            "purge_after_extraction_verified": True,
+            "budget_v2_bytes": BUDGET_BYTES,
+        },
+        "totaux": {
+            "identites_lot": len(songs),
+            "projections": len(projections),
+            "refus_nommes": len(refus_nommes),
+            "refus_par_cause": refus_par_cause,
+            "wall_seconds_caller_median_sur_projections": (
+                round(statistics.median(murs_ok), 4) if murs_ok else None),
+            "wall_seconds_caller_total_sur_projections": (
+                round(sum(murs_ok), 4) if murs_ok else None),
+            "wall_seconds_caller_total_tous_runs": round(sum(murs), 4) if murs else None,
+            "octets_v2_median": (
+                int(statistics.median(octets_v2)) if octets_v2 else None),
+            "octets_v2_max": max(octets_v2) if octets_v2 else None,
+            "octets_v2_min": min(octets_v2) if octets_v2 else None,
+            "budget_v2_bytes": BUDGET_BYTES,
+            "toutes_dans_budget": all(o <= BUDGET_BYTES for o in octets_v2),
+            "run_root_restes_avant_purge_conteneur": len(restes),
+        },
+        "projections": projections,
+        "refus_nommes": refus_nommes,
+    }
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(
+        json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "sortie": str(out_path),
+        "identites": len(songs),
+        "projections": len(projections),
+        "refus": len(refus_nommes),
+        "refus_par_cause": refus_par_cause,
+        "wall_median_s": doc["totaux"]["wall_seconds_caller_median_sur_projections"],
+        "wall_total_s": doc["totaux"]["wall_seconds_caller_total_tous_runs"],
+        "octets_v2_median": doc["totaux"]["octets_v2_median"],
+        "octets_v2_max": doc["totaux"]["octets_v2_max"],
+        "run_root_restes_avant_purge_conteneur": len(restes),
+    }, ensure_ascii=False, indent=2))
+    return 0 if (len(projections) + len(refus_nommes) == len(songs)
+                 and not restes) else 1
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-check", type=Path, metavar="SELECTION_JSON",
@@ -1535,11 +1783,21 @@ def main(argv=None) -> int:
     parser.add_argument("--catalogue-id",
                         help="avec --assemble : catalogue_id à assembler "
                              "(défaut : première chanson de la sélection)")
+    parser.add_argument("--replay-lot", type=Path, metavar="SELECTION_JSON",
+                        help="rejeu borné séquentiel du lot complet (r56) : "
+                             "100 identités depuis lot-01, purge un à un")
+    parser.add_argument("--out", type=Path, metavar="OUT",
+                        help="avec --replay-lot : projections-v2.json committable")
     args = parser.parse_args(argv)
-    modes = [bool(args.self_check), bool(args.file), bool(args.assemble)]
+    modes = [bool(args.self_check), bool(args.file), bool(args.assemble),
+             bool(args.replay_lot)]
     if sum(modes) != 1:
         parser.error("choisir exactement l'une des options "
-                     "--self-check, --file ou --assemble")
+                     "--self-check, --file, --assemble ou --replay-lot")
+    if args.replay_lot:
+        if not args.out:
+            parser.error("--replay-lot exige --out")
+        return _rejeu_lot(args.replay_lot, args.out, args.lot_dir)
     if args.file:
         try:
             bloc = extract_midi_direct(args.file)
