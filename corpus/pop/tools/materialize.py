@@ -3,6 +3,15 @@
 
 Requires mido==1.3.3 only to export existing MIDI lyric events. Payloads are
 written outside the public repository. The manifest contains quality limits.
+
+Downloads use exact byte intervals only: for the main archive, the merged
+union of [offset, offset+30+len(name)+compressed_size) over retained members;
+for the genius-clean archive, a bounded tail range (EOCD search), the central
+directory at its end, then merged exact intervals of retained members. The
+whole genius archive is never downloaded. Cache files are named
+``<source>-<start>-<end_inclusive>-<sha256 of span>.bin`` and reused only when
+their length and embedded sha256 both match. Every run publishes required,
+downloaded and cache-reused bytes per source.
 """
 import argparse
 import gzip
@@ -12,12 +21,24 @@ import json
 from pathlib import Path, PurePosixPath
 import struct
 import urllib.request
-import zipfile
 import zlib
 
 import mido
 
 ROOT = Path(__file__).resolve().parents[1]
+GENIUS_MATCHES_MEMBER = 'Lyrics/genius_lyrics_cleaned_matches.jsonl'
+# Bounded tail fetched first for the genius archive: 22-byte EOCD plus the
+# maximum 65535-byte archive comment. The central directory itself is then
+# fetched as the exact preceding interval [cd_offset, tail_start).
+GENIUS_TAIL_BOUND = 22 + 65535
+
+
+class NeedMore(Exception):
+    """Local header shows the member span extends past the fetched interval."""
+
+    def __init__(self, needed_end):
+        super().__init__(f'member extends to {needed_end}')
+        self.needed_end = needed_end
 
 
 def digest(data):
@@ -49,11 +70,16 @@ def embedded_lyrics(data):
 
 def unpack_member(span, start, spec):
     offset = spec['offset'] - start
+    if offset < 0 or offset + 30 > len(span):
+        raise NeedMore(offset + start + 30)
     fields = struct.unpack('<4s5H3L2H', span[offset:offset + 30])
     if fields[0] != b'PK\x03\x04':
         raise ValueError('Invalid ZIP member header')
     payload_offset = offset + 30 + fields[-2] + fields[-1]
-    data = span[payload_offset:payload_offset + spec['compressed_size']]
+    payload_end = payload_offset + spec['compressed_size']
+    if payload_end > len(span):
+        raise NeedMore(start + payload_end)
+    data = span[payload_offset:payload_end]
     if fields[3] == 8:
         data = zlib.decompress(data, -15)
     elif fields[3] != 0:
@@ -61,6 +87,108 @@ def unpack_member(span, start, spec):
     if len(data) != spec['size'] or (zlib.crc32(data) & 0xffffffff) != spec['crc32']:
         raise ValueError('ZIP member checksum mismatch')
     return data
+
+
+def merge_intervals(specs):
+    """Exact member spans merged only where they overlap or touch.
+
+    Span of a member: [offset, offset+30+len(name)+compressed_size). Gaps
+    greater than zero between members are never downloaded.
+    """
+    spans = sorted(
+        (s['offset'], s['offset'] + 30 + len(s['name'].encode('utf-8')) + s['compressed_size'], s)
+        for s in specs)
+    merged = []
+    for start, end, spec in spans:
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+            merged[-1][2].append(spec)
+        else:
+            merged.append([start, end, [spec]])
+    return merged
+
+
+def new_bucket():
+    return {'required_bytes': 0, 'downloaded_bytes': 0, 'reused_bytes': 0, 'interval_count': 0}
+
+
+def fetch_interval(cache, prefix, url, start, end, bucket):
+    """Return bytes [start, end) of url, reusing a sha-named cache file.
+
+    A cache file is reused only when its name embeds the sha256 of its exact
+    content and its length matches the interval; stale/corrupt files with our
+    naming scheme but wrong content are removed and re-downloaded.
+    """
+    needed = end - start
+    bucket['required_bytes'] += needed
+    bucket['interval_count'] += 1
+    pattern = f'{prefix}-{start}-{end - 1}-*.bin'
+    for candidate in sorted(cache.glob(pattern)):
+        data = candidate.read_bytes()
+        embedded = candidate.name[len(f'{prefix}-{start}-{end - 1}-'):-4]
+        if len(data) == needed and digest(data) == embedded:
+            bucket['reused_bytes'] += len(data)
+            return data
+        candidate.unlink()
+    data = retrieve(url, start, end - 1)
+    if len(data) != needed:
+        raise ValueError(f'Short range response for {prefix} {start}-{end - 1}: '
+                         f'{len(data)} of {needed} bytes')
+    bucket['downloaded_bytes'] += len(data)
+    (cache / f'{prefix}-{start}-{end - 1}-{digest(data)}.bin').write_bytes(data)
+    return data
+
+
+def unpack_with_extension(cache, prefix, url, span, start, spec, bucket):
+    """Unpack, fetching only the missing tail bytes if the local header
+    (e.g. an extra field) makes the member extend past the interval."""
+    try:
+        return unpack_member(span, start, spec)
+    except NeedMore as more:
+        current_end = start + len(span)
+        if more.needed_end <= current_end:
+            raise
+        extra = fetch_interval(cache, prefix, url, current_end, more.needed_end, bucket)
+        return unpack_member(span + extra, start, spec)
+
+
+def find_eocd(chunk, chunk_start):
+    """Locate the End Of Central Directory record inside a bounded tail."""
+    signature = b'PK\x05\x06'
+    index = chunk.rfind(signature)
+    while index != -1:
+        if index + 22 <= len(chunk):
+            fields = struct.unpack('<4s4H2LH', chunk[index:index + 22])
+            if index + 22 + fields[-1] == len(chunk):
+                total_entries, cd_size, cd_offset = fields[4], fields[5], fields[6]
+                if total_entries == 0xFFFF or cd_size == 0xFFFFFFFF or cd_offset == 0xFFFFFFFF:
+                    raise ValueError('ZIP64 genius archive not supported by bounded tail reader')
+                if cd_offset + cd_size <= chunk_start + index:
+                    return cd_offset, cd_size, total_entries
+        index = chunk.rfind(signature, 0, index)
+    raise ValueError('End of central directory not found in bounded tail range')
+
+
+def parse_central_directory(cd_data):
+    specs = {}
+    pos = 0
+    while pos + 46 <= len(cd_data):
+        fields = struct.unpack('<4s6H3L5H2L', cd_data[pos:pos + 46])
+        if fields[0] != b'PK\x01\x02':
+            raise ValueError('Invalid central directory entry')
+        name_len, extra_len, comment_len = fields[10], fields[11], fields[12]
+        name = cd_data[pos + 46:pos + 46 + name_len].decode('utf-8', 'surrogateescape')
+        if name not in specs:
+            specs[name] = {
+                'name': name,
+                'offset': fields[16],
+                'compressed_size': fields[8],
+                'size': fields[9],
+                'crc32': fields[7],
+                'compression': fields[4],
+            }
+        pos += 46 + name_len + extra_len + comment_len
+    return specs
 
 
 def selection_ids(path, by_id):
@@ -172,50 +300,89 @@ def main():
     def refuse(item_id, reason):
         refusals.append({'id': item_id, 'reason': str(reason)})
 
+    stats = {'main': new_bucket(), 'genius_queue': new_bucket(), 'genius_members': new_bucket()}
     retrieved = {}
     failed_members = {}
+    main_url = sources['main_archive']['download_url']
     main_members = {n for e in entries if e['source']['source'] == 'lyrics-midi-main'
                     for n in (e['source']['midi_member'], e['source']['lyrics_member'])}
-    specs = sorted((member_specs[n] for n in main_members), key=lambda v: v['offset'])
-    # Batch nearby archive members to avoid downloading the 7.6 GB source ZIP.
-    groups = []
-    for spec in specs:
-        end = spec['offset'] + spec['compressed_size'] + 30 + len(spec['name'].encode('utf-8')) + 65535
-        if groups and spec['offset'] <= groups[-1][1] + 131072 and end - groups[-1][0] <= 8 * 1024 * 1024:
-            groups[-1][1] = max(groups[-1][1], end)
-            groups[-1][2].append(spec)
-        else:
-            groups.append([spec['offset'], end, [spec]])
-    for start, end, group in groups:
-        cache_path = cache / f'main-{start}-{end}.bin'
+    specs = [member_specs[n] for n in sorted(main_members) if n in member_specs]
+    for name in sorted(main_members):
+        if name not in member_specs:
+            failed_members[name] = 'member absent from catalogue'
+    for start, end, group in merge_intervals(specs):
         try:
-            if not cache_path.exists():
-                cache_path.write_bytes(retrieve(sources['main_archive']['download_url'], start, end))
-            span = cache_path.read_bytes()
+            span = fetch_interval(cache, 'main', main_url, start, end, stats['main'])
             for spec in group:
-                retrieved[spec['name']] = unpack_member(span, start, spec)
-        except Exception as error:  # per-group refusal, named per song below
+                retrieved[spec['name']] = unpack_with_extension(
+                    cache, 'main', main_url, span, start, spec, stats['main'])
+        except Exception as error:  # per-interval refusal, named per song below
             for spec in group:
-                failed_members[spec['name']] = f'range {start}-{end}: {error}'
+                failed_members[spec['name']] = f'range {start}-{end - 1}: {error}'
     clean_entries = [e for e in entries if e['source']['source'] == 'lyrics-midi-genius']
-    clean = None
+    retrieved_genius = {}
+    failed_genius = {}
     clean_error = None
     lyric_rows = {}
     if clean_entries:
+        genius_url = sources['clean_archive']['download_url']
         try:
-            cache_path = cache / 'genius-clean.zip'
-            if not cache_path.exists():
-                cache_path.write_bytes(retrieve(sources['clean_archive']['download_url']))
-            if digest(cache_path.read_bytes()) != sources['clean_archive']['sha256']:
-                raise ValueError('Clean source archive checksum mismatch')
-            clean = zipfile.ZipFile(cache_path)
-            for line in clean.read('Lyrics/genius_lyrics_cleaned_matches.jsonl').splitlines():
-                row = json.loads(line)
-                for name in row[1]:
-                    lyric_rows.setdefault('MIDIs/' + name, []).extend(row[2])
+            total = sources['clean_archive']['bytes']
+            # The bounded tail over-fetches the EOCD search window; once the
+            # central directory is located, required counts only the exact
+            # queue [cd_offset, total). Downloaded/reused stay as measured.
+            tail_len = min(total, GENIUS_TAIL_BOUND)
+            tail_start = total - tail_len
+            chunk = fetch_interval(cache, 'genius-queue', genius_url,
+                                   tail_start, total, stats['genius_queue'])
+            stats['genius_queue']['downloaded_tail_bytes'] = (
+                stats['genius_queue']['downloaded_bytes']
+                + stats['genius_queue']['reused_bytes'])
+            cd_offset, cd_size, _total_entries = find_eocd(chunk, tail_start)
+            if cd_offset < tail_start:
+                prefix = fetch_interval(cache, 'genius-queue', genius_url,
+                                        cd_offset, tail_start, stats['genius_queue'])
+                cd_data = prefix + chunk[:cd_offset + cd_size - tail_start]
+            else:
+                cd_data = chunk[cd_offset - tail_start:cd_offset + cd_size - tail_start]
+            cd_specs = parse_central_directory(cd_data)
+            # Required queue is the exact [cd_offset, total) span, however
+            # much of it arrived inside the bounded EOCD search tail.
+            stats['genius_queue']['required_bytes'] = total - cd_offset
         except Exception as error:
-            clean = None
+            cd_specs = None
             clean_error = error
+        if cd_specs is not None:
+            needed_names = sorted({e['source']['midi_member'] for e in clean_entries}
+                                  | {GENIUS_MATCHES_MEMBER})
+            needed_specs = []
+            for name in needed_names:
+                if name in cd_specs:
+                    needed_specs.append(cd_specs[name])
+                else:
+                    failed_genius[name] = 'member absent from central directory'
+            for start, end, group in merge_intervals(needed_specs):
+                try:
+                    span = fetch_interval(cache, 'genius', genius_url, start, end,
+                                          stats['genius_members'])
+                    for spec in group:
+                        retrieved_genius[spec['name']] = unpack_with_extension(
+                            cache, 'genius', genius_url, span, start, spec,
+                            stats['genius_members'])
+                except Exception as error:
+                    for spec in group:
+                        failed_genius[spec['name']] = f'range {start}-{end - 1}: {error}'
+            if GENIUS_MATCHES_MEMBER in retrieved_genius:
+                try:
+                    for line in retrieved_genius[GENIUS_MATCHES_MEMBER].splitlines():
+                        row = json.loads(line)
+                        for name in row[1]:
+                            lyric_rows.setdefault('MIDIs/' + name, []).extend(row[2])
+                except Exception as error:
+                    clean_error = error
+                    lyric_rows = {}
+            elif GENIUS_MATCHES_MEMBER not in failed_genius:
+                clean_error = 'matches member unavailable'
 
     for entry in entries:
         item_id = entry['id']
@@ -225,9 +392,12 @@ def main():
         source = entry['source']
         try:
             if source['source'] == 'lyrics-midi-genius':
-                if clean is None:
-                    raise ValueError(f'clean archive unavailable: {clean_error}')
-                midi = clean.read(source['midi_member'])
+                if source['midi_member'] in failed_genius:
+                    raise ValueError(f"source member unavailable ({failed_genius[source['midi_member']]})")
+                if GENIUS_MATCHES_MEMBER in failed_genius or not lyric_rows:
+                    raise ValueError(
+                        f"clean archive unavailable: {clean_error or failed_genius.get(GENIUS_MATCHES_MEMBER)}")
+                midi = retrieved_genius[source['midi_member']]
                 matches = [m['lyrics'].encode('utf-8') for m in lyric_rows[source['midi_member']]]
                 lyrics = next((v for v in matches if digest(v) == entry['files']['lyrics.txt']['sha256']), None)
                 if lyrics is None:
@@ -266,8 +436,15 @@ def main():
             continue
         (folder / 'metadata.json').write_text(json.dumps(entry, ensure_ascii=False, indent=2) + '\n')
 
+    totals = new_bucket()
+    for bucket in stats.values():
+        for key in ('required_bytes', 'downloaded_bytes', 'reused_bytes', 'interval_count'):
+            totals[key] += bucket[key]
+    cache_stats = {'buckets': stats, 'total': totals}
+
     expanded = {k: v for k, v in manifest.items() if k != 'entry_shards'}
     expanded['entries'] = entries
+    expanded['cache_download_intervals'] = cache_stats
     if selected_ids is not None:
         expanded['bounded_materialization'] = {
             'selection_path': str(args.selection.resolve()),
@@ -283,6 +460,13 @@ def main():
     materialized = len(entries) - len(refusals)
     print(f'Materialized {materialized} acquired song identities; '
           f'{len(refusals)} named refusals. Quality limits remain in manifest.json.')
+    for label, bucket in stats.items():
+        print(f"CACHE {label}: required={bucket['required_bytes']} bytes "
+              f"downloaded={bucket['downloaded_bytes']} bytes "
+              f"reused={bucket['reused_bytes']} bytes intervals={bucket['interval_count']}")
+    print(f"CACHE total: required={totals['required_bytes']} bytes "
+          f"downloaded={totals['downloaded_bytes']} bytes "
+          f"reused={totals['reused_bytes']} bytes intervals={totals['interval_count']}")
     for refusal in refusals:
         print(f"REFUSED {refusal['id']}: {refusal['reason']}")
     if refusals:
