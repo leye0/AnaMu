@@ -1,0 +1,3425 @@
+{
+ "schema": "anamu-pop-connaissance-r2/v1",
+ "tranche": 4,
+ "date": "2026-12-22",
+ "methode": "recherche_interne_plus_connaissance_non_relu",
+ "verification_independante": false,
+ "items": [
+  {
+   "chanson_id": "afterglow-1b94b0e84b77",
+   "titre": "Afterglow",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_ballade",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "base acoustique sans hook folk répétitif dominant"
+    }
+   ],
+   "confiance": 0.7,
+   "preuves": [
+    "couverture.json annotations[id=afterglow-1b94b0e84b77] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=afterglow-1b94b0e84b77] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=afterglow-1b94b0e84b77 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_ballade alternatives=[('pop', 'pop_folk')] note=reconnu: Afterglow, Ed Sheeran, ballade acoustique; hesitation pop_ballade vs pop_folk",
+    "connaissance argumentée : Afterglow, Ed Sheeran, single de Noël 2020 hors album : ballade acoustique piano/guitare lente, chant mélodique dominant, aucun marqueur R&B/rock ; R7 pop_folk exigerait un refrain-hook pop sur base folk, ici la forme ballade prime"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : single 2020, ballade ; alternatives avant resserrées."
+  },
+  {
+   "chanson_id": "bloodstream-8c0ff27e0e2d",
+   "titre": "Bloodstream",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rb",
+   "decision": "reste_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "groove teinté R&B revendiqué par hypothèse B, non observable au dépôt"
+    }
+   ],
+   "confiance": 0.55,
+   "preuves": [
+    "couverture.json annotations[id=bloodstream-8c0ff27e0e2d] r57 genre=pop/pop_rock motif=None confiance=0.55",
+    "sources.json chansons[id=bloodstream-8c0ff27e0e2d] etiquettes_source=['pop'] annees_release=[2015] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.6281}; pop/pop_rock obs={'part_guitares': 0.6281} parts_GM={'piano': 0.0436, 'guitares': 0.6281, 'basse': 0.0871}",
+    "entries catalogue id=bloodstream-8c0ff27e0e2d tags=['pop'] annees=[2015] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rb alternatives=[('pop', 'pop_principale')] note=reconnu: Bloodstream, Ed Sheeran, album x; hesitation pop_rb",
+    "connaissance argumentée : Bloodstream, album × (2014/2015) : chant pop dominant sur guitares (part 0.6281) ; le départage R2 pop_rock vs rock_pop est acquis, mais la teinte R&B (hypothèse B pop_rb) ne peut être ni confirmée ni exclue par les observables du dépôt (hook vs groove non mesurés)"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Reste hésitant R2/R5 : famille pop acquise, sous-genre pop_rock maintenu contre pop_rb faute d'observable de groove au dépôt."
+  },
+  {
+   "chanson_id": "dive-19c98884c603",
+   "titre": "Dive",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_ballade",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "base guitare acoustique mais forme ballade"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=dive-19c98884c603] r57 genre=pop/pop_rock motif=None confiance=0.55",
+    "sources.json chansons[id=dive-19c98884c603] etiquettes_source=['pop'] annees_release=[2017] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.552}; pop/pop_rock obs={'part_guitares': 0.552} parts_GM={'guitares': 0.552, 'guitares_distorsion': 0.016, 'basse': 0.08}",
+    "entries catalogue id=dive-19c98884c603 tags=['pop'] annees=[2017] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_ballade alternatives=[('pop', 'pop_folk')] note=reconnu: Dive, Ed Sheeran, ballade Divide; hesitation pop_ballade vs pop_folk",
+    "connaissance argumentée : Dive, ÷ Divide (2017) : ballade lente guitare acoustique, chant mélodique continu, refrain ballade sans pulsation pop-rock portée par riff ; le critère inventaire guitares 0.552 ne suffit pas (R2 : riff porteur absent)"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : ballade Divide, départage motivé contre r57 pop_rock fondé sur la seule part de guitares."
+  },
+  {
+   "chanson_id": "drunk-8acc6df1afca",
+   "titre": "Drunk",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rb",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "base acoustique album +"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=drunk-8acc6df1afca] r57 genre=pop/pop_rock motif=None confiance=0.55",
+    "sources.json chansons[id=drunk-8acc6df1afca] etiquettes_source=['pop'] annees_release=[2011] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.5772}; pop/pop_rock obs={'part_guitares': 0.5772} parts_GM={'piano': 0.1404, 'guitares': 0.5772, 'basse': 0.0829, 'synthe_pad': 0.0351}",
+    "entries catalogue id=drunk-8acc6df1afca tags=['pop'] annees=[2011] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rb alternatives=[('pop', 'pop_folk')] note=reconnu: Drunk, Ed Sheeran, album +; hesitation pop_rb vs pop_folk",
+    "connaissance argumentée : Drunk, + (2011) : phrasé rythmé façon rap/R&B sur couplet, refrain chanté clair ; R5 pop_rb (refrain pop, teinte R&B) plutôt que pop_folk, la production beat/loops prime sur la folk acoustique"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : hypothèse B pop_rb confirmée, départage contre r57 pop_rock (part guitares seule)."
+  },
+  {
+   "chanson_id": "eraser-b4865d38d1ba",
+   "titre": "Eraser",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rb",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "couplets rythmés proches du rap mélodique"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=eraser-b4865d38d1ba] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=eraser-b4865d38d1ba] etiquettes_source=['pop'] annees_release=[2017] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.685}; pop/pop_rock obs={'part_guitares': 0.685} parts_GM={'piano': 0.0253, 'guitares': 0.685}",
+    "entries catalogue id=eraser-b4865d38d1ba tags=['pop'] annees=[2017] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rb alternatives=[('rap_hiphop', 'rap_melodique')] note=reconnu: Eraser, Ed Sheeran, Divide; hesitation defaut pop_rb vs rap_melodique",
+    "connaissance argumentée : Eraser, ÷ Divide (2017) : couplets débités rythmés sur beat hip-hop/R&B, refrain chanté mélodique dominant ; R3/R5 : le chant du refrain et la production R&B font pop_rb, le phrasé parlé-rythmé ne domine pas l'ensemble (R1)"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 pop_rb vs rap_melodique et contre r57 rock_pop (aucun riff rock dans la production réelle)."
+  },
+  {
+   "chanson_id": "heartsdontbreakaroundhere-96d92b906020",
+   "titre": "Hearts Don't Break Around Here",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_folk",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_folk",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "forme ballade sur base folk"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=heartsdontbreakaroundhere-96d92b906020] r57 genre=pop/pop_rock motif=None confiance=0.55",
+    "sources.json chansons[id=heartsdontbreakaroundhere-96d92b906020] etiquettes_source=['pop'] annees_release=[2017] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.6386}; pop/pop_rock obs={'part_guitares': 0.6386} parts_GM={'piano': 0.1205, 'guitares': 0.6386, 'basse': 0.0076}",
+    "entries catalogue id=heartsdontbreakaroundhere-96d92b906020 tags=['pop'] annees=[2017] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_folk alternatives=[('pop', 'pop_ballade')] note=reconnu: Hearts Don't Break Around Here, Ed Sheeran; hesitation pop_folk vs pop_ballade",
+    "connaissance argumentée : Hearts Don't Break Around Here, ÷ Divide (2017) : chanson acoustique guitare folk avec refrain-hook chanté répété ; R7 pop_folk (base acoustique + hook pop) plutôt que ballade générique"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : pop_folk assumé, départage contre r57 pop_rock."
+  },
+  {
+   "chanson_id": "howwouldyoufeelpaean-5f4ecbfdb847",
+   "titre": "How Would You Feel (Paean)",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_ballade",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "accompagnement acoustique"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=howwouldyoufeelpaean-5f4ecbfdb847] r57 genre=pop/pop_rock motif=None confiance=0.55",
+    "sources.json chansons[id=howwouldyoufeelpaean-5f4ecbfdb847] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.3662} parts_GM={'piano': 0.3768, 'guitares': 0.3662, 'basse': 0.162}",
+    "entries catalogue id=howwouldyoufeelpaean-5f4ecbfdb847 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_ballade alternatives=[('pop', 'pop_folk')] note=reconnu: How Would You Feel (Paean), Ed Sheeran; hesitation ballade vs folk",
+    "connaissance argumentée : How Would You Feel (Paean), ÷ Divide (2017) : ballade romantique lente piano/guitare, chant mélodique dominant, pas de hook folk répété ; R7 tranche ballade"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : ballade confirmée, départage contre r57 pop_rock."
+  },
+  {
+   "chanson_id": "nancymulligan-ca593f2606e7",
+   "titre": "Nancy Mulligan",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "folk",
+   "sous_genre_avant": "folk_acoustique_moderne",
+   "decision": "resolu",
+   "genre": "folk",
+   "sous_genre": "folk_acoustique_moderne",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "refrain chanté sur base folk"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=nancymulligan-ca593f2606e7] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=nancymulligan-ca593f2606e7] etiquettes_source=['pop'] annees_release=[2017] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.6534}; pop/pop_rock obs={'part_guitares': 0.6534} parts_GM={'piano': 0.0159, 'guitares': 0.6534, 'basse': 0.0493, 'cordes': 0.0397}",
+    "entries catalogue id=nancymulligan-ca593f2606e7 tags=['pop'] annees=[2017] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse folk/folk_acoustique_moderne alternatives=[('pop', 'pop_folk')] note=reconnu: Nancy Mulligan, Ed Sheeran, recit folk irlandais; hesitation folk vs pop_folk",
+    "connaissance argumentée : Nancy Mulligan, ÷ Divide (2017) : récit folk irlandais guitare acoustique, narration chantée sans hook pop dominant ni production pop ; R7 famille folk (production sparse, pas de hook) contre pop_folk"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : folk familial assumé, départage contre r57 rock_pop (tag source pop + part guitares ne font pas un riff)."
+  },
+  {
+   "chanson_id": "newman-22d0a7dcbfb6",
+   "titre": "New Man",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rb",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "teinte R&B des couplets"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=newman-22d0a7dcbfb6] r57 genre=pop/pop_rock motif=None confiance=0.65",
+    "sources.json chansons[id=newman-22d0a7dcbfb6] etiquettes_source=['pop'] annees_release=[2017] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.4383} parts_GM={'guitares': 0.4383, 'basse': 0.1111}",
+    "entries catalogue id=newman-22d0a7dcbfb6 tags=['pop'] annees=[2017] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rb alternatives=[('pop', 'pop_principale')] note=reconnu: New Man, Ed Sheeran, Divide; hesitation pop_rb vs pop_principale",
+    "connaissance argumentée : New Man, ÷ Divide (2017) : pop chantée mainstream à refrain clair, groove léger sans mélisme R&B porteur ; R5 pop_principale, l'hypothèse pop_rb B surestime la teinte"
+   ],
+   "confrontation_r57": "accord_via_alternative",
+   "note": "Décision R2 : resserré en pop_principale, départage contre r57 pop_rock fondé sur la part de guitares."
+  },
+  {
+   "chanson_id": "nina-929ff076f1bc",
+   "titre": "Nina",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_folk",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_folk",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "production × teintée R&B"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=nina-929ff076f1bc] r57 genre=inconnu_motive/None motif=sources_imprecises_sans_criteres_observables confiance=0.3",
+    "sources.json chansons[id=nina-929ff076f1bc] etiquettes_source=['pop'] annees_release=[2014] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.0828, 'guitares': 0.1178, 'basse': 0.1783, 'synthe_pad': 0.121}",
+    "entries catalogue id=nina-929ff076f1bc tags=['pop'] annees=[2014] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_folk alternatives=[('pop', 'pop_rb')] note=reconnu: Nina, Ed Sheeran, album x; hesitation pop_folk vs pop_rb",
+    "connaissance argumentée : Nina, × (2014) : chanson d'amour acoustique guitare/piano, chant folk-pop avec refrain-hook ; R7 pop_folk, aucun groove R&B dominant mesurable ni connu"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_folk, r57 inconnu départagé par connaissance + basse/guitares de l'inventaire."
+  },
+  {
+   "chanson_id": "overpassgraffiti-581d6c20af47",
+   "titre": "Overpass Graffiti",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "signature acoustique d'Ed Sheeran"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=overpassgraffiti-581d6c20af47] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=overpassgraffiti-581d6c20af47] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'basse': 0.2427}",
+    "entries catalogue id=overpassgraffiti-581d6c20af47 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('pop', 'pop_folk')] note=reconnu: Overpass Graffiti, Ed Sheeran, =; hesitation pop_dance vs pop_folk R7",
+    "connaissance argumentée : Overpass Graffiti, = Equals (2021) : pop dansante up-tempo, pulsation dance et refrain chanté répété ; R4 voix chantée dominante sur production dance = pop_dance, pas folk"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_dance, r57 catalogue muet compensé par connaissance du single = (2021)."
+  },
+  {
+   "chanson_id": "runaway-6163b567f5c5",
+   "titre": "Runaway",
+   "artiste": "Ed Sheeran",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rock",
+   "sous_genre_avant": "rock_pop",
+   "decision": "resolu",
+   "genre": "rock",
+   "sous_genre": "rock_pop",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "hook chanté sur guitares rapides"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=runaway-6163b567f5c5] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=runaway-6163b567f5c5] etiquettes_source=['rock'] annees_release=[2014] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.4375} parts_GM={'piano': 0.0992, 'guitares': 0.4375, 'guitares_distorsion': 0.0272, 'basse': 0.0951, 'synthe_lead': 0.0652}",
+    "entries catalogue id=runaway-6163b567f5c5 tags=['rock'] annees=[2014] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rock/rock_pop alternatives=[('pop', 'pop_rock')] note=reconnu: Runaway, Ed Sheeran, album +, guitares rapides; hesitation rock_pop vs pop_rock",
+    "connaissance argumentée : Runaway, + (2011) : guitares rapides et batterie rock portent la structure d'un bout à l'autre, ligne vocale rock plutôt que hook pop répété ; R2 famille rock imposée par l'instrumentation du refrain autant que des couplets"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : rock_pop confirmé avec r57 (tag source rock), alternative pop_rock maintenue en secondaire."
+  },
+  {
+   "chanson_id": "beautifulpeople-341f35e3411c",
+   "titre": "Beautiful People",
+   "artiste": "Ed Sheeran Featuring Khalid",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "duos vocaux teintés R&B"
+    }
+   ],
+   "confiance": 0.7,
+   "preuves": [
+    "couverture.json annotations[id=beautifulpeople-341f35e3411c] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=beautifulpeople-341f35e3411c] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=beautifulpeople-341f35e3411c tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('pop', 'pop_rb')] note=reconnu: Beautiful People, Ed Sheeran ft Khalid; hesitation pop_dance vs pop_rb",
+    "connaissance argumentée : Beautiful People, Ed Sheeran ft. Khalid, No.6 Collaborations Project (2019) : duo chanté mélodique continu sur production dance-pop/pulsation électronique, refrain pop dominant ; R4/R5 pop_dance, la teinte R&B de Khalid reste accompagnement"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_dance, featuring chanté sans bascule R1 (Khalid chante, ne rappe pas le refrain)."
+  },
+  {
+   "chanson_id": "2step-773fb2e9c629",
+   "titre": "2step",
+   "artiste": "Ed Sheeran Featuring Lil Baby",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_pop",
+     "raison": "couplet invité de Lil Baby"
+    }
+   ],
+   "confiance": 0.7,
+   "preuves": [
+    "couverture.json annotations[id=2step-773fb2e9c629] r57 genre=rap_hiphop/trap motif=None confiance=0.6",
+    "sources.json chansons[id=2step-773fb2e9c629] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.5816}; pop/pop_rock obs={'part_guitares': 0.5816} parts_GM={'piano': 0.4184, 'guitares': 0.5816}",
+    "entries catalogue id=2step-773fb2e9c629 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('rap_hiphop', 'rap_pop')] note=artiste_connu_chanson_inconnue; hesitation pop_dance vs rap_pop R1",
+    "connaissance argumentée : 2step, Ed Sheeran ft. Lil Baby, = (2021) : refrain chanté par Sheeran dominant en durée et structure, couplet rap invité ponctuel ; R1 trait dominant chanté et R4 production dance-pop, contre r57 trap fondé sur le seul featuring"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R1 explicite — un couplet invité ne change pas la famille."
+  },
+  {
+   "chanson_id": "bestpartofme-55c4d6e8c6f9",
+   "titre": "Best Part Of Me",
+   "artiste": "Ed Sheeran Featuring YEBBA",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_ballade",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "base guitare acoustique"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=bestpartofme-55c4d6e8c6f9] r57 genre=inconnu_motive/None motif=cas_limite_non_tranche_par_les_regles_v1 confiance=0.3",
+    "sources.json chansons[id=bestpartofme-55c4d6e8c6f9] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.6895}; pop/pop_rock obs={'part_guitares': 0.6895} parts_GM={'piano': 0.0484, 'guitares': 0.6895, 'basse': 0.0282, 'synthe_pad': 0.004}",
+    "entries catalogue id=bestpartofme-55c4d6e8c6f9 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_ballade alternatives=[('pop', 'pop_folk')] note=artiste_connu_chanson_inconnue; hesitation pop_ballade vs pop_folk",
+    "connaissance argumentée : Best Part of Me, Ed Sheeran ft. YEBBA, No.6 (2019) : ballade acoustique lente guitare/harmonies, chant mélodique continu sans hook folk répété ; R7 ballade"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : ballade, r57 cas limiteR2/R7 tranché par la forme lente connue."
+  },
+  {
+   "chanson_id": "blow-3bbd13d589de",
+   "titre": "BLOW",
+   "artiste": "Ed Sheeran With Chris Stapleton & Bruno Mars",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rock",
+   "sous_genre_avant": "hard_rock",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_rock",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "hard_rock",
+     "raison": "jam rock électrique sans marqueur country fort"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=blow-3bbd13d589de] r57 genre=pop/pop_rock motif=None confiance=0.55",
+    "sources.json chansons[id=blow-3bbd13d589de] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.436} parts_GM={'piano': 0.0694, 'guitares': 0.436, 'guitares_distorsion': 0.436, 'basse': 0.3731, 'synthe_pad': 0.0022}",
+    "entries catalogue id=blow-3bbd13d589de tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rock/hard_rock alternatives=[('country', 'country_rock')] note=reconnu: BLOW, Ed Sheeran avec Chris Stapleton et Bruno Mars, rock de No.6; hesitation hard_rock vs country_rock",
+    "connaissance argumentée : BLOW, Ed Sheeran avec Chris Stapleton et Bruno Mars, No.6 (2019) : jam blues-rock/country-rock électrique, guitares distorsion et basse dominantes, Stapleton impose le marqueur country-rock ; R6 marqueur country présent via l'invité guitariste-chanteur, départage contre r57 pop_rock"
+   ],
+   "confrontation_r57": "accord_via_alternative",
+   "note": "Décision R2 : country_rock assumé (alternative hard_rock maintenue, frontière R2/R6 nommée dans l'alternative)."
+  },
+  {
+   "chanson_id": "shotclock-405ea022c7dd",
+   "titre": "Shot Clock",
+   "artiste": "Ella Mai",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rb_soul",
+   "sous_genre_avant": "rb_contemporain",
+   "decision": "resolu",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "refrain pop clair possible"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=shotclock-405ea022c7dd] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=shotclock-405ea022c7dd] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'basse': 0.0649, 'synthe_lead': 0.9351}",
+    "entries catalogue id=shotclock-405ea022c7dd tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rb_soul/rb_contemporain alternatives=[('pop', 'pop_rb')] note=artiste_connu_chanson_inconnue; hesitation rb_contemporain vs pop_rb R5",
+    "connaissance argumentée : Shot Clock, Ella Mai, album éponyme (2018) : chant R&B mélodique continu sur groove contemporain, aucun rap ; R3/R5 rb_contemporain, le nom de piste 808 de l'inventaire ne fait pas un phrasé trap (r57 écarté pour ce motif)"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 explicite contre r57 trap (critère noms_pistes_808 seul insuffisant)."
+  },
+  {
+   "chanson_id": "trip-fac6107c466f",
+   "titre": "Trip",
+   "artiste": "Ella Mai",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rb_soul",
+   "sous_genre_avant": "rb_contemporain",
+   "decision": "resolu",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "crochet pop sur slow jam"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=trip-fac6107c466f] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=trip-fac6107c466f] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=trip-fac6107c466f tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rb_soul/rb_contemporain alternatives=[('pop', 'pop_rb')] note=artiste_connu_chanson_inconnue; hesitation rb_contemporain vs pop_rb R5",
+    "connaissance argumentée : Trip, Ella Mai (2018) : slow jam R&B chantée, groove et phrasé R&B dominants, refrain quand il existe reste dans le même registre ; R5 rb_contemporain"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : rb_contemporain, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "doyouremember-b7c79c29b0da",
+   "titre": "Do You Remember",
+   "artiste": "Ellie Goulding",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_ballade",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "refrain chanté sans lenteur ballade marquée"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=doyouremember-b7c79c29b0da] r57 genre=pop/pop_ballade motif=None confiance=0.5",
+    "sources.json chansons[id=doyouremember-b7c79c29b0da] etiquettes_source=['pop'] annees_release=[2019] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.566, 'basse': 0.0181, 'synthe_pad': 0.0217}",
+    "entries catalogue id=doyouremember-b7c79c29b0da tags=['pop'] annees=[2019] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_ballade alternatives=[('pop', 'pop_principale')] note=artiste_connu_chanson_inconnue; hesitation pop_ballade vs pop_principale",
+    "connaissance argumentée : Do You Remember, Ellie Goulding, Brightest Blue (2020) : ballade piano lente, chant mélodique dominant ; accord r57 pop_ballade, inventaire piano 0.566 cohérent"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : ballade confirmée avec r57."
+  },
+  {
+   "chanson_id": "lostandfound-a7c292f54a4e",
+   "titre": "Lost and Found",
+   "artiste": "Ellie Goulding",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "production Delirium mainstream"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=lostandfound-a7c292f54a4e] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=lostandfound-a7c292f54a4e] etiquettes_source=['pop'] annees_release=[2015] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.8206}; pop/pop_rock obs={'part_guitares': 0.8206} parts_GM={'guitares': 0.8206, 'guitares_distorsion': 0.0032, 'basse': 0.0987}",
+    "entries catalogue id=lostandfound-a7c292f54a4e tags=['pop'] annees=[2015] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('pop', 'pop_principale')] note=reconnu: Lost and Found, Ellie Goulding, Delirium; hesitation pop_dance vs pop_principale",
+    "connaissance argumentée : Lost and Found, Ellie Goulding, Delirium (2015) : pop dansante à pulsation électronique, refrain chanté répété ; R4 pop_dance, la part guitares MIDI 0.8206 décrit une transcription sans riff rock porteur"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage contre r57 rock_pop fondé sur la part de guitares seule."
+  },
+  {
+   "chanson_id": "somethinginthewayyoumove-0e43cd152e97",
+   "titre": "Something In The Way You Move",
+   "artiste": "Ellie Goulding",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop mainstream Delirium"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=somethinginthewayyoumove-0e43cd152e97] r57 genre=inconnu_motive/None motif=sources_imprecises_sans_criteres_observables confiance=0.3",
+    "sources.json chansons[id=somethinginthewayyoumove-0e43cd152e97] etiquettes_source=['pop'] annees_release=[2016] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.0991, 'basse': 0.4598, 'synthe_pad': 0.012}",
+    "entries catalogue id=somethinginthewayyoumove-0e43cd152e97 tags=['pop'] annees=[2016] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('pop', 'pop_principale')] note=reconnu: Something In The Way You Move, Ellie Goulding, Delirium; hesitation pop_dance",
+    "connaissance argumentée : Something In The Way You Move, Ellie Goulding, Delirium (2015) : single dance-pop, basse/pulsation électronique porteuses (inventaire basse 0.4598), refrain chanté dominant ; R4"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_dance confirmé, r57 sources imprécises."
+  },
+  {
+   "chanson_id": "thewriteracoustic-eb0ae22336be",
+   "titre": "The Writer acoustic",
+   "artiste": "Ellie Goulding",
+   "bucket_avant": "C_recherche",
+   "genre_avant": null,
+   "sous_genre_avant": null,
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "version acoustique d'un titre pop"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=thewriteracoustic-eb0ae22336be] r57 genre=pop/pop_ballade motif=None confiance=0.5",
+    "sources.json chansons[id=thewriteracoustic-eb0ae22336be] etiquettes_source=['pop'] annees_release=[2015] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.8199, 'guitares': 0.1321, 'guitares_distorsion': 0.0343}",
+    "entries catalogue id=thewriteracoustic-eb0ae22336be tags=['pop'] annees=[2015] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket C_recherche hypothèse None/None alternatives=[] note=non_reconnu; piste: identifier la version album studio de The Writer puis comparer a cette version acoustique",
+    "connaissance argumentée : The Writer (version acoustique), Ellie Goulding : composition ballade de Lights (2010), piano dominant (inventaire piano 0.8199) ; la performance acoustique reste une ballade, aucun élément de scène justifiant ecran_musical"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 (bucket C) : version acoustique identifiée comme performance ballade de la chanson d'album Lights, accord r57."
+  },
+  {
+   "chanson_id": "runawaytrainedit-8c4aaa264d13",
+   "titre": "Runaway Train Edit",
+   "artiste": "Elton John",
+   "bucket_avant": "C_recherche",
+   "genre_avant": null,
+   "sous_genre_avant": null,
+   "decision": "resolu",
+   "genre": "rock",
+   "sous_genre": "rock_pop",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "hook chanté sur backing rock"
+    }
+   ],
+   "confiance": 0.55,
+   "preuves": [
+    "couverture.json annotations[id=runawaytrainedit-8c4aaa264d13] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=runawaytrainedit-8c4aaa264d13] etiquettes_source=['pop'] annees_release=[2015] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.6674}; pop/pop_rock obs={'part_guitares': 0.6674} parts_GM={'piano': 0.0676, 'guitares': 0.6674, 'guitares_distorsion': 0.0765, 'basse': 0.1168, 'synthe_pad': 0.0004}",
+    "entries catalogue id=runawaytrainedit-8c4aaa264d13 tags=['pop'] annees=[2015] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket C_recherche hypothèse None/None alternatives=[] note=non_reconnu; piste: verifier l'album et l'annee de ce Runaway Train Edit d'Elton John avant tout sous-genre",
+    "connaissance argumentée : Runaway Train, Elton John (Jump Up!, 1982, avec Eric Clapton à la guitare) : rock up-tempo porté par guitares ; l'étiquette « Edit » et l'année catalogue 2015 désignent une version/réédition dont la famille rock reste celle de la composition et de l'arrangement guitare dominant (part 0.6674)"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 (bucket C) : identité album/année retrouvée par connaissance, accord r57 rock_pop avec confiance réduite pour la variante Edit."
+  },
+  {
+   "chanson_id": "guiltyconscience2-aa0b0adf96f5",
+   "titre": "Guilty Conscience 2",
+   "artiste": "Eminem",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_boombap",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "hiphop_alternatif",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "production boom-bap d'horrorcore"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=guiltyconscience2-aa0b0adf96f5] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=guiltyconscience2-aa0b0adf96f5] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.2797, 'guitares': 0.2475, 'guitares_distorsion': 0.2475, 'cordes': 0.2797}",
+    "entries catalogue id=guiltyconscience2-aa0b0adf96f5 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_boombap alternatives=[('rap_hiphop', 'rap_rock')] note=artiste_connu_chanson_inconnue; hesitation hiphop_boombap vs rap_rock",
+    "connaissance argumentée : Guilty Conscience 2, Eminem, Music to Be Murdered By (2020) : suite horrorcore, phrasé parlé-rythmé dominant sur beat sombre non-trap au sens 808 moderne ; hiphop_alternatif plutôt que boombap générique"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : famille rap acquise, sous-genre alternatif resserré."
+  },
+  {
+   "chanson_id": "marsh-5d57215e3388",
+   "titre": "Marsh",
+   "artiste": "Eminem",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_alternatif",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "hiphop_alternatif",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "débit rapide sur beat moderne"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=marsh-5d57215e3388] r57 genre=inconnu_motive/None motif=cas_limite_non_tranche_par_les_regles_v1 confiance=0.3",
+    "sources.json chansons[id=marsh-5d57215e3388] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.687}; pop/pop_rock obs={'part_guitares': 0.687} parts_GM={'guitares': 0.687, 'guitares_distorsion': 0.0167, 'basse': 0.1254}",
+    "entries catalogue id=marsh-5d57215e3388 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_alternatif alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation hiphop_alternatif vs trap",
+    "connaissance argumentée : Marsh, Eminem, Music to Be Murdered By (2020) : rap technique rapide parlé-rythmé continu, production expérimentale hors trap 808 ; hiphop_alternatif"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : r57 cas limite R3 tranché par le phrasé continu connu."
+  },
+  {
+   "chanson_id": "rolemodeldemo-823d2b091720",
+   "titre": "Role Model Demo",
+   "artiste": "Eminem",
+   "bucket_avant": "C_recherche",
+   "genre_avant": null,
+   "sous_genre_avant": null,
+   "decision": "reste_inconnu",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [],
+   "confiance": 0.35,
+   "preuves": [
+    "couverture.json annotations[id=rolemodeldemo-823d2b091720] r57 genre=rap_hiphop/rap_rock motif=None confiance=0.5",
+    "sources.json chansons[id=rolemodeldemo-823d2b091720] etiquettes_source=['rap'] annees_release=[2018] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.6022}; pop/pop_rock obs={'part_guitares': 0.6022} parts_GM={'guitares': 0.6022, 'basse': 0.3883, 'synthe_pad': 0.0095}",
+    "entries catalogue id=rolemodeldemo-823d2b091720 tags=['rap'] annees=[2018] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket C_recherche hypothèse None/None alternatives=[] note=non_reconnu; piste: identifier la demo Role Model et l'album source, le tag rap seul ne tranche pas le sous-genre",
+    "connaissance argumentée : Role Model (démo), Eminem : la démo précoce du titre de The Slim Shady LP (1999) a un arrangement et un phrasé distincts de la version album ; annoter la démo comme rap_rock (r57, sur la part de guitares 0.6022) confond composition et performance"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Reste inconnu (bucket C) : motif fermé cas_limite_non_tranche_par_les_regles_v1 — les règles v1 ne tranchent pas démo vs version album ; prochaine piste concrète : écoute humaine de cette démo ou comparaison MIDI à la version album du catalogue, puis annotation de la performance exacte."
+  },
+  {
+   "chanson_id": "untouchable-baf368ac55cb",
+   "titre": "Untouchable",
+   "artiste": "Eminem",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_alternatif",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "hiphop_alternatif",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "beat rock-sample ancien"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=untouchable-baf368ac55cb] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=untouchable-baf368ac55cb] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=untouchable-baf368ac55cb tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_alternatif alternatives=[('rap_hiphop', 'hiphop_boombap')] note=artiste_connu_chanson_inconnue; hesitation hiphop_alternatif vs hiphop_boombap",
+    "connaissance argumentée : Untouchable, Eminem, Revival (2017) : longue pièce rap parlé-rythmé (environ 6 minutes) sur beat construit d'un sample rock, aucun chant mélodique dominant ; hiphop_alternatif, R3 famille rap sans ambiguïté"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : rap continu confirmé, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "irresistible-0481d4934b60",
+   "titre": "Irresistible",
+   "artiste": "Fall Out Boy",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rock",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop mainstream sans riff"
+    }
+   ],
+   "confiance": 0.7,
+   "preuves": [
+    "couverture.json annotations[id=irresistible-0481d4934b60] r57 genre=pop/pop_rock motif=None confiance=0.55",
+    "sources.json chansons[id=irresistible-0481d4934b60] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.3563} parts_GM={'guitares': 0.3563, 'guitares_distorsion': 0.3563, 'cuivres': 0.6437}",
+    "entries catalogue id=irresistible-0481d4934b60 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rock alternatives=[('pop', 'pop_principale')] note=reconnu: Irresistible, Fall Out Boy; hesitation pop_rock vs pop_principale",
+    "connaissance argumentée : Irresistible, Fall Out Boy, American Beauty/American Psycho (2015) : pop-rock chantée avec cuivres (inventaire cuivres 0.6437) et hook répété ; R2 refrain-hook pop dominant, guitares en accompagnement"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57 pop_rock."
+  },
+  {
+   "chanson_id": "ratatat-9fba608967be",
+   "titre": "Rat a Tat",
+   "artiste": "Fall Out Boy",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rock",
+   "sous_genre_avant": "rock_alternatif",
+   "decision": "resolu",
+   "genre": "rock",
+   "sous_genre": "punk_pop",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_alternatif",
+     "raison": "énergie pop-punk limite"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=ratatat-9fba608967be] r57 genre=rock/rock_pop motif=None confiance=0.45",
+    "sources.json chansons[id=ratatat-9fba608967be] etiquettes_source=['rock'] annees_release=[2013] candidats_depuis_inventaire=rock/hard_rock obs={'part_guitares': 0.6302, 'part_guitares_distorsion': 0.6302} parts_GM={'guitares': 0.6302, 'guitares_distorsion': 0.6302, 'basse': 0.2067}",
+    "entries catalogue id=ratatat-9fba608967be tags=['rock'] annees=[2013] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rock/rock_alternatif alternatives=[('rock', 'punk_pop')] note=artiste_connu_chanson_inconnue; hesitation rock_alternatif vs punk_pop",
+    "connaissance argumentée : Rat a Tat, Fall Out Boy ft. Courtney Love, Save Rock and Roll (2013) : pop-punk rapide guitares distorsion dominantes (0.6302), shout chanté ; punk_pop plutôt que rock_pop générique de r57"
+   ],
+   "confrontation_r57": "accord_via_alternative",
+   "note": "Décision R2 : punk_pop resserré par connaissance de l featuring et de l'album, départage r57."
+  },
+  {
+   "chanson_id": "youngandmenace-a1c4851ed508",
+   "titre": "Young and Menace",
+   "artiste": "Fall Out Boy",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rock",
+   "sous_genre_avant": "rock_alternatif",
+   "decision": "resolu",
+   "genre": "rock",
+   "sous_genre": "rock_alternatif",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_alternatif",
+     "raison": "introduction parlée/rythmée"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=youngandmenace-a1c4851ed508] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=youngandmenace-a1c4851ed508] etiquettes_source=['rock'] annees_release=[2017] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.1623, 'guitares': 0.2625, 'guitares_distorsion': 0.1154, 'basse': 0.2124, 'synthe_lead': 0.1332, 'synthe_pad': 0.1148, 'cuivres': 0.1088}",
+    "entries catalogue id=youngandmenace-a1c4851ed508 tags=['rock'] annees=[2017] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rock/rock_alternatif alternatives=[('rap_hiphop', 'hiphop_alternatif')] note=artiste_connu_chanson_inconnue; hesitation rock_alternatif vs hiphop_alternatif",
+    "connaissance argumentée : Young and Menace, Fall Out Boy, Mania (2017) : rock alternatif électronique chanté, refrain mélodique rock dominant ; R1 aucun rap structurant malgré l'ouverture rythmée"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : rock_alternatif, départage contre r57 rock_pop (sous-genre générique de l'assistant r57)."
+  },
+  {
+   "chanson_id": "youngvolcanoes-a0636cec6ee0",
+   "titre": "Young Volcanoes",
+   "artiste": "Fall Out Boy",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rock",
+   "decision": "resolu",
+   "genre": "rock",
+   "sous_genre": "punk_pop",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "refrain-hook pop possible"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=youngvolcanoes-a0636cec6ee0] r57 genre=rock/rock_pop motif=None confiance=0.55",
+    "sources.json chansons[id=youngvolcanoes-a0636cec6ee0] etiquettes_source=['rock'] annees_release=[2013] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.7733}; pop/pop_rock obs={'part_guitares': 0.7733} parts_GM={'piano': 0.029, 'guitares': 0.7733, 'guitares_distorsion': 0.1429, 'basse': 0.0982}",
+    "entries catalogue id=youngvolcanoes-a0636cec6ee0 tags=['rock'] annees=[2013] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rock alternatives=[('rock', 'punk_pop')] note=artiste_connu_chanson_inconnue; hesitation pop_rock vs punk_pop",
+    "connaissance argumentée : Young Volcanoes, Fall Out Boy, Save Rock and Roll (2013) : hymne pop-punk guitares/batterie porteurs d'un bout à l'autre, chant rock ; R2 famille rock, punk_pop par l'énergie et le phrasé"
+   ],
+   "confrontation_r57": "accord_via_alternative",
+   "note": "Décision R2 : départage contre r57 rock_pop générique."
+  },
+  {
+   "chanson_id": "writeonme-6bdcb4530462",
+   "titre": "Write On Me",
+   "artiste": "Fifth Harmony",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_principale",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop-R&B mainstream"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=writeonme-6bdcb4530462] r57 genre=pop/pop_rock motif=None confiance=0.65",
+    "sources.json chansons[id=writeonme-6bdcb4530462] etiquettes_source=['pop'] annees_release=[2016] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.4337} parts_GM={'piano': 0.1009, 'guitares': 0.4337, 'basse': 0.0591, 'synthe_pad': 0.1729, 'cordes': 0.0346}",
+    "entries catalogue id=writeonme-6bdcb4530462 tags=['pop'] annees=[2016] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_principale alternatives=[('pop', 'pop_rb')] note=artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_rb",
+    "connaissance argumentée : Write on Me, Fifth Harmony, 7/27 (2016) : slow jam pop-R&B chantée, groove R&B en accompagnement d'un refrain pop clair ; R5 pop_rb, la part de guitares MIDI 0.4337 ne décrit pas la production réelle (pad/cordes présents à l'inventaire)"
+   ],
+   "confrontation_r57": "accord_via_alternative",
+   "note": "Décision R2 : départage contre r57 pop_rock."
+  },
+  {
+   "chanson_id": "dirt-307957c865a1",
+   "titre": "Dirt",
+   "artiste": "Florida Georgia Line",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "country_pop",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "country_traditionnel",
+     "raison": "sujet rural sans marqueur traditionnel fort"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=dirt-307957c865a1] r57 genre=inconnu_motive/None motif=cas_limite_non_tranche_par_les_regles_v1 confiance=0.3",
+    "sources.json chansons[id=dirt-307957c865a1] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.5159}; pop/pop_rock obs={'part_guitares': 0.5159} parts_GM={'piano': 0.0478, 'guitares': 0.5159, 'guitares_distorsion': 0.0232, 'basse': 0.0319, 'synthe_pad': 0.0797}",
+    "entries catalogue id=dirt-307957c865a1 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/country_pop alternatives=[('country', 'country_traditionnel')] note=reconnu: Dirt, Florida Georgia Line, country pop rurale; hesitation country_pop",
+    "connaissance argumentée : Dirt, Florida Georgia Line, Anything Goes (2014) : bro-country pop à hook chanté, marqueurs country (twang, thèmes ruraux) sur production pop ; R6 country_pop"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : country_pop resserré, r57 cas limite tranché."
+  },
+  {
+   "chanson_id": "getyourshineon-92b51c988c48",
+   "titre": "Get Your Shine On",
+   "artiste": "Florida Georgia Line",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "country_pop",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "country_rock",
+     "raison": "banjo + guitares électriques, candidat r57"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=getyourshineon-92b51c988c48] r57 genre=country/country_rock motif=None confiance=0.75",
+    "sources.json chansons[id=getyourshineon-92b51c988c48] etiquettes_source=['country'] annees_release=[2012] candidats_depuis_inventaire=country/country_rock obs={'part_guitares': 0.4725, 'noms_pistes': {'banjo': ['Banjo']}}; pop/pop_rock obs={'part_guitares': 0.4725} parts_GM={'guitares': 0.4725, 'guitares_distorsion': 0.2473, 'basse': 0.0646, 'synthe_lead': 0.0367, 'synthe_pad': 0.0458}",
+    "entries catalogue id=getyourshineon-92b51c988c48 tags=['country'] annees=[2012] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/country_pop alternatives=[('country', 'country_traditionnel')] note=artiste_connu_chanson_inconnue; hesitation country_pop vs country_traditionnel",
+    "connaissance argumentée : Get Your Shine On, Florida Georgia Line, Here's to the Good Times (2012) : party bro-country pop, banjo présent (inventaire) mais refrain-hook pop chanté dominant ; R6 famille country acquise, sous-genre pop plutôt que rock car le riff ne porte pas la structure"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R6 contre r57 country_rock (présence banjo ≠ riff porteur)."
+  },
+  {
+   "chanson_id": "ilovemycountry-2b44889c4a13",
+   "titre": "I Love My Country",
+   "artiste": "Florida Georgia Line",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "country_pop",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "country_rock",
+     "raison": "guitares électriques + banjo"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=ilovemycountry-2b44889c4a13] r57 genre=country/country_rock motif=None confiance=0.75",
+    "sources.json chansons[id=ilovemycountry-2b44889c4a13] etiquettes_source=['country'] annees_release=[2020] candidats_depuis_inventaire=country/country_rock obs={'part_guitares': 0.5706, 'noms_pistes': {'banjo': ['banjo']}}; rock/rock_pop obs={'part_guitares': 0.5706}; pop/pop_rock obs={'part_guitares': 0.5706} parts_GM={'guitares': 0.5706, 'guitares_distorsion': 0.0887, 'basse': 0.0958}",
+    "entries catalogue id=ilovemycountry-2b44889c4a13 tags=['country'] annees=[2020] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/country_pop alternatives=[('country', 'country_rock')] note=artiste_connu_chanson_inconnue; hesitation country_pop vs country_rock",
+    "connaissance argumentée : I Love My Country, Florida Georgia Line, Life Changes (2020) : hymne bro-country pop patriotique, banjo et hook chanté répété ; R6 country_pop"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage contre r57 country_rock sur le même critère R6."
+  },
+  {
+   "chanson_id": "lifer-8abe235fd65b",
+   "titre": "Lifer",
+   "artiste": "Florida Georgia Line",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "country_pop",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "country_traditionnel",
+     "raison": "ballade rurale tempérée"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=lifer-8abe235fd65b] r57 genre=country/country_pop motif=None confiance=0.45",
+    "sources.json chansons[id=lifer-8abe235fd65b] etiquettes_source=['country'] annees_release=[2016] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.5159}; pop/pop_rock obs={'part_guitares': 0.5159} parts_GM={'piano': 0.0478, 'guitares': 0.5159, 'guitares_distorsion': 0.0232, 'basse': 0.0319, 'synthe_pad': 0.0797}",
+    "entries catalogue id=lifer-8abe235fd65b tags=['country'] annees=[2016] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/country_pop alternatives=[('country', 'country_traditionnel')] note=artiste_connu_chanson_inconnue; hesitation country_pop vs country_traditionnel",
+    "connaissance argumentée : Lifer, Florida Georgia Line, Dig Your Roots (2016) : country-pop à hook chanté et production Nashville pop ; accord r57 country_pop"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57."
+  },
+  {
+   "chanson_id": "roundhere-a679d3cfa377",
+   "titre": "Round Here",
+   "artiste": "Florida Georgia Line",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "country_pop",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "country_traditionnel",
+     "raison": "thème rural traditionnel"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=roundhere-a679d3cfa377] r57 genre=country/country_pop motif=None confiance=0.45",
+    "sources.json chansons[id=roundhere-a679d3cfa377] etiquettes_source=['country'] annees_release=[2012] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.6756}; pop/pop_rock obs={'part_guitares': 0.6756} parts_GM={'guitares': 0.6756, 'guitares_distorsion': 0.2348, 'basse': 0.062}",
+    "entries catalogue id=roundhere-a679d3cfa377 tags=['country'] annees=[2012] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/country_pop alternatives=[('country', 'country_traditionnel')] note=artiste_connu_chanson_inconnue; hesitation country_pop vs country_traditionnel",
+    "connaissance argumentée : Round Here, Florida Georgia Line, Here's to the Good Times (2012) : country-pop rurale chantée à refrain répété ; R6"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57 country_pop."
+  },
+  {
+   "chanson_id": "stay-a5ab25252470",
+   "titre": "Stay",
+   "artiste": "Florida Georgia Line",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "country_pop",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "country_rock",
+     "raison": "puissance de ballade rock"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=stay-a5ab25252470] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=stay-a5ab25252470] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=stay-a5ab25252470 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/country_pop alternatives=[('country', 'country_rock')] note=artiste_connu_chanson_inconnue; hesitation country_pop vs country_rock",
+    "connaissance argumentée : Stay, Florida Georgia Line, Here's to the Good Times (2012) : power ballad country-pop, chant country et hook pop sur arrangement pop ; R6 marqueur country vocal/thématique avec production pop"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : country_pop, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "helenabeat-314697bc9832",
+   "titre": "Helena Beat",
+   "artiste": "Foster the People",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rock",
+   "sous_genre_avant": "indie_rock",
+   "decision": "resolu",
+   "genre": "rock",
+   "sous_genre": "indie_rock",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "groove pop-funk de Torches"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=helenabeat-314697bc9832] r57 genre=rock/rock_pop motif=None confiance=0.45",
+    "sources.json chansons[id=helenabeat-314697bc9832] etiquettes_source=['rock'] annees_release=[2011] candidats_depuis_inventaire=rock/hard_rock obs={'part_guitares': 1.0, 'part_guitares_distorsion': 1.0} parts_GM={'guitares': 1.0, 'guitares_distorsion': 1.0}",
+    "entries catalogue id=helenabeat-314697bc9832 tags=['rock'] annees=[2011] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rock/indie_rock alternatives=[('pop', 'pop_alternative')] note=artiste_connu_chanson_inconnue; hesitation indie_rock vs pop_alternative",
+    "connaissance argumentée : Helena Beat, Foster the People, Torches (2011) : indie rock/pop à guitare funky et refrain chanté, production indie 2011 ; indie_rock plutôt que rock_pop générique"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage contre r57 rock_pop (candidat hard_rock de l'inventaire écarté : aucune distorsion métal dans la production connue)."
+  },
+  {
+   "chanson_id": "sitnexttome-0e53290b3b18",
+   "titre": "Sit Next To Me",
+   "artiste": "Foster The People",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rock",
+   "sous_genre_avant": "indie_rock",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "indie_rock",
+     "raison": "groupe indie-rock d'origine"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=sitnexttome-0e53290b3b18] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=sitnexttome-0e53290b3b18] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.8743, 'basse': 0.1257}",
+    "entries catalogue id=sitnexttome-0e53290b3b18 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rock/indie_rock alternatives=[('pop', 'pop_dance')] note=reconnu: Sit Next To Me, Foster The People; hesitation indie_rock vs pop_dance",
+    "connaissance argumentée : Sit Next to Me, Foster The People, Sacred Hearts Club (2017) : funk-pop dansante, pulsation et cuivres/groove disco-pop, refrain chanté répété ; R1/R4 pop_dance, le passé indie-rock du groupe ne décide pas (R1 trait dominant)"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_dance, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "likeiwantyou-c58539fb7859",
+   "titre": "Like I Want You",
+   "artiste": "Giveon",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rb_soul",
+   "sous_genre_avant": "rb_contemporain",
+   "decision": "resolu",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_ballade",
+     "raison": "tempo lent de slow jam"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=likeiwantyou-c58539fb7859] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=likeiwantyou-c58539fb7859] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=likeiwantyou-c58539fb7859 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rb_soul/rb_contemporain alternatives=[('rb_soul', 'rb_ballade')] note=artiste_connu_chanson_inconnue; hesitation rb_contemporain vs rb_ballade",
+    "connaissance argumentée : Like I Want You, Giveon, When It's All Said and Done (2020) : chant R&B mélodique continu, voix baryton signature, groove contemporain ; R5 rb_contemporain (production/phrasé R&B dominants), pas simple ballade"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : rb_contemporain resserré, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "getitright-7e1f4ad4d73b",
+   "titre": "Get It Right",
+   "artiste": "Glee Cast",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "ecran_musical",
+   "sous_genre_avant": "comedie_musicale_scene",
+   "decision": "reste_hesitant",
+   "genre": "ecran_musical",
+   "sous_genre": "comedie_musicale_scene",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "arrangement ballade pop autonome"
+    }
+   ],
+   "confiance": 0.5,
+   "preuves": [
+    "couverture.json annotations[id=getitright-7e1f4ad4d73b] r57 genre=pop/pop_ballade motif=None confiance=0.5",
+    "sources.json chansons[id=getitright-7e1f4ad4d73b] etiquettes_source=['pop'] annees_release=[2011] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.5894, 'basse': 0.0145, 'synthe_pad': 0.0435}",
+    "entries catalogue id=getitright-7e1f4ad4d73b tags=['pop'] annees=[2011] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse ecran_musical/comedie_musicale_scene alternatives=[('pop', 'pop_ballade')] note=reconnu: Get It Right, Glee Cast, numero musical de Glee; hesitation ecran_musical vs pop_ballade",
+    "connaissance argumentée : Get It Right, Glee Cast (saison 2, 2011) : numéro chanté original de série — monologue chanté narratif de Rachel dans une scène — mais arrangement et refrain sont ceux d'une ballade pop autonome"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Reste hésitant : frontière écran_musical vs pop nommée par la taxonomie (performance de scène vs ballade pop) ; les deux lectures restent défendables faute d'observable dépôt départageant fonction narrative et forme pop. Prochaine piste : écoute humaine du contexte d'épisode."
+  },
+  {
+   "chanson_id": "lightuptheworld-f7272fffcf97",
+   "titre": "Light Up The World",
+   "artiste": "Glee Cast",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "ecran_musical",
+   "sous_genre_avant": "comedie_musicale_scene",
+   "decision": "reste_hesitant",
+   "genre": "ecran_musical",
+   "sous_genre": "comedie_musicale_scene",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "performance pop autonome"
+    }
+   ],
+   "confiance": 0.5,
+   "preuves": [
+    "couverture.json annotations[id=lightuptheworld-f7272fffcf97] r57 genre=pop/pop_rock motif=None confiance=0.65",
+    "sources.json chansons[id=lightuptheworld-f7272fffcf97] etiquettes_source=['pop'] annees_release=[2011] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.3405} parts_GM={'piano': 0.4138, 'guitares': 0.3405, 'guitares_distorsion': 0.0065, 'basse': 0.018, 'synthe_lead': 0.018, 'cuivres': 0.092}",
+    "entries catalogue id=lightuptheworld-f7272fffcf97 tags=['pop'] annees=[2011] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse ecran_musical/comedie_musicale_scene alternatives=[('pop', 'pop_principale')] note=reconnu: Light Up The World, Glee Cast, numero musical de Glee; hesitation ecran_musical vs pop_principale",
+    "connaissance argumentée : Light Up The World, Glee Cast (2011) : numéro d'ensemble de série à fonction narrative, mais structure de chanson pop chantée autonome à refrain-hook"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Reste hésitant : même frontière écran_musical vs pop que Get It Right ; r57 pop_rock (part guitares) ne tranche pas la fonction de scène. Prochaine piste : écoute humaine comparée au contexte d'épisode."
+  },
+  {
+   "chanson_id": "newyorkstateofmind-d7306a22e1c1",
+   "titre": "New York State of Mind",
+   "artiste": "Glee Cast",
+   "bucket_avant": "C_recherche",
+   "genre_avant": null,
+   "sous_genre_avant": null,
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "ecran_musical",
+     "sous_genre": "bande_originale_chantee",
+     "raison": "reprise interprétée dans Glee"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=newyorkstateofmind-d7306a22e1c1] r57 genre=pop/pop_ballade motif=None confiance=0.5",
+    "sources.json chansons[id=newyorkstateofmind-d7306a22e1c1] etiquettes_source=['pop'] annees_release=[2012] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=newyorkstateofmind-d7306a22e1c1 tags=['pop'] annees=[2012] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket C_recherche hypothèse None/None alternatives=[] note=non_reconnu; piste: identifier l'episode et la version Glee de New York State of Mind, reprise dont l'arrangement m'est inconnu",
+    "connaissance argumentée : New York, State of Mind (reprise Glee Cast, 2012) : reprise de la ballade piano de Billy Joel ; la taxonomie écran_musical impose d'annoter la performance — reprise pop générique hors scène dialoguée, forme ballade piano conservée (inventaire piano 1.0) ; à distinguer des numéros originaux de Glee restés hésitants"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 (bucket C) : ballade pop par la règle « reprise pop → famille pop », accord r57."
+  },
+  {
+   "chanson_id": "pretending-f750a0d79641",
+   "titre": "Pretending",
+   "artiste": "Glee Cast",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "ecran_musical",
+   "sous_genre_avant": "comedie_musicale_scene",
+   "decision": "reste_hesitant",
+   "genre": "ecran_musical",
+   "sous_genre": "comedie_musicale_scene",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "ballade duo autonome"
+    }
+   ],
+   "confiance": 0.5,
+   "preuves": [
+    "couverture.json annotations[id=pretending-f750a0d79641] r57 genre=inconnu_motive/None motif=sources_imprecises_sans_criteres_observables confiance=0.3",
+    "sources.json chansons[id=pretending-f750a0d79641] etiquettes_source=['pop'] annees_release=[2011] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.2057, 'guitares': 0.0759, 'guitares_distorsion': 0.0759, 'basse': 0.0127, 'synthe_lead': 0.2152, 'synthe_pad': 0.0823, 'cordes': 0.1487}",
+    "entries catalogue id=pretending-f750a0d79641 tags=['pop'] annees=[2011] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse ecran_musical/comedie_musicale_scene alternatives=[('pop', 'pop_ballade')] note=reconnu: Pretending, Glee Cast, chanson originale de Glee; hesitation ecran_musical vs pop_ballade",
+    "connaissance argumentée : Pretending, Glee Cast (2011) : chanson originale de la série, duo chanté narratif de scène, mais forme de ballade pop autonome à refrain"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Reste hésitant : frontière écran_musical vs pop_ballade (duo de scène vs ballade duo pop, cas limite nommé en taxonomie) ; aucune source dépôt ne donne la fonction de scène. Prochaine piste : écoute humaine du contexte d'épisode."
+  },
+  {
+   "chanson_id": "eyeswideopen-d22f160ab313",
+   "titre": "Eyes Wide Open",
+   "artiste": "Gotye",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_alternative",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "indie_rock",
+     "raison": "tag source rock du catalogue"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=eyeswideopen-d22f160ab313] r57 genre=inconnu_motive/None motif=sources_imprecises_sans_criteres_observables confiance=0.3",
+    "sources.json chansons[id=eyeswideopen-d22f160ab313] etiquettes_source=['rock'] annees_release=[2010] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.2832, 'basse': 0.2115, 'synthe_pad': 0.2079}",
+    "entries catalogue id=eyeswideopen-d22f160ab313 tags=['rock'] annees=[2010] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_alternative alternatives=[('rock', 'indie_rock')] note=artiste_connu_chanson_inconnue; hesitation pop_alternative vs indie_rock",
+    "connaissance argumentée : Eyes Wide Open, Gotye, Making Mirrors (2011) : art-pop lente piano/synthés, chant mélodique intimiste sans riff ni batterie rock porteurs ; pop_alternative, le tag source rock du catalogue est une piste écartée par la production connue"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : départage contre le tag source rock, r57 inconnu."
+  },
+  {
+   "chanson_id": "publicitystunt-acea57012f92",
+   "titre": "Publicity Stunt",
+   "artiste": "Gucci Mane",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "trap",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "hooks chantés ponctuels"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=publicitystunt-acea57012f92] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=publicitystunt-acea57012f92] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'cordes': 0.339}",
+    "entries catalogue id=publicitystunt-acea57012f92 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/trap alternatives=[('rap_hiphop', 'rap_melodique')] note=artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique",
+    "connaissance argumentée : Publicity Stunt, Gucci Mane : trap parlé-rythmé dominant sur 808 (inventaire noms_pistes_808), phrasé trap signature de l'artiste ; accord r57 trap"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : trap confirmé avec r57."
+  },
+  {
+   "chanson_id": "privateisland-39c7c5e972b2",
+   "titre": "Private Island",
+   "artiste": "Gunna",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "trap",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "flow mélodique de Gunna"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=privateisland-39c7c5e972b2] r57 genre=pop/pop_rock motif=None confiance=0.55",
+    "sources.json chansons[id=privateisland-39c7c5e972b2] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.3205} parts_GM={'piano': 0.0577, 'guitares': 0.3205, 'basse': 0.1538, 'synthe_lead': 0.2308}",
+    "entries catalogue id=privateisland-39c7c5e972b2 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/trap alternatives=[('rap_hiphop', 'rap_melodique')] note=artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique",
+    "connaissance argumentée : Private Island, Gunna, Wunna (2020) : rap parlé-rythmé mélodique sur beat trap, flow continu majoritairement parlé-rythmé ; R3 famille rap, sous-genre trap par la production, contre r57 pop_rock fondé sur la part de guitares MIDI"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 explicite contre r57 (aucun chant pop-rock dans la production connue)."
+  },
+  {
+   "chanson_id": "assbackhome-ddbc3f91bde7",
+   "titre": "Ass Back Home",
+   "artiste": "Gym Class Heroes Featuring Neon Hitch",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_pop",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_pop",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "hook chanté de Neon Hitch dominant"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=assbackhome-ddbc3f91bde7] r57 genre=inconnu_motive/None motif=cas_limite_non_tranche_par_les_regles_v1 confiance=0.3",
+    "sources.json chansons[id=assbackhome-ddbc3f91bde7] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.701}; pop/pop_rock obs={'part_guitares': 0.701} parts_GM={'guitares': 0.701, 'basse': 0.1175, 'synthe_pad': 0.033}",
+    "entries catalogue id=assbackhome-ddbc3f91bde7 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_pop alternatives=[('pop', 'pop_principale')] note=reconnu: Ass Back Home, Gym Class Heroes ft Neon Hitch; hesitation rap_pop vs pop_principale R1",
+    "connaissance argumentée : Ass Back Home, Gym Class Heroes ft. Neon Hitch, The Papercut Chronicles II (2011) : rap-pop à couplet rappé et refrain chanté pop répété ; R1 la structure couplet-rap/refrain chanté fait rap_pop, ni pop pure ni trap"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : rap_pop resserré, r57 cas limite tranché par le rôle du featuring chanté."
+  },
+  {
+   "chanson_id": "strangers-e9703884580f",
+   "titre": "Strangers",
+   "artiste": "Halsey Featuring Lauren Jauregui",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_alternative",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "ballade duo mainstream"
+    }
+   ],
+   "confiance": 0.55,
+   "preuves": [
+    "couverture.json annotations[id=strangers-e9703884580f] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=strangers-e9703884580f] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'guitares': 0.1119, 'synthe_lead': 0.028, 'cordes': 0.0385, 'cuivres': 0.7832}",
+    "entries catalogue id=strangers-e9703884580f tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_alternative alternatives=[('pop', 'pop_principale')] note=artiste_connu_chanson_inconnue; hesitation pop_alternative vs pop_principale",
+    "connaissance argumentée : Strangers, Halsey ft. Lauren Jauregui, Hopeless Fountain Kingdom (2017) : duo chanté alt-pop/R&B, production électronique intimiste ; pop_alternative conservée faute de marqueur pop mainstream tranchant"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_alternative maintenue, confiance prudente (0.55)."
+  },
+  {
+   "chanson_id": "cherry-2f3d2f547bb1",
+   "titre": "Cherry",
+   "artiste": "Harry Styles",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_alternative",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_doux",
+     "raison": "guitares dominantes à l'inventaire"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=cherry-2f3d2f547bb1] r57 genre=inconnu_motive/None motif=cas_limite_non_tranche_par_les_regles_v1 confiance=0.3",
+    "sources.json chansons[id=cherry-2f3d2f547bb1] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 1.0}; pop/pop_rock obs={'part_guitares': 1.0} parts_GM={'guitares': 1.0}",
+    "entries catalogue id=cherry-2f3d2f547bb1 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_alternative alternatives=[('rock', 'rock_doux')] note=reconnu: Cherry, Harry Styles, Fine Line; hesitation pop_alternative vs rock_doux",
+    "connaissance argumentée : Cherry, Harry Styles, Fine Line (2019) : indie-pop guitare feutrée, chant mélodique et refrain pop sans riff/batterie rock porteurs ; R2 pop plutôt que rock_doux malgré la part guitares 1.0 de la transcription"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : départage contre le critère inventaire seul, r57 cas limite tranché."
+  },
+  {
+   "chanson_id": "ilikeitlikethat-b3cfda4f5167",
+   "titre": "I Like It Like That",
+   "artiste": "Hot Chelle Rae Featuring New Boyz",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rock",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_pop",
+     "raison": "couplet invité des New Boyz"
+    }
+   ],
+   "confiance": 0.7,
+   "preuves": [
+    "couverture.json annotations[id=ilikeitlikethat-b3cfda4f5167] r57 genre=pop/pop_rock motif=None confiance=0.65",
+    "sources.json chansons[id=ilikeitlikethat-b3cfda4f5167] etiquettes_source=['pop'] annees_release=[2011] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.3465} parts_GM={'piano': 0.0922, 'guitares': 0.3465, 'guitares_distorsion': 0.1514, 'basse': 0.0889, 'synthe_lead': 0.3062, 'cuivres': 0.0066}",
+    "entries catalogue id=ilikeitlikethat-b3cfda4f5167 tags=['pop'] annees=[2011] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rock alternatives=[('rap_hiphop', 'rap_pop')] note=artiste_connu_chanson_inconnue; hesitation pop_rock vs rap_pop",
+    "connaissance argumentée : I Like It Like That, Hot Chelle Rae ft. New Boyz, Whatever (2011) : pop-rock chantée à refrain-hook dominant, couplet rap invité ponctuel ; R1/R2 pop_rock, accord r57"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57, featuring traité par R1."
+  },
+  {
+   "chanson_id": "someonenew-09d569683d1f",
+   "titre": "Someone New",
+   "artiste": "Hozier",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "folk",
+   "sous_genre_avant": "folk_indie",
+   "decision": "resolu",
+   "genre": "folk",
+   "sous_genre": "folk_indie",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "refrain chanté accessible"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=someonenew-09d569683d1f] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=someonenew-09d569683d1f] etiquettes_source=['rock'] annees_release=[2014] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.4601} parts_GM={'piano': 0.1336, 'guitares': 0.4601, 'guitares_distorsion': 0.1247, 'basse': 0.0924, 'cordes': 0.1471}",
+    "entries catalogue id=someonenew-09d569683d1f tags=['rock'] annees=[2014] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse folk/folk_indie alternatives=[('pop', 'pop_alternative')] note=artiste_connu_chanson_inconnue; hesitation folk_indie vs pop_alternative",
+    "connaissance argumentée : Someone New, Hozier, Hozier (2014) : folk-soul acoustique-indie, guitare et chant narratif sans hook pop dominant ni production pop ; R7 folk_indie contre le tag source rock et r57 rock_pop"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage folk vs pop_alternative par la production acoustique connue."
+  },
+  {
+   "chanson_id": "sallywalker-953896b58ab9",
+   "titre": "Sally Walker",
+   "artiste": "Iggy Azalea",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_pop",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_pop",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "beat trap sous le rap pop"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=sallywalker-953896b58ab9] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=sallywalker-953896b58ab9] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=sallywalker-953896b58ab9 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_pop alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_pop vs trap",
+    "connaissance argumentée : Sally Walker, Iggy Azalea, In My Defense (2019) : rap parlé-rythmé sur beat trap-pop à hook chanté répété ; R3 rap_pop (crochet pop) plutôt que trap pur"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : rap_pop resserré, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "trouble-9416498c38a8",
+   "titre": "Trouble",
+   "artiste": "Iggy Azalea Featuring Jennifer Hudson",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_pop",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_pop",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "refrain chanté de Jennifer Hudson"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=trouble-9416498c38a8] r57 genre=rap_hiphop/rap_pop motif=None confiance=0.5",
+    "sources.json chansons[id=trouble-9416498c38a8] etiquettes_source=['rap'] annees_release=[2014] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.5395, 'guitares': 0.0771, 'basse': 0.1146}",
+    "entries catalogue id=trouble-9416498c38a8 tags=['rap'] annees=[2014] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_pop alternatives=[('pop', 'pop_rb')] note=reconnu: Trouble, Iggy Azalea ft Jennifer Hudson; hesitation rap_pop vs pop_rb",
+    "connaissance argumentée : Trouble, Iggy Azalea ft. Jennifer Hudson, Reclassified (2015) : couplets rap d'Iggy dominants en durée, refrain chanté soul de Hudson ; R1/R3 rap_pop, accord r57 (tag source rap)"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57 rap_pop."
+  },
+  {
+   "chanson_id": "bleedingout-f8cd2d927612",
+   "titre": "Bleeding Out",
+   "artiste": "Imagine Dragons",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rock",
+   "sous_genre_avant": "rock_alternatif",
+   "decision": "resolu",
+   "genre": "rock",
+   "sous_genre": "rock_alternatif",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "indie_rock",
+     "raison": "ballade alt-rock tempérée"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=bleedingout-f8cd2d927612] r57 genre=rock/rock_pop motif=None confiance=0.55",
+    "sources.json chansons[id=bleedingout-f8cd2d927612] etiquettes_source=['rock'] annees_release=[2012] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.5147}; pop/pop_rock obs={'part_guitares': 0.5147} parts_GM={'guitares': 0.5147, 'synthe_pad': 0.3451}",
+    "entries catalogue id=bleedingout-f8cd2d927612 tags=['rock'] annees=[2012] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rock/rock_alternatif alternatives=[('rock', 'indie_rock')] note=artiste_connu_chanson_inconnue; hesitation rock_alternatif vs indie_rock",
+    "connaissance argumentée : Bleeding Out, Imagine Dragons, Night Visions (2012) : rock alternatif chanté, guitares et pad synthé, refrain rock sans hook pop répété au sens R2 ; rock_alternatif plutôt que rock_pop générique r57"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : resserré en rock_alternatif."
+  },
+  {
+   "chanson_id": "followyou-4a27a9e59193",
+   "titre": "Follow You",
+   "artiste": "Imagine Dragons",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_alternative",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_pop",
+     "raison": "groupe rock d'origine"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=followyou-4a27a9e59193] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=followyou-4a27a9e59193] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=followyou-4a27a9e59193 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_alternative alternatives=[('rock', 'rock_pop')] note=reconnu: Follow You, Imagine Dragons; hesitation pop_alternative vs rock_pop",
+    "connaissance argumentée : Follow You, Imagine Dragons, Mercury – Act 1 (2021) : pop-rock/alt-pop chantée à refrain mélodique dominant, production pop ; pop_alternative, la signature rock du groupe ne suffit pas (R1 trait dominant de la chanson)"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_alternative assumée, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "nexttome-90562e56cd5b",
+   "titre": "Next to Me",
+   "artiste": "Imagine Dragons",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_alternative",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "versets ballade d'Evolve"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=nexttome-90562e56cd5b] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=nexttome-90562e56cd5b] etiquettes_source=['pop'] annees_release=[2018] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.8889}; pop/pop_rock obs={'part_guitares': 0.8889} parts_GM={'guitares': 0.8889, 'basse': 0.0093}",
+    "entries catalogue id=nexttome-90562e56cd5b tags=['pop'] annees=[2018] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_alternative alternatives=[('pop', 'pop_ballade')] note=artiste_connu_chanson_inconnue; hesitation pop_alternative vs pop_ballade",
+    "connaissance argumentée : Next to Me, Imagine Dragons, Evolve (2018) : pop alternative chantée à refrain mélodique sur guitares en accompagnement ; R2 hook pop dominant contre r57 rock_pop fondé sur la part de guitares 0.8889"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R2 contre r57."
+  },
+  {
+   "chanson_id": "tiptoe-7764b1bcb3d2",
+   "titre": "Tiptoe",
+   "artiste": "Imagine Dragons",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rock",
+   "sous_genre_avant": "rock_alternatif",
+   "decision": "resolu",
+   "genre": "rock",
+   "sous_genre": "rock_alternatif",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "indie_rock",
+     "raison": "touches indie d'Evolve"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=tiptoe-7764b1bcb3d2] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=tiptoe-7764b1bcb3d2] etiquettes_source=['rock'] annees_release=[2012] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.3689} parts_GM={'guitares': 0.3689, 'guitares_distorsion': 0.2235, 'basse': 0.0833, 'synthe_lead': 0.3394, 'synthe_pad': 0.0777, 'cuivres': 0.1307}",
+    "entries catalogue id=tiptoe-7764b1bcb3d2 tags=['rock'] annees=[2012] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rock/rock_alternatif alternatives=[('rock', 'indie_rock')] note=artiste_connu_chanson_inconnue; hesitation rock_alternatif vs indie_rock",
+    "connaissance argumentée : Tiptoe, Imagine Dragons, Night Visions (2012) : rock alternatif chanté à synthés, guitares/batterie porteurs ; rock_alternatif resserré contre rock_pop générique r57"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : rock_alternatif assumé."
+  },
+  {
+   "chanson_id": "walkingthewire-6b1f2eb48992",
+   "titre": "Walking the Wire",
+   "artiste": "Imagine Dragons",
+   "bucket_avant": "C_recherche",
+   "genre_avant": null,
+   "sous_genre_avant": null,
+   "decision": "resolu",
+   "genre": "rock",
+   "sous_genre": "rock_alternatif",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_pop",
+     "raison": "refrain chanté accessible"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=walkingthewire-6b1f2eb48992] r57 genre=rock/rock_pop motif=None confiance=0.55",
+    "sources.json chansons[id=walkingthewire-6b1f2eb48992] etiquettes_source=['rock'] annees_release=[2017] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.6565}; pop/pop_rock obs={'part_guitares': 0.6565} parts_GM={'piano': 0.0959, 'guitares': 0.6565, 'guitares_distorsion': 0.0206, 'basse': 0.0104, 'synthe_lead': 0.1199, 'synthe_pad': 0.0728, 'cordes': 0.0175}",
+    "entries catalogue id=walkingthewire-6b1f2eb48992 tags=['rock'] annees=[2017] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket C_recherche hypothèse None/None alternatives=[] note=non_reconnu; piste: verifier Smoke + Mirrors et le tag source rock de Walking the Wire avant de choisir le sous-genre",
+    "connaissance argumentée : Walking the Wire, Imagine Dragons, Smoke + Mirrors (2015) : rock alternatif chanté, guitares dominantes (0.6565) et ligne rock ; résout le bucket C par album + tag source rock + connaissance de l'opus"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 (bucket C) : piste de la tranche-04 suivie (Smoke + Mirrors), rock_alternatif resserré contre rock_pop r57."
+  },
+  {
+   "chanson_id": "motiv8-c89981e434b7",
+   "titre": "Motiv8",
+   "artiste": "J. Cole",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_boombap",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "jazz-rap des premiers J. Cole"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=motiv8-c89981e434b7] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=motiv8-c89981e434b7] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'piano': 0.5, 'basse': 0.5}",
+    "entries catalogue id=motiv8-c89981e434b7 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_boombap alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation hiphop_boombap vs trap",
+    "connaissance argumentée : Motiv8, J. Cole, KOD (2018) : rap sur beat trap 808 (inventaire noms_pistes_808 Drum Kit) bien que l'artiste soit associé au boom-bap ; trap par la production, accord r57"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : départage contre l'hypothèse boombap B, accord r57 trap."
+  },
+  {
+   "chanson_id": "anyolbarstool-3eacca82d057",
+   "titre": "Any Ol' Barstool",
+   "artiste": "Jason Aldean",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "country_traditionnel",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "country_traditionnel",
+     "raison": "ballade de bar sobre"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=anyolbarstool-3eacca82d057] r57 genre=country/country_pop motif=None confiance=0.45",
+    "sources.json chansons[id=anyolbarstool-3eacca82d057] etiquettes_source=['country'] annees_release=[2016] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.6659}; pop/pop_rock obs={'part_guitares': 0.6659} parts_GM={'piano': 0.0989, 'guitares': 0.6659, 'guitares_distorsion': 0.0557, 'basse': 0.1057, 'synthe_pad': 0.0193}",
+    "entries catalogue id=anyolbarstool-3eacca82d057 tags=['country'] annees=[2016] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/country_traditionnel alternatives=[('country', 'country_pop')] note=artiste_connu_chanson_inconnue; hesitation country_traditionnel vs country_pop",
+    "connaissance argumentée : Any Ol' Barstool, Jason Aldean, They Don't Know (2016) : country-pop chantée à refrain-hook sur production Nashville ; R6 country_pop, accord r57"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57, hypothèse traditionnel B écartée."
+  },
+  {
+   "chanson_id": "takeyoudancing-9d7538948dc8",
+   "titre": "Take You Dancing",
+   "artiste": "Jason Derulo",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "disco_funk",
+     "raison": "groove funky sous-jacent"
+    }
+   ],
+   "confiance": 0.7,
+   "preuves": [
+    "couverture.json annotations[id=takeyoudancing-9d7538948dc8] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=takeyoudancing-9d7538948dc8] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=takeyoudancing-9d7538948dc8 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('rb_soul', 'disco_funk')] note=reconnu: Take You Dancing, Jason Derulo; hesitation pop_dance vs disco_funk",
+    "connaissance argumentée : Take You Dancing, Jason Derulo (2020) : dance-pop chantée à pulsation disco-pop et refrain répété ; R4 pop_dance (voix chantée dominante sur production dance), disco_funk écarté faute de marqueur funk porteur"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_dance confirmé, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "3things-e82698026066",
+   "titre": "3 Things",
+   "artiste": "Jason Mraz",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_folk",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_folk",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "tempo doux de Yes!"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=3things-e82698026066] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=3things-e82698026066] etiquettes_source=['pop'] annees_release=[2014] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.8145}; pop/pop_rock obs={'part_guitares': 0.8145} parts_GM={'guitares': 0.8145, 'basse': 0.0211}",
+    "entries catalogue id=3things-e82698026066 tags=['pop'] annees=[2014] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_folk alternatives=[('pop', 'pop_ballade')] note=artiste_connu_chanson_inconnue; hesitation pop_folk vs pop_ballade",
+    "connaissance argumentée : 3 Things, Jason Mraz, Yes! (2014) : folk-pop acoustique guitare, chant et refrain-hook léger ; R7 pop_folk contre r57 rock_pop (part guitares 0.8145 sans riff rock)"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R7 contre r57."
+  },
+  {
+   "chanson_id": "papi-36c6a123486e",
+   "titre": "Papi",
+   "artiste": "Jennifer Lopez",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "latin",
+   "sous_genre_avant": "latin_pop",
+   "decision": "resolu",
+   "genre": "latin",
+   "sous_genre": "latin_pop",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "production dance-pop générique"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=papi-36c6a123486e] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=papi-36c6a123486e] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'basse': 0.2965, 'synthe_lead': 0.0692, 'synthe_pad': 0.0399, 'cuivres': 0.0007}",
+    "entries catalogue id=papi-36c6a123486e tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse latin/latin_pop alternatives=[('pop', 'pop_dance')] note=reconnu: Papi, Jennifer Lopez; hesitation latin_pop vs pop_dance R8",
+    "connaissance argumentée : Papi, Jennifer Lopez, Love? (2011) : dance-pop aux marqueurs latins (chant spanglish, percussions latines et structure de fête latine) ; R8 langue + production latine structurante = latin_pop, pas simple pop en espagnol"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : latin_pop assumé via R8, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "aintgotfartogo-3bc979ca20df",
+   "titre": "Aint Got Far to Go",
+   "artiste": "Jess Glynne",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_principale",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "soul-pop mainstream"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=aintgotfartogo-3bc979ca20df] r57 genre=pop/pop_ballade motif=None confiance=0.5",
+    "sources.json chansons[id=aintgotfartogo-3bc979ca20df] etiquettes_source=['pop'] annees_release=[2015] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.6623, 'basse': 0.016}",
+    "entries catalogue id=aintgotfartogo-3bc979ca20df tags=['pop'] annees=[2015] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_principale alternatives=[('pop', 'pop_rb')] note=artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_rb",
+    "connaissance argumentée : Ain't Got Far to Go, Jess Glynne, I Cry When I Laugh (2015) : ballade soul-pop piano lente, chant mélodique dominant (inventaire piano 0.6623) ; accord r57 pop_ballade"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57."
+  },
+  {
+   "chanson_id": "illbethere-9a12a67d8749",
+   "titre": "Ill Be There",
+   "artiste": "Jess Glynne",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "refrain dansant possible"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=illbethere-9a12a67d8749] r57 genre=inconnu_motive/None motif=sources_imprecises_sans_criteres_observables confiance=0.3",
+    "sources.json chansons[id=illbethere-9a12a67d8749] etiquettes_source=['pop'] annees_release=[2018] candidats_depuis_inventaire=aucun parts_GM={'basse': 0.1646, 'synthe_pad': 0.284}",
+    "entries catalogue id=illbethere-9a12a67d8749 tags=['pop'] annees=[2018] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('pop', 'pop_principale')] note=artiste_connu_chanson_inconnue; hesitation pop_dance vs pop_principale",
+    "connaissance argumentée : I'll Be There, Jess Glynne, Always In Between (2018) : pop-soul chantée mainstream à refrain clair, ni ballade ni dance structurante ; pop_principale"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_principale resserrée, r57 sources imprécises."
+  },
+  {
+   "chanson_id": "noone-c88eb2cca26d",
+   "titre": "No One",
+   "artiste": "Jess Glynne",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_principale",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop-soul mainstream"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=noone-c88eb2cca26d] r57 genre=pop/pop_ballade motif=None confiance=0.5",
+    "sources.json chansons[id=noone-c88eb2cca26d] etiquettes_source=['pop'] annees_release=[2018] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.6166, 'guitares': 0.009, 'basse': 0.1953}",
+    "entries catalogue id=noone-c88eb2cca26d tags=['pop'] annees=[2018] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_principale alternatives=[('pop', 'pop_rb')] note=artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_rb",
+    "connaissance argumentée : No One, Jess Glynne, Always In Between (2018) : ballade pop-soul piano (inventaire piano 0.6166), chant mélodique dominant ; accord r57 pop_ballade"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57."
+  },
+  {
+   "chanson_id": "thursday-bd2b78decab7",
+   "titre": "Thursday",
+   "artiste": "Jess Glynne",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop up-tempo mainstream"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=thursday-bd2b78decab7] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=thursday-bd2b78decab7] etiquettes_source=['pop'] annees_release=[2018] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.7171}; pop/pop_rock obs={'part_guitares': 0.7171} parts_GM={'piano': 0.0067, 'guitares': 0.7171, 'basse': 0.0134, 'cordes': 0.0134}",
+    "entries catalogue id=thursday-bd2b78decab7 tags=['pop'] annees=[2018] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('pop', 'pop_principale')] note=reconnu: Thursday, Jess Glynne; hesitation pop_dance vs pop_principale",
+    "connaissance argumentée : Thursday, Jess Glynne, Always In Between (2018) : pop dansante up-tempo à refrain répété ; R4 pop_dance contre r57 rock_pop (part guitares de transcription)"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage contre r57."
+  },
+  {
+   "chanson_id": "doitlikeadudeacousticversion-dc9952aeb074",
+   "titre": "Do It Like a Dude Acoustic Version",
+   "artiste": "Jessie J",
+   "bucket_avant": "C_recherche",
+   "genre_avant": null,
+   "sous_genre_avant": null,
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "composition album rock-pop"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=doitlikeadudeacousticversion-dc9952aeb074] r57 genre=pop/pop_rock motif=None confiance=0.65",
+    "sources.json chansons[id=doitlikeadudeacousticversion-dc9952aeb074] etiquettes_source=['pop'] annees_release=[2011] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.3762} parts_GM={'guitares': 0.3762, 'guitares_distorsion': 0.3762, 'basse': 0.0096, 'synthe_lead': 0.0514}",
+    "entries catalogue id=doitlikeadudeacousticversion-dc9952aeb074 tags=['pop'] annees=[2011] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket C_recherche hypothèse None/None alternatives=[] note=non_reconnu; piste: identifier la version studio album de Do It Like a Dude et comparer a cette version acoustique",
+    "connaissance argumentée : Do It Like a Dude (version acoustique), Jessie J, Who You Are (2011) : la version acoustique dépouillée (piano/guitare acoustiques) change la performance en ballade pop ; la taxonomie impose d'annoter la performance, pas la composition studio rock-pop de r57"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 (bucket C) : piste de la tranche-04 suivie — version acoustique annotée comme performance ballade, départage motivé contre r57."
+  },
+  {
+   "chanson_id": "itsmyparty-7e927ad8bb7a",
+   "titre": "Its My Party",
+   "artiste": "Jessie J",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "reste_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "teinte R&B vocale de Jessie J"
+    }
+   ],
+   "confiance": 0.55,
+   "preuves": [
+    "couverture.json annotations[id=itsmyparty-7e927ad8bb7a] r57 genre=pop/pop_rock motif=None confiance=0.55",
+    "sources.json chansons[id=itsmyparty-7e927ad8bb7a] etiquettes_source=['pop'] annees_release=[2013] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.5846}; pop/pop_rock obs={'part_guitares': 0.5846} parts_GM={'piano': 0.0905, 'guitares': 0.5846, 'guitares_distorsion': 0.0564, 'basse': 0.1591}",
+    "entries catalogue id=itsmyparty-7e927ad8bb7a tags=['pop'] annees=[2013] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('pop', 'pop_rb')] note=artiste_connu_chanson_inconnue; hesitation pop_dance vs pop_rb",
+    "connaissance argumentée : It's My Party, Jessie J, Alive (2013) : chant pop à refrain dansant répété ; mais le dépôt oppose la part de guitares 0.5846 (critère r57 pop_rock) à la production synthé-pop connue, sans observable de pulsation au dépôt"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Reste hésitant : conflit critères R2 (guitares) vs R4 (pulsation dance) non départageable par les traces du dépôt ; pop_dance maintenu contre pop_rb. Prochaine piste : traits MIDI du moteur (pulsation/batterie) ou écoute humaine."
+  },
+  {
+   "chanson_id": "laserlight-bcb880b7ced1",
+   "titre": "LaserLight",
+   "artiste": "Jessie J",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop mainstream Who You Are"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=laserlight-bcb880b7ced1] r57 genre=inconnu_motive/None motif=sources_imprecises_sans_criteres_observables confiance=0.3",
+    "sources.json chansons[id=laserlight-bcb880b7ced1] etiquettes_source=['pop'] annees_release=[2012] candidats_depuis_inventaire=aucun parts_GM={'guitares': 0.0032, 'basse': 0.1001, 'synthe_lead': 0.1901, 'synthe_pad': 0.2573}",
+    "entries catalogue id=laserlight-bcb880b7ced1 tags=['pop'] annees=[2012] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('pop', 'pop_principale')] note=artiste_connu_chanson_inconnue; hesitation pop_dance vs pop_principale",
+    "connaissance argumentée : LaserLight, Jessie J (production de David Guetta), Who You Are (2011/2012) : dance-pop électronique chantée, synthés dominants (inventaire synthe_lead+pad 0.4474) ; R4 pop_dance"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_dance resserré, r57 sources imprécises."
+  },
+  {
+   "chanson_id": "nobodysperfect-f4b1db7897f8",
+   "titre": "Nobodys Perfect",
+   "artiste": "Jessie J",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_ballade",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "phrasé soul de Jessie J"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=nobodysperfect-f4b1db7897f8] r57 genre=rock/rock_pop motif=None confiance=0.5",
+    "sources.json chansons[id=nobodysperfect-f4b1db7897f8] etiquettes_source=['pop'] annees_release=[2011] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.5123}; pop/pop_rock obs={'part_guitares': 0.5123} parts_GM={'guitares': 0.5123, 'guitares_distorsion': 0.2562, 'basse': 0.1404, 'synthe_pad': 0.0296}",
+    "entries catalogue id=nobodysperfect-f4b1db7897f8 tags=['pop'] annees=[2011] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_ballade alternatives=[('pop', 'pop_rb')] note=artiste_connu_chanson_inconnue; hesitation pop_ballade vs pop_rb",
+    "connaissance argumentée : Nobody's Perfect, Jessie J, Who You Are (2011) : ballade pop chantée lente à refrain mélodique ; accord de forme ballade contre r57 rock_pop (part guitares seule)"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : ballade assumée, départage contre r57."
+  },
+  {
+   "chanson_id": "purplerain-b3f615450acf",
+   "titre": "Purple Rain",
+   "artiste": "Jessie J",
+   "bucket_avant": "C_recherche",
+   "genre_avant": null,
+   "sous_genre_avant": null,
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "original rock de Prince"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=purplerain-b3f615450acf] r57 genre=pop/pop_ballade motif=None confiance=0.5",
+    "sources.json chansons[id=purplerain-b3f615450acf] etiquettes_source=['pop'] annees_release=[2015] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.5099, 'guitares': 0.2765, 'basse': 0.088}",
+    "entries catalogue id=purplerain-b3f615450acf tags=['pop'] annees=[2015] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket C_recherche hypothèse None/None alternatives=[] note=non_reconnu; piste: identifier l'album ou le live de cette reprise Purple Rain par Jessie J avant annotation",
+    "connaissance argumentée : Purple Rain (reprise Jessie J, 2015) : interprétation ballade pop piano/guitare d'une chanson rock ; annoter la performance (règle écran_musical généralisée par les cas limites : la version décide), forme ballade lente, accord r57"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 (bucket C) : reprise identifiée comme performance ballade, accord r57."
+  },
+  {
+   "chanson_id": "dieforyou-ff72cde914b3",
+   "titre": "Die For You",
+   "artiste": "Joji",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_alternative",
+   "decision": "resolu",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "beat trap et étiquette hip-hop de Joji"
+    }
+   ],
+   "confiance": 0.55,
+   "preuves": [
+    "couverture.json annotations[id=dieforyou-ff72cde914b3] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=dieforyou-ff72cde914b3] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'piano': 0.1865, 'basse': 0.0338, 'synthe_lead': 0.5584, 'cordes': 0.1534}",
+    "entries catalogue id=dieforyou-ff72cde914b3 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_alternative alternatives=[('rb_soul', 'rb_contemporain')] note=artiste_connu_chanson_inconnue; hesitation pop_alternative vs rb_contemporain",
+    "connaissance argumentée : Die for You, Joji, Smithereens (2022) : chant mélodique continu de Joji sur beat trap doux, aucun phrasé parlé-rythmé dominant ; R3 chant mélodique sur groove R&B contemporain plutôt que rap, départage contre r57 trap (critère noms_pistes_808 seul)"
+   ],
+   "confrontation_r57": "accord_via_alternative",
+   "note": "Décision R2 : frontière R3 nommée, confiance prudente (0.55) vu la proximité trap/R&B du titre."
+  },
+  {
+   "chanson_id": "run-b1df8ff3fdd9",
+   "titre": "Run",
+   "artiste": "Joji",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_alternative",
+   "decision": "resolu",
+   "genre": "rb_soul",
+   "sous_genre": "rb_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "alt-R&B crossover au catalogue"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=run-b1df8ff3fdd9] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=run-b1df8ff3fdd9] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=run-b1df8ff3fdd9 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_alternative alternatives=[('rb_soul', 'rb_ballade')] note=reconnu: Run, Joji, Nectar; hesitation pop_alternative vs rb_ballade",
+    "connaissance argumentée : Run, Joji, Nectar (2020) : ballade R&B alternative chantée, piano et voix mélodique dominants ; rb_ballade plutôt que pop_alternative générique"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : rb_ballade resserré, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "sanctuary-ca6d5dd37907",
+   "titre": "Sanctuary",
+   "artiste": "Joji",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_alternative",
+   "decision": "resolu",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "crochet pop sur Ballads 1"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=sanctuary-ca6d5dd37907] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=sanctuary-ca6d5dd37907] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={}",
+    "entries catalogue id=sanctuary-ca6d5dd37907 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_alternative alternatives=[('pop', 'pop_rb')] note=artiste_connu_chanson_inconnue; hesitation pop_alternative vs pop_rb",
+    "connaissance argumentée : Sanctuary, Joji, Ballads 1 (2018) : chant R&B mélodique continu sur production R&B/pop douce, pas de rap ; R3/R5 rb_contemporain contre r57 trap (808 seul)"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 contre r57."
+  },
+  {
+   "chanson_id": "wafflehouse-f585cce67dd9",
+   "titre": "Waffle House",
+   "artiste": "Jonas Brothers",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rock",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop mainstream The Album"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=wafflehouse-f585cce67dd9] r57 genre=pop/pop_rock motif=None confiance=0.55",
+    "sources.json chansons[id=wafflehouse-f585cce67dd9] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.4226} parts_GM={'piano': 0.0446, 'guitares': 0.4226, 'guitares_distorsion': 0.2817, 'basse': 0.112, 'synthe_lead': 0.0497, 'cordes': 0.079}",
+    "entries catalogue id=wafflehouse-f585cce67dd9 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rock alternatives=[('pop', 'pop_principale')] note=artiste_connu_chanson_inconnue; hesitation pop_rock vs pop_principale",
+    "connaissance argumentée : Waffle House, Jonas Brothers, The Album (2023) : pop-rock chantée feel-good à guitares et refrain-hook ; R2 pop_rock, accord r57"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57."
+  },
+  {
+   "chanson_id": "isis-d865f1904390",
+   "titre": "Isis",
+   "artiste": "Joyner Lucas Featuring Logic",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_alternatif",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "hiphop_alternatif",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "production moderne du titre"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=isis-d865f1904390] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=isis-d865f1904390] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={}",
+    "entries catalogue id=isis-d865f1904390 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_alternatif alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation hiphop_alternatif vs trap",
+    "connaissance argumentée : Isis, Joyner Lucas ft. Logic, ADHD (2020) : rap technique parlé-rythmé continu des deux MCs, aucun chant mélodique dominant ; hiphop_alternatif (débit virtuose), pas trap"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : famille rap acquise par R3, sous-genre alternatif, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "alreadydead-1ba4148b484a",
+   "titre": "Already Dead",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "beat trap sous le chant"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=alreadydead-1ba4148b484a] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=alreadydead-1ba4148b484a] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=alreadydead-1ba4148b484a tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap",
+    "connaissance argumentée : Already Dead, Juice WRLD, Death Race for Love (2019) : emo-rap mélodique, chant autotuné et hooks chantés dominants (R3 : mélodique par endroits ne suffit pas — ici le phrasé chanté structure le titre) ; rap_melodique plutôt que trap générique"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : frontière trap/rap_melodique tranchée par le phrasé chanté connu, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "armedanddangerous-3e2a95040304",
+   "titre": "Armed And Dangerous",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "trap",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "mélodie ponctuelle de Juice WRLD"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=armedanddangerous-3e2a95040304] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=armedanddangerous-3e2a95040304] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'basse': 0.0654, 'cordes': 0.2288}",
+    "entries catalogue id=armedanddangerous-3e2a95040304 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/trap alternatives=[('rap_hiphop', 'rap_melodique')] note=artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique",
+    "connaissance argumentée : Armed and Dangerous, Juice WRLD (2018, Goodbye & Good Riddance) : trap agressif parlé-rythmé dominant sur 808 (inventaire), hooks brefs ; trap, accord r57 — contraste interne à l'artiste avec Already Dead"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57 trap, distingué du versant mélodique du même artiste."
+  },
+  {
+   "chanson_id": "empty-a2af494538a9",
+   "titre": "Empty",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "beat trap sous le chant"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=empty-a2af494538a9] r57 genre=inconnu_motive/None motif=cas_limite_non_tranche_par_les_regles_v1 confiance=0.3",
+    "sources.json chansons[id=empty-a2af494538a9] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.9709}; pop/pop_rock obs={'part_guitares': 0.9709} parts_GM={'piano': 0.0291, 'guitares': 0.9709}",
+    "entries catalogue id=empty-a2af494538a9 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap",
+    "connaissance argumentée : Empty, Juice WRLD : emo-rap mélodique à chant/hooks chantés structurants sur beat trap ; rap_melodique par le phrasé (R3), trap maintenu en alternative"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : rap_melodique resserré, r57 catalogue muet/cas limite."
+  },
+  {
+   "chanson_id": "face2face-b14fb33b3f24",
+   "titre": "Face 2 Face",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "production trap 808 à l'inventaire"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=face2face-b14fb33b3f24] r57 genre=rap_hiphop/trap motif=None confiance=0.6",
+    "sources.json chansons[id=face2face-b14fb33b3f24] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.7529}; pop/pop_rock obs={'part_guitares': 0.7529} parts_GM={'guitares': 0.7529, 'basse': 0.2471}",
+    "entries catalogue id=face2face-b14fb33b3f24 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap",
+    "connaissance argumentée : Face 2Face, Juice WRLD : emo-trap mélodique, chant autotuné et refrain chanté structurants ; le critère r57 noms_pistes_808/part guitares ne mesure pas le phrasé — R3 tranche rap_melodique quand le chant mélodique domine les sections"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 contre r57 trap (preuve 808 seule insuffisante face au phrasé connu)."
+  },
+  {
+   "chanson_id": "fast-3c683a02c634",
+   "titre": "Fast",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "production trap 808 à l'inventaire"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=fast-3c683a02c634] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=fast-3c683a02c634] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'piano': 1.0}",
+    "entries catalogue id=fast-3c683a02c634 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap",
+    "connaissance argumentée : Fast, Juice WRLD : emo-trap mélodique, chant autotuné et refrain chanté structurants ; le critère r57 noms_pistes_808/part guitares ne mesure pas le phrasé — R3 tranche rap_melodique quand le chant mélodique domine les sections"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 contre r57 trap (preuve 808 seule insuffisante face au phrasé connu)."
+  },
+  {
+   "chanson_id": "fightingdemons-e164569ed3c7",
+   "titre": "Fighting Demons",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "production trap 808 à l'inventaire"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=fightingdemons-e164569ed3c7] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=fightingdemons-e164569ed3c7] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'piano': 0.5382, 'basse': 0.2105, 'synthe_lead': 0.0838}",
+    "entries catalogue id=fightingdemons-e164569ed3c7 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap",
+    "connaissance argumentée : Fighting Demons, Juice WRLD : emo-trap mélodique, chant autotuné et refrain chanté structurants ; le critère r57 noms_pistes_808/part guitares ne mesure pas le phrasé — R3 tranche rap_melodique quand le chant mélodique domine les sections"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 contre r57 trap (preuve 808 seule insuffisante face au phrasé connu)."
+  },
+  {
+   "chanson_id": "flawsandsins-fb845762e02f",
+   "titre": "Flaws And Sins",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "production trap 808 à l'inventaire"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=flawsandsins-fb845762e02f] r57 genre=rap_hiphop/trap motif=None confiance=0.6",
+    "sources.json chansons[id=flawsandsins-fb845762e02f] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.8506}; pop/pop_rock obs={'part_guitares': 0.8506} parts_GM={'guitares': 0.8506, 'basse': 0.1292, 'cordes': 0.0203}",
+    "entries catalogue id=flawsandsins-fb845762e02f tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap",
+    "connaissance argumentée : Flaws and Sins, Juice WRLD : emo-trap mélodique, chant autotuné et refrain chanté structurants ; le critère r57 noms_pistes_808/part guitares ne mesure pas le phrasé — R3 tranche rap_melodique quand le chant mélodique domine les sections"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 contre r57 trap (preuve 808 seule insuffisante face au phrasé connu)."
+  },
+  {
+   "chanson_id": "frommywindow-a0d7d0c793d2",
+   "titre": "From My Window",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "beat trap sous le chant"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=frommywindow-a0d7d0c793d2] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=frommywindow-a0d7d0c793d2] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={}",
+    "entries catalogue id=frommywindow-a0d7d0c793d2 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap",
+    "connaissance argumentée : From My Window, Juice WRLD : emo-rap mélodique à chant/hooks chantés structurants sur beat trap ; rap_melodique par le phrasé (R3), trap maintenu en alternative"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : rap_melodique resserré, r57 catalogue muet/cas limite."
+  },
+  {
+   "chanson_id": "maze-6da7e7d559b4",
+   "titre": "Maze",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "production trap 808 à l'inventaire"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=maze-6da7e7d559b4] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=maze-6da7e7d559b4] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'basse': 0.347}",
+    "entries catalogue id=maze-6da7e7d559b4 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap",
+    "connaissance argumentée : Maze, Juice WRLD : emo-trap mélodique, chant autotuné et refrain chanté structurants ; le critère r57 noms_pistes_808/part guitares ne mesure pas le phrasé — R3 tranche rap_melodique quand le chant mélodique domine les sections"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 contre r57 trap (preuve 808 seule insuffisante face au phrasé connu)."
+  },
+  {
+   "chanson_id": "sometimes-489d25ef5e18",
+   "titre": "Sometimes",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "production trap 808 à l'inventaire"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=sometimes-489d25ef5e18] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=sometimes-489d25ef5e18] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Bass', '808 Drum Kit']} parts_GM={'piano': 0.5385, 'basse': 0.4615}",
+    "entries catalogue id=sometimes-489d25ef5e18 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap",
+    "connaissance argumentée : Sometimes, Juice WRLD : emo-trap mélodique, chant autotuné et refrain chanté structurants ; le critère r57 noms_pistes_808/part guitares ne mesure pas le phrasé — R3 tranche rap_melodique quand le chant mélodique domine les sections"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 contre r57 trap (preuve 808 seule insuffisante face au phrasé connu)."
+  },
+  {
+   "chanson_id": "titanic-e2594a70f27e",
+   "titre": "Titanic",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "production trap 808 à l'inventaire"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=titanic-e2594a70f27e] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=titanic-e2594a70f27e] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'synthe_lead': 0.1333, 'cordes': 0.1}",
+    "entries catalogue id=titanic-e2594a70f27e tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap",
+    "connaissance argumentée : Titanic, Juice WRLD : emo-trap mélodique, chant autotuné et refrain chanté structurants ; le critère r57 noms_pistes_808/part guitares ne mesure pas le phrasé — R3 tranche rap_melodique quand le chant mélodique domine les sections"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 contre r57 trap (preuve 808 seule insuffisante face au phrasé connu)."
+  },
+  {
+   "chanson_id": "upupandaway-d8e17983a3a2",
+   "titre": "Up Up And Away",
+   "artiste": "Juice WRLD",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "production trap 808 à l'inventaire"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=upupandaway-d8e17983a3a2] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=upupandaway-d8e17983a3a2] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'piano': 0.6667, 'synthe_lead': 0.3333}",
+    "entries catalogue id=upupandaway-d8e17983a3a2 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap",
+    "connaissance argumentée : Up Up and Away, Juice WRLD : emo-trap mélodique, chant autotuné et refrain chanté structurants ; le critère r57 noms_pistes_808/part guitares ne mesure pas le phrasé — R3 tranche rap_melodique quand le chant mélodique domine les sections"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R3 contre r57 trap (preuve 808 seule insuffisante face au phrasé connu)."
+  },
+  {
+   "chanson_id": "believe-189eebccd765",
+   "titre": "Believe",
+   "artiste": "Justin Bieber",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_principale",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "tempo ballade de Believe"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=believe-189eebccd765] r57 genre=inconnu_motive/None motif=sources_imprecises_sans_criteres_observables confiance=0.3",
+    "sources.json chansons[id=believe-189eebccd765] etiquettes_source=['pop'] annees_release=[2012] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.422, 'guitares': 0.1715, 'basse': 0.0189, 'synthe_lead': 0.0051}",
+    "entries catalogue id=believe-189eebccd765 tags=['pop'] annees=[2012] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_principale alternatives=[('pop', 'pop_ballade')] note=artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_ballade",
+    "connaissance argumentée : Believe, Justin Bieber, Believe (2012) : titre pop chanté mainstream à refrain clair, production pop de 2012 sans lenteur ballade structurante ni marqueur R&B dominant ; pop_principale"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_principale resserrée, r57 sources imprécises."
+  },
+  {
+   "chanson_id": "getusedtoit-203ae1e79a05",
+   "titre": "Get Used To It",
+   "artiste": "Justin Bieber",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rb",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "pulsation Purpose possible"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=getusedtoit-203ae1e79a05] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=getusedtoit-203ae1e79a05] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=getusedtoit-203ae1e79a05 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rb alternatives=[('pop', 'pop_dance')] note=artiste_connu_chanson_inconnue; hesitation pop_rb vs pop_dance",
+    "connaissance argumentée : Get Used to It, Justin Bieber, Purpose (2015) : pop-R&B chantée mélodique continue sur groove R&B doux ; R5 pop_rb"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_rb confirmé, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "illshowyou-bbe061556005",
+   "titre": "I'll Show You",
+   "artiste": "Justin Bieber",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "hypothèse B dance"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=illshowyou-bbe061556005] r57 genre=pop/pop_ballade motif=None confiance=0.5",
+    "sources.json chansons[id=illshowyou-bbe061556005] etiquettes_source=['pop'] annees_release=[2015] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=illshowyou-bbe061556005 tags=['pop'] annees=[2015] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('pop', 'pop_rb')] note=reconnu: I'll Show You, Justin Bieber, Purpose; hesitation pop_dance vs pop_rb",
+    "connaissance argumentée : I'll Show You, Justin Bieber, Purpose (2015) : ballade pop lente piano, chant mélodique dominant ; accord r57 pop_ballade contre l'hypothèse pop_dance B"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57 ballade."
+  },
+  {
+   "chanson_id": "purpose-e302d168fa42",
+   "titre": "Purpose",
+   "artiste": "Justin Bieber",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_ballade",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop Purpose mainstream"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=purpose-e302d168fa42] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=purpose-e302d168fa42] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'cordes': 1.0}",
+    "entries catalogue id=purpose-e302d168fa42 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_ballade alternatives=[('pop', 'pop_principale')] note=reconnu: Purpose, Justin Bieber, Purpose; hesitation pop_ballade vs pop_principale",
+    "connaissance argumentée : Purpose, Justin Bieber, Purpose (2015) : ballade de clôture lente, chant mélodique continu ; pop_ballade"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : ballade confirmée, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "somebody-e07ac08af379",
+   "titre": "Somebody",
+   "artiste": "Justin Bieber",
+   "bucket_avant": "C_recherche",
+   "genre_avant": null,
+   "sous_genre_avant": null,
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop Justice mainstream"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=somebody-e07ac08af379] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=somebody-e07ac08af379] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'piano': 0.1564, 'guitares': 0.0206, 'basse': 0.1317, 'synthe_lead': 0.5981}",
+    "entries catalogue id=somebody-e07ac08af379 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket C_recherche hypothèse None/None alternatives=[] note=non_reconnu; piste: identifier l'arrangement exact de Somebody sur Justice, artiste heterogene pop/R&B/dance",
+    "connaissance argumentée : Somebody, Justin Bieber, Justice (2021) : pop-R&B chantée mélodique sur groove doux, aucun rap malgré les pistes 808 de l'inventaire ; R3/R5 pop_rb, départage contre r57 trap"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 (bucket C) : arrangement Justice identifié (piste tranche-04), départage R3 contre r57."
+  },
+  {
+   "chanson_id": "butterflies-0f74d55d0de5",
+   "titre": "Butterflies",
+   "artiste": "Kacey Musgraves",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "country_pop",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_country_crossover",
+     "raison": "éclat psychédélique Golden Hour"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=butterflies-0f74d55d0de5] r57 genre=country/country_pop motif=None confiance=0.45",
+    "sources.json chansons[id=butterflies-0f74d55d0de5] etiquettes_source=['country'] annees_release=[2018] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.5836}; pop/pop_rock obs={'part_guitares': 0.5836} parts_GM={'piano': 0.2291, 'guitares': 0.5836, 'basse': 0.0448, 'synthe_pad': 0.0321}",
+    "entries catalogue id=butterflies-0f74d55d0de5 tags=['country'] annees=[2018] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/country_pop alternatives=[('pop', 'pop_country_crossover')] note=artiste_connu_chanson_inconnue; hesitation country_pop vs pop_country_crossover",
+    "connaissance argumentée : Butterflies, Kacey Musgraves, Golden Hour (2018) : country-pop chantée à hook et marqueurs country doux ; R6 country dès marqueur fort, sous-genre pop par le refrain ; accord r57 country_pop"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57."
+  },
+  {
+   "chanson_id": "mother-28b13620da97",
+   "titre": "Mother",
+   "artiste": "Kacey Musgraves",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "country_pop",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "minimalisme piano hors marqueur country"
+    }
+   ],
+   "confiance": 0.55,
+   "preuves": [
+    "couverture.json annotations[id=mother-28b13620da97] r57 genre=pop/pop_ballade motif=None confiance=0.5",
+    "sources.json chansons[id=mother-28b13620da97] etiquettes_source=['pop'] annees_release=[2018] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.7158}",
+    "entries catalogue id=mother-28b13620da97 tags=['pop'] annees=[2018] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/country_pop alternatives=[('pop', 'pop_alternative')] note=artiste_connu_chanson_inconnue; hesitation country_pop vs pop_alternative",
+    "connaissance argumentée : Mother, Kacey Musgraves, Golden Hour (2018) : ballade country lente piano, phrasé et twang vocal country malgré la sparseurée de la production ; R6 famille country par le chant/marques, départage contre r57 pop_ballade"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R6 contre r57, confiance prudente (0.55, production minimale)."
+  },
+  {
+   "chanson_id": "rainbow-3fb6ea67020f",
+   "titre": "Rainbow",
+   "artiste": "Kacey Musgraves",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "country_pop",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "folk",
+     "sous_genre": "folk_acoustique_moderne",
+     "raison": "ballade acoustique de clôture"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=rainbow-3fb6ea67020f] r57 genre=pop/pop_ballade motif=None confiance=0.5",
+    "sources.json chansons[id=rainbow-3fb6ea67020f] etiquettes_source=['pop'] annees_release=[2019] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.7698}",
+    "entries catalogue id=rainbow-3fb6ea67020f tags=['pop'] annees=[2019] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/country_pop alternatives=[('folk', 'folk_acoustique_moderne')] note=reconnu: Rainbow, Kacey Musgraves, ballade Golden Hour; hesitation country_pop vs folk_acoustique_moderne",
+    "connaissance argumentée : Rainbow, Kacey Musgraves, Golden Hour (2019) : ballade country de clôture, chant country et progression pop douce ; accord de famille country contre r57 pop_ballade (tag source pop écarté, R6)"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage R6 contre r57."
+  },
+  {
+   "chanson_id": "slowburn-ef8e45ccb8af",
+   "titre": "Slow Burn",
+   "artiste": "Kacey Musgraves",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "americana",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "americana",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "country_pop",
+     "raison": "country-pop de Golden Hour"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=slowburn-ef8e45ccb8af] r57 genre=country/country_pop motif=None confiance=0.45",
+    "sources.json chansons[id=slowburn-ef8e45ccb8af] etiquettes_source=['country'] annees_release=[2018] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.8895}; pop/pop_rock obs={'part_guitares': 0.8895} parts_GM={'piano': 0.0468, 'guitares': 0.8895, 'synthe_pad': 0.024}",
+    "entries catalogue id=slowburn-ef8e45ccb8af tags=['country'] annees=[2018] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/americana alternatives=[('country', 'country_pop')] note=artiste_connu_chanson_inconnue; hesitation americana vs country_pop",
+    "connaissance argumentée : Slow Burn, Kacey Musgraves, Golden Hour (2018) : ouverture downtempo country-soul/Americana, guitare lente et phrasé country sans hook pop dominant ; americana plutôt que country_pop, départage contre r57"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : americana resserré sur l'ouverture de Golden Hour."
+  },
+  {
+   "chanson_id": "spacecowboy-083de352e82b",
+   "titre": "Space Cowboy",
+   "artiste": "Kacey Musgraves",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "country",
+   "sous_genre_avant": "country_pop",
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "americana",
+     "raison": "funk country de Golden Hour"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=spacecowboy-083de352e82b] r57 genre=country/country_pop motif=None confiance=0.45",
+    "sources.json chansons[id=spacecowboy-083de352e82b] etiquettes_source=['country'] annees_release=[2018] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.6892}; pop/pop_rock obs={'part_guitares': 0.6892} parts_GM={'piano': 0.1215, 'guitares': 0.6892, 'guitares_distorsion': 0.0054, 'basse': 0.0199, 'synthe_pad': 0.0774}",
+    "entries catalogue id=spacecowboy-083de352e82b tags=['country'] annees=[2018] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse country/country_pop alternatives=[('country', 'americana')] note=artiste_connu_chanson_inconnue; hesitation country_pop vs americana",
+    "connaissance argumentée : Space Cowboy, Kacey Musgraves, Golden Hour (2018) : country-pop funky à hook chanté répété et marqueurs country ; R6 country_pop, accord r57"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57."
+  },
+  {
+   "chanson_id": "wonderwoman-6cb3a72f87e1",
+   "titre": "Wonder Woman",
+   "artiste": "Kacey Musgraves",
+   "bucket_avant": "C_recherche",
+   "genre_avant": null,
+   "sous_genre_avant": null,
+   "decision": "resolu",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "country_rock",
+     "raison": "guitares de Golden Hour"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=wonderwoman-6cb3a72f87e1] r57 genre=country/country_pop motif=None confiance=0.45",
+    "sources.json chansons[id=wonderwoman-6cb3a72f87e1] etiquettes_source=['country'] annees_release=[2018] candidats_depuis_inventaire=rock/rock_pop obs={'part_guitares': 0.5905}; pop/pop_rock obs={'part_guitares': 0.5905} parts_GM={'piano': 0.1456, 'guitares': 0.5905, 'basse': 0.083, 'synthe_pad': 0.03}",
+    "entries catalogue id=wonderwoman-6cb3a72f87e1 tags=['country'] annees=[2018] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket C_recherche hypothèse None/None alternatives=[] note=non_reconnu; piste: identifier l'album de ce Wonder Woman de Kacey Musgraves et son tag source complet",
+    "connaissance argumentée : Wonder Woman, Kacey Musgraves, Golden Hour (2018) : country-pop chantée à refrain clair, marqueurs country présents (tag backcountry + guitares) ; résout le bucket C par l'album identifié"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 (bucket C) : Golden Hour identifié, country_pop, accord r57."
+  },
+  {
+   "chanson_id": "allmine-78e1090882b0",
+   "titre": "All Mine",
+   "artiste": "Kanye West",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_alternatif",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "chant autotuné ponctuel"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=allmine-78e1090882b0] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=allmine-78e1090882b0] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'synthe_lead': 1.0}",
+    "entries catalogue id=allmine-78e1090882b0 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_alternatif alternatives=[('rap_hiphop', 'rap_melodique')] note=reconnu: All Mine, Kanye West, ye; hesitation hiphop_alternatif vs rap_melodique",
+    "connaissance argumentée : All Mine, Kanye West, ye (2018) : rap trap parlé-rythmé dominant sur beat 808 (inventaire), hook bref ; trap, accord r57"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57 trap contre l'hypothèse alternatif B."
+  },
+  {
+   "chanson_id": "believewhatisay-14370790c349",
+   "titre": "Believe What I Say",
+   "artiste": "Kanye West",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_alternatif",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_alternatif",
+     "raison": "échantillon soul de Donda"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=believewhatisay-14370790c349] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=believewhatisay-14370790c349] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'piano': 0.8448, 'synthe_lead': 0.1552}",
+    "entries catalogue id=believewhatisay-14370790c349 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_alternatif alternatives=[('rap_hiphop', 'rap_melodique')] note=artiste_connu_chanson_inconnue; hesitation hiphop_alternatif vs rap_melodique",
+    "connaissance argumentée : Believe What I Say, Kanye West, Donda (2021) : rap mélodique chanté sur sample soul, phrasé chanté structurant ; rap_melodique contre r57 trap fondé sur les pistes 808"
+   ],
+   "confrontation_r57": "accord_via_alternative",
+   "note": "Décision R2 : départage par le phrasé chanté connu."
+  },
+  {
+   "chanson_id": "closedonsunday-638455c6ab68",
+   "titre": "Closed On Sunday",
+   "artiste": "Kanye West",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_alternatif",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_alternatif",
+     "raison": "gospel-rap expérimental"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=closedonsunday-638455c6ab68] r57 genre=pop/pop_rock motif=None confiance=0.55",
+    "sources.json chansons[id=closedonsunday-638455c6ab68] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.313} parts_GM={'guitares': 0.313, 'basse': 0.1209, 'synthe_lead': 0.1789, 'cordes': 0.3872}",
+    "entries catalogue id=closedonsunday-638455c6ab68 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_alternatif alternatives=[('rap_hiphop', 'rap_melodique')] note=artiste_connu_chanson_inconnue; hesitation hiphop_alternatif vs rap_melodique",
+    "connaissance argumentée : Closed on Sunday, Kanye West, Jesus Is King (2019) : gospel-rap à phrasé chanté/sermoné mélodique, chœurs dominants ; rap_melodique contre r57 pop_rock (part guitares seule, aucun riff rock)"
+   ],
+   "confrontation_r57": "accord_via_alternative",
+   "note": "Décision R2 : départage contre r57, production gospel connue."
+  },
+  {
+   "chanson_id": "donda-69944f7e5ceb",
+   "titre": "Donda",
+   "artiste": "Kanye West",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_alternatif",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "hiphop_alternatif",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "voix sample chantée de la mère de West"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=donda-69944f7e5ceb] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=donda-69944f7e5ceb] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=donda-69944f7e5ceb tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_alternatif alternatives=[('rap_hiphop', 'rap_melodique')] note=artiste_connu_chanson_inconnue; hesitation hiphop_alternatif vs rap_melodique",
+    "connaissance argumentée : Donda, Kanye West, Donda (2021) : titre parlé-rythmé sur piano, voix de Donda West en sample parlé, rap expérimental sans hook chanté dominant ; hiphop_alternatif"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : alternatif resserré, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "junya-dfac4cacd372",
+   "titre": "Junya",
+   "artiste": "Kanye West",
+   "bucket_avant": "C_recherche",
+   "genre_avant": null,
+   "sous_genre_avant": null,
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_alternatif",
+     "raison": "production expérimentale de Donda"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=junya-dfac4cacd372] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=junya-dfac4cacd372] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Bass', '808 Drum Kit']} parts_GM={'piano': 0.0822, 'synthe_lead': 0.9178}",
+    "entries catalogue id=junya-dfac4cacd372 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket C_recherche hypothèse None/None alternatives=[] note=non_reconnu; piste: identifier Junya sur Donda et ses voix/production avant annotation, Kanye heterogene",
+    "connaissance argumentée : Junya, Kanye West ft. Playboi Carti, Donda (2021) : trap parlé-rythmé sur beat 808 (inventaire 808 Bass/Drum Kit), couplet invité sans bascule R1 ; trap, accord r57 — résout le bucket C par l'album Donda"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 (bucket C) : album et production identifiés, accord r57."
+  },
+  {
+   "chanson_id": "moon-a56f6d7a4a78",
+   "titre": "Moon",
+   "artiste": "Kanye West",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_alternatif",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_alternatif",
+     "raison": "sparsité expérimentale de Donda"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=moon-a56f6d7a4a78] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=moon-a56f6d7a4a78] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=moon-a56f6d7a4a78 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_alternatif alternatives=[('rap_hiphop', 'rap_melodique')] note=artiste_connu_chanson_inconnue; hesitation hiphop_alternatif vs rap_melodique",
+    "connaissance argumentée : Moon, Kanye West ft. Kid Cudi et Don Toliver, Donda (2021) : rap mélodique chanté, hooks chantés dominants ; R3 rap_melodique"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : rap_melodique resserré, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "ongod-285a9ac5d55d",
+   "titre": "On God",
+   "artiste": "Kanye West",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_alternatif",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "hiphop_alternatif",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "808 de Donda"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=ongod-285a9ac5d55d] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=ongod-285a9ac5d55d] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=ongod-285a9ac5d55d tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_alternatif alternatives=[('rap_hiphop', 'trap')] note=artiste_connu_chanson_inconnue; hesitation hiphop_alternatif vs trap",
+    "connaissance argumentée : On God, Kanye West, Donda (2021) : rap agressif parlé-rythmé continu, flow dominant sans chant mélodique structurant ; hiphop_alternatif"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : alternatif resserré, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "praisegod-f845846b2fd4",
+   "titre": "Praise God",
+   "artiste": "Kanye West",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "hiphop_alternatif",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "mélodie du hook de Donda"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=praisegod-f845846b2fd4] r57 genre=rap_hiphop/trap motif=None confiance=0.65",
+    "sources.json chansons[id=praisegod-f845846b2fd4] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=rap_hiphop/trap obs={'noms_pistes_808': ['808 Drum Kit']} parts_GM={'synthe_lead': 0.4615, 'cordes': 0.5385}",
+    "entries catalogue id=praisegod-f845846b2fd4 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/hiphop_alternatif alternatives=[('rap_hiphop', 'rap_melodique')] note=artiste_connu_chanson_inconnue; hesitation hiphop_alternatif vs rap_melodique",
+    "connaissance argumentée : Praise God, Kanye West ft. Baby Keem et Travis Scott, Donda (2021) : trap parlé-rythmé sur 808 (inventaire), hooks brefs ; trap, accord r57"
+   ],
+   "confrontation_r57": "accord",
+   "note": "Décision R2 : accord r57 trap."
+  },
+  {
+   "chanson_id": "waves-f34c743c8ea3",
+   "titre": "Waves",
+   "artiste": "Kanye West",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_alternatif",
+     "raison": "gospel expérimental de Pablo"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=waves-f34c743c8ea3] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=waves-f34c743c8ea3] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'synthe_lead': 0.0171}",
+    "entries catalogue id=waves-f34c743c8ea3 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rap_hiphop', 'hiphop_alternatif')] note=reconnu: Waves, Kanye West; hesitation rap_melodique vs hiphop_alternatif",
+    "connaissance argumentée : Waves, Kanye West, The Life of Pablo (2016) : gospel-rap mélodique chanté, refrain chanté structurant ; rap_melodique, r57 catalogue muet"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : rap_melodique confirmé par connaissance de l'opus."
+  },
+  {
+   "chanson_id": "truelove-6712eefcc8b6",
+   "titre": "True Love",
+   "artiste": "Kanye West & XXXTENTACION",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "rap_hiphop",
+   "sous_genre_avant": "rap_melodique",
+   "decision": "resolu",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_ballade",
+     "raison": "piano ballade du titre"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=truelove-6712eefcc8b6] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=truelove-6712eefcc8b6] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.6506, 'synthe_lead': 0.1928, 'cordes': 0.0482}",
+    "entries catalogue id=truelove-6712eefcc8b6 tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse rap_hiphop/rap_melodique alternatives=[('rb_soul', 'rb_ballade')] note=artiste_connu_chanson_inconnue; hesitation rap_melodique vs rb_ballade",
+    "connaissance argumentée : True Love, Kanye West & XXXTentacion (2022) : duo rap mélodique chanté sur piano, phrasés chantés dominants des deux voix ; R3 rap_melodique plutôt que rb_ballade (aucun chant R&B continu au sens R5, débit rap mélodique)"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : frontière R3/R5 tranchée, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "californiagurlsdemo-201d3b8999a5",
+   "titre": "California Gurls Demo",
+   "artiste": "Katy Perry",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "démo acoustique possible"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=californiagurlsdemo-201d3b8999a5] r57 genre=inconnu_motive/None motif=sources_imprecises_sans_criteres_observables confiance=0.3",
+    "sources.json chansons[id=californiagurlsdemo-201d3b8999a5] etiquettes_source=['pop'] annees_release=[2011] candidats_depuis_inventaire=aucun parts_GM={'guitares': 0.1386, 'basse': 0.2053, 'synthe_pad': 0.3053, 'cordes': 0.3053}",
+    "entries catalogue id=californiagurlsdemo-201d3b8999a5 tags=['pop'] annees=[2011] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('pop', 'pop_principale')] note=reconnu: California Gurls Demo, Katy Perry; hesitation pop_dance, demo vs version studio",
+    "connaissance argumentée : California Gurls (démo), Katy Perry, Teenage Dream (2010) : la démo catalogue conserve la composition dance-pop électronique chantée du titre (synthés/pad dominants à l'inventaire) ; contrairement à Role Model Demo, même famille que la version studio, pas de changement de performance démontré"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : démo annotée pop_dance (même performance/composition électronique), r57 sources imprécises."
+  },
+  {
+   "chanson_id": "dressinup-b5ff31b1f727",
+   "titre": "Dressin Up",
+   "artiste": "Katy Perry",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_principale",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop-uptempo Teenage Dream"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=dressinup-b5ff31b1f727] r57 genre=pop/pop_ballade motif=None confiance=0.5",
+    "sources.json chansons[id=dressinup-b5ff31b1f727] etiquettes_source=['pop'] annees_release=[2012] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=dressinup-b5ff31b1f727 tags=['pop'] annees=[2012] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_principale alternatives=[('pop', 'pop_dance')] note=artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_dance",
+    "connaissance argumentée : Dressin' Up, Katy Perry, Teenage Dream: The Complete Confection (2012) : pop dansante up-tempo chantée à refrain répété ; R4 pop_dance contre r57 pop_ballade (inventaire piano seul trompeur)"
+   ],
+   "confrontation_r57": "accord_via_alternative",
+   "note": "Décision R2 : départage contre r57."
+  },
+  {
+   "chanson_id": "harleysinhawaii-d88e703d2d1b",
+   "titre": "Harleys In Hawaii",
+   "artiste": "Katy Perry",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rb",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop tropicale mainstream"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=harleysinhawaii-d88e703d2d1b] r57 genre=pop/pop_rock motif=None confiance=0.4",
+    "sources.json chansons[id=harleysinhawaii-d88e703d2d1b] etiquettes_source=['rb'] annees_release=[2019] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.3875} parts_GM={'piano': 0.2167, 'guitares': 0.3875, 'basse': 0.0958}",
+    "entries catalogue id=harleysinhawaii-d88e703d2d1b tags=['rb'] annees=[2019] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rb alternatives=[('pop', 'pop_principale')] note=reconnu: Harleys In Hawaii, Katy Perry; hesitation pop_rb vs pop_principale",
+    "connaissance argumentée : Harleys in Hawaii, Katy Perry (2019) : pop tropicale teintée R&B, chant mélodique continu sur groove doux ; R5 pop_rb (tag source rb du catalogue cohérent), départage contre r57 pop_rock (part guitares seule)"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : pop_rb confirmé avec le tag source rb, départage contre r57."
+  },
+  {
+   "chanson_id": "heyheyhey-aecaadf949c2",
+   "titre": "Hey Hey Hey",
+   "artiste": "Katy Perry",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rock",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "guitares pop-rock de Witness"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=heyheyhey-aecaadf949c2] r57 genre=dance_electronique/edm_festival motif=None confiance=0.45",
+    "sources.json chansons[id=heyheyhey-aecaadf949c2] etiquettes_source=['pop'] annees_release=[2017] candidats_depuis_inventaire=dance_electronique/edm_festival obs={'part_synthes_lead_pad': 0.6129} parts_GM={'piano': 0.0571, 'basse': 0.0025, 'synthe_lead': 0.4144, 'synthe_pad': 0.1985, 'cordes': 0.0149}",
+    "entries catalogue id=heyheyhey-aecaadf949c2 tags=['pop'] annees=[2017] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rock alternatives=[('pop', 'pop_principale')] note=reconnu: Hey Hey Hey, Katy Perry, Prism; hesitation pop_rock vs pop_principale",
+    "connaissance argumentée : Hey Hey Hey, Katy Perry, Witness (2017) : pop chantée à refrain dominant, section synthé mais structure couplet-refrain chantée complète ; R4 voix chantée dominante = pop, contre r57 edm_festival fondé sur la part synthé_lead+pad 0.6129"
+   ],
+   "confrontation_r57": "accord_via_alternative",
+   "note": "Décision R2 : départage R4 explicite contre r57."
+  },
+  {
+   "chanson_id": "legendarylovers-6d81dbc7eadd",
+   "titre": "Legendary Lovers",
+   "artiste": "Katy Perry",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_principale",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop world mainstream"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=legendarylovers-6d81dbc7eadd] r57 genre=pop/pop_rock motif=None confiance=0.65",
+    "sources.json chansons[id=legendarylovers-6d81dbc7eadd] etiquettes_source=['pop'] annees_release=[2013] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.4241} parts_GM={'guitares': 0.4241}",
+    "entries catalogue id=legendarylovers-6d81dbc7eadd tags=['pop'] annees=[2013] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_principale alternatives=[('pop', 'pop_dance')] note=artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_dance",
+    "connaissance argumentée : Legendary Lovers, Katy Perry, Prism (2013) : pop dansante aux marqueurs world/percussions, refrain chanté répété ; pop_dance contre r57 pop_rock (part guitares 0.4241 de transcription)"
+   ],
+   "confrontation_r57": "accord_via_alternative",
+   "note": "Décision R2 : départage contre r57."
+  },
+  {
+   "chanson_id": "smalltalk-15fd442acabb",
+   "titre": "Small Talk",
+   "artiste": "Katy Perry",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_principale",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "synth-pop dansante"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=smalltalk-15fd442acabb] r57 genre=inconnu_motive/None motif=sources_imprecises_sans_criteres_observables confiance=0.3",
+    "sources.json chansons[id=smalltalk-15fd442acabb] etiquettes_source=['pop'] annees_release=[2019] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.1477, 'guitares': 0.1591, 'basse': 0.3263}",
+    "entries catalogue id=smalltalk-15fd442acabb tags=['pop'] annees=[2019] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_principale alternatives=[('pop', 'pop_dance')] note=reconnu: Small Talk, Katy Perry; hesitation pop_principale vs pop_dance",
+    "connaissance argumentée : Small Talk, Katy Perry (2019) : synth-pop chantée mainstream à refrain clair, production pop sans pulsation dance structurante au sens R4 ; pop_principale"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_principale resserrée, r57 sources imprécises."
+  },
+  {
+   "chanson_id": "idareyou-f44688dd732d",
+   "titre": "I Dare You",
+   "artiste": "Kelly Clarkson",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_ballade",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop covers mainstream"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=idareyou-f44688dd732d] r57 genre=pop/pop_rock motif=None confiance=0.65",
+    "sources.json chansons[id=idareyou-f44688dd732d] etiquettes_source=['pop'] annees_release=[2020] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.4489} parts_GM={'piano': 0.177, 'guitares': 0.4489, 'guitares_distorsion': 0.0036, 'basse': 0.1332, 'synthe_pad': 0.0821}",
+    "entries catalogue id=idareyou-f44688dd732d tags=['pop'] annees=[2020] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_ballade alternatives=[('pop', 'pop_principale')] note=reconnu: I Dare You, Kelly Clarkson, 2020; hesitation pop_ballade vs pop_principale",
+    "connaissance argumentée : I Dare You, Kelly Clarkson, Kellyoke (2020) : reprise ballade pop chantée lente, émotion et piano/guitares doux ; pop_ballade contre r57 pop_rock (part guitares 0.4489 sans riff)"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : ballade de reprise assumée, départage contre r57."
+  },
+  {
+   "chanson_id": "rightback-d268cf918c3c",
+   "titre": "Right Back",
+   "artiste": "Khalid Featuring A Boogie Wit da Hoodie",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_rb",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "couplet d'A Boogie Wit da Hoodie"
+    }
+   ],
+   "confiance": 0.6,
+   "preuves": [
+    "couverture.json annotations[id=rightback-d268cf918c3c] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=rightback-d268cf918c3c] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 1.0}",
+    "entries catalogue id=rightback-d268cf918c3c tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_rb alternatives=[('rap_hiphop', 'rap_melodique')] note=artiste_connu_chanson_inconnue; hesitation pop_rb vs rap_melodique",
+    "connaissance argumentée : Right Back, Khalid ft. A Boogie Wit da Hoodie, Free Spirit (2019) : chant R&B mélodique continu de Khalid dominant, couplet rap invité ponctuel ; R1/R5 pop_rb"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_rb, featuring traité par R1, r57 catalogue muet."
+  },
+  {
+   "chanson_id": "malibu-9f137760f354",
+   "titre": "Malibu",
+   "artiste": "Kim Petras",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop Clarity mainstream"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=malibu-9f137760f354] r57 genre=pop/pop_rock motif=None confiance=0.65",
+    "sources.json chansons[id=malibu-9f137760f354] etiquettes_source=['pop'] annees_release=[2020] candidats_depuis_inventaire=pop/pop_rock obs={'part_guitares': 0.4136} parts_GM={'piano': 0.0386, 'guitares': 0.4136, 'basse': 0.2132, 'synthe_pad': 0.0699}",
+    "entries catalogue id=malibu-9f137760f354 tags=['pop'] annees=[2020] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('pop', 'pop_principale')] note=artiste_connu_chanson_inconnue; hesitation pop_dance vs pop_principale",
+    "connaissance argumentée : Malibu, Kim Petras, Clarity (2019) : dance-pop chantée à pulsation électronique, refrain répété ; R4 pop_dance contre r57 pop_rock (part guitares MIDI)"
+   ],
+   "confrontation_r57": "desaccord_departage",
+   "note": "Décision R2 : départage contre r57."
+  },
+  {
+   "chanson_id": "alone-59135f5bd41f",
+   "titre": "Alone",
+   "artiste": "Kim Petras Featuring Nicki Minaj",
+   "bucket_avant": "B_hesitant",
+   "genre_avant": "pop",
+   "sous_genre_avant": "pop_dance",
+   "decision": "resolu",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_pop",
+     "raison": "couplet de Nicki Minaj"
+    }
+   ],
+   "confiance": 0.65,
+   "preuves": [
+    "couverture.json annotations[id=alone-59135f5bd41f] r57 genre=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "sources.json chansons[id=alone-59135f5bd41f] etiquettes_source=[] annees_release=[] candidats_depuis_inventaire=aucun parts_GM={'piano': 0.5122, 'synthe_lead': 0.4878}",
+    "entries catalogue id=alone-59135f5bd41f tags=[] annees=[] (aucun recouvrement lot100 projections-v2 ni llm-analysis pour les 122, vérifié par script)",
+    "tranche-04 bucket B_hesitant hypothèse pop/pop_dance alternatives=[('rap_hiphop', 'rap_pop')] note=reconnu: Alone, Kim Petras ft Nicki Minaj; hesitation pop_dance vs rap_pop",
+    "connaissance argumentée : Alone, Kim Petras ft. Nicki Minaj (2020) : dance-pop chantée dominante (reprise dance du titre d'Alice Deejay), couplet rap invité ponctuel ; R1/R4 pop_dance"
+   ],
+   "confrontation_r57": "r57_inconnu",
+   "note": "Décision R2 : pop_dance, featuring traité par R1, r57 catalogue muet."
+  }
+ ],
+ "totaux": {
+  "total": 122,
+  "resolu": 116,
+  "reste_hesitant": 5,
+  "reste_inconnu": 1
+ }
+}
