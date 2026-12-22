@@ -715,9 +715,15 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
         err(f"Clés racine hors contrat : {sorted(payload.keys())}")
     if payload.get("mode") != "assistant" or payload.get("tache") != "r57-annotation-assistant-relue":
         err("mode/tache incorrects")
-    if payload.get("statut") != "proposed" or payload.get("acceptation_humaine_revendiquee") is not False \
-            or payload.get("delivery_only") is not True:
-        err("statut/acceptation incohérents (proposed + acceptation_humaine_revendiquee=false exigés)")
+    signe = payload.get("statut") == "signed"
+    if payload.get("statut") not in ("proposed", "signed"):
+        err(f"statut invalide : {payload.get('statut')!r} (proposed|signed)")
+    elif signe and not (payload.get("acceptation_humaine_revendiquee") is True
+                        and payload.get("delivery_only") is False):
+        err("signed incohérent (acceptation_humaine_revendiquee=true + delivery_only=false exigés)")
+    elif not signe and not (payload.get("acceptation_humaine_revendiquee") is False
+                            and payload.get("delivery_only") is True):
+        err("proposed incohérent (acceptation_humaine_revendiquee=false + delivery_only=true exigés)")
     if payload.get("assistant") != ASSISTANT_ID:
         err(f"assistant incorrect : {payload.get('assistant')}")
     relecteur = payload.get("relecteur")
@@ -729,14 +735,30 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
     else:
         if vh.get("relecteur_attendu") != relecteur:
             err("verdict_humain.relecteur_attendu != relecteur racine")
-        if vh.get("relecteur") is not None or vh.get("date_relecture") is not None:
-            err("verdict_humain pré-signé : relecteur/date doivent être null (signature auto-déclarée refusée)")
         pl = vh.get("par_lot")
-        if not isinstance(pl, dict) or any(v is not None for v in pl.values()):
-            err("verdict_humain.par_lot doit être à null par lot tant que non signé")
-        elif set(pl.keys()) != {str(i) for i in range(len(payload.get("lots") or []))}:
+        if not signe:
+            if vh.get("relecteur") is not None or vh.get("date_relecture") is not None:
+                err("verdict_humain pré-signé : relecteur/date doivent être null (signature auto-déclarée refusée)")
+            if not isinstance(pl, dict) or any(v is not None for v in pl.values()):
+                err("verdict_humain.par_lot doit être à null par lot tant que non signé")
+        else:
+            import re as _re2
+            if not vh.get("relecteur") or vh["relecteur"].startswith("assistant") \
+                    or vh["relecteur"].startswith("regle") or "(" not in str(vh.get("relecteur")):
+                err(f"verdict_humain.relecteur invalide pour signed : {vh.get('relecteur')!r}")
+            if vh.get("relecteur") != relecteur:
+                err("verdict_humain.relecteur != relecteur racine (signed)")
+            if not _re2.fullmatch(r"\d{4}-\d{2}-\d{2}", str(vh.get("date_relecture") or "")):
+                err(f"verdict_humain.date_relecture invalide : {vh.get('date_relecture')!r}")
+            if not isinstance(pl, dict) or any(v != vh.get("date_relecture") for v in pl.values()):
+                err("verdict_humain.par_lot doit porter la date de relecture sur chaque lot (signed)")
+        if isinstance(pl, dict) and set(pl.keys()) != {str(i) for i in range(len(payload.get("lots") or []))}:
             err("verdict_humain.par_lot : lots manquants ou surnuméraires")
-        if not str(vh.get("note") or "").startswith("à remplir uniquement par le relecteur"):
+        note_vh = str(vh.get("note") or "")
+        if signe:
+            if not note_vh.startswith("signé par le relecteur"):
+                err("verdict_humain.note : mention de signature absente (signed)")
+        elif not note_vh.startswith("à remplir uniquement par le relecteur"):
             err("verdict_humain.note : mention de remplissage par le relecteur absente")
     if payload.get("taille_lot_max") != LOT_SIZE:
         err("taille_lot_max incorrecte")
@@ -787,15 +809,16 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
             continue
         if a["methode"] != "assistant_llm_relu_humain":
             err(f"{ident} : methode != assistant_llm_relu_humain")
-        if a["annotateur"] != ASSISTANT_ID:
-            err(f"{ident} : annotateur != assistant ({a['annotateur']!r}) — proposition non signée exigée")
+        attendu_ann = relecteur if signe else ASSISTANT_ID
+        if a["annotateur"] != attendu_ann:
+            err(f"{ident} : annotateur != {attendu_ann!r} ({a['annotateur']!r}) — état {'signed' if signe else 'proposed'} incohérent")
         if a["confiance"] >= 1 or a["verification_independante"] is not False:
             err(f"{ident} : cohérence C5 violée")
         if not a["sources_precises"] or any(len(s) < 20 for s in a["sources_precises"]):
             err(f"{ident} : source précise trop courte/absente")
         for s in a["sources_precises"]:
             if f"[id={ident}]" not in s and not s.startswith("taxonomie ") \
-               and not s.startswith("proposition de relecture "):
+               and not s.startswith("proposition de relecture ") and not s.startswith("relecture signée "):
                 err(f"{ident} : source non résoluble : {s[:80]}")
         if a["genre"] == "inconnu_motive":
             if a["sous_genre"] is not None or a["motif_inconnu_motive"] not in motifs_admis:
@@ -812,31 +835,44 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
         txt = " ".join(a["sources_precises"]) + " " + " ".join(a["desaccords_conserves"])
         if ".mid" in txt or "MIDI/" in txt:
             err(f"{ident} : MIDI source référencé dans le fichier")
-        if any(x.startswith("relecture_humaine:") for x in a["desaccords_conserves"] + a["sources_precises"]):
+        has_sig = any(x.startswith("relecture_humaine:") for x in a["desaccords_conserves"])
+        if has_sig and not signe:
             err(f"{ident} : signature humaine auto-déclarée présente (propositions non signées exigées)")
-    # --- Proposition de relecture structurée par chanson : exactement une ligne
-    # proposition_relecture: par annotation (À SIGNER), cohérente avec genre/valeur,
-    # et compteurs de lots/rejeu recalculés depuis ces lignes. ---
+    # --- Ligne structurée par chanson : proposition_relecture: si proposed,
+    # relecture_humaine: si signed (signataire + date de relecture). Exactement
+    # une ligne par annotation ; compteurs recalculés depuis ces lignes. ---
     import re as _re
-    pat = _re.compile(r"^proposition_relecture: relecteur_attendu=([^;]+); date_proposition=([^;]+); "
-                      r"decision=(acceptee|corrigee|rejetee); proposition_assistant=([^;]+)"
-                      r"(?:; valeur_retenue=([^;]+))?$")
+    if signe:
+        pat = _re.compile(r"^relecture_humaine: relecteur=([^;]+); date_relecture=([^;]+); "
+                          r"decision=(acceptee|corrigee|rejetee); proposition_assistant=([^;]+)"
+                          r"(?:; valeur_retenue=([^;]+))?$")
+        prefixe_ligne = "relecture_humaine:"
+    else:
+        pat = _re.compile(r"^proposition_relecture: relecteur_attendu=([^;]+); date_proposition=([^;]+); "
+                          r"decision=(acceptee|corrigee|rejetee); proposition_assistant=([^;]+)"
+                          r"(?:; valeur_retenue=([^;]+))?$")
+        prefixe_ligne = "proposition_relecture:"
     decisions_par_id = {}
     for a in annotations:
         ident = a["identite_chanson"]
-        lignes = [x for x in a["desaccords_conserves"] if x.startswith("proposition_relecture:")]
+        lignes = [x for x in a["desaccords_conserves"] if x.startswith(prefixe_ligne)]
+        if signe and any(x.startswith("proposition_relecture:") for x in a["desaccords_conserves"]):
+            err(f"{ident} : ligne proposition_relecture résiduelle dans un fichier signed")
         if len(lignes) != 1:
-            err(f"{ident} : {len(lignes)} ligne(s) proposition_relecture (1 attendue)")
+            err(f"{ident} : {len(lignes)} ligne(s) {prefixe_ligne} (1 attendue)")
             continue
         m = pat.match(lignes[0])
         if not m:
-            err(f"{ident} : ligne proposition_relecture illisible : {lignes[0][:120]}")
+            err(f"{ident} : ligne {prefixe_ligne} illisible : {lignes[0][:120]}")
             continue
         rl, dt, dec, prop_tok, val_ret = m.groups()
         decisions_par_id[ident] = dec
         if rl != relecteur or rl.startswith("assistant") or rl.startswith("regle"):
-            err(f"{ident} : relecteur_attendu de la ligne != relecteur racine ({rl!r})")
-        if dt != a["date_annotation"] or dt != payload.get("date_annotation"):
+            err(f"{ident} : relecteur de la ligne != relecteur racine ({rl!r})")
+        if signe:
+            if dt != (vh.get("date_relecture") if isinstance(vh, dict) else None):
+                err(f"{ident} : date_relecture de la ligne != verdict_humain.date_relecture ({dt})")
+        elif dt != a["date_annotation"] or dt != payload.get("date_annotation"):
             err(f"{ident} : date_proposition incohérente ({dt})")
         base = f"proposition assistant ({ASSISTANT_ID}) : "
         if dec == "acceptee":
@@ -865,14 +901,14 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
                     rec[decisions_par_id[i]] += 1
             if (rec["acceptee"], rec["corrigee"], rec["rejetee"]) != (
                     lot.get("acceptees"), lot.get("corrigees"), lot.get("rejetees")):
-                err(f"lot {idx} : compteurs != proposition_relecture recalculée {rec}")
+                err(f"lot {idx} : compteurs != ligne de relecture recalculée {rec}")
     resume = payload.get("resume_comptages") or {}
     if resume.get("propositions_presentees_acceptees") is not None and len(decisions_par_id) == len(annotations):
         rec_tot = Counter(decisions_par_id.values())
         if (resume.get("propositions_presentees_acceptees") != rec_tot.get("acceptee", 0)
                 or resume.get("propositions_presentees_corrigees") != rec_tot.get("corrigee", 0)
                 or resume.get("propositions_presentees_rejetees") != rec_tot.get("rejetee", 0)):
-            err(f"resume_comptages != proposition_relecture recalculée {dict(rec_tot)}")
+            err(f"resume_comptages != ligne de relecture recalculée {dict(rec_tot)}")
     if resume.get("total_residu") != len(residu):
         err("resume_comptages.total_residu incohérent")
     if resume.get("annotations_assistant") != len(annotations):
@@ -975,6 +1011,62 @@ def run_assistant(sources, taxonomy, regles_payload, jour, relecteur, deadline, 
     return payload
 
 
+def sign_payload(payload, signataire, date_signature):
+    """Promeut les propositions en annotations SIGNÉES par le relecteur humain.
+
+    À n'appeler QUE par la personne désignée (CLI --sign avec confirmation
+    explicite) : l'outil ne signe jamais de lui-même. Transforme chaque
+    ligne proposition_relecture: en relecture_humaine: (signataire + date),
+    annotateur=signataire, verdict_humain rempli, statut=signed.
+    Les valeurs, compteurs de lots et désaccords sont inchangés.
+    """
+    import copy as _copy
+    import re as _re_s
+    if not signataire or signataire.startswith("assistant") or signataire.startswith("regle"):
+        raise ValueError("Signataire humain nommé requis (distinct de l'assistant)")
+    if not _re_s.fullmatch(r"\d{4}-\d{2}-\d{2}", date_signature or ""):
+        raise ValueError(f"Date de signature invalide : {date_signature!r}")
+    out = _copy.deepcopy(payload)
+    if out.get("statut") != "proposed":
+        raise ValueError(f"Fichier déjà signé ou statut inattendu : {out.get('statut')!r}")
+    vh = out.get("verdict_humain") or {}
+    attendu = vh.get("relecteur_attendu")
+    pat_p = _re_s.compile(r"^proposition_relecture: relecteur_attendu=([^;]+); date_proposition=([^;]+); "
+                          r"decision=(acceptee|corrigee|rejetee); proposition_assistant=([^;]+)"
+                          r"(?:; valeur_retenue=([^;]+))?$")
+    for a in out["annotations"]:
+        lignes = [x for x in a["desaccords_conserves"] if x.startswith("proposition_relecture:")]
+        if len(lignes) != 1:
+            raise ValueError(f"{a['identite_chanson']} : {len(lignes)} ligne(s) proposition_relecture")
+        m = pat_p.match(lignes[0])
+        if not m or m.group(1) != attendu:
+            raise ValueError(f"{a['identite_chanson']} : ligne proposition illisible ou relecteur_attendu divergent")
+        dec, prop_tok, val_ret = m.group(3), m.group(4), m.group(5)
+        sig = (f"relecture_humaine: relecteur={signataire}; date_relecture={date_signature}; "
+               f"decision={dec}; proposition_assistant={prop_tok}"
+               + (f"; valeur_retenue={val_ret}" if val_ret else ""))
+        a["desaccords_conserves"] = sorted(
+            set([sig if x == lignes[0] else x for x in a["desaccords_conserves"]]))
+        a["annotateur"] = signataire
+        a["sources_precises"] = [
+            (s.replace("proposition de relecture pour ", "relecture signée par ")
+             .replace("À SIGNER", "SIGNÉE") if s.startswith("proposition de relecture ") else s)
+            for s in a["sources_precises"]]
+    out["relecteur"] = signataire
+    out["statut"] = "signed"
+    out["acceptation_humaine_revendiquee"] = True
+    out["delivery_only"] = False
+    out["verdict_humain"] = {
+        "relecteur": signataire,
+        "date_relecture": date_signature,
+        "relecteur_attendu": attendu,
+        "par_lot": {str(l["lot"]): date_signature for l in out["lots"]},
+        "note": ("signé par le relecteur humain désigné (" + signataire
+                 + ") après relecture des propositions ; jamais par la commande seule"),
+    }
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--mode", choices=["regles", "assistant"], required=True)
@@ -988,6 +1080,12 @@ def main(argv=None):
                     help="relecteur humain ATTENDU désigné dans le gabarit verdict_humain (défaut: identité complète), distinct de l'assistant ; ne signe pas dans ce fichier")
     ap.add_argument("--check", default=None,
                     help="valider un fichier assistant existant sans le régénérer (mode assistant)")
+    ap.add_argument("--sign", default=None, metavar="FICHIER",
+                    help="SIGNATURE HUMAINE : promeut les propositions du FICHIER en annotations signées (à n'utiliser que par la personne désignée)")
+    ap.add_argument("--sign-relecteur", default=None,
+                    help="identité complète du signataire humain (requise avec --sign ; jamais par défaut)")
+    ap.add_argument("--sign-confirm", default=None,
+                    help="confirmation explicite requise avec --sign : la valeur exacte « je signe »")
     ap.add_argument("--date", default=date.today().isoformat(),
                     help="date_annotation ISO (défaut: aujourd'hui)")
     ap.add_argument("--max-seconds", type=int, default=MAX_SECONDS_DEFAULT)
@@ -999,6 +1097,31 @@ def main(argv=None):
 
     if args.mode == "assistant":
         regles_payload = json.loads(Path(args.regles).read_text(encoding="utf-8"))
+        if args.sign:
+            if not args.sign_relecteur or args.sign_relecteur.startswith("assistant") \
+                    or args.sign_relecteur.startswith("regle"):
+                print("ERREUR: --sign-relecteur (identité complète du signataire humain) requis", file=sys.stderr)
+                return 1
+            if args.sign_confirm != "je signe":
+                print('ERREUR: --sign-confirm "je signe" requis (signature explicite de la personne)', file=sys.stderr)
+                return 1
+            src_path = Path(args.sign)
+            if not src_path.exists():
+                print(f"ERREUR: fichier à signer introuvable : {src_path}", file=sys.stderr)
+                return 1
+            brut = json.loads(src_path.read_text(encoding="utf-8"))
+            signe = sign_payload(brut, args.sign_relecteur, args.date)
+            erreurs = validate_assistant_payload(signe, sources, taxonomy, regles_payload)
+            if erreurs:
+                for e in erreurs[:20]:
+                    print(f"ERREUR: {e}", file=sys.stderr)
+                print("ECHEC: signature refusée (fichier signé invalide, rien écrit)", file=sys.stderr)
+                return 1
+            out_path = Path(args.out) if args.out else src_path
+            texte = json.dumps(signe, ensure_ascii=False, indent=2) + "\n"
+            out_path.write_text(texte, encoding="utf-8")
+            print(f"SIGNE par {args.sign_relecteur} ({args.date}) : {len(signe['annotations'])} annotations signées -> {out_path}")
+            return 0
         if args.check:
             check_path = Path(args.check)
             if not check_path.exists():
@@ -1012,7 +1135,8 @@ def main(argv=None):
                 print(f"ECHEC: {len(erreurs)} erreur(s) de validation assistant", file=sys.stderr)
                 return 1
             r = payload["resume_comptages"]
-            print(f"OK: {r['annotations_assistant']} propositions assistant (non signées, verdict_humain en attente) -> "
+            etat = "signées" if payload.get("statut") == "signed" else "propositions non signées (verdict_humain en attente)"
+            print(f"OK: {r['annotations_assistant']} annotations assistant {etat} -> "
                   f"{check_path} (lots={len(payload['lots'])}, "
                   f"presentees_acceptees={r['propositions_presentees_acceptees']}, presente_corrigees={r['propositions_presentees_corrigees']}, "
                   f"presentees_rejetees={r['propositions_presentees_rejetees']})")
