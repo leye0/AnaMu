@@ -1,0 +1,1845 @@
+{
+  "requirement_id": "r_0866cee0-2180-44d3-a6bb-ed0516181dff",
+  "summary": "287 taches done conservees inchangees (keep par id exact), 1 tache blocked mise a jour (r50-validation-ecoute-genres resserree aux WAV reellement committes, sans promotion r51), 0 retiree, 11 ajoutées au nouveau chantier r51-contenu-stylistique-genres : benchmark fige r48, patterns nommes cites par genre (samba, jazz/blues, rock, corps moderne/classique), 4 campagnes de pieces (samba, jazz-blues, rock, moderne+classique) en commandes uniques bornees avec MIDI relu et Timidity sha-verifie, porte anti-recyclage/promotion par preuve d'usage (>80% squelette partage ou >25% generique = echec nomme), ecoute humaine delivery_only des cinq WAV. Aucun genre promu sans patterns relus dans le MIDI committé.",
+  "chantiers": [
+    {
+      "key": "r51-contenu-stylistique-genres",
+      "title": "Contenu stylistique reel, mesure et opposable : samba, jazz/blues, rock, piece moderne et classique (Mozart) composes depuis la matiere du depot, sans recyclage de squelette",
+      "brief": "Contenu stylistique reel, mesure et opposable, genre par genre : source du depot citee par fragment exact (chemin+heading) -> pattern nomme (touches/positions ticks/canaux exacts) -> instanciation dans la piece -> relecture independante du MIDI committe -> ecoute humaine du WAV Timidity sha-verifie. Samba/bossa : clave 2-3/3-2 >=80% des mesures (+-1 tick), montuno mains dissociees >=75% mesures piano, surdo/tamborim roles distincts, forme nommee, silences par section (OPIAN-300, OPERC-160, OCOMP-493, OMPRD-386). Jazz/blues : grille 12 I7-IV7-V7 mesure par mesure, walking >=90% hauteurs publiees, comping contretemps, swing ecrit ratios publies (median hors [0,9;1,1]), forme + motifs concept_id (CM-371/373/375, CM-320, OCOMP-367/485). Rock : riff >=80% mesures varie nomme, batterie 36/38/42-46 distincte, basse pontee liee, structure chanson (MLAN-335, MHIS-322, MLAN-233, corpus pop rock). Moderne : forme chanson, solo ecrit >=4 mesures, metriques fonctionnelles. Classique/Mozart : sonate complete gouvernee, generic_unproven <=25% corps hors queue citee. Anti-recyclage dur : squelette partage >80% entre genres ou generique >25% = echec nomme non promu ; comparaison vs benchmark r48 meme demande. Promotion concept uniquement fragment + mesure relue + unite (§9) ; non-instanciables en decision nommee. Cinq pieces commande unique bornee sous analysis/examples/r51-<genre>/, porte r51_contenu_guard, ecoute delivery_only."
+    },
+    {
+      "key": "c_mxuzfs45_50",
+      "title": "Promotion totale et branchement integral du corpus jusqu'au generateur : couverture detaillee, preuves rythme/percussion/genres, canal 9, corps entier reel et campagne samba/jazz-blues/rock/moderne",
+      "brief": "Chantier historique conserve. Complement r_0866cee0 : la tache r50-validation-ecoute-genres est resserree aux WAV jazz-blues et piece-moderne reellement committes (tentatives non promuees au sens r51) ; samba et rock r50 absents sur disque sont nommes preuve manquante. L'ecoute opposable des cinq genres et la promotion par patterns relus dans le MIDI sont assurees par le chantier r51-contenu-stylistique-genres (G24). Aucune tache done alteree."
+    }
+  ],
+  "tasks": [
+    {
+      "key": "t_b7192187-7cf4-4d06-b649-5c808b7ea32d",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_1 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_b540db1d-91d7-4eba-a25e-585efb8b8c0a",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_1 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_93048092-9607-40a0-8bc0-848edeadbbc2",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_1 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_51424966-136d-468d-8527-7bc0b8a77df0",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_1 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_4 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_828404e4-1f57-4397-98e2-f06e7e2960f8",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_4 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_94fda58f-c8c3-4c0f-82b0-c72322ad2868",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_4 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_ae1e98ab-b99d-4a7b-a35f-658ca950e233",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_4 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_d107c38e-e9bf-4627-8b05-cb8ae596b774",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_5 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_3b4ebeba-60e9-4868-858a-44c997083404",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_5 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_57e7af9c-e0b7-418a-ab05-f5571c0e8654",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_5 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_49318ea3-3596-44e0-8bbd-b4d42c78acec",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_5 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_8add70cd-f853-40ae-9d24-4d99c31528c7",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_6 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_eba3bbed-782c-402a-b2f9-285d71a50d07",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_6 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_6 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a4fd2735-75a1-411a-8493-46418add7ece",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_6 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_6 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_7 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_7 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_bebcbe7e-40e8-46dc-9056-30d57325c4a6",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_7 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_4a5cd582-c977-4171-a2db-81e741f19d42",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_7 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_80462417-c05a-4cc4-b65f-f2d71858b763",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_7 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_7 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_14238613-a68a-4ae0-99e6-53a6d819a461",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_7 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_7 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_90bfd890-9b30-4423-b34c-e20775d0cc62",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_9 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_9 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_9 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_9 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_8b078cab-943e-45dc-bf44-6c5f44f2c06f",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_9 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_c428b654-1836-4f75-bc68-d9bb86968999",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_10 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_39960b91-0149-4f20-a8d9-d8d301f4c06b",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_10 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_2e7af238-2cb7-4ace-9955-8dc93fe055ba",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_10 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_670e43d2-c157-43bd-adef-5e6f93c42d76",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_10 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_6b6eb59c-aafb-421c-99ae-1b4545992790",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_10 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_1db34652-94a6-4c44-af6a-616503c9c5d1",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_10 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_10 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_38eb4c66-c99a-45f2-b900-d48dbe9d301c",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_11 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_11 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_994c0c49-d182-4481-a17f-5be73d66ffb1",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_11 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a533c3c9-4573-41f8-b193-60b7ae9e8312",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_11 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_0f869fb2-b9af-415e-94db-81824bc2f2c6",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_11 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_95b1a634-2169-417b-94b9-50b66b056e5f",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_11 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_52f66992-e96e-44b3-9335-7035a63ff766",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_11 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_73bd04be-18a0-4f21-8093-d590c861b456",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_12 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_1519bc78-55f5-4fa1-b1c8-894f00174f79",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_12 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_566e0a17-b01c-48ec-888a-40eeac077625",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_12 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_12 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_12 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_4ba340ff-6240-4e3a-ad95-aeae53b5074b",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_13 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a690b8f4-04b9-49e2-8861-0cf28110c3d3",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_13 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a1d73278-baae-4294-8a65-db50ea7be33d",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_13 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_ed89493f-308a-4def-9521-637f4664087c",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_13 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_76333c1e-4d64-4969-831d-ea6437805af3",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_13 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_3e4bc3b9-0830-4e6f-a236-6c00178854a8",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_13 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_13 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_ce5ba998-b08e-4cbe-aef6-a90cd998e901",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_13 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_13 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_94323b05-dcda-496a-b50b-aa73dff606b6",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_3 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_27f68d94-c0c0-4202-bd83-d2dd36629fb4",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_3 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_fe231a75-fd67-4044-9629-6da3d6f01e81",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_3 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_d9542a01-f5b1-4386-86bb-e4dd5c397c06",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_3 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_3 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_f20b2542-021f-417b-8252-9a5f5a5b21ba",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_3 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_3 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_4e54afaf-089e-4ca9-84d6-9373ef4be061",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_3 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_100db659-9080-47d1-9f68-89ef484fc64f",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_14 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_20c35647-2db4-4120-be96-24f9c587645f",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_14 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_f58bc054-7e42-46e3-9a3d-a348304127dd",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_14 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_feaa37a8-b66b-436a-bb8b-593789a9a81e",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_14 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_14 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_f59c040b-ed14-4744-9928-54c05748a455",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_15 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_15 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_f2032596-d5aa-42c0-b8df-9019b4ad1dde",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_15 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_15 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_024ddda3-6e3c-4a51-9952-f21910e4d39b",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_15 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_6840d473-9add-4ae0-9c74-611aebef3e05",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_15 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_15 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_325b8634-a1c1-475b-a348-27bcb7917318",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_16 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_16 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_37c32248-8ee8-458d-8d75-3320902e0d1e",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_16 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_88a9a107-5e76-4699-af03-023aa1bd6fc9",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_16 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_16 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_17 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_17 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_9943a146-22dc-4156-9308-f2f2a28eaf1e",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_17 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_17 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_ab5e0ebc-0949-4340-9cdc-74ac6694437d",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_17 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_ab47b47b-adfe-41bb-8b29-f16b47199dfd",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_18 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_0b7b111b-a489-4b8e-bb1e-d1b92084464a",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_18 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_cfab20d0-0e97-4336-a586-955591ec4e59",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_18 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_f98434c1-70ce-41e3-97cd-ae406accdf2b",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_19 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_19 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_4bb34798-5726-484a-8615-57f84aad9352",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_19 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_e65dafdf-5090-493c-923b-d44c7f4dda07",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_19 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_04051d7f-40b5-4a1d-809f-50be12dd8675",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_19 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_fcddc376-96fa-413d-96af-085876c9d6a8",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_19 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_5aed9142-d046-49e8-9555-6dcc2ec0f09b",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_19 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_09aa0fd7-da02-47ee-b7a2-b55418173e43",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_20 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_840f6de8-3777-4384-9c1e-c47352b910da",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_20 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_0ec1bdf2-b4e8-47be-94cc-8510badb094e",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_20 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_d688e238-10eb-4d97-a204-6ef58caf1426",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_20 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_2e6257fe-3fe0-47f4-9d0d-12416ee92886",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_20 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_efd5922e-c151-444c-8b78-663cf2d63046",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_20 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_21 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_21 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_c6301031-1f41-4c27-946c-e0568e929036",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_21 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_21 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_1356ddb9-2668-46ca-9f2b-77653196e71f",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_21 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_21 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_6f631858-4d19-4f2f-a63b-77bc94690946",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_22 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_22 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_0830618b-3864-4824-b3dc-7cea27aadc3b",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_22 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_3e68e099-0747-493e-9ef5-647495faf494",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_22 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_22 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_7bf60a3f-f39a-44f3-a8ef-0080381f2313",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_23 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_c06d3239-6de1-4825-a0cb-9b9c11224c00",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_23 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_b3611efd-3c8a-4873-adc3-4870e68658fc",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_23 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_b47f6c5c-2aa9-4188-b120-93f8fa00d512",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_23 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_0afea335-d497-4f0b-a529-e629be29b6e8",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_23 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a1e9b9be-a043-4e70-96b3-48f55104d0b3",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_24 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_24 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_3cc851e7-41be-450d-8e5f-8fb4d6153b91",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_24 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_29ea1794-f67d-481c-842f-bca4f66f8166",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_24 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_7466eb42-8599-450d-85fe-0ebafdd15804",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_24 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_883a41ae-d275-4600-b10b-3fbc93be97d7",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_24 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_200b6a4c-eced-44fd-b9cb-1fdff2794081",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_25 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_9b7bfe6e-a02a-42e6-97ff-193460ca0434",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_25 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_45515fe6-c2f2-40da-81d8-adef316e0e78",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_25 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_69341058-678f-4f16-86ec-25628d3bb9a0",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_25 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_25 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_7ce61470-2e0c-4985-a62d-f1aed78792ed",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_25 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_25 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_73af59d5-73af-4da4-a4bc-096645a29190",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_25 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_9447cd00-2140-4e57-a2d8-a1e532917039",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_25 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_25 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_4f89bdff-f6e0-4f39-9969-7557fa6f7399",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_25 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_eec71f29-c76e-45db-ad04-c1a7688feba1",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_8 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_c5845959-0aa7-4601-a369-2289e9da9e80",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_8 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a9b7127a-3487-4fa9-9280-5f37779f9c5f",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_8 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_578217a3-ca86-482d-b20f-8f5cd119f4a7",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_8 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_9306303d-e723-41b7-acae-bf6f353d55cf",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_8 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_ddafb54a-4197-4155-9b14-b135c8acda28",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_8 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_26 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_26 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_2512ea23-9d5a-4868-abfa-121d9d91a1a4",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_26 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_c2d015ad-4a26-4fb9-ba46-3770f79982ef",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_26 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_c838878f-256d-48f8-bf7a-b5059f0d1753",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_26 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_d1094f51-db67-4208-9209-c7b1b7d71592",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_26 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_26 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_35b94450-5697-4f5a-b035-813f78c5dcdc",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_27 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_fd113286-27d5-4384-ab9d-10447c6e59ea",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_27 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_e31b83a5-fba3-4e11-8d9a-3af4699e6201",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_27 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_1478dce2-c529-43fc-891a-2f57767f2ba5",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_27 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_27 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_efffbbe5-2222-4346-85b6-693578750f76",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_27 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_67206ed8-e7e6-44ae-815a-423cf658ee8b",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_27 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_45df9778-0041-42c3-8fd5-31602127b3f0",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_27 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_699570e9-d0a2-495a-900f-f14c7f1f9214",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_27 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_8b46334a-d624-462b-9c4c-a53c5acb5555",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_28 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_fdf6cf12-9005-4cd2-b38a-553179bf9818",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_28 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_28 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_c6ffc394-f537-4788-8082-525828c84676",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_29 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_32a76a3f-9916-4449-ae40-20e1852acbf8",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_29 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_1e88136a-e35e-47d3-9d83-9210ba450262",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_29 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_7f2bbe4a-8ccc-48a2-898d-9df12207d920",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_29 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_25c379bb-10ff-4e34-b1c5-c2de723dc094",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_29 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_783338dc-fdd7-4603-b996-711aff13b68a",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_30 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_28da4256-42ac-4fe2-b3b4-760008201a07",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_30 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_24087ff3-0e5f-4a11-a5b5-902d617f01cb",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_30 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_31 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_bb16fbec-c32d-41e3-a5df-1717f6233828",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_31 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_31 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_31 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_462d15b1-54ff-4159-88e3-e49c2b9f675b",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_32 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a786265f-d86a-4e1c-bf80-904582e81892",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_32 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a85393a2-bcd3-403a-b955-8287875f44e3",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_32 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_a99e3fa3-b37b-4e1d-a371-db938eff3a33",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_32 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_cc9e0699-c7d5-42a0-9533-c0d89223d87b",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_32 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_4c5c2089-798f-4a6d-ad14-60333327ef20",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_33 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_adcffae6-3063-4027-b868-e0441d95fc51",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_33 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_e9111246-92d4-44fb-8641-0334ac845064",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_33 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_1c0be33b-db64-4306-bae3-545e934a2f94",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_33 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_be564074-56bb-436e-ab0a-8b6b3b868769",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_33 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_c4240e94-100d-4b06-a9a2-89a6667698c6",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_33 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_8f851593-1881-4fd9-bcf9-e4b626085aa0",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_33 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_33 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_61fc9519-b8f1-453b-8b87-6366c2380e87",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_34 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_9559811c-b882-4716-81db-2b0345c1e603",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_34 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_34 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_34 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_bf6572df-feea-4f01-9ed7-cff9be887f8e",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_34 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_fb85b055-56ee-45dc-95cc-32eb6c9a050b",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_34 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_28df7928-f01c-4cbd-8bd8-d1237452cbaa",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_35 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_4d8f0ec2-591c-4463-b87c-97028239a915",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_35 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_171212a5-53ec-40fe-8158-efa7179c9182",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_35 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_c6d95375-998d-4df1-90c7-ae7587bffe26",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_35 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_73e52172-4006-4123-94e1-a261a4af9121",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_36 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_29e523d3-7a7b-45ad-b322-bce09bbe5a98",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_37 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_37 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_b0778d74-6366-4bda-ac02-2371c1ddb026",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_37 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_37 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_f866f97d-9226-4828-9afc-fe71fbee1434",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_38 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_38 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_5df6d45e-6e31-46c9-bc0a-a3372cde2613",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_38 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_1442a1d6-2b4b-448d-a973-c7424019eb16",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_38 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_081d95da-75b5-4adf-9370-1dd2f1c3449c",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_38 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_d2533af1-f138-4810-a569-8bc1b77cebbe",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_38 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_e9658ea6-acd7-4670-a683-ae8e9f3fba03",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_39 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_39 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_0aba418a-e1d7-4d1a-8a66-f070b9fda232",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_39 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "t_4a0b54f2-6820-41ce-8c04-6c707b843e21",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_39 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-traits-schema",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_40 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-assemblage-traits",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_40 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-cli-analyse-piece",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_40 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-rapport-doctoral",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_40 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-confrontation-analyses-exhaustives",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_40 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-validation-repertoire-produit",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_40 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-intent-prompt-contrat",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_41 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-recherche-traits-exemples",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_41 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-plan-composition",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_41 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-realisation-symbolique",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_41 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-choix-rendu-sonore",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_41 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-rendu-instruments",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_41 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-mixage-effets",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_41 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-revision-humaine-sons",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_41 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-cli-generation-produit",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_41 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r32-validation-generation-confrontation",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_41 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r42-audit-representation-et-temporaires",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_42 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r42-codec-compact-interning",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_42 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r42-budgets-metriques-dimensions",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_42 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r42-cycle-vie-temporaires-quota",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_42 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r42-concurrence-serialisation-budgets",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_42 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r42-equivalence-semantique-compatibilite",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_42 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r42-resource-caps-runner",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_42 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r42-resource-caps-cli-integration",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_42 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r42-resource-caps-validation-operas",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_42 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r43-profilage-timings-modules",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_43 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r43-scan-une-passe-traits-legers",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_43 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r43-expansion-paresseuse-evidence",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_43 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r43-internement-rhythmic-context-codec",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_43 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r43-equivalence-traits-statuts-scan",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_43 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r43-budgets-temps-taille-modules",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_43 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r44-benchmark-reference-generation",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_44 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r44-harmonize-dp-memoisation",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_44 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r44-generation-incrementale-sans-revalidation",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_44 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r44-budgets-temps-etape-gardefous",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_44 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r44-validation-rejeu-ecoute",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_44 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r45-contrat-schema-prompt-intent",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_45 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r45-reessais-bornes-adaptateur",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_45 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r45-test-contrat-intent",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_45 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r45-campagne-llm-bout-en-bout",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_45 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r45-validation-acceptation-ecoute",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_45 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r46-benchmark-echelle-longueur",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_46 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r46-export-midi-programmes-pistes",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_46 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r46-rendu-midi-reel-stems",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_46 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r46-longueur-plan-sonate-budgets",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_46 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r46-realisation-roles-figuration",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_46 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r46-garde-fou-conversion-midi",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_46 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r46-campagne-sonate-trio-vocal",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_46 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r46-validation-ecoute-sonate",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_46 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r47-inventaire-modules-preuves",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_47 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r47-hierarchie-hv-vocabulaire",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_47 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r47-planificateur-vocabulaire-rejeu",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_47 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r48-benchmark-avant-consommation",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_48 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r48-planificateur-defaut-vocabulaire",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_48 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r48-instanciation-hv-niveaux",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_48 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r48-promotion-164-decisions",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_48 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r48-garde-fou-consommation",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_48 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r48-campagne-rejeu-via-vocabulaire",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_48 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r48-validation-ecoute-via-vocabulaire",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_48 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r49-benchmark-avant-promotion",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_49 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r49-couverture-cours-concepts",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_49 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r49-preuves-concepts-modernes",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_49 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r49-vocabulaire-etendu-hierarchie",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_49 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r49-planificateur-corps-entier",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_49 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r49-campagne-piece-moderne",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_49 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r49-validation-ecoute-piece-moderne",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_49 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r50-benchmark-avant-promotion-totale",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_50 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r50-couverture-detaillee-424",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_50 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r50-preuves-modernes-rythme-percussion",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_50 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r50-preuves-genres-idiomatismes",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_50 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r50-vocabulaire-etendu-genres",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_50 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r50-ecriture-percussions-canal9",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_50 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r50-planificateur-corps-entier-genres",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_50 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r50-campagne-genres",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_50 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r50-gardefous-promotion-totale",
+      "action": "keep",
+      "reason": "Tache done du chantier c_mxuzfs45_50 conservee inchangee (id exact du registre) : le besoin r_0866cee0 ajoute un travail complementaire par genre sans alterer les acquis ni les specs acceptees."
+    },
+    {
+      "key": "r50-validation-ecoute-genres",
+      "action": "update",
+      "chantier_id": "c_mxuzfs45_50",
+      "title": "Validation d'acceptation historique : ecoute des WAV r50 reellement commites (jazz-blues, piece moderne) en tentative non promue",
+      "objective": "Soumettre uniquement les WAV reellement commites de la campagne r50 (analysis/examples/r50-genres/jazz-blues/jazz-blues-mix.wav et analysis/examples/r50-genres/piece-moderne/piece-moderne-r50-mix.wav) au panneau humain, en tentative non promue : groove/backbeat, timbres dont batterie canal 9, structure annoncée retrouvee aux positions publiees, densite conforme aux comptes. Aucun verdict sur cette tache ne vaudra promotion d'un genre au sens du besoin r_0866cee0 (chantier 51) : samba et rock r50 sont absents sur disque et restent nommes non promus avec motif de preuve manquante.",
+      "scope": "Rejeu lecture seule des artefacts r50 commites (plans, MIDI relus programmes/canal 9/signatures, campagne.md). Aucun nouveau run musical, aucun WAV samba/rock fabrique pour combler le dossier. La tache livre les fichiers presents et la synthese puis s'arrete en delivery_only ; l'acceptation opposable des cinq genres est la tache r51-validation-ecoute-genres.",
+      "files": [
+        "analysis/examples/r50-genres/jazz-blues/jazz-blues-mix.wav",
+        "analysis/examples/r50-genres/piece-moderne/piece-moderne-r50-mix.wav",
+        "analysis/examples/r50-genres/campagne.md",
+        "analysis/validation/r50_validation_ecoute_genres.py"
+      ],
+      "acceptance_criteria": [
+        "WAV/MIDI jazz-blues et piece-moderne committes et relus (durees, programmes, canal 9, signatures coherents) ; absence samba/rock nommee comme preuve manquante, jamais comblée",
+        "Synthese d'ecoute avec criteres par genre reellement present et positions annoncees ; verdict humain par piece enregistre avant toute acceptation",
+        "Genres annonces non identifiables ou absents nommes ecarts au verdict, jamais acceptes silencieusement ni promus au titre r51"
+      ],
+      "validation": [
+        "timeout 300 python3 analysis/validation/r50_campaign_genres.py --verify-only",
+        "timeout 300 python3 analysis/validation/r50_promotion_guard.py"
+      ],
+      "depends_on": [
+        "r50-campagne-genres",
+        "r50-gardefous-promotion-totale"
+      ],
+      "reason": "Perimetre resserre sur les seuls WAV reellement commites : les WAV samba/rock annonces a la spec initiale sont absents sur disque, les maintenir promouvrait un livrable inexistant. Trace historique conservee sans valeur de promotion r51 ; l'ecoute opposable des cinq genres est ajoutee par r51-validation-ecoute-genres.",
+      "delivery_only": true,
+      "human_review": {
+        "required": true,
+        "files": [
+          "analysis/examples/r50-genres/jazz-blues/jazz-blues-mix.wav",
+          "analysis/examples/r50-genres/piece-moderne/piece-moderne-r50-mix.wav",
+          "analysis/examples/r50-genres/campagne.md"
+        ],
+        "criteria": [
+          "Ecoute jazz-blues r50 : backbeat/batterie et structure retrouves aux positions annoncees, ou ecart nomme",
+          "Ecoute piece moderne r50 : metriques changeantes, silences et solo aux positions annoncees, ou ecart nomme",
+          "Verdict explicite par piece : identifiable / non identifiable ; aucun genre absent (samba, rock) compte comme ecoute valide"
+        ]
+      }
+    },
+    {
+      "key": "r51-benchmark-avant-contenu",
+      "action": "add",
+      "chantier_id": "r51-contenu-stylistique-genres",
+      "title": "Benchmark fige avant contenu : meme demande r48, suites de degres, taux generique et diversite de patterns r50, temps reels par etape",
+      "objective": "Figer avant tout pattern la reference chiffree sur la meme demande borne r48 (sonate 96) et les pieces r50 committes : suite complete des degres d'accords par piece, nombre d'accords distincts, taux generic_unproven par section/position, diversite des patterns par instrument (cellules rythmiques distinctes par partie), ratios de swing publies, touches batterie canal 9 relues, presence/absence des dossiers samba/rock. Publier les temps reels par etape sous budgets r44/r46, timeouts explicites, un seul run lourd.",
+      "scope": "Rejeu borné lecture seule des gardes/plans/MIDI commités (r48-benchmark, r50 campagne jazz/moderne) + sondes pures ; aucun code produit modifie, aucun nouveau run musical. Methodes metrique D9 : reproduction bornee, benchmark fige avant, temps par etape consignes.",
+      "files": [
+        "analysis/examples/r51-benchmark-avant-contenu.json",
+        "analysis/examples/r51-benchmark-avant-contenu.md",
+        "analysis/validation/r51_benchmark_before.py"
+      ],
+      "acceptance_criteria": [
+        "Suite de degres, accords distincts, generic_unproven par section et diversite de patterns publies par piece r50 et sur la sonate r48 meme demande",
+        "Absences samba/rock et patterns limites a charleston/backbeat chiffres depuis le code et les MIDI relus, sans inference",
+        "Temps par etape publies vs budgets r44/r46 avec depassements nommes demontes ; reproduction par commande unique bornee"
+      ],
+      "validation": [
+        "timeout 300 python3 analysis/validation/r51_benchmark_before.py",
+        "timeout 120 python3 analysis/validation/r48_consumption_guard.py"
+      ],
+      "depends_on": [
+        "r48-benchmark-avant-consommation",
+        "r50-campagne-genres"
+      ],
+      "reason": "Le besoin §7 exige la comparaison avant/apres contre le benchmark r48 fige (meme demande) et la publication des mesures anti-recyclage : sans reference chiffree avant, tout progres serait indemontré."
+    },
+    {
+      "key": "r51-patterns-samba-bossa",
+      "action": "add",
+      "chantier_id": "r51-contenu-stylistique-genres",
+      "title": "Patterns samba/bossa nommes depuis les sources imposees : clave, montuno dissocie, surdo/tamborim, forme et silences",
+      "objective": "Transformer les fragments cites des sources imposees (docs/courses/berklee-online/OPIAN-300.md, OPERC-160.md, OCOMP-493.md, OMPRD-386.md ; chaque pattern cite chemin + heading exact avant instanciation) en patterns composables nommes avec touches/positions ticks/canaux exacts branches dans composition_plan/composition_generation : clave 2-3 ou 3-2 alignee au cycle 2 mesures de la source (5 coups publies en ticks relatifs, sans inversion ni simplification), montuno ou ostinato piano dissocie mains gauche/droite en cellules distinctes repetees avec variation nommee sur pistes/canaux separes, surdo/tamborim ou equivalents nommes par la source en roles distincts par touche GM relue, forme samba nommee (introduction, theme A, variation B, retour A) avec patterns associes par section. Concept promu uniquement avec fragment + mesure relue (§9) ; mains/doigte non encodes au-dela des pistes separees : decision nommee precise.",
+      "scope": "Patterns et gabarit de section seulement ; aucune piece finale ici (tache r51-piece-samba). Aucun pattern invente : toute touche/position non citee dans un fragment = ligne non promue nommee. Canal 9 via la table unique midi_programs, jamais de programme melodique sur canal 9.",
+      "files": [
+        "analysis/anamu/composition_plan.py",
+        "analysis/anamu/composition_generation.py",
+        "analysis/anamu/midi_programs.py",
+        "analysis/knowledge/composition_vocabulary.json",
+        "analysis/examples/r51-patterns-samba-bossa.md",
+        "analysis/validation/r51_samba_patterns_guard.py"
+      ],
+      "acceptance_criteria": [
+        "Chaque pattern cite path+heading exact verifie dans la fiche source imposee, avec positions ticks/touches/canaux publies",
+        "Clave visee presente dans >=80% des mesures de la section visee a +-1 tick du pattern source ; montuno >=75% des mesures piano sur pistes separees ; roles percussion distincts par touche (une seule touche boucle = echec nomme)",
+        "Silences : au moins une mesure ou demi-mesure de silence total par section visee, verifiable par absence d'evenements ; formes/patterns sans fragment cite nommes non promus, jamais promus par analogie"
+      ],
+      "validation": [
+        "timeout 300 python3 analysis/validation/r51_samba_patterns_guard.py --countercase",
+        "timeout 300 python3 analysis/validation/r51_piece_samba.py --verify-patterns"
+      ],
+      "depends_on": [
+        "r51-benchmark-avant-contenu",
+        "r50-ecriture-percussions-canal9"
+      ],
+      "reason": "Cause racine §1/§3 : samba/bossa absente des preuves et du generateur (0 occurrence clave/montuno) alors que OPIAN-300 et OPERC-160 fournissent la matiere ; sans patterns nommes cites, aucune piece samba opposable n'est possible."
+    },
+    {
+      "key": "r51-patterns-jazz-blues",
+      "action": "add",
+      "chantier_id": "r51-contenu-stylistique-genres",
+      "title": "Patterns jazz/blues nommes : grille 12 mesures, walking bass, comping, swing ecrit mesure",
+      "objective": "Transformer les fragments cites des sources imposees (docs/courses/berklee/CM-371.md, CM-373.md, CM-375.md, CM-320.md ; Berklee Online OCOMP-367/485 ; detecteurs swing_relations et jazz-grid-study existants) en patterns composes nommes branches dans le planificateur/generateur : grille blues 12 mesures I7-IV7-V7 nommee mesure par mesure avec septiemes dominantes (pas le gabarit I-ii generique), walking bass une note par temps ligne conjointe avec approches par mesure publiees integralement (hauteurs par mesure au rapport), comping accords courts en contretemps (guitare et/ou piano) attaques hors temps distinctes de la pulsation, swing ecrit subdivisions inegales mesurees sur le MIDI produit avec ratios de paires publies par section coherents avec swing_relations. Forme jazz nommee : theme, improvisation ecrite variation motivique nommee, retour du theme, motifs cites par concept_id retrouves a la relecture.",
+      "scope": "Patterns et gabarit seulement ; piece finale en tache r51-piece-jazz-blues. Swing percu jamais infere du seul patron quantifie : ratios de ticks publies, limites des fiches conservees.",
+      "files": [
+        "analysis/anamu/composition_plan.py",
+        "analysis/anamu/composition_generation.py",
+        "analysis/knowledge/composition_vocabulary.json",
+        "analysis/examples/r51-patterns-jazz-blues.md",
+        "analysis/validation/r51_jazz_patterns_guard.py"
+      ],
+      "acceptance_criteria": [
+        "Grille 12 mesures relue mesure par mesure contre les etiquettes du plan (dominantes avec septiemes), jamais le squelette I-ii",
+        "Walking bass continu sur >=90% des temps avec hauteurs/approches publiees par mesure ; comping en contretemps relu dans le MIDI, distinct du plaque",
+        "Swing declare : ratio median publie hors [0,9;1,1] et ratios par section coherents avec swing_relations ; motif cite par concept_id retrouve a la relecture"
+      ],
+      "validation": [
+        "timeout 300 python3 analysis/validation/r51_jazz_patterns_guard.py --countercase",
+        "timeout 300 python3 analysis/validation/r51_piece_jazz_blues.py --verify-patterns"
+      ],
+      "depends_on": [
+        "r51-benchmark-avant-contenu",
+        "r50-ecriture-percussions-canal9"
+      ],
+      "reason": "Constat §1/§4 : la piece jazz r50 a batterie et signatures mais grille/comping/alignement non promus et squelette I-ii en boucle ; seuls des patterns nommes mesures ferment cet ecart."
+    },
+    {
+      "key": "r51-patterns-rock",
+      "action": "add",
+      "chantier_id": "r51-contenu-stylistique-genres",
+      "title": "Patterns rock nommes : riff ecrit, batterie complete par touches, basse pontee, structure chanson",
+      "objective": "Transformer les fragments cites des sources imposees (docs/courses/berklee/MLAN-335.md, MHIS-322.md, MLAN-233.md ; corpus pop etiquete rock comme temoins de formes en lecture seule ; batterie OPERC-160/OMPRD-386) en patterns composes nommes : riff cellule rythmique/melodique repetee a l'identique puis variee nommement (transposition, augmentation ou fragmentation) occurrences publiees avec positions exactes, batterie complete par touches distinctes kick 36 / snare 38 / hi-hat ferme 42 et/ou ouvert 46 en patterns distincts relus canal 9, basse pontee ostinato/octaves liee au riff hauteurs et onsets publies (pas nappe tenue), structure chanson intro/couplet/refrain/bridge ou equivalent prouve par les sources citees nommee dans le plan.",
+      "scope": "Patterns et gabarit seulement ; piece finale en tache r51-piece-rock. Une seule touche repete = echec nomme au garde-fou, jamais un groove promu.",
+      "files": [
+        "analysis/anamu/composition_plan.py",
+        "analysis/anamu/composition_generation.py",
+        "analysis/anamu/midi_programs.py",
+        "analysis/knowledge/composition_vocabulary.json",
+        "analysis/examples/r51-patterns-rock.md",
+        "analysis/validation/r51_rock_patterns_guard.py"
+      ],
+      "acceptance_criteria": [
+        "Riff present dans >=80% des mesures concernees, occurrences et variations nommees publiees avec positions exactes",
+        "Batterie : au moins kick 36 et snare 38 plus hi-hat 42/46 en patterns distincts relus canal 9 ; contre-cas une seule touche = rouge nomme",
+        "Basse pontee liee au riff (hauteurs/onsets publies) et structure chanson nommee retrouvee aux positions du plan"
+      ],
+      "validation": [
+        "timeout 300 python3 analysis/validation/r51_rock_patterns_guard.py --countercase",
+        "timeout 300 python3 analysis/validation/r51_piece_rock.py --verify-patterns"
+      ],
+      "depends_on": [
+        "r51-benchmark-avant-contenu",
+        "r50-ecriture-percussions-canal9"
+      ],
+      "reason": "Constat §1/§5 : rock absent (lacune.rock_funk sans preuve, formes chanson sans preuve) ; le backbeat canal 9 prouve au sens etroit ne prouve aucun groove rock/funk."
+    },
+    {
+      "key": "r51-corps-moderne-classique",
+      "action": "add",
+      "chantier_id": "r51-contenu-stylistique-genres",
+      "title": "Corps entier moderne et classique : forme chanson + solo ecrit, sonate Mozart gouvernee par les unites prouvees",
+      "objective": "Brancher par position, pour le corps entier des sections (citations en queue insuffisantes), les unites prouvees existantes et les gabarits nommes : piece moderne en forme chanson instanciee (intro/couplet/refrain/bridge ou equivalent prouve cite), solo ecrit nomme partie soliste seule sur >=4 mesures autres parties en silence verifie ou accompagnement nomme (generalisation du solo flute S2 r50), metriques changeantes fonctionnelles relues aux signatures MIDI ; sonate classique pour piano et violon ou equivalent prouve en forme sonate complete nommee (exposition themes en regions tonales distinctes, developpement motivique, reexposition), themes construits depuis motif et transformations/phrase et cadence/region tonale, figuration idiomatique par instrument (violon continu subdivise, piano articulations declarees), modulations aux articulations formelles, cadences relues aux signatures. Seuil : generic_unproven <=25% sur le corps entier hors queue de cadence citee, par piece.",
+      "scope": "Planification/patterns et taux par section seulement ; pieces finales en tache r51-piece-moderne-classique rejouee par la meme commande unique bornee. Aucun remplissage I-ii boucle promu ; repli generique compte dans le taux, jamais relabele.",
+      "files": [
+        "analysis/anamu/composition_plan.py",
+        "analysis/anamu/composition_generation.py",
+        "analysis/knowledge/composition_vocabulary.json",
+        "analysis/examples/r51-corps-moderne-classique.md",
+        "analysis/validation/r51_body_genres_guard.py"
+      ],
+      "acceptance_criteria": [
+        "Moderne : forme chanson et solo >=4 mesures retrouves par position au plan et au MIDI (silences des autres parties verifies)",
+        "Classique : exposition/developpement/reexposition nommes, themes depuis unites prouvees citees par position, cadences et regions relues aux signatures",
+        "generic_unproven publie par section et <=25% du corps entier (hors queue citee) pour chaque piece visee, sinon ecart nomme non promu"
+      ],
+      "validation": [
+        "timeout 300 python3 analysis/validation/r51_body_genres_guard.py --countercase",
+        "timeout 300 python3 analysis/validation/r50_body_consumption_guard.py"
+      ],
+      "depends_on": [
+        "r51-benchmark-avant-contenu"
+      ],
+      "reason": "Constat §1/§6 : gabarits classiques et unites prouvees existent mais le corps reste _fill_labels generique ; la forme serait nommee sans matiere. Cette tache gouverne le corps entier, pas la queue."
+    },
+    {
+      "key": "r51-piece-samba",
+      "action": "add",
+      "chantier_id": "r51-contenu-stylistique-genres",
+      "title": "Piece samba/bossa bout en bout : clave, montuno dissocie, percussions en roles distincts, forme nommee, Timidity sha-verifie",
+      "objective": "Produire la piece samba/bossa originale via compose() defaut etendu : clave 2-3 ou 3-2 (>=80% des mesures de section, +-1 tick), montuno/ostinato piano mains dissociees pistes separees (>=75% des mesures piano), surdo/tamborim roles distincts par touche GM, forme samba nommee avec patterns associes par section relus dans la table d'instanciation, au moins une mesure/demi-mesure de silence total par section verifiee par absence d'evenements. Publier suite de degres, accords distincts, generic_unproven par section, diversite de patterns, temps par etape vs budgets.",
+      "scope": "Commande unique bornee sequentielle (timeout explicite par etape, un run lourd a la fois, sorties sous $TMPDIR puis copies uniques committees dans analysis/examples/r51-samba/). Aucun reseau, Intent structure no_llm via compose() defaut etendu. Si un seuil du profil n'est pas atteint, la piece est publiee en tentative non promue avec ecart nomme au run-report : jamais presentee comme le genre.",
+      "files": [
+        "analysis/examples/r51-samba/plan.json",
+        "analysis/examples/r51-samba/samba",
+        "analysis/examples/r51-samba/samba",
+        "analysis/examples/r51-samba/samba-mix.wav",
+        "analysis/examples/r51-samba/run-report.json",
+        "analysis/examples/r51-samba/campagne.md",
+        "analysis/validation/r51_campaign_samba.py"
+      ],
+      "acceptance_criteria": [
+        "MIDI type 1 relu : programmes/canaux/touches par piste, clave et montuno retrouves aux seuils publies dans le MIDI committe",
+        "Mix Timidity reel sha d'entree = MIDI committe, stems hashes au run-report, silences verifies par absence d'evenements",
+        "En dessous des seuils : piece en tentative non promue avec ecart nomme, jamais presentee comme samba"
+      ],
+      "validation": [
+        "timeout 600 python3 analysis/validation/r51_campaign_samba.py --verify-only"
+      ],
+      "depends_on": [
+        "r51-patterns-samba-bossa",
+        "r51-benchmark-avant-contenu"
+      ],
+      "reason": "Preuve par la piece (§8) : aucun genre promu sans piece ecoutable dont le MIDI committe contient les patterns obligatoires relus et dont le WAV est la conversion Timidity du MIDI committe (sha d'entree verifie)."
+    },
+    {
+      "key": "r51-piece-jazz-blues",
+      "action": "add",
+      "chantier_id": "r51-contenu-stylistique-genres",
+      "title": "Piece jazz/blues bout en bout : grille 12 mesures, walking, comping, swing ecrit mesure, Timidity sha-verifie",
+      "objective": "Produire la piece jazz/blues originale via compose() defaut etendu : grille blues 12 mesures I7-IV7-V7 relue mesure par mesure, walking bass >=90% des temps hauteurs publiees, comping contretemps relu, swing ecrit ratios par section publies (median hors [0,9;1,1] si swing declare), forme theme/improvisation ecrite/retour avec motifs par concept_id retrouves. Publier suite de degres, accords distincts, generic_unproven par section, diversite, temps vs budgets ; squelette I-ii generique = echec nomme.",
+      "scope": "Commande unique bornee sequentielle (timeout explicite par etape, un run lourd a la fois, sorties sous $TMPDIR puis copies uniques committees dans analysis/examples/r51-jazz-blues/). Aucun reseau, Intent structure no_llm via compose() defaut etendu. Si un seuil du profil n'est pas atteint, la piece est publiee en tentative non promue avec ecart nomme au run-report : jamais presentee comme le genre.",
+      "files": [
+        "analysis/examples/r51-jazz-blues/plan.json",
+        "analysis/examples/r51-jazz-blues/jazz-blues",
+        "analysis/examples/r51-jazz-blues/jazz-blues",
+        "analysis/examples/r51-jazz-blues/jazz-blues-mix.wav",
+        "analysis/examples/r51-jazz-blues/run-report.json",
+        "analysis/examples/r51-jazz-blues/campagne.md",
+        "analysis/validation/r51_campaign_jazz_blues.py"
+      ],
+      "acceptance_criteria": [
+        "MIDI type 1 relu : grille, walking, comping et ratios de swing retrouves dans le MIDI committe aux seuils",
+        "Mix Timidity reel sha d'entree = MIDI committe, stems hashes, temps par etape publies",
+        "En dessous des seuils : tentative non promue avec motif, jamais presentee comme jazz/blues promu"
+      ],
+      "validation": [
+        "timeout 600 python3 analysis/validation/r51_campaign_jazz_blues.py --verify-only"
+      ],
+      "depends_on": [
+        "r51-patterns-jazz-blues",
+        "r51-benchmark-avant-contenu"
+      ],
+      "reason": "Preuve par la piece (§8) : aucun genre promu sans piece ecoutable dont le MIDI committe contient les patterns obligatoires relus et dont le WAV est la conversion Timidity du MIDI committe (sha d'entree verifie)."
+    },
+    {
+      "key": "r51-piece-rock",
+      "action": "add",
+      "chantier_id": "r51-contenu-stylistique-genres",
+      "title": "Piece rock bout en bout : riff varie, batterie complete, basse pontee, structure chanson, Timidity sha-verifie",
+      "objective": "Produire la piece rock originale via compose() defaut etendu : riff repete/varié nomme (>=80% des mesures concernees, positions publiees), batterie complete 36/38/42-46 relue canal 9, basse pontee liee au riff, structure chanson nommee, silences d'introduction et densites par section relues aux comptes publies. Publier suite de degres, accords distincts, generic_unproven par section, diversite, temps vs budgets.",
+      "scope": "Commande unique bornee sequentielle (timeout explicite par etape, un run lourd a la fois, sorties sous $TMPDIR puis copies uniques committees dans analysis/examples/r51-rock/). Aucun reseau, Intent structure no_llm via compose() defaut etendu. Si un seuil du profil n'est pas atteint, la piece est publiee en tentative non promue avec ecart nomme au run-report : jamais presentee comme le genre.",
+      "files": [
+        "analysis/examples/r51-rock/plan.json",
+        "analysis/examples/r51-rock/rock",
+        "analysis/examples/r51-rock/rock",
+        "analysis/examples/r51-rock/rock-mix.wav",
+        "analysis/examples/r51-rock/run-report.json",
+        "analysis/examples/r51-rock/campagne.md",
+        "analysis/validation/r51_campaign_rock.py"
+      ],
+      "acceptance_criteria": [
+        "MIDI type 1 relu : riff, touches batterie distinctes et basse retrouves dans le MIDI committe aux seuils",
+        "Mix Timidity reel sha d'entree = MIDI committe, stems hashes, densites par section publiees",
+        "En dessous des seuils : tentative non promue avec motif nomme, jamais un backbeat renomme promu rock"
+      ],
+      "validation": [
+        "timeout 600 python3 analysis/validation/r51_campaign_rock.py --verify-only"
+      ],
+      "depends_on": [
+        "r51-patterns-rock",
+        "r51-benchmark-avant-contenu"
+      ],
+      "reason": "Preuve par la piece (§8) : aucun genre promu sans piece ecoutable dont le MIDI committe contient les patterns obligatoires relus et dont le WAV est la conversion Timidity du MIDI committe (sha d'entree verifie)."
+    },
+    {
+      "key": "r51-piece-moderne-classique",
+      "action": "add",
+      "chantier_id": "r51-contenu-stylistique-genres",
+      "title": "Pieces moderne et classique/Mozart bout en bout : forme chanson et solo, sonate complete gouvernee, Timidity sha-verifie",
+      "objective": "Produire via la meme commande unique bornee les deux pieces : moderne en forme chanson instanciee avec solo ecrit nomme >=4 mesures et metriques changeantes fonctionnelles relues ; classique/Mozart sonate piano-violon ou equivalent prouve en forme sonate complete (exposition 2 regions, developpement motivique, reexposition), themes depuis unites prouvees, figuration idiomatique par instrument, modulations et cadences relues, generic_unproven <=25% du corps entier hors queue citee. Publier pour chaque piece suite de degres, accords distincts, taux par section, diversite, temps vs budgets ; relecture section par section.",
+      "scope": "Commande unique bornee sequentielle (timeout explicite par etape, un run lourd a la fois, sorties sous $TMPDIR puis copies uniques committees dans analysis/examples/r51-moderne-classique/). Aucun reseau, Intent structure no_llm via compose() defaut etendu. Si un seuil du profil n'est pas atteint, la piece est publiee en tentative non promue avec ecart nomme au run-report : jamais presentee comme le genre.",
+      "files": [
+        "analysis/examples/r51-moderne-classique/plan.json",
+        "analysis/examples/r51-moderne-classique/moderne-classique",
+        "analysis/examples/r51-moderne-classique/moderne-classique",
+        "analysis/examples/r51-moderne-classique/moderne-classique-mix.wav",
+        "analysis/examples/r51-moderne-classique/run-report.json",
+        "analysis/examples/r51-moderne-classique/campagne.md",
+        "analysis/validation/r51_campaign_moderne_classique.py"
+      ],
+      "acceptance_criteria": [
+        "MIDI type 1 relu pour les deux pieces : moderne solo/formulaire et classique exposition-developpement-reexposition retrouves aux signatures",
+        "Mix Timidity reel sha d'entree = MIDI committe pour chaque piece, stems hashes, generic_unproven corps publie <=25% ou ecart nomme",
+        "En dessous des seuils : tentatives non promue(s) nommee(s), corps generique jamais presente comme matiere composee"
+      ],
+      "validation": [
+        "timeout 600 python3 analysis/validation/r51_campaign_moderne_classique.py --verify-only"
+      ],
+      "depends_on": [
+        "r51-corps-moderne-classique",
+        "r51-benchmark-avant-contenu"
+      ],
+      "reason": "Preuve par la piece (§8) : aucun genre promu sans piece ecoutable dont le MIDI committe contient les patterns obligatoires relus et dont le WAV est la conversion Timidity du MIDI committe (sha d'entree verifie)."
+    },
+    {
+      "key": "r51-gardefous-anti-recyclage",
+      "action": "add",
+      "chantier_id": "r51-contenu-stylistique-genres",
+      "title": "Porte unique contenu et anti-recyclage : patterns obligatoires, batterie, squelette partage, WAV sha-verifie, promotion par preuve d'usage",
+      "objective": "Consolider la porte rejouable du besoin §7/§9/§10 : rouge nomme si pattern obligatoire absent du MIDI committe (clave/montuno, grille/walking/comping/swing, riff/batterie complete/basse, solo/formes, corps classique), batterie a une seule touche, squelette partage >80% entre deux genres differents (suite de degres positions relatives comprises), generic_unproven >25% du corps, piece promue sans WAV committe ou sha d'entree != MIDI committe, concept promu sans fragment exact + mesure relue + unite d'accueil. Comparaison avant/apres vs benchmark r48 meme demande publiee par la porte.",
+      "scope": "Scripts r51_* rejouables sous timeouts ; gardes r48/r49/r50 rejouees vertes sans desserrement. Aucune modification de CI ni de suite interdite. Concepts incapables d'instanciation : decisions nommees avec motif technique precis publiees par la porte.",
+      "files": [
+        "analysis/validation/r51_contenu_guard.py",
+        "analysis/examples/r51-gardefous-anti-recyclage.md",
+        "analysis/examples/r51-benchmark-avant-contenu.json"
+      ],
+      "acceptance_criteria": [
+        "Porte verte sur le depot livre et rouge sur chaque contre-cas injecte publie (pattern absent, touche unique, squelette >80%, generique >25%, WAV sans sha, promotion sans preuve d'usage)",
+        "Mesures anti-recyclage et comparaison r48 publiees par piece ; aucun genre promu au-dessus des seuils",
+        "Decisions nommees pour concepts non instanciables (mains/doigte non encodes au-dela des pistes separees, spectral-electroacoustique) avec motif technique, jamais silence"
+      ],
+      "validation": [
+        "timeout 600 python3 analysis/validation/r51_contenu_guard.py --countercase",
+        "timeout 300 python3 analysis/validation/r50_promotion_guard.py"
+      ],
+      "depends_on": [
+        "r51-piece-samba",
+        "r51-piece-jazz-blues",
+        "r51-piece-rock",
+        "r51-piece-moderne-classique"
+      ],
+      "reason": "Sans garde automatisee, les seuils §3-§7 resteraient declaratif : le besoin §10 exige qu'elle echoue sur pattern absent, batterie a une touche, squelette partage ou piece sans WAV."
+    },
+    {
+      "key": "r51-validation-ecoute-genres",
+      "action": "add",
+      "chantier_id": "r51-contenu-stylistique-genres",
+      "title": "Validation d'acceptation : ecoute humaine du panneau des cinq pieces r51 avec criteres perceptuels par genre",
+      "objective": "Soumettre les WAV committees des cinq pieces r51 au panneau humain (verdicts enregistres dans devagent, pas de second formulaire) avec criteres nommes par genre : samba groove/clave identifiable et montuno dissocie audible aux sections annoncees ; jazz/blues grille/comping/swing ecrit identifiables et section rythmique distinguee ; rock riff/batterie complete/formule chanson audibles ; moderne structure/metriques/silences/solo aux positions annoncees ; classique themes, figuration par instrument et articulations formelles retrouves a l'ecoute. La tache livre les fichiers et la synthese puis s'arrete en delivery_only : l'acceptation est le verdict ListeningReview par piece enregistre ensuite, jamais la commande. Un genre non identifiable reste non promu avec ecart nomme.",
+      "scope": "Rejeu lecture seule des campagnes r51 + confrontation aux artefacts committees (plans, MIDI relus, temps/budgets, porte anti-recyclage). Aucun nouveau run musical.",
+      "files": [
+        "analysis/examples/r51-samba/samba-mix.wav",
+        "analysis/examples/r51-jazz-blues/jazz-blues-mix.wav",
+        "analysis/examples/r51-rock/rock-mix.wav",
+        "analysis/examples/r51-moderne-classique/moderne-classique-mix.wav",
+        "analysis/examples/r51-samba/campagne.md",
+        "analysis/examples/r51-jazz-blues/campagne.md",
+        "analysis/examples/r51-rock/campagne.md",
+        "analysis/examples/r51-moderne-classique/campagne.md"
+      ],
+      "acceptance_criteria": [
+        "WAV/MIDI des cinq pieces committees et relus (durees, programmes, canaux, touches, signatures coherents) ; sha Timidity = MIDI committe verifie par la porte",
+        "Synthese d'ecoute avec criteres perceptuels par genre et positions annoncees ; verdict humain explicite par piece avant toute promotion",
+        "Pieces/genres non identifiables nommes ecarts au verdict et non promus, jamais acceptes silencieusement"
+      ],
+      "validation": [
+        "timeout 300 python3 analysis/validation/r51_contenu_guard.py --verify-only",
+        "timeout 300 python3 analysis/validation/r50_promotion_guard.py"
+      ],
+      "depends_on": [
+        "r51-gardefous-anti-recyclage",
+        "r51-piece-samba",
+        "r51-piece-jazz-blues",
+        "r51-piece-rock",
+        "r51-piece-moderne-classique"
+      ],
+      "reason": "Le besoin §8/§10 : aucun genre promu sans piece ecoutable correspondante ni sans verdict humain sur le WAV media reellement committe ; cette tache est delivery_only et bloquee apres livraison en attente de la decision humaine.",
+      "human_review": {
+        "required": true,
+        "files": [
+          "analysis/examples/r51-samba/samba-mix.wav",
+          "analysis/examples/r51-jazz-blues/jazz-blues-mix.wav",
+          "analysis/examples/r51-rock/rock-mix.wav",
+          "analysis/examples/r51-moderne-classique/moderne-classique-mix.wav",
+          "analysis/examples/r51-samba/campagne.md",
+          "analysis/examples/r51-jazz-blues/campagne.md",
+          "analysis/examples/r51-rock/campagne.md",
+          "analysis/examples/r51-moderne-classique/campagne.md"
+        ],
+        "criteria": [
+          "Ecoute samba : groove/clave et montuno dissocie identifiables aux sections annoncees, percussions en roles distincts, silence(s) percu(s), densite conforme aux comptes publies",
+          "Ecoute jazz/blues : grille 12 mesures, walking bass, comping en contretemps et swing ecrit identifiables, section rythmique dont batterie distinguee des lignes melodiques",
+          "Ecoute rock : riff et variations audibles, batterie complete (kick/snare/hat distincts), basse pontee et forme chanson retrouvee aux positions annoncees",
+          "Ecoute moderne : forme chanson, metriques changeantes fonctionnelles, silences et solo nomme aux positions annoncees",
+          "Ecoute classique/Mozart : exposition/developpement/reexposition, themes et figuration violon/piano idiomatiques, cadences aux articulations annoncees",
+          "Verdict explicite par piece : identifiable / non identifiable ; tout genre non identifiable reste non promu avec motif nomme"
+        ]
+      },
+      "delivery_only": true
+    }
+  ]
+}
