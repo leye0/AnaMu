@@ -1,0 +1,46 @@
+{
+  "schema": "anamu-pop-lexique-schema/v1",
+  "version": 1,
+  "statut": "contrat d'entrée de lexique du lookup pop (tâche r59-lexique-schema-inventaire, chantier 59)",
+  "portee": "chaque couple (kind, detector) exposé par le lookup pop depuis les projections v2 committées du lot100 et trait_index reçoit exactement une entrée de lexique ; aucune fusion de deux détecteurs, aucune omission",
+  "familles_fermees": [
+    "rythme_metrique",
+    "hauteur_harmonie",
+    "batterie",
+    "basse",
+    "densite",
+    "repetition_forme_mesuree",
+    "voix",
+    "autre_nomme"
+  ],
+  "champs_entree": {
+    "kind": "chaîne : kind technique du trait (copie identitaire depuis effectifs_par_kind_detecteur v2), jamais renommé",
+    "detector": "chaîne : detector technique du trait (copie identitaire), jamais renommé",
+    "concepts": "liste fermée de concept_ids observés pour le couple dans les projections committées (union v1/v2 au niveau lookup ; liste vide publiée quand le détecteur n'en porte aucun) ; triée, sans doublon",
+    "famille": "une des familles_fermees ; assignée par le sens musical du détecteur relu, pas par son nom seul",
+    "nom_francais": "nom français lisible par un musicien, court ; présent dans les deux modes (traduit ou repli)",
+    "mode": "enum fermée : traduit | repli_nom_technique",
+    "definition_courte": "2 à 4 phrases maximum ; ne décrit que ce qui est mesuré sur les événements MIDI encodés (attaques, durées de touche, vélocités, tempos déclarés, signatures déclarées, partitions source piste/canal), jamais une intention, une perception ou une fonction formelle non établie",
+    "citation_source": "objet {fichier, fonction, ligne_min} : fichier du dépôt relu (chemin relatif à la racine) et fonction émettrice du kind, avec la ligne du `yield` ou de la définition relue ; pour les kinds émis par rhythmic_context/pulse_context/clock_context, le fichier est celui du module de relations qui produit le kind et la fonction citée est celle qui le rend (référence croisée detectors.py)",
+    "sens_ecoute": "sens concret à l'écoute : ce qu'un auditeur peut entendre ou ne peut pas conclure depuis ce trait seul ; aucune métaphore inventée ; « indéterminé » écrit quand la perception n'est pas établie par le détecteur",
+    "formulation_type": "phrase-type de réponse du lookup, français d'abord, avec les unités humaines (chansons k/N, bpm, secondes, mesures, attaques par noire) et le code technique en citation entre parenthèses à la fin",
+    "repli": "objet présent seulement si mode = repli_nom_technique : {nom_technique_conserve, limite_ecrite} ; nom_technique_conserve = « kind / detector » technique exact ; limite_ecrite nomme pourquoi aucune traduction fidèle n'existe (ex. géométrie interne conditionnelle sans équivalent audible direct)",
+    "effectifs_lot": "objet {chansons_v2, chansons_v1, traits_v2_total} comptes observés dans les projections committées au moment de l'inventaire ; purement descriptif, ne prouve aucune fiabilité",
+    "vocal_dependent": "booléen publié : vrai si une facette du couple est marquée vocal_dependent dans les projections v1 exposées au lookup (cas échéant, la limite vocale du lookup s'applique)"
+  },
+  "regles": [
+    "une entrée = exactement un couple (kind, detector) ; deux couples distincts ne partagent jamais une entrée, même quand le detector est le même (rhythmic_context couvre 34 kinds distincts)",
+    "les concepts ne créent pas d'entrée séparée : le lookup facette sur (kind, detector, concepts triés) mais le lexique traduit le détecteur ; la variation de concepts d'un même couple (rhythmic_grid_profile : 4 jeux observés) est publiée dans l'entrée, pas éclatée en 4 entrées",
+    "mode = traduit exige nom_francais, definition_courte, citation_source, sens_ecoute, formulation_type non vides ; repli absent",
+    "mode = repli_nom_technique exige en plus repli.nom_technique_conserve = kind + ' / ' + detector et repli.limite_ecrite non vide ; nom_francais reprend alors le nom technique (jamais un nom français inventé)",
+    "aucune entrée ne nomme couplet/refrain, ne promet une perception (swing entendu, accent perçu, groove), une voix chantée, une batterie effective (canal 9 seul) ou une fonction de basse non établie par le code relu",
+    "les limites publiées par le détecteur relu (champ limits de finding() dans detectors.py et docstrings des modules de relations) bornent definition_courte et sens_ecoute",
+    "le critère de sortie de l'inventaire : 0 couple exposé sans entrée ni repli nommé"
+  ],
+  "sources_inventaire": {
+    "projections_v2": "corpus/pop/lot100/projections-v2.json : effectifs_par_kind_detecteur (96 projections)",
+    "projections_v1": "corpus/pop/lot100/projections.json : traits_summary.facettes_par_kind_detecteur (99 projections ; concepts, claim_levels, vocal_dependent) — jointure honnête : v2 ne porte ni concepts ni vocal_dependent",
+    "lookup": "analysis/anamu/pop_lookup.py (_facet_key slugifie kind/detector/concept_ids ; build_pop_index lit projections.json par défaut, accepte tout chemin de projections) et analysis/anamu/trait_index.py",
+    "code_detecteurs": "analysis/anamu_analysis/detectors.py (finding() et les fonctions émettrices) et les modules de relations cités par entrée"
+  }
+}
