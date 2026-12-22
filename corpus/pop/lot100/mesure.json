@@ -1,0 +1,3857 @@
+{
+  "schema": "anamu-pop-lot100-mesure/v1",
+  "measured_at": "2026-12-22T07:13:10Z",
+  "read_only": true,
+  "measurement_duration_s": 0.126,
+  "inputs": {
+    "catalogue_manifest": "corpus/pop/manifest.json",
+    "catalogue_manifest_sha256": "2c4d7d3ded455494b11fd2079933eb123b18e5e096dbe23baae8ab0d4b4fce20",
+    "selection": "corpus/pop/lot100/selection.json",
+    "selection_sha256": "ef7006d6df2cb52eceba1218f905feae51363b869521f5b629c29b2f8a61ff21",
+    "selection_identity_count": 100,
+    "lot_dir": "/mnt/new-home/leon-linux/home/leon/projects/anamu-data/pop/lot-01",
+    "lot_manifest_sha256": "38ebe64664679c20014befe2edbc77817948442c21f7dc0f1805b86a82e6e9b7",
+    "lot_manifest_bytes": 670307
+  },
+  "counts_by_role": {
+    "score.mid": {
+      "expected": 100,
+      "present": 100,
+      "ok": 100,
+      "manquant": 0,
+      "mismatch": 0,
+      "extra": 0,
+      "expected_bytes": 2066119,
+      "observed_bytes": 2066119,
+      "delta_bytes": 0
+    },
+    "lyrics.txt": {
+      "expected": 100,
+      "present": 100,
+      "ok": 100,
+      "manquant": 0,
+      "mismatch": 0,
+      "extra": 0,
+      "expected_bytes": 210937,
+      "observed_bytes": 210937,
+      "delta_bytes": 0
+    },
+    "lyrics-timed.tsv": {
+      "expected": 55,
+      "present": 55,
+      "ok": 55,
+      "manquant": 0,
+      "mismatch": 0,
+      "extra": 0,
+      "expected_bytes": 156983,
+      "observed_bytes": 156983,
+      "delta_bytes": 0
+    }
+  },
+  "totals": {
+    "expected_files": 255,
+    "present_files": 255,
+    "expected_bytes": 2434039,
+    "observed_bytes": 2434039
+  },
+  "classes_totals": {
+    "ok": 255,
+    "manquant": 0,
+    "mismatch": 0,
+    "extra": 0
+  },
+  "discordances": [],
+  "extra_identity_dirs": [],
+  "duplicate_sha256_by_role": {
+    "score.mid": [],
+    "lyrics.txt": [],
+    "lyrics-timed.tsv": []
+  },
+  "effectifs": {
+    "par_priorite_billboard": {
+      "song_top5": 100
+    },
+    "par_etiquette_genre_source": {
+      "pop": 100,
+      "rock": 1
+    },
+    "par_combinaison_etiquettes_genre_source": {
+      "pop": 99,
+      "pop+rock": 1
+    },
+    "par_annee_de_classement_premiere_observation_hot100": {
+      "2011": 16,
+      "2012": 13,
+      "2013": 14,
+      "2014": 15,
+      "2015": 12,
+      "2016": 10,
+      "2017": 9,
+      "2018": 4,
+      "2019": 7
+    },
+    "annee_de_classement_n_est_pas_annee_de_sortie": true,
+    "genre_source_non_verifie_independamment": true
+  },
+  "sha_conforme": {
+    "count": 100,
+    "catalogue_ids": [
+      "partyrockanthem-c9956e958f60",
+      "setfiretotherain-5a2d480de51a",
+      "onthefloor-337c184aa238",
+      "tilltheworldends-24274cceaec9",
+      "givemeeverything-385e027c60db",
+      "pumpedupkicks-3bbc3682723f",
+      "theedgeofglory-c3ab87006dbc",
+      "moveslikejagger-4f7706c06696",
+      "turnmeon-3f6384b1987e",
+      "withoutyou-3ac9a4117639",
+      "sexyandiknowit-70914e43c1bb",
+      "wefoundlove-21c8c63bb1ab",
+      "itwillrain-7a811931c4ed",
+      "strongerwhatdoesntkillyou-c73d6aff96d4",
+      "wherehaveyoubeen-7fb582730879",
+      "weareyoung-5e787616048e",
+      "somebodythatiusedtoknow-ef687df3ee24",
+      "gladyoucame-a7060fda7950",
+      "partofme-1c8cbe6ae86d",
+      "starships-f1c141434c3e",
+      "whatmakesyoubeautiful-8c73f3d40d9b",
+      "callmemaybe-9cb27aaf2cae",
+      "payphone-10ad1f72c914",
+      "wideawake-e6c29fc08166",
+      "onemorenight-fcdf00fe31e1",
+      "weareneverevergettingbacktogether-14f3223b8144",
+      "livewhilewereyoung-408eb2677ce9",
+      "iknewyouweretrouble-058a3b574723",
+      "wheniwasyourman-47f89149c972",
+      "suittie-1411a28a01fb",
+      "stay-36419e7eeff8",
+      "getlucky-6a6c8760bf60",
+      "treasure-62fc3d130797",
+      "wakemeup-8515f9c93981",
+      "royals-73be9d82a599",
+      "lethergo-4acc8758e160",
+      "roar-6276ae2f085e",
+      "pompeii-5d9044835b98",
+      "applause-b7a6351f009b",
+      "wreckingball-a2b002cdbcea",
+      "darkhorse-952bd2449b6f",
+      "timber-4bd77a6e0fbc",
+      "letitgo-d423081f5a1b",
+      "happy-dddfa7cce942",
+      "rude-600e2c9366be",
+      "problem-0f027fca7b3c",
+      "wiggle-e07a974a4d10",
+      "imnottheonlyone-7e67fde6d8a9",
+      "breakfree-9e6d10fd0686",
+      "allaboutthatbass-6cf7ee1766d4",
+      "takemetochurch-6c10304a975e",
+      "animals-2f122c8c10f2",
+      "shakeitoff-a1c2d519cbe1",
+      "thinkingoutloud-abb363377159",
+      "lipsaremovin-4b1d2117fffb",
+      "blankspace-32bead03f483",
+      "wildestdreams-2b73e320c2b3",
+      "badblood-5adcf26a8f14",
+      "lovemelikeyoudo-37b45121d619",
+      "wanttowantme-07119d3d2aed",
+      "cheerleader-29f831f81aa7",
+      "stitches-5fd8547b88b8",
+      "cantfeelmyface-42c39c833353",
+      "goodforyou-ae6d02888b0b",
+      "here-d257e93df750",
+      "dragmedown-05997f8d3f98",
+      "whatdoyoumean-e3ef45784ea2",
+      "hello-d3ad1f6cfd1c",
+      "sorry-30d5a5650e73",
+      "loveyourself-8facd4cb0d1e",
+      "7years-97b9a0657aee",
+      "dontletmedown-4d08b9ac7c6b",
+      "no-c0ad599a34d5",
+      "thisiswhatyoucamefor-9ebc394c8505",
+      "cantstopthefeeling-a677c2358475",
+      "heathens-f861cdc29d5b",
+      "closer-be2cc8173b09",
+      "24kmagic-c9562db30d63",
+      "millionreasons-42ab8ffef36e",
+      "ifeelitcoming-75e22c71e694",
+      "lastchristmas-d14c5551c8d2",
+      "shapeofyou-ba2f050b1206",
+      "chainedtotherhythm-0edb9a9a3184",
+      "perfect-39406821f2d1",
+      "attention-56f0dd89532b",
+      "thunder-85aebd86e1d8",
+      "havana-38561f0b5959",
+      "lookwhatyoumademedo-da44417224ee",
+      "toogoodatgoodbyes-bb4be80c6ffc",
+      "notearslefttocry-527b9e24b9d3",
+      "girlslikeyou-be3770df0d03",
+      "highhopes-f025a87af509",
+      "withoutme-0965021130f0",
+      "talk-94133925e4fd",
+      "sucker-a0fbfb1c88a6",
+      "badguy-f3b86f48cc7b",
+      "me-9eb6b7741447",
+      "truthhurts-c46a6d75c12d",
+      "ificanthaveyou-b7045588bca5",
+      "someoneyouloved-1a7e3c0b2824"
+    ],
+    "exclus": [],
+    "definition": "tous les fichiers-rôles attendus présents et sha256+octets conformes au catalogue ; une classe extra seule n'exclut pas"
+  },
+  "invalid_catalogue_candidates": {
+    "count": 22,
+    "candidates": [
+      {
+        "work_key": "50waystosaygoodbye--train",
+        "member": "MIDIs and Lyrics/Deduped/50 Ways To Say Goodbye --- Train --- 7ea4b5acf0c42771eff5c9ca8ee34621.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "7minutedrill--jcole",
+        "member": "MIDIs and Lyrics/Deduped/7 Minute Drill --- J. Cole --- 6a541b867fff6bbb816db511ab936279.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "bestsongever--onedirection",
+        "member": "MIDIs and Lyrics/Deduped/Best Song Ever --- One Direction --- 9d0f4b1eed873865f0484b424f0d6311.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "dogtooth--tylerthecreator",
+        "member": "MIDIs and Lyrics/Deduped/Dogtooth --- Tyler, The Creator --- c4efeb209d8d6069ab773dc33e77faac.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "hair--ladygaga",
+        "member": "MIDIs and Lyrics/Deduped/Hair --- Lady Gaga --- acc64a368d13f230b457ddc17ea15b9c.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "ithoughtaboutkillingyou--kanyewest",
+        "member": "MIDIs and Lyrics/Deduped/I Thought About Killing You --- Kanye West --- 29ab4fc748c283abe99534ff291b11e8.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "myeyes--travisscott",
+        "member": "MIDIs and Lyrics/Deduped/My Eyes --- Travis Scott --- 132e93452d69aa273c8e436b75bc3ed0.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "permissiontodance--bts",
+        "member": "MIDIs and Lyrics/Deduped/Permission To Dance --- Bts --- bde3a1410ce6d53d208f0ba48cfd4a6a.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "sickomode--travisscott",
+        "member": "MIDIs and Lyrics/Deduped/Sicko Mode --- Travis Scott --- 96e4cdd16e77dd9b0e31ce9e0c4512c8.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "skeletons--travisscott",
+        "member": "MIDIs and Lyrics/Deduped/Skeletons --- Travis Scott --- da9954b637eed2e974f66671c11aa4bf.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "stargazing--travisscott",
+        "member": "MIDIs and Lyrics/Deduped/Stargazing --- Travis Scott --- 3fc3fddb9c6491f9ef3c6eaefa9f37da.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "sunroof--nickyyouredazy",
+        "member": "MIDIs and Lyrics/Deduped/Sunroof --- Nicky Youre --- 99eb958c3fa979e6ea70edbeecf22f78.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "7minutedrill--jcole",
+        "member": "MIDIs and Lyrics/Deduped/7 Minute Drill --- J. Cole --- 6a541b867fff6bbb816db511ab936279.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "dogtooth--tylerthecreator",
+        "member": "MIDIs and Lyrics/Deduped/Dogtooth --- Tyler, The Creator --- c4efeb209d8d6069ab773dc33e77faac.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "ithoughtaboutkillingyou--kanyewest",
+        "member": "MIDIs and Lyrics/Deduped/I Thought About Killing You --- Kanye West --- 29ab4fc748c283abe99534ff291b11e8.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "myeyes--travisscott",
+        "member": "MIDIs and Lyrics/Deduped/My Eyes --- Travis Scott --- 132e93452d69aa273c8e436b75bc3ed0.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "permissiontodance--bts",
+        "member": "MIDIs and Lyrics/Deduped/Permission To Dance --- Bts --- bde3a1410ce6d53d208f0ba48cfd4a6a.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "saturn--sza",
+        "member": "MIDIs and Lyrics/Raw/Sourdough Small/Saturn --- Sza --- 5596f8a668dbb8623fc1f40cde2ecd35.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "sickomode--travisscott",
+        "member": "MIDIs and Lyrics/Deduped/Sicko Mode --- Travis Scott --- 96e4cdd16e77dd9b0e31ce9e0c4512c8.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "skeletons--travisscott",
+        "member": "MIDIs and Lyrics/Deduped/Skeletons --- Travis Scott --- da9954b637eed2e974f66671c11aa4bf.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "stargazing--travisscott",
+        "member": "MIDIs and Lyrics/Deduped/Stargazing --- Travis Scott --- 3fc3fddb9c6491f9ef3c6eaefa9f37da.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      },
+      {
+        "work_key": "sunroof--nickyyouredazy",
+        "member": "MIDIs and Lyrics/Deduped/Sunroof --- Nicky Youre --- 99eb958c3fa979e6ea70edbeecf22f78.mid",
+        "reason": "data byte must be in range 0..127",
+        "present_in_lot": false,
+        "disposition": "hors_lot"
+      }
+    ],
+    "present_in_lot_count": 0
+  },
+  "identities": [
+    {
+      "catalogue_id": "partyrockanthem-c9956e958f60",
+      "title": "Party Rock Anthem",
+      "artist": "LMFAO Featuring Lauren Bennett & GoonRock",
+      "rank_in_lot": 1,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-02-12",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 11779,
+          "expected_sha256": "92a38e26501aac87b21544ebc8a4b972c7690a8a015a8ec51e39092acb7ff0dc",
+          "observed_bytes": 11779,
+          "observed_sha256": "92a38e26501aac87b21544ebc8a4b972c7690a8a015a8ec51e39092acb7ff0dc"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2652,
+          "expected_sha256": "f079d93fef089aa6c9aa6069d11ae6395e99feea082f4a16f40f7c84eaaec1f4",
+          "observed_bytes": 2652,
+          "observed_sha256": "f079d93fef089aa6c9aa6069d11ae6395e99feea082f4a16f40f7c84eaaec1f4"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "setfiretotherain-5a2d480de51a",
+      "title": "Set Fire To The Rain",
+      "artist": "Adele",
+      "rank_in_lot": 2,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-03-12",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 6371,
+          "expected_sha256": "cdf8aeb3315a4744b7fe57f4b6a65c1665a86e0b19964eb8e9f6e6819fe72835",
+          "observed_bytes": 6371,
+          "observed_sha256": "cdf8aeb3315a4744b7fe57f4b6a65c1665a86e0b19964eb8e9f6e6819fe72835"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1748,
+          "expected_sha256": "96fb409b90f541448f3d4b721c6a1aa43118c990d903378100a14ad8a412b461",
+          "observed_bytes": 1748,
+          "observed_sha256": "96fb409b90f541448f3d4b721c6a1aa43118c990d903378100a14ad8a412b461"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1048,
+          "expected_sha256": "4c1d502c6c493d48ac3169a17db78a292aa6a498bff791aeecd5ee9570bfd495",
+          "observed_bytes": 1048,
+          "observed_sha256": "4c1d502c6c493d48ac3169a17db78a292aa6a498bff791aeecd5ee9570bfd495"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "onthefloor-337c184aa238",
+      "title": "On The Floor",
+      "artist": "Jennifer Lopez Featuring Pitbull",
+      "rank_in_lot": 3,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-03-12",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 7307,
+          "expected_sha256": "e19712f5385401d3bc2215e65bcc4d12332d763c29d9310182b02889289bf3e8",
+          "observed_bytes": 7307,
+          "observed_sha256": "e19712f5385401d3bc2215e65bcc4d12332d763c29d9310182b02889289bf3e8"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 3603,
+          "expected_sha256": "2d1227424da9e1632a84124307928c8da066727d32e43d6d6f671cf6e7589a66",
+          "observed_bytes": 3603,
+          "observed_sha256": "2d1227424da9e1632a84124307928c8da066727d32e43d6d6f671cf6e7589a66"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "tilltheworldends-24274cceaec9",
+      "title": "Till The World Ends",
+      "artist": "Britney Spears Featuring Nicki Minaj & Ke$ha",
+      "rank_in_lot": 4,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-03-19",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 40163,
+          "expected_sha256": "1d3053c2a0a21d349a29afd911e3ca617ead101acbc46c59cdcbc530138b1ab7",
+          "observed_bytes": 40163,
+          "observed_sha256": "1d3053c2a0a21d349a29afd911e3ca617ead101acbc46c59cdcbc530138b1ab7"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2033,
+          "expected_sha256": "5201a4cd3cc07c96640d03529898aaa3c41508ea7061b12084f15fa18c152ac3",
+          "observed_bytes": 2033,
+          "observed_sha256": "5201a4cd3cc07c96640d03529898aaa3c41508ea7061b12084f15fa18c152ac3"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "givemeeverything-385e027c60db",
+      "title": "Give Me Everything",
+      "artist": "Pitbull Featuring Ne-Yo, Afrojack & Nayer",
+      "rank_in_lot": 5,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-04-16",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 37622,
+          "expected_sha256": "e5c96c6b47652a390620bdaf34035035727deccf0c2369441ca58052f675c634",
+          "observed_bytes": 37622,
+          "observed_sha256": "e5c96c6b47652a390620bdaf34035035727deccf0c2369441ca58052f675c634"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 3117,
+          "expected_sha256": "56b953e11baf346086622875139c63d0e233d34c8ef2c8dbfe99ae560072869e",
+          "observed_bytes": 3117,
+          "observed_sha256": "56b953e11baf346086622875139c63d0e233d34c8ef2c8dbfe99ae560072869e"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "pumpedupkicks-3bbc3682723f",
+      "title": "Pumped Up Kicks",
+      "artist": "Foster The People",
+      "rank_in_lot": 6,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-05-14",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 44223,
+          "expected_sha256": "59a7b84eb526b04ca64b6adeb6d81746df773c2b7e8aab1488c943dc7c2cec44",
+          "observed_bytes": 44223,
+          "observed_sha256": "59a7b84eb526b04ca64b6adeb6d81746df773c2b7e8aab1488c943dc7c2cec44"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1966,
+          "expected_sha256": "25c1afecea935371926c7b307167324f81e916e29ac3f6ff997d65a30d74200a",
+          "observed_bytes": 1966,
+          "observed_sha256": "25c1afecea935371926c7b307167324f81e916e29ac3f6ff997d65a30d74200a"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 6628,
+          "expected_sha256": "052a9e44cb7a54c8f4af70f72fea95033bb5d75da52551025c6e7f2213fb9deb",
+          "observed_bytes": 6628,
+          "observed_sha256": "052a9e44cb7a54c8f4af70f72fea95033bb5d75da52551025c6e7f2213fb9deb"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "theedgeofglory-c3ab87006dbc",
+      "title": "The Edge Of Glory",
+      "artist": "Lady Gaga",
+      "rank_in_lot": 7,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-05-28",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 9985,
+          "expected_sha256": "0dc854d559d7cd3bf8f294eb49360fb960927872ae8fc32e92c96f036100b60d",
+          "observed_bytes": 9985,
+          "observed_sha256": "0dc854d559d7cd3bf8f294eb49360fb960927872ae8fc32e92c96f036100b60d"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1890,
+          "expected_sha256": "04f562ffa4788661905cd8d50de16b7ad06ddcc2841728e4b776c70eb25f42df",
+          "observed_bytes": 1890,
+          "observed_sha256": "04f562ffa4788661905cd8d50de16b7ad06ddcc2841728e4b776c70eb25f42df"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1065,
+          "expected_sha256": "e0420394d57d929933d86ff79eb6737b29d2fcf8d3d31f15ba0c746da2a5b715",
+          "observed_bytes": 1065,
+          "observed_sha256": "e0420394d57d929933d86ff79eb6737b29d2fcf8d3d31f15ba0c746da2a5b715"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "moveslikejagger-4f7706c06696",
+      "title": "Moves Like Jagger",
+      "artist": "Maroon 5 Featuring Christina Aguilera",
+      "rank_in_lot": 8,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-07-09",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 21132,
+          "expected_sha256": "35231d1191365475f36364b46a6a2d6438b44a9c4ce5eadcaff4a455a73b1fda",
+          "observed_bytes": 21132,
+          "observed_sha256": "35231d1191365475f36364b46a6a2d6438b44a9c4ce5eadcaff4a455a73b1fda"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1993,
+          "expected_sha256": "38a0bb8161f49a44be9ebd3263d2c0d45ce72c10cfb2427b2d1446a25b6d0488",
+          "observed_bytes": 1993,
+          "observed_sha256": "38a0bb8161f49a44be9ebd3263d2c0d45ce72c10cfb2427b2d1446a25b6d0488"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "turnmeon-3f6384b1987e",
+      "title": "Turn Me On",
+      "artist": "David Guetta Featuring Nicki Minaj",
+      "rank_in_lot": 9,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-09-17",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 11300,
+          "expected_sha256": "68591b7403cbaedca3e19bf45eceaaec73ffebe4d94c84665798eb0a9b478013",
+          "observed_bytes": 11300,
+          "observed_sha256": "68591b7403cbaedca3e19bf45eceaaec73ffebe4d94c84665798eb0a9b478013"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1913,
+          "expected_sha256": "763482f8dc103ceeb617c2519b1435881d4b2bc6a70e621b173d7ac339bbf953",
+          "observed_bytes": 1913,
+          "observed_sha256": "763482f8dc103ceeb617c2519b1435881d4b2bc6a70e621b173d7ac339bbf953"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "withoutyou-3ac9a4117639",
+      "title": "Without You",
+      "artist": "David Guetta Featuring Usher",
+      "rank_in_lot": 10,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-09-17",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 35735,
+          "expected_sha256": "9e27ce1eedffcbf3b2aefe012afeb29d4c83449e03372d3170cf9f6529f17a92",
+          "observed_bytes": 35735,
+          "observed_sha256": "9e27ce1eedffcbf3b2aefe012afeb29d4c83449e03372d3170cf9f6529f17a92"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 911,
+          "expected_sha256": "445bdc40ed145a2289d9f08ecdf1b36ba056fd0e6f61912e550ef64fabb888c9",
+          "observed_bytes": 911,
+          "observed_sha256": "445bdc40ed145a2289d9f08ecdf1b36ba056fd0e6f61912e550ef64fabb888c9"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 3650,
+          "expected_sha256": "388e0080912aba274ecb7fc4bfad3980de48b856551ad7c7993f043a7e65619f",
+          "observed_bytes": 3650,
+          "observed_sha256": "388e0080912aba274ecb7fc4bfad3980de48b856551ad7c7993f043a7e65619f"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "sexyandiknowit-70914e43c1bb",
+      "title": "Sexy And I Know It",
+      "artist": "LMFAO",
+      "rank_in_lot": 11,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-09-17",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 30873,
+          "expected_sha256": "2c0276baebef00cdaea667bb6560dcba7eb91da654092c033d0451c580de9bb2",
+          "observed_bytes": 30873,
+          "observed_sha256": "2c0276baebef00cdaea667bb6560dcba7eb91da654092c033d0451c580de9bb2"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1947,
+          "expected_sha256": "f34cb2856cf0b03163d8e228e99f9c2b0d678408a60e64ec7ee02a28974be963",
+          "observed_bytes": 1947,
+          "observed_sha256": "f34cb2856cf0b03163d8e228e99f9c2b0d678408a60e64ec7ee02a28974be963"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "wefoundlove-21c8c63bb1ab",
+      "title": "We Found Love",
+      "artist": "Rihanna Featuring Calvin Harris",
+      "rank_in_lot": 12,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-10-08",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 44024,
+          "expected_sha256": "00cf1e5cb3b171e0006199102ddff0cc026d7d7f76b8046775cb7cd30a29630a",
+          "observed_bytes": 44024,
+          "observed_sha256": "00cf1e5cb3b171e0006199102ddff0cc026d7d7f76b8046775cb7cd30a29630a"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1042,
+          "expected_sha256": "fb52ac6b6d1f31a5455ca01fd316a8081e5e8b62cabdeb27dce554eb3ef6696d",
+          "observed_bytes": 1042,
+          "observed_sha256": "fb52ac6b6d1f31a5455ca01fd316a8081e5e8b62cabdeb27dce554eb3ef6696d"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "itwillrain-7a811931c4ed",
+      "title": "It Will Rain",
+      "artist": "Bruno Mars",
+      "rank_in_lot": 13,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-10-15",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 22504,
+          "expected_sha256": "f454a49fef04b3cd5dfc3061eaf4eb28a66b91fd94c09a78963ee017ac5133f8",
+          "observed_bytes": 22504,
+          "observed_sha256": "f454a49fef04b3cd5dfc3061eaf4eb28a66b91fd94c09a78963ee017ac5133f8"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1648,
+          "expected_sha256": "f7d9d82a41c9bfcdde81684bc3fdbffe8fc54df1fd4a7a9d6ccf72f83ead366a",
+          "observed_bytes": 1648,
+          "observed_sha256": "f7d9d82a41c9bfcdde81684bc3fdbffe8fc54df1fd4a7a9d6ccf72f83ead366a"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "strongerwhatdoesntkillyou-c73d6aff96d4",
+      "title": "Stronger (What Doesn't Kill You)",
+      "artist": "Kelly Clarkson",
+      "rank_in_lot": 14,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-11-12",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 8924,
+          "expected_sha256": "43bebca386678f96a9ebec8f35ef751330d3b45003548a24f2df9a4439814324",
+          "observed_bytes": 8924,
+          "observed_sha256": "43bebca386678f96a9ebec8f35ef751330d3b45003548a24f2df9a4439814324"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2097,
+          "expected_sha256": "a29a33c0080889a8ab4e0619afb47529be1a13881b62c30bfdcc05ab29d16d51",
+          "observed_bytes": 2097,
+          "observed_sha256": "a29a33c0080889a8ab4e0619afb47529be1a13881b62c30bfdcc05ab29d16d51"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "wherehaveyoubeen-7fb582730879",
+      "title": "Where Have You Been",
+      "artist": "Rihanna",
+      "rank_in_lot": 15,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-12-10",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 12421,
+          "expected_sha256": "fe0cf1232bcb0ec22c384d85aa51989738198b46fa56d1955ceaa15e2d6bb519",
+          "observed_bytes": 12421,
+          "observed_sha256": "fe0cf1232bcb0ec22c384d85aa51989738198b46fa56d1955ceaa15e2d6bb519"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1412,
+          "expected_sha256": "799cdb7efb8a3f4ae2ceb8b129a88dfafca33593cd05a84e23366f5303849836",
+          "observed_bytes": 1412,
+          "observed_sha256": "799cdb7efb8a3f4ae2ceb8b129a88dfafca33593cd05a84e23366f5303849836"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "weareyoung-5e787616048e",
+      "title": "We Are Young",
+      "artist": "fun. Featuring Janelle Monae",
+      "rank_in_lot": 16,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2011-12-24",
+      "chart_year": 2011,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 9778,
+          "expected_sha256": "2614b2498c50ae78b3fb7b65753fa5489201c5a85296f3adc0f3f24691f5fd90",
+          "observed_bytes": 9778,
+          "observed_sha256": "2614b2498c50ae78b3fb7b65753fa5489201c5a85296f3adc0f3f24691f5fd90"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1595,
+          "expected_sha256": "f5bf9fbb73365335c7a2f958f5e1c7b915b93da08faa0cbf417bd526870f9ed1",
+          "observed_bytes": 1595,
+          "observed_sha256": "f5bf9fbb73365335c7a2f958f5e1c7b915b93da08faa0cbf417bd526870f9ed1"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "somebodythatiusedtoknow-ef687df3ee24",
+      "title": "Somebody That I Used To Know",
+      "artist": "Gotye Featuring Kimbra",
+      "rank_in_lot": 17,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-01-21",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 11754,
+          "expected_sha256": "f31ab73cb1fbcf977a5538dbe121ab5e59666d6eeffdcf22c5ef26a9821ccbf4",
+          "observed_bytes": 11754,
+          "observed_sha256": "f31ab73cb1fbcf977a5538dbe121ab5e59666d6eeffdcf22c5ef26a9821ccbf4"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1637,
+          "expected_sha256": "3624f422eec4a18a33156104772102158dc542010d3e7a2c8dc7a3a519388a49",
+          "observed_bytes": 1637,
+          "observed_sha256": "3624f422eec4a18a33156104772102158dc542010d3e7a2c8dc7a3a519388a49"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "gladyoucame-a7060fda7950",
+      "title": "Glad You Came",
+      "artist": "The Wanted",
+      "rank_in_lot": 18,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-01-28",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 5853,
+          "expected_sha256": "5be1f2ddcd197d941fc0b392a2621179a4488c67ad06cf02c2cb77a5847fca61",
+          "observed_bytes": 5853,
+          "observed_sha256": "5be1f2ddcd197d941fc0b392a2621179a4488c67ad06cf02c2cb77a5847fca61"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1651,
+          "expected_sha256": "6fab465bd09067aed41256de46f5cb349d137b8158e31b69bc3bc04ba8f6cf10",
+          "observed_bytes": 1651,
+          "observed_sha256": "6fab465bd09067aed41256de46f5cb349d137b8158e31b69bc3bc04ba8f6cf10"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1179,
+          "expected_sha256": "2c58192be9b64b0549dd6b0502161d554db5bcd28df86bc3bd8199e302f8e0be",
+          "observed_bytes": 1179,
+          "observed_sha256": "2c58192be9b64b0549dd6b0502161d554db5bcd28df86bc3bd8199e302f8e0be"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "partofme-1c8cbe6ae86d",
+      "title": "Part Of Me",
+      "artist": "Katy Perry",
+      "rank_in_lot": 19,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-03-03",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 13111,
+          "expected_sha256": "d516cb31fe08d9fd0b37357a4f8fe80948a5b12f51e7a86e3d3ab9bd9ba7a2a1",
+          "observed_bytes": 13111,
+          "observed_sha256": "d516cb31fe08d9fd0b37357a4f8fe80948a5b12f51e7a86e3d3ab9bd9ba7a2a1"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1917,
+          "expected_sha256": "c09da95eedf5fb4a849c2e2d722554a56996eef9e86950b9263870205f754f1a",
+          "observed_bytes": 1917,
+          "observed_sha256": "c09da95eedf5fb4a849c2e2d722554a56996eef9e86950b9263870205f754f1a"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1521,
+          "expected_sha256": "d419e4b034761cf85a02ab4cc9f0d00997a3f969e882e6c821e69c9c76953f53",
+          "observed_bytes": 1521,
+          "observed_sha256": "d419e4b034761cf85a02ab4cc9f0d00997a3f969e882e6c821e69c9c76953f53"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "starships-f1c141434c3e",
+      "title": "Starships",
+      "artist": "Nicki Minaj",
+      "rank_in_lot": 20,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-03-03",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 11861,
+          "expected_sha256": "478cab0942e730eb7ac624424bec6f8f386ff5797463b9f9086929d58689b26f",
+          "observed_bytes": 11861,
+          "observed_sha256": "478cab0942e730eb7ac624424bec6f8f386ff5797463b9f9086929d58689b26f"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2019,
+          "expected_sha256": "91e2a20b583df36e5786d5b192e479353659ff54989ef9a396d12c9c056bdaf8",
+          "observed_bytes": 2019,
+          "observed_sha256": "91e2a20b583df36e5786d5b192e479353659ff54989ef9a396d12c9c056bdaf8"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "whatmakesyoubeautiful-8c73f3d40d9b",
+      "title": "What Makes You Beautiful",
+      "artist": "One Direction",
+      "rank_in_lot": 21,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-03-03",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 11950,
+          "expected_sha256": "07a3433176c1ca3f92a263474ee949226b4f3396828066ce251eeb0d966c2dd8",
+          "observed_bytes": 11950,
+          "observed_sha256": "07a3433176c1ca3f92a263474ee949226b4f3396828066ce251eeb0d966c2dd8"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2274,
+          "expected_sha256": "44d066f75533da7070411ed47a9a70964d96b3739dee67453df3e1dbb2e72028",
+          "observed_bytes": 2274,
+          "observed_sha256": "44d066f75533da7070411ed47a9a70964d96b3739dee67453df3e1dbb2e72028"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "callmemaybe-9cb27aaf2cae",
+      "title": "Call Me Maybe",
+      "artist": "Carly Rae Jepsen",
+      "rank_in_lot": 22,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-03-10",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 5406,
+          "expected_sha256": "895812b79c39cf8d1015e725b70f08c8bdcf8d9cff1e3544f3789024ef93ab16",
+          "observed_bytes": 5406,
+          "observed_sha256": "895812b79c39cf8d1015e725b70f08c8bdcf8d9cff1e3544f3789024ef93ab16"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2013,
+          "expected_sha256": "a001ed39b1acd04a11b0f45c1cc7e926e98bec8a93dcc358d407cf1188549734",
+          "observed_bytes": 2013,
+          "observed_sha256": "a001ed39b1acd04a11b0f45c1cc7e926e98bec8a93dcc358d407cf1188549734"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "payphone-10ad1f72c914",
+      "title": "Payphone",
+      "artist": "Maroon 5 Featuring Wiz Khalifa",
+      "rank_in_lot": 23,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-05-05",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 51834,
+          "expected_sha256": "80dbb446a7fdadb9aef38dd7fdcd863a190a8d945196dbf70be195b0a3ed548a",
+          "observed_bytes": 51834,
+          "observed_sha256": "80dbb446a7fdadb9aef38dd7fdcd863a190a8d945196dbf70be195b0a3ed548a"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 3008,
+          "expected_sha256": "9bc2d152a23f1e6250bf60e6491721ff4265f213801361d75aa5a4b331b6f83e",
+          "observed_bytes": 3008,
+          "observed_sha256": "9bc2d152a23f1e6250bf60e6491721ff4265f213801361d75aa5a4b331b6f83e"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 8011,
+          "expected_sha256": "9402bedf9d300266cc6dc7c3d2b591e21a40eadfa7c9c5ecb217f830ca7cfe0e",
+          "observed_bytes": 8011,
+          "observed_sha256": "9402bedf9d300266cc6dc7c3d2b591e21a40eadfa7c9c5ecb217f830ca7cfe0e"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "wideawake-e6c29fc08166",
+      "title": "Wide Awake",
+      "artist": "Katy Perry",
+      "rank_in_lot": 24,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-06-09",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 30204,
+          "expected_sha256": "a4c9cdb956b433d6ab06b2c9e3a7b3eb84296aeea70d32979f26fcf6660aff39",
+          "observed_bytes": 30204,
+          "observed_sha256": "a4c9cdb956b433d6ab06b2c9e3a7b3eb84296aeea70d32979f26fcf6660aff39"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1628,
+          "expected_sha256": "8c7b3641c3186b036ed2073330368c51ad0d5a2e416eb66ec6bf351eb07c2ed1",
+          "observed_bytes": 1628,
+          "observed_sha256": "8c7b3641c3186b036ed2073330368c51ad0d5a2e416eb66ec6bf351eb07c2ed1"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "onemorenight-fcdf00fe31e1",
+      "title": "One More Night",
+      "artist": "Maroon 5",
+      "rank_in_lot": 25,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-07-07",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 9099,
+          "expected_sha256": "70f088717630121ca401478b952468e7508d619b6c3508d984555660b0fa5df8",
+          "observed_bytes": 9099,
+          "observed_sha256": "70f088717630121ca401478b952468e7508d619b6c3508d984555660b0fa5df8"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2033,
+          "expected_sha256": "47aa66876bbc2a20fa5a99ae114ac6f955a606d52d97ec8f4e6d2f781dd109b2",
+          "observed_bytes": 2033,
+          "observed_sha256": "47aa66876bbc2a20fa5a99ae114ac6f955a606d52d97ec8f4e6d2f781dd109b2"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1826,
+          "expected_sha256": "5d9879965b5500b5349669efa66d80583693c3a0f3353658c44dc3d7cfdca0ba",
+          "observed_bytes": 1826,
+          "observed_sha256": "5d9879965b5500b5349669efa66d80583693c3a0f3353658c44dc3d7cfdca0ba"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "weareneverevergettingbacktogether-14f3223b8144",
+      "title": "We Are Never Ever Getting Back Together",
+      "artist": "Taylor Swift",
+      "rank_in_lot": 26,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-08-25",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 9912,
+          "expected_sha256": "0be135c6730544ac6f3e6de041b75421a97554e1263a7d9cbf42707019cf5b57",
+          "observed_bytes": 9912,
+          "observed_sha256": "0be135c6730544ac6f3e6de041b75421a97554e1263a7d9cbf42707019cf5b57"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2180,
+          "expected_sha256": "80b57e38d890ba189135d26835c9c2620046080142f460ba0bf7e24512e6ef56",
+          "observed_bytes": 2180,
+          "observed_sha256": "80b57e38d890ba189135d26835c9c2620046080142f460ba0bf7e24512e6ef56"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "livewhilewereyoung-408eb2677ce9",
+      "title": "Live While We're Young",
+      "artist": "One Direction",
+      "rank_in_lot": 27,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-10-20",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 124751,
+          "expected_sha256": "90f9d89424f1db80e33ccb3e08ba4ce88f69c0d542e526885fc03290bca33398",
+          "observed_bytes": 124751,
+          "observed_sha256": "90f9d89424f1db80e33ccb3e08ba4ce88f69c0d542e526885fc03290bca33398"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1899,
+          "expected_sha256": "1591684f629b216c931f069d57ea7b019458c5f0b760ea56511cb028180701f2",
+          "observed_bytes": 1899,
+          "observed_sha256": "1591684f629b216c931f069d57ea7b019458c5f0b760ea56511cb028180701f2"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 7775,
+          "expected_sha256": "c9c5cc59365fea235155e0adacb3f750bb6ac482bfb0f41f76e72f51788e6187",
+          "observed_bytes": 7775,
+          "observed_sha256": "c9c5cc59365fea235155e0adacb3f750bb6ac482bfb0f41f76e72f51788e6187"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "iknewyouweretrouble-058a3b574723",
+      "title": "I Knew You Were Trouble.",
+      "artist": "Taylor Swift",
+      "rank_in_lot": 28,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-10-27",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 47865,
+          "expected_sha256": "59f35f6ee2156ddbf00d0cf73514ed13dca1ededf5f75f7aa2a7a55cdaaf38da",
+          "observed_bytes": 47865,
+          "observed_sha256": "59f35f6ee2156ddbf00d0cf73514ed13dca1ededf5f75f7aa2a7a55cdaaf38da"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1872,
+          "expected_sha256": "92d08b8380704ca36dffac837569fee727a3c05b026c2cb0952548358e8bb7a4",
+          "observed_bytes": 1872,
+          "observed_sha256": "92d08b8380704ca36dffac837569fee727a3c05b026c2cb0952548358e8bb7a4"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "wheniwasyourman-47f89149c972",
+      "title": "When I Was Your Man",
+      "artist": "Bruno Mars",
+      "rank_in_lot": 29,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2012-12-22",
+      "chart_year": 2012,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 4007,
+          "expected_sha256": "78993af9c4d13ec3e0e7c9763f881e04c144dd08cff14067b07d5327b8ab150c",
+          "observed_bytes": 4007,
+          "observed_sha256": "78993af9c4d13ec3e0e7c9763f881e04c144dd08cff14067b07d5327b8ab150c"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1576,
+          "expected_sha256": "9684df87844dd59870b1ed70f1d30dfbc3cdb9c8f50862322b2472927e70fa5c",
+          "observed_bytes": 1576,
+          "observed_sha256": "9684df87844dd59870b1ed70f1d30dfbc3cdb9c8f50862322b2472927e70fa5c"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "suittie-1411a28a01fb",
+      "title": "Suit & Tie",
+      "artist": "Justin Timberlake Featuring JAY Z",
+      "rank_in_lot": 30,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-01-26",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 17255,
+          "expected_sha256": "985a05d422e3c41d4c3054650b3bff0d593b4f32c0c431d3f6b499642fa9ed30",
+          "observed_bytes": 17255,
+          "observed_sha256": "985a05d422e3c41d4c3054650b3bff0d593b4f32c0c431d3f6b499642fa9ed30"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 3553,
+          "expected_sha256": "4bd95815bd1c44ccc187896d3c1b94557fed3c348c517b6796222d25b8b4c45d",
+          "observed_bytes": 3553,
+          "observed_sha256": "4bd95815bd1c44ccc187896d3c1b94557fed3c348c517b6796222d25b8b4c45d"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "stay-36419e7eeff8",
+      "title": "Stay",
+      "artist": "Rihanna Featuring Mikky Ekko",
+      "rank_in_lot": 31,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-02-23",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 7715,
+          "expected_sha256": "48f79045dab481f02ee8c3bf30108a9770f07bf916e30af2a26d350819d93269",
+          "observed_bytes": 7715,
+          "observed_sha256": "48f79045dab481f02ee8c3bf30108a9770f07bf916e30af2a26d350819d93269"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1292,
+          "expected_sha256": "5f085d334f8e8a94f8db409befb2db65dcf6656d3ea9dd5c85ed10c3214ba688",
+          "observed_bytes": 1292,
+          "observed_sha256": "5f085d334f8e8a94f8db409befb2db65dcf6656d3ea9dd5c85ed10c3214ba688"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "getlucky-6a6c8760bf60",
+      "title": "Get Lucky",
+      "artist": "Daft Punk Featuring Pharrell Williams",
+      "rank_in_lot": 32,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-05-04",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 12312,
+          "expected_sha256": "98794198e93c783eb92b6a04990cc47a8cbb0bc4af934c4a0ac26d474d188979",
+          "observed_bytes": 12312,
+          "observed_sha256": "98794198e93c783eb92b6a04990cc47a8cbb0bc4af934c4a0ac26d474d188979"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 3640,
+          "expected_sha256": "cd66a382d66bf107ea428a28be20151b6f490652583a6b4fc58e21d7190ab70a",
+          "observed_bytes": 3640,
+          "observed_sha256": "cd66a382d66bf107ea428a28be20151b6f490652583a6b4fc58e21d7190ab70a"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "treasure-62fc3d130797",
+      "title": "Treasure",
+      "artist": "Bruno Mars",
+      "rank_in_lot": 33,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-06-01",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 19171,
+          "expected_sha256": "b09fc7be49d99c834098d7ea0c4cfc511c4ffcbf380f5e190762ce0c186c5864",
+          "observed_bytes": 19171,
+          "observed_sha256": "b09fc7be49d99c834098d7ea0c4cfc511c4ffcbf380f5e190762ce0c186c5864"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1826,
+          "expected_sha256": "373d26127ad9913227cd48bcfe8a5f4901ecfe27788c9adc4935300bb742ca90",
+          "observed_bytes": 1826,
+          "observed_sha256": "373d26127ad9913227cd48bcfe8a5f4901ecfe27788c9adc4935300bb742ca90"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "wakemeup-8515f9c93981",
+      "title": "Wake Me Up!",
+      "artist": "Avicii",
+      "rank_in_lot": 34,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-07-13",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 11628,
+          "expected_sha256": "e925bc2363f47139b4faeee7de9e3b32fc8c6234936975297db837669119ac49",
+          "observed_bytes": 11628,
+          "observed_sha256": "e925bc2363f47139b4faeee7de9e3b32fc8c6234936975297db837669119ac49"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1170,
+          "expected_sha256": "762599cf8978dc4a66ef8c6880ff273249da6700a80b0e32e9b849ac4ce7c0d6",
+          "observed_bytes": 1170,
+          "observed_sha256": "762599cf8978dc4a66ef8c6880ff273249da6700a80b0e32e9b849ac4ce7c0d6"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1388,
+          "expected_sha256": "b8c9ce6ad36b8f3ed67e1815fefe10c7a00522afc9858cfcff49168c9fbb58a3",
+          "observed_bytes": 1388,
+          "observed_sha256": "b8c9ce6ad36b8f3ed67e1815fefe10c7a00522afc9858cfcff49168c9fbb58a3"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "royals-73be9d82a599",
+      "title": "Royals",
+      "artist": "Lorde",
+      "rank_in_lot": 35,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-07-20",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 4419,
+          "expected_sha256": "8a686431d265f0c3d57a57874571fb43c91afac1af319be254463f5f4e08f3fe",
+          "observed_bytes": 4419,
+          "observed_sha256": "8a686431d265f0c3d57a57874571fb43c91afac1af319be254463f5f4e08f3fe"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2094,
+          "expected_sha256": "40b9e96e72eb385deb1508e222f24fcf710a80fe657a8bd7378b1ae268db8aaf",
+          "observed_bytes": 2094,
+          "observed_sha256": "40b9e96e72eb385deb1508e222f24fcf710a80fe657a8bd7378b1ae268db8aaf"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "lethergo-4acc8758e160",
+      "title": "Let Her Go",
+      "artist": "Passenger",
+      "rank_in_lot": 36,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-08-17",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 43175,
+          "expected_sha256": "daed90c5f37ec22c1d8638107948ce222a85e8e7a1ec06361956a9bfa99a2b40",
+          "observed_bytes": 43175,
+          "observed_sha256": "daed90c5f37ec22c1d8638107948ce222a85e8e7a1ec06361956a9bfa99a2b40"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1962,
+          "expected_sha256": "de0b1a199e06255caad20571986670d67dc54160fd5d82b1efa48af98588bc83",
+          "observed_bytes": 1962,
+          "observed_sha256": "de0b1a199e06255caad20571986670d67dc54160fd5d82b1efa48af98588bc83"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "roar-6276ae2f085e",
+      "title": "Roar",
+      "artist": "Katy Perry",
+      "rank_in_lot": 37,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-08-24",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 10296,
+          "expected_sha256": "5c314e88735f832dc01915e3a18c5f54a35ea4e7c0c3b1a66510c8cba8ca9347",
+          "observed_bytes": 10296,
+          "observed_sha256": "5c314e88735f832dc01915e3a18c5f54a35ea4e7c0c3b1a66510c8cba8ca9347"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1973,
+          "expected_sha256": "1626369a2b276b3d40283c851f6c51d5c8f4f117e476e8b5861fe19fd45be436",
+          "observed_bytes": 1973,
+          "observed_sha256": "1626369a2b276b3d40283c851f6c51d5c8f4f117e476e8b5861fe19fd45be436"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1805,
+          "expected_sha256": "c9e0c6425780079452fbeb43cad2c698e006601822e54297a920389749826d96",
+          "observed_bytes": 1805,
+          "observed_sha256": "c9e0c6425780079452fbeb43cad2c698e006601822e54297a920389749826d96"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "pompeii-5d9044835b98",
+      "title": "Pompeii",
+      "artist": "Bastille",
+      "rank_in_lot": 38,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-08-31",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 11387,
+          "expected_sha256": "15887b09f48db3c9348ff50b9224ddb5c1c6bf11cad444588a3b4893e4e3074c",
+          "observed_bytes": 11387,
+          "observed_sha256": "15887b09f48db3c9348ff50b9224ddb5c1c6bf11cad444588a3b4893e4e3074c"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1904,
+          "expected_sha256": "d1289a1ef36766416607ca340196c38f665f5739b7daac30128527e46d2d8d5b",
+          "observed_bytes": 1904,
+          "observed_sha256": "d1289a1ef36766416607ca340196c38f665f5739b7daac30128527e46d2d8d5b"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 867,
+          "expected_sha256": "d777a5ff007e710a3b635dad1804f59e4c68bfa58f341bcce21e03818d2cd816",
+          "observed_bytes": 867,
+          "observed_sha256": "d777a5ff007e710a3b635dad1804f59e4c68bfa58f341bcce21e03818d2cd816"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "applause-b7a6351f009b",
+      "title": "Applause",
+      "artist": "Lady Gaga",
+      "rank_in_lot": 39,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-08-31",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 20058,
+          "expected_sha256": "b0878bf4199a700914cfafd51b57ebe121d18ba62b816eb3e743f9c35b2aec7c",
+          "observed_bytes": 20058,
+          "observed_sha256": "b0878bf4199a700914cfafd51b57ebe121d18ba62b816eb3e743f9c35b2aec7c"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2064,
+          "expected_sha256": "fe8b0f76a98f8955e9fae877558eb01013bf92073918c8ec77bdf882e630a952",
+          "observed_bytes": 2064,
+          "observed_sha256": "fe8b0f76a98f8955e9fae877558eb01013bf92073918c8ec77bdf882e630a952"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1866,
+          "expected_sha256": "f46cdf609aad3fe788aa98e9f98c52e5722d11d40efc8bd848b7b99057444737",
+          "observed_bytes": 1866,
+          "observed_sha256": "f46cdf609aad3fe788aa98e9f98c52e5722d11d40efc8bd848b7b99057444737"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "wreckingball-a2b002cdbcea",
+      "title": "Wrecking Ball",
+      "artist": "Miley Cyrus",
+      "rank_in_lot": 40,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-09-07",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 47007,
+          "expected_sha256": "5dd491d45da6951c75ffe78c50f9e43b20573be51281bcef6a769b8be1341c4b",
+          "observed_bytes": 47007,
+          "observed_sha256": "5dd491d45da6951c75ffe78c50f9e43b20573be51281bcef6a769b8be1341c4b"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1518,
+          "expected_sha256": "032ff7728bda324ac6d81be3738a9b1fabac28a82e751242384f1d920bddbf1b",
+          "observed_bytes": 1518,
+          "observed_sha256": "032ff7728bda324ac6d81be3738a9b1fabac28a82e751242384f1d920bddbf1b"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 6484,
+          "expected_sha256": "b5ed02c468c5c6c11019492fb33129abd9e3243f764f8d28624986891ef40ff7",
+          "observed_bytes": 6484,
+          "observed_sha256": "b5ed02c468c5c6c11019492fb33129abd9e3243f764f8d28624986891ef40ff7"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "darkhorse-952bd2449b6f",
+      "title": "Dark Horse",
+      "artist": "Katy Perry Featuring Juicy J",
+      "rank_in_lot": 41,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-10-05",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 11932,
+          "expected_sha256": "28f10fbfc787959fdb3f54adfde6350e7bbcdd5d89ecd9f52092ff1c909c3ed2",
+          "observed_bytes": 11932,
+          "observed_sha256": "28f10fbfc787959fdb3f54adfde6350e7bbcdd5d89ecd9f52092ff1c909c3ed2"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2519,
+          "expected_sha256": "8703ebac0aeb37460fd3388205b3eac9f9fe831dd9825974a370ea91094b9cb1",
+          "observed_bytes": 2519,
+          "observed_sha256": "8703ebac0aeb37460fd3388205b3eac9f9fe831dd9825974a370ea91094b9cb1"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1610,
+          "expected_sha256": "327f4bbf119abe5e8f2b9b820a2f2325adb4b5c2466a9d453d3bdf1e1b9e69d4",
+          "observed_bytes": 1610,
+          "observed_sha256": "327f4bbf119abe5e8f2b9b820a2f2325adb4b5c2466a9d453d3bdf1e1b9e69d4"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "timber-4bd77a6e0fbc",
+      "title": "Timber",
+      "artist": "Pitbull Featuring Ke$ha",
+      "rank_in_lot": 42,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-10-26",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 94664,
+          "expected_sha256": "3416d48c628847d59d65cb1f0c00a6684d03caafe7304b3ccf972b99fe35252a",
+          "observed_bytes": 94664,
+          "observed_sha256": "3416d48c628847d59d65cb1f0c00a6684d03caafe7304b3ccf972b99fe35252a"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2918,
+          "expected_sha256": "e66968b8ac90813a95f9c733feedd66ff5372cc7f3dc3a161e9478b9e99dd1e8",
+          "observed_bytes": 2918,
+          "observed_sha256": "e66968b8ac90813a95f9c733feedd66ff5372cc7f3dc3a161e9478b9e99dd1e8"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "letitgo-d423081f5a1b",
+      "title": "Let It Go",
+      "artist": "Idina Menzel",
+      "rank_in_lot": 43,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2013-12-14",
+      "chart_year": 2013,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 17879,
+          "expected_sha256": "ceb9825199cdde047aceeb7a5d90c69c59a991c4013cd67b8860aac1aee5d9f8",
+          "observed_bytes": 17879,
+          "observed_sha256": "ceb9825199cdde047aceeb7a5d90c69c59a991c4013cd67b8860aac1aee5d9f8"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1416,
+          "expected_sha256": "e28988c00709984831426e869b3712b71745445477d876b970f906a40abda4e9",
+          "observed_bytes": 1416,
+          "observed_sha256": "e28988c00709984831426e869b3712b71745445477d876b970f906a40abda4e9"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "happy-dddfa7cce942",
+      "title": "Happy",
+      "artist": "Pharrell Williams",
+      "rank_in_lot": 44,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-01-18",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 9622,
+          "expected_sha256": "c05a71e98f58b3696d8e5352fb00ac4223dab032f6b699f5a1c47c4bc9058da5",
+          "observed_bytes": 9622,
+          "observed_sha256": "c05a71e98f58b3696d8e5352fb00ac4223dab032f6b699f5a1c47c4bc9058da5"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2558,
+          "expected_sha256": "19cb7d72ac772613abae2f8ce941c58f02921cc4e6f985c79bc09b31f87d9e6b",
+          "observed_bytes": 2558,
+          "observed_sha256": "19cb7d72ac772613abae2f8ce941c58f02921cc4e6f985c79bc09b31f87d9e6b"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1259,
+          "expected_sha256": "1998b9530c048007aa366da4d75c4d0c088ccfd66fe3c584370c0cbacb225fec",
+          "observed_bytes": 1259,
+          "observed_sha256": "1998b9530c048007aa366da4d75c4d0c088ccfd66fe3c584370c0cbacb225fec"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "rude-600e2c9366be",
+      "title": "Rude",
+      "artist": "MAGIC!",
+      "rank_in_lot": 45,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-05-10",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 57860,
+          "expected_sha256": "780b59b1c4e190b1812f0143327e3e20a74d7b4343da2b62fede6654f04fc0f9",
+          "observed_bytes": 57860,
+          "observed_sha256": "780b59b1c4e190b1812f0143327e3e20a74d7b4343da2b62fede6654f04fc0f9"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2065,
+          "expected_sha256": "1f55ae31d4ac73919808cb56ae7a6d4176240800d3214ae62bee138980ce8f32",
+          "observed_bytes": 2065,
+          "observed_sha256": "1f55ae31d4ac73919808cb56ae7a6d4176240800d3214ae62bee138980ce8f32"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 7367,
+          "expected_sha256": "20f49224ef623319c0f64ab6f3348a6daf57870c3b2f2e3f0be2707f9ae58e43",
+          "observed_bytes": 7367,
+          "observed_sha256": "20f49224ef623319c0f64ab6f3348a6daf57870c3b2f2e3f0be2707f9ae58e43"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "problem-0f027fca7b3c",
+      "title": "Problem",
+      "artist": "Ariana Grande Featuring Iggy Azalea",
+      "rank_in_lot": 46,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-05-17",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 11654,
+          "expected_sha256": "c4c142de4af16965e7e64236980b8cdc4d377c640e00df1d96502c28d5b78122",
+          "observed_bytes": 11654,
+          "observed_sha256": "c4c142de4af16965e7e64236980b8cdc4d377c640e00df1d96502c28d5b78122"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2600,
+          "expected_sha256": "538e233ae7f45e89be5715633044c256a1739eefaed451bb8715c840f2db7f95",
+          "observed_bytes": 2600,
+          "observed_sha256": "538e233ae7f45e89be5715633044c256a1739eefaed451bb8715c840f2db7f95"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 2068,
+          "expected_sha256": "1f1840c4b88cdf871ebfdfeaf4e637995423b77d0a6c40bd1269cc9f907b02ab",
+          "observed_bytes": 2068,
+          "observed_sha256": "1f1840c4b88cdf871ebfdfeaf4e637995423b77d0a6c40bd1269cc9f907b02ab"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "wiggle-e07a974a4d10",
+      "title": "Wiggle",
+      "artist": "Jason Derulo Featuring Snoop Dogg",
+      "rank_in_lot": 47,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-05-17",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 11288,
+          "expected_sha256": "f63871f5af5b867614403deba6420421095a76dc83e7d14202677081efc72cb7",
+          "observed_bytes": 11288,
+          "observed_sha256": "f63871f5af5b867614403deba6420421095a76dc83e7d14202677081efc72cb7"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2579,
+          "expected_sha256": "d5520c2cc563e2506397985f8103140deab934854c50ca4e23db2866ecdd28e2",
+          "observed_bytes": 2579,
+          "observed_sha256": "d5520c2cc563e2506397985f8103140deab934854c50ca4e23db2866ecdd28e2"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1196,
+          "expected_sha256": "f5b38cd1fa2abce5d7bdb5012b61375532aa8b077c2f41b1504c2c88bbc34675",
+          "observed_bytes": 1196,
+          "observed_sha256": "f5b38cd1fa2abce5d7bdb5012b61375532aa8b077c2f41b1504c2c88bbc34675"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "imnottheonlyone-7e67fde6d8a9",
+      "title": "I'm Not The Only One",
+      "artist": "Sam Smith",
+      "rank_in_lot": 48,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-06-21",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 4558,
+          "expected_sha256": "b94614e9862354d1b87df06f1ca013b718c6473a47c3c7e9398628e0ba71075d",
+          "observed_bytes": 4558,
+          "observed_sha256": "b94614e9862354d1b87df06f1ca013b718c6473a47c3c7e9398628e0ba71075d"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1187,
+          "expected_sha256": "63cdcf2a7394a5991de11cb55ef117c49c13d29a34851a1209543e5a48483310",
+          "observed_bytes": 1187,
+          "observed_sha256": "63cdcf2a7394a5991de11cb55ef117c49c13d29a34851a1209543e5a48483310"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 496,
+          "expected_sha256": "4d69e5c493a57acd1e19af59781ac0605e59d951b90257fafa4a306a7fc7cdcb",
+          "observed_bytes": 496,
+          "observed_sha256": "4d69e5c493a57acd1e19af59781ac0605e59d951b90257fafa4a306a7fc7cdcb"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "breakfree-9e6d10fd0686",
+      "title": "Break Free",
+      "artist": "Ariana Grande Featuring Zedd",
+      "rank_in_lot": 49,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-07-19",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 17554,
+          "expected_sha256": "f6c088979831e7585affddaccd8f9389c44f670c617e0f607a4d6d66d858e095",
+          "observed_bytes": 17554,
+          "observed_sha256": "f6c088979831e7585affddaccd8f9389c44f670c617e0f607a4d6d66d858e095"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1505,
+          "expected_sha256": "8edab959326055804bf55927d9b72045faab6abd4047359e9c7c0846636bd9c7",
+          "observed_bytes": 1505,
+          "observed_sha256": "8edab959326055804bf55927d9b72045faab6abd4047359e9c7c0846636bd9c7"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "allaboutthatbass-6cf7ee1766d4",
+      "title": "All About That Bass",
+      "artist": "Meghan Trainor",
+      "rank_in_lot": 50,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-07-26",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 61698,
+          "expected_sha256": "db651f9a04a0795b0b79a0ce4e961aa6d2c728fb3d55801e779e8a8ee0d55c81",
+          "observed_bytes": 61698,
+          "observed_sha256": "db651f9a04a0795b0b79a0ce4e961aa6d2c728fb3d55801e779e8a8ee0d55c81"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2387,
+          "expected_sha256": "a4cc0df89db4c1805a579dc22ae5409dcbcf0cedc0ad83c632e9a97e0e4c6253",
+          "observed_bytes": 2387,
+          "observed_sha256": "a4cc0df89db4c1805a579dc22ae5409dcbcf0cedc0ad83c632e9a97e0e4c6253"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 8378,
+          "expected_sha256": "a823cec6426b489e9623eb986ab85def4c48c0aa788d7f7c9fbf18dd694d36e1",
+          "observed_bytes": 8378,
+          "observed_sha256": "a823cec6426b489e9623eb986ab85def4c48c0aa788d7f7c9fbf18dd694d36e1"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "takemetochurch-6c10304a975e",
+      "title": "Take Me To Church",
+      "artist": "Hozier",
+      "rank_in_lot": 51,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-08-30",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 7513,
+          "expected_sha256": "dab58e05c15cea72ccb73f6e5cf16dab035adbba992c933be9af8ecca4fd5fd0",
+          "observed_bytes": 7513,
+          "observed_sha256": "dab58e05c15cea72ccb73f6e5cf16dab035adbba992c933be9af8ecca4fd5fd0"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2311,
+          "expected_sha256": "53c35db920754e4189c251a1a6d4d2cc4a194b17ab0d2841bf144f89d78fe63a",
+          "observed_bytes": 2311,
+          "observed_sha256": "53c35db920754e4189c251a1a6d4d2cc4a194b17ab0d2841bf144f89d78fe63a"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1535,
+          "expected_sha256": "09dbfa23e5b14a0854c0224c06e99bfac4536a8ed89c8d17ae1b22e38a64d463",
+          "observed_bytes": 1535,
+          "observed_sha256": "09dbfa23e5b14a0854c0224c06e99bfac4536a8ed89c8d17ae1b22e38a64d463"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "animals-2f122c8c10f2",
+      "title": "Animals",
+      "artist": "Maroon 5",
+      "rank_in_lot": 52,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-09-06",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 68746,
+          "expected_sha256": "233b0c1eaa54579a9d93f45207e183862c43d8514b17ec096026172c973ef50c",
+          "observed_bytes": 68746,
+          "observed_sha256": "233b0c1eaa54579a9d93f45207e183862c43d8514b17ec096026172c973ef50c"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2768,
+          "expected_sha256": "12e587d467002af2c52b86ca83cbfe897e07eaa1afd784f282d7dc5213a762f2",
+          "observed_bytes": 2768,
+          "observed_sha256": "12e587d467002af2c52b86ca83cbfe897e07eaa1afd784f282d7dc5213a762f2"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "shakeitoff-a1c2d519cbe1",
+      "title": "Shake It Off",
+      "artist": "Taylor Swift",
+      "rank_in_lot": 53,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-09-06",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 57214,
+          "expected_sha256": "4afd039ebdaebcb4b3045beee0f5ea4bbfafb478c31832a5838dd41322e49c81",
+          "observed_bytes": 57214,
+          "observed_sha256": "4afd039ebdaebcb4b3045beee0f5ea4bbfafb478c31832a5838dd41322e49c81"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 3096,
+          "expected_sha256": "ee63bdf6579eb0b2c47326c4ad7a728f632d07e15e82f7450540d96cc378aeab",
+          "observed_bytes": 3096,
+          "observed_sha256": "ee63bdf6579eb0b2c47326c4ad7a728f632d07e15e82f7450540d96cc378aeab"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "thinkingoutloud-abb363377159",
+      "title": "Thinking Out Loud",
+      "artist": "Ed Sheeran",
+      "rank_in_lot": 54,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-10-25",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 5353,
+          "expected_sha256": "2c40ee67204b0fb0877df69e181e38d7c1fdb39f657bff199e1321560f951db6",
+          "observed_bytes": 5353,
+          "observed_sha256": "2c40ee67204b0fb0877df69e181e38d7c1fdb39f657bff199e1321560f951db6"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1620,
+          "expected_sha256": "d106df857ea7ddaa1b619b72edd76a19c43510075f6af7e02f7ff732f1ab1124",
+          "observed_bytes": 1620,
+          "observed_sha256": "d106df857ea7ddaa1b619b72edd76a19c43510075f6af7e02f7ff732f1ab1124"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1004,
+          "expected_sha256": "8f4e2cf2fb62156ef9c214adfc8abf2319c7fdcd23251ce7972fe34f72d18835",
+          "observed_bytes": 1004,
+          "observed_sha256": "8f4e2cf2fb62156ef9c214adfc8abf2319c7fdcd23251ce7972fe34f72d18835"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "lipsaremovin-4b1d2117fffb",
+      "title": "Lips Are Movin",
+      "artist": "Meghan Trainor",
+      "rank_in_lot": 55,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-11-08",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 9939,
+          "expected_sha256": "7370224b82b1a339915b1b9db0707a4c7e63ffc4ea24241f145e309476cb4f73",
+          "observed_bytes": 9939,
+          "observed_sha256": "7370224b82b1a339915b1b9db0707a4c7e63ffc4ea24241f145e309476cb4f73"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2780,
+          "expected_sha256": "6d256fe9517b2707d9aa6c5ce296fac8f0c8762711c3cfd008dc392f08198d3b",
+          "observed_bytes": 2780,
+          "observed_sha256": "6d256fe9517b2707d9aa6c5ce296fac8f0c8762711c3cfd008dc392f08198d3b"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 2473,
+          "expected_sha256": "a52aba35e2954790bb5538856b4ea485dae8acd142469a1bf4a44dfc3f64cde2",
+          "observed_bytes": 2473,
+          "observed_sha256": "a52aba35e2954790bb5538856b4ea485dae8acd142469a1bf4a44dfc3f64cde2"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "blankspace-32bead03f483",
+      "title": "Blank Space",
+      "artist": "Taylor Swift",
+      "rank_in_lot": 56,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-11-15",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 34907,
+          "expected_sha256": "00fb3582bb5107c479f98c9e175270b647a6c6fb027c601daca401eea49f639e",
+          "observed_bytes": 34907,
+          "observed_sha256": "00fb3582bb5107c479f98c9e175270b647a6c6fb027c601daca401eea49f639e"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2597,
+          "expected_sha256": "0a1d34b4a4c916a4a096c2d453a72c91ba9d1f7657da3b2a5ea136fb8abfd561",
+          "observed_bytes": 2597,
+          "observed_sha256": "0a1d34b4a4c916a4a096c2d453a72c91ba9d1f7657da3b2a5ea136fb8abfd561"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 9681,
+          "expected_sha256": "000c746caf37a468a422e33aed933ea22cbd215fad06fa379456acfd10ce2d60",
+          "observed_bytes": 9681,
+          "observed_sha256": "000c746caf37a468a422e33aed933ea22cbd215fad06fa379456acfd10ce2d60"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "wildestdreams-2b73e320c2b3",
+      "title": "Wildest Dreams",
+      "artist": "Taylor Swift",
+      "rank_in_lot": 57,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-11-15",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 6160,
+          "expected_sha256": "4fc1ce6a0224b7664ea9baef08f63b6b58b9a215da2309b2c2754c208bc244a9",
+          "observed_bytes": 6160,
+          "observed_sha256": "4fc1ce6a0224b7664ea9baef08f63b6b58b9a215da2309b2c2754c208bc244a9"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1914,
+          "expected_sha256": "3ab3ce554f5a8a67b7c6a5ec2a9875daa3648f01fc566ceb1c5e3b93a566a10b",
+          "observed_bytes": 1914,
+          "observed_sha256": "3ab3ce554f5a8a67b7c6a5ec2a9875daa3648f01fc566ceb1c5e3b93a566a10b"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1458,
+          "expected_sha256": "57295be1710fb8b3eb87dd46029df68a6fbc1751eb96a85019d31ce84134d0d5",
+          "observed_bytes": 1458,
+          "observed_sha256": "57295be1710fb8b3eb87dd46029df68a6fbc1751eb96a85019d31ce84134d0d5"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "badblood-5adcf26a8f14",
+      "title": "Bad Blood",
+      "artist": "Taylor Swift Featuring Kendrick Lamar",
+      "rank_in_lot": 58,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2014-11-15",
+      "chart_year": 2014,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 6894,
+          "expected_sha256": "e01afa5ae191d6ac18fe0517831a96285e7831747876cc1877393b72f7940d09",
+          "observed_bytes": 6894,
+          "observed_sha256": "e01afa5ae191d6ac18fe0517831a96285e7831747876cc1877393b72f7940d09"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2407,
+          "expected_sha256": "229580b5732ff72c382be238a0c4b8ef2b92ba603000257cea621f4bb9d9c3ae",
+          "observed_bytes": 2407,
+          "observed_sha256": "229580b5732ff72c382be238a0c4b8ef2b92ba603000257cea621f4bb9d9c3ae"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 2153,
+          "expected_sha256": "cfea29485202810936b1d9b68cd5882a8300f10af463ddc521543ff91a0e234b",
+          "observed_bytes": 2153,
+          "observed_sha256": "cfea29485202810936b1d9b68cd5882a8300f10af463ddc521543ff91a0e234b"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "lovemelikeyoudo-37b45121d619",
+      "title": "Love Me Like You Do",
+      "artist": "Ellie Goulding",
+      "rank_in_lot": 59,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-01-24",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 39897,
+          "expected_sha256": "3c2441b49c7b87451d3e2cb7ed36767504f554a0f1b71f12e75b7af7a2a5509c",
+          "observed_bytes": 39897,
+          "observed_sha256": "3c2441b49c7b87451d3e2cb7ed36767504f554a0f1b71f12e75b7af7a2a5509c"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1733,
+          "expected_sha256": "8c7e65293b5b2893b6275619eddf100e6a5d39317c55e17996c3e19a62a4fc3a",
+          "observed_bytes": 1733,
+          "observed_sha256": "8c7e65293b5b2893b6275619eddf100e6a5d39317c55e17996c3e19a62a4fc3a"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "wanttowantme-07119d3d2aed",
+      "title": "Want To Want Me",
+      "artist": "Jason Derulo",
+      "rank_in_lot": 60,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-03-28",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 25430,
+          "expected_sha256": "f6a99c4e6275a1235b95725930a7c8d198205875250612676ac1f60df90ab17a",
+          "observed_bytes": 25430,
+          "observed_sha256": "f6a99c4e6275a1235b95725930a7c8d198205875250612676ac1f60df90ab17a"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2224,
+          "expected_sha256": "299bae1cade378caae490dc8d2534994b121eee0f5277bbfecee9f3cc9bc8be6",
+          "observed_bytes": 2224,
+          "observed_sha256": "299bae1cade378caae490dc8d2534994b121eee0f5277bbfecee9f3cc9bc8be6"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "cheerleader-29f831f81aa7",
+      "title": "Cheerleader",
+      "artist": "OMI",
+      "rank_in_lot": 61,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-05-09",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 5764,
+          "expected_sha256": "1c0522d720a33e2910392981635c2f005c9b38140e0f28f2430e0a7410aff6cf",
+          "observed_bytes": 5764,
+          "observed_sha256": "1c0522d720a33e2910392981635c2f005c9b38140e0f28f2430e0a7410aff6cf"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1409,
+          "expected_sha256": "57f5ecbbcd640574a6d5d47dcc3f8752abf66a6e6a0c44f6c47afb14a569e764",
+          "observed_bytes": 1409,
+          "observed_sha256": "57f5ecbbcd640574a6d5d47dcc3f8752abf66a6e6a0c44f6c47afb14a569e764"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1502,
+          "expected_sha256": "33f04132395998623ae95b51dec4c4a25ff1d73433ef83ca0023716efc39fda5",
+          "observed_bytes": 1502,
+          "observed_sha256": "33f04132395998623ae95b51dec4c4a25ff1d73433ef83ca0023716efc39fda5"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "stitches-5fd8547b88b8",
+      "title": "Stitches",
+      "artist": "Shawn Mendes",
+      "rank_in_lot": 62,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-06-13",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 7217,
+          "expected_sha256": "de30a8073b0eb7b68b786d7d7f3214eefe98da0942812827d09adfa7bc164bd8",
+          "observed_bytes": 7217,
+          "observed_sha256": "de30a8073b0eb7b68b786d7d7f3214eefe98da0942812827d09adfa7bc164bd8"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1896,
+          "expected_sha256": "35f22b2ce6b150ef3bc6e05da7e635808e412eab57bcfe360d241c3a0744a4c1",
+          "observed_bytes": 1896,
+          "observed_sha256": "35f22b2ce6b150ef3bc6e05da7e635808e412eab57bcfe360d241c3a0744a4c1"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1128,
+          "expected_sha256": "58cdfb7ad8319b1531d9c79c51e84e369ab1d40c6635cca62230ffcb831ecbb2",
+          "observed_bytes": 1128,
+          "observed_sha256": "58cdfb7ad8319b1531d9c79c51e84e369ab1d40c6635cca62230ffcb831ecbb2"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "cantfeelmyface-42c39c833353",
+      "title": "Can't Feel My Face",
+      "artist": "The Weeknd",
+      "rank_in_lot": 63,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-06-27",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 5363,
+          "expected_sha256": "baf92f569cad0dbb4e7316dbcdb8987081e1ee96c20a935cfbe6b8097116e8e6",
+          "observed_bytes": 5363,
+          "observed_sha256": "baf92f569cad0dbb4e7316dbcdb8987081e1ee96c20a935cfbe6b8097116e8e6"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2205,
+          "expected_sha256": "2d932ce6171930d76b4b42858ce81c3c006bf55c8a312cddc63c8043312604eb",
+          "observed_bytes": 2205,
+          "observed_sha256": "2d932ce6171930d76b4b42858ce81c3c006bf55c8a312cddc63c8043312604eb"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1609,
+          "expected_sha256": "0e38de8265133032d205a452e2d7786bbf41e90c4a9de2f86c864fdc3d2bb8db",
+          "observed_bytes": 1609,
+          "observed_sha256": "0e38de8265133032d205a452e2d7786bbf41e90c4a9de2f86c864fdc3d2bb8db"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "goodforyou-ae6d02888b0b",
+      "title": "Good For You",
+      "artist": "Selena Gomez Featuring A$AP Rocky",
+      "rank_in_lot": 64,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-07-11",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 7722,
+          "expected_sha256": "3b653fda5499806c00d7b869621bf48fa84bbeb79e927bb3ac6dd09188a23020",
+          "observed_bytes": 7722,
+          "observed_sha256": "3b653fda5499806c00d7b869621bf48fa84bbeb79e927bb3ac6dd09188a23020"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2266,
+          "expected_sha256": "9f89cf0dde79272614f428866c44d9d4c467e6d419e80f5adc3f5e3ef65390af",
+          "observed_bytes": 2266,
+          "observed_sha256": "9f89cf0dde79272614f428866c44d9d4c467e6d419e80f5adc3f5e3ef65390af"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1647,
+          "expected_sha256": "92374e0438ee50cefdf7fb5c8e8c9c8387edb919382264feb5c4ff6339b7769d",
+          "observed_bytes": 1647,
+          "observed_sha256": "92374e0438ee50cefdf7fb5c8e8c9c8387edb919382264feb5c4ff6339b7769d"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "here-d257e93df750",
+      "title": "Here",
+      "artist": "Alessia Cara",
+      "rank_in_lot": 65,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-08-22",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 7597,
+          "expected_sha256": "3da7723b6cb256e2d72b3f442fd36d838ab37be50a94a8b9befd3e02c7f9f38d",
+          "observed_bytes": 7597,
+          "observed_sha256": "3da7723b6cb256e2d72b3f442fd36d838ab37be50a94a8b9befd3e02c7f9f38d"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2270,
+          "expected_sha256": "17749fe4f969f4fe37c4190756d5b6505b47015a810919e03bbf9f5bd2675389",
+          "observed_bytes": 2270,
+          "observed_sha256": "17749fe4f969f4fe37c4190756d5b6505b47015a810919e03bbf9f5bd2675389"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "dragmedown-05997f8d3f98",
+      "title": "Drag Me Down",
+      "artist": "One Direction",
+      "rank_in_lot": 66,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-08-22",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 8722,
+          "expected_sha256": "0ee24aefd7a9248664ddc198f358592bac6a43d93cb9f08369a47e952ec8e036",
+          "observed_bytes": 8722,
+          "observed_sha256": "0ee24aefd7a9248664ddc198f358592bac6a43d93cb9f08369a47e952ec8e036"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1721,
+          "expected_sha256": "ea978d54d5bde57c9f0225ca3c6a10cdc0d85569033809ec79d103e228d92f12",
+          "observed_bytes": 1721,
+          "observed_sha256": "ea978d54d5bde57c9f0225ca3c6a10cdc0d85569033809ec79d103e228d92f12"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1809,
+          "expected_sha256": "921940725105af6af1c273c12ed7860a13df4bd9fade8911a014a2c926ef59ee",
+          "observed_bytes": 1809,
+          "observed_sha256": "921940725105af6af1c273c12ed7860a13df4bd9fade8911a014a2c926ef59ee"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "whatdoyoumean-e3ef45784ea2",
+      "title": "What Do You Mean?",
+      "artist": "Justin Bieber",
+      "rank_in_lot": 67,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-09-19",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 10818,
+          "expected_sha256": "da7cd7f0207fc602c5f327185d8393100d8c23fb7266aa1465e8128d9dc88c3c",
+          "observed_bytes": 10818,
+          "observed_sha256": "da7cd7f0207fc602c5f327185d8393100d8c23fb7266aa1465e8128d9dc88c3c"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2034,
+          "expected_sha256": "439bc81057f0bcd4fcaeaff2d9108956d4898f4b14951112a1f6e7e4964f66e5",
+          "observed_bytes": 2034,
+          "observed_sha256": "439bc81057f0bcd4fcaeaff2d9108956d4898f4b14951112a1f6e7e4964f66e5"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "hello-d3ad1f6cfd1c",
+      "title": "Hello",
+      "artist": "Adele",
+      "rank_in_lot": 68,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-11-14",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 61326,
+          "expected_sha256": "481e398a3c4b5794578b675694bf42a284fdaa57cf7230ebdbb0108f8f947ac9",
+          "observed_bytes": 61326,
+          "observed_sha256": "481e398a3c4b5794578b675694bf42a284fdaa57cf7230ebdbb0108f8f947ac9"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1680,
+          "expected_sha256": "2cd18dab26c39bb5e42e02ab560a64f39d1cb880a6adb8bd7996f530f2c8555d",
+          "observed_bytes": 1680,
+          "observed_sha256": "2cd18dab26c39bb5e42e02ab560a64f39d1cb880a6adb8bd7996f530f2c8555d"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "sorry-30d5a5650e73",
+      "title": "Sorry",
+      "artist": "Justin Bieber",
+      "rank_in_lot": 69,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-11-14",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 44188,
+          "expected_sha256": "d2d047f1e5a0e2f7b76e3b18735e6e7c930249094d856ac180bd5815df110189",
+          "observed_bytes": 44188,
+          "observed_sha256": "d2d047f1e5a0e2f7b76e3b18735e6e7c930249094d856ac180bd5815df110189"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1719,
+          "expected_sha256": "5406e9778d00f0bd01a384c4a1b4f561c713c9c6169740c3c75f7dc1f02d9e29",
+          "observed_bytes": 1719,
+          "observed_sha256": "5406e9778d00f0bd01a384c4a1b4f561c713c9c6169740c3c75f7dc1f02d9e29"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 6480,
+          "expected_sha256": "faddf464bfc581238e9d2ee6575f94191fecb9743284d2f1574ed568d273d474",
+          "observed_bytes": 6480,
+          "observed_sha256": "faddf464bfc581238e9d2ee6575f94191fecb9743284d2f1574ed568d273d474"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "loveyourself-8facd4cb0d1e",
+      "title": "Love Yourself",
+      "artist": "Justin Bieber",
+      "rank_in_lot": 70,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2015-12-05",
+      "chart_year": 2015,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 5176,
+          "expected_sha256": "87fda7d0c110e55530f70dd2870bcc07585a08b715e64e0e9f2b8683a4375264",
+          "observed_bytes": 5176,
+          "observed_sha256": "87fda7d0c110e55530f70dd2870bcc07585a08b715e64e0e9f2b8683a4375264"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2258,
+          "expected_sha256": "bf9cff6ce2283f462ef2dbe38d446e8f9fb193890c520eac11285c39a0cda900",
+          "observed_bytes": 2258,
+          "observed_sha256": "bf9cff6ce2283f462ef2dbe38d446e8f9fb193890c520eac11285c39a0cda900"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1761,
+          "expected_sha256": "fbe3a0be6b305ae6d88393d1c503e09a465b8bbd22780f57755d7f6a7be51fc9",
+          "observed_bytes": 1761,
+          "observed_sha256": "fbe3a0be6b305ae6d88393d1c503e09a465b8bbd22780f57755d7f6a7be51fc9"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "7years-97b9a0657aee",
+      "title": "7 Years",
+      "artist": "Lukas Graham",
+      "rank_in_lot": 71,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2016-02-06",
+      "chart_year": 2016,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 5380,
+          "expected_sha256": "cae0816ce41143d0a84f3f8a8db8686fb48ca2f31f52097fb0718ea0db52bf01",
+          "observed_bytes": 5380,
+          "observed_sha256": "cae0816ce41143d0a84f3f8a8db8686fb48ca2f31f52097fb0718ea0db52bf01"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2329,
+          "expected_sha256": "a0e16264354fe392355be773c56172fb62a66a738d71079e6c158fbfbec8c8c7",
+          "observed_bytes": 2329,
+          "observed_sha256": "a0e16264354fe392355be773c56172fb62a66a738d71079e6c158fbfbec8c8c7"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "dontletmedown-4d08b9ac7c6b",
+      "title": "Don't Let Me Down",
+      "artist": "The Chainsmokers Featuring Daya",
+      "rank_in_lot": 72,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2016-02-27",
+      "chart_year": 2016,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 8759,
+          "expected_sha256": "0e07d924f0c8f5cee5030e53cb07df8889a98322d6ad2e83adae00787c8d1618",
+          "observed_bytes": 8759,
+          "observed_sha256": "0e07d924f0c8f5cee5030e53cb07df8889a98322d6ad2e83adae00787c8d1618"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1768,
+          "expected_sha256": "8159853d1a5bed51d6beefbbfbf222ec7e58a765262f323c35837f70980c87dc",
+          "observed_bytes": 1768,
+          "observed_sha256": "8159853d1a5bed51d6beefbbfbf222ec7e58a765262f323c35837f70980c87dc"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "no-c0ad599a34d5",
+      "title": "No",
+      "artist": "Meghan Trainor",
+      "rank_in_lot": 73,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2016-03-26",
+      "chart_year": 2016,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 8924,
+          "expected_sha256": "bb7ff441362923f038b24e0c1df94fdb8fb2a71f85b780a4d52285d04595b244",
+          "observed_bytes": 8924,
+          "observed_sha256": "bb7ff441362923f038b24e0c1df94fdb8fb2a71f85b780a4d52285d04595b244"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 3082,
+          "expected_sha256": "d291d0097b0f3d38b9dbcb6b0296b5426eaeba4e67710b110b3ea70fdfec68d1",
+          "observed_bytes": 3082,
+          "observed_sha256": "d291d0097b0f3d38b9dbcb6b0296b5426eaeba4e67710b110b3ea70fdfec68d1"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1947,
+          "expected_sha256": "1658fe0441300435c4dbe64b5b2a9b29a5a5509e53f99a4947e4954d1f7b5535",
+          "observed_bytes": 1947,
+          "observed_sha256": "1658fe0441300435c4dbe64b5b2a9b29a5a5509e53f99a4947e4954d1f7b5535"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "thisiswhatyoucamefor-9ebc394c8505",
+      "title": "This Is What You Came For",
+      "artist": "Calvin Harris Featuring Rihanna",
+      "rank_in_lot": 74,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2016-05-21",
+      "chart_year": 2016,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 15320,
+          "expected_sha256": "d206e5ea81c595b7e4e04c8d737f096d4905f9fe92143cda850d5fac34115f2f",
+          "observed_bytes": 15320,
+          "observed_sha256": "d206e5ea81c595b7e4e04c8d737f096d4905f9fe92143cda850d5fac34115f2f"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1437,
+          "expected_sha256": "c4897b9020f2af2c348dae96912971a04dc24349c49add84649a3c3a8130c055",
+          "observed_bytes": 1437,
+          "observed_sha256": "c4897b9020f2af2c348dae96912971a04dc24349c49add84649a3c3a8130c055"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "cantstopthefeeling-a677c2358475",
+      "title": "Can't Stop The Feeling!",
+      "artist": "Justin Timberlake",
+      "rank_in_lot": 75,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2016-05-28",
+      "chart_year": 2016,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 11639,
+          "expected_sha256": "da0c96f124dd6c84b2310e6aa295caa56f9db931d2f79cc52f5adca63835d3b7",
+          "observed_bytes": 11639,
+          "observed_sha256": "da0c96f124dd6c84b2310e6aa295caa56f9db931d2f79cc52f5adca63835d3b7"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2633,
+          "expected_sha256": "bc0800cf009cf21ccbd2dd7e5b0cdc119f4169732baa4b31d9bf81915e0c2fc2",
+          "observed_bytes": 2633,
+          "observed_sha256": "bc0800cf009cf21ccbd2dd7e5b0cdc119f4169732baa4b31d9bf81915e0c2fc2"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "heathens-f861cdc29d5b",
+      "title": "Heathens",
+      "artist": "twenty one pilots",
+      "rank_in_lot": 76,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2016-07-09",
+      "chart_year": 2016,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 10924,
+          "expected_sha256": "8b8f6fb0f5176b34006c9e193d8b510012994a026668fb1fd628e48d6f5af67c",
+          "observed_bytes": 10924,
+          "observed_sha256": "8b8f6fb0f5176b34006c9e193d8b510012994a026668fb1fd628e48d6f5af67c"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1940,
+          "expected_sha256": "4a7c02e3eba922fe3e87d8b8db1208d98fe111cba7575d89ed61c0cbd4b62488",
+          "observed_bytes": 1940,
+          "observed_sha256": "4a7c02e3eba922fe3e87d8b8db1208d98fe111cba7575d89ed61c0cbd4b62488"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "closer-be2cc8173b09",
+      "title": "Closer",
+      "artist": "The Chainsmokers Featuring Halsey",
+      "rank_in_lot": 77,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2016-08-20",
+      "chart_year": 2016,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 10577,
+          "expected_sha256": "1fb0e7c2a803b78c365c79cb15b3ef7ee7e91f29092b1cc8490cc39770345f60",
+          "observed_bytes": 10577,
+          "observed_sha256": "1fb0e7c2a803b78c365c79cb15b3ef7ee7e91f29092b1cc8490cc39770345f60"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2080,
+          "expected_sha256": "41b51a95b1af668023619f5dde9def3cd0d8a1287f4ccdbfa2ff967e94db446f",
+          "observed_bytes": 2080,
+          "observed_sha256": "41b51a95b1af668023619f5dde9def3cd0d8a1287f4ccdbfa2ff967e94db446f"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1349,
+          "expected_sha256": "1954b0bfa954f8260ea8863057a3d124312fe0294e38cb59f117e7a0cd86a185",
+          "observed_bytes": 1349,
+          "observed_sha256": "1954b0bfa954f8260ea8863057a3d124312fe0294e38cb59f117e7a0cd86a185"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "24kmagic-c9562db30d63",
+      "title": "24K Magic",
+      "artist": "Bruno Mars",
+      "rank_in_lot": 78,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2016-10-29",
+      "chart_year": 2016,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 18687,
+          "expected_sha256": "57f5f36b397de083fe8a49d39734904b56a9e4a3ff9f704e2657be42279351d6",
+          "observed_bytes": 18687,
+          "observed_sha256": "57f5f36b397de083fe8a49d39734904b56a9e4a3ff9f704e2657be42279351d6"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2435,
+          "expected_sha256": "85f684c8916c4b28e0df9de4345badbcc93a74a158d381fd8041b18cda669460",
+          "observed_bytes": 2435,
+          "observed_sha256": "85f684c8916c4b28e0df9de4345badbcc93a74a158d381fd8041b18cda669460"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1935,
+          "expected_sha256": "105b60da911934e65e711332844c000be319b52aad9673a145d165736dd0c239",
+          "observed_bytes": 1935,
+          "observed_sha256": "105b60da911934e65e711332844c000be319b52aad9673a145d165736dd0c239"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "millionreasons-42ab8ffef36e",
+      "title": "Million Reasons",
+      "artist": "Lady Gaga",
+      "rank_in_lot": 79,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2016-10-29",
+      "chart_year": 2016,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 4597,
+          "expected_sha256": "fc43abe80526cb99b21fc81f7866121c7ac90946bdb2e09576f574797948dae8",
+          "observed_bytes": 4597,
+          "observed_sha256": "fc43abe80526cb99b21fc81f7866121c7ac90946bdb2e09576f574797948dae8"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1817,
+          "expected_sha256": "3646ded51c0c2e5a010ea281b989cf9e73ed1f3fa0e449274bd2f129cf05abfe",
+          "observed_bytes": 1817,
+          "observed_sha256": "3646ded51c0c2e5a010ea281b989cf9e73ed1f3fa0e449274bd2f129cf05abfe"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1295,
+          "expected_sha256": "fa129e7db5381f6dfd161c1121163b947a2c845f6de209094e3a99a14755c6d5",
+          "observed_bytes": 1295,
+          "observed_sha256": "fa129e7db5381f6dfd161c1121163b947a2c845f6de209094e3a99a14755c6d5"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "ifeelitcoming-75e22c71e694",
+      "title": "I Feel It Coming",
+      "artist": "The Weeknd Featuring Daft Punk",
+      "rank_in_lot": 80,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2016-12-10",
+      "chart_year": 2016,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 20085,
+          "expected_sha256": "68e20a59fe88387211380e034543ab3bbc68fd5a6de81f55d39dafc5d9894c80",
+          "observed_bytes": 20085,
+          "observed_sha256": "68e20a59fe88387211380e034543ab3bbc68fd5a6de81f55d39dafc5d9894c80"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2585,
+          "expected_sha256": "6b90bedc848fbe1f37337943dbdb7dd6453cd1dda59337a9adf1d4e7680ea273",
+          "observed_bytes": 2585,
+          "observed_sha256": "6b90bedc848fbe1f37337943dbdb7dd6453cd1dda59337a9adf1d4e7680ea273"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1502,
+          "expected_sha256": "5f8d7ea775a9814b2f1ff27e6127e37996a7dcf718efa610e4c5fb53ee2b2d56",
+          "observed_bytes": 1502,
+          "observed_sha256": "5f8d7ea775a9814b2f1ff27e6127e37996a7dcf718efa610e4c5fb53ee2b2d56"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "lastchristmas-d14c5551c8d2",
+      "title": "Last Christmas",
+      "artist": "Wham!",
+      "rank_in_lot": 81,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2017-01-07",
+      "chart_year": 2017,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 42162,
+          "expected_sha256": "55038c690903564745fd68117cfdd26b9d9b0b62fcc9e4b779ee78a60f681e7b",
+          "observed_bytes": 42162,
+          "observed_sha256": "55038c690903564745fd68117cfdd26b9d9b0b62fcc9e4b779ee78a60f681e7b"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1652,
+          "expected_sha256": "5147e36185943aa27b1b7bcd0fe2caa7b7e99fdef6a298202e88c84ad6d4ae2c",
+          "observed_bytes": 1652,
+          "observed_sha256": "5147e36185943aa27b1b7bcd0fe2caa7b7e99fdef6a298202e88c84ad6d4ae2c"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "shapeofyou-ba2f050b1206",
+      "title": "Shape Of You",
+      "artist": "Ed Sheeran",
+      "rank_in_lot": 82,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2017-01-28",
+      "chart_year": 2017,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 9434,
+          "expected_sha256": "a68dd2fd94973e478552aa1b6a0eb360fa0d9612a18b1318d8dbdfd2bea7693d",
+          "observed_bytes": 9434,
+          "observed_sha256": "a68dd2fd94973e478552aa1b6a0eb360fa0d9612a18b1318d8dbdfd2bea7693d"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 3031,
+          "expected_sha256": "5ebf927eec0337ddf3ce95911dd4416dea2b05baa534269085d6077e4d4f8a36",
+          "observed_bytes": 3031,
+          "observed_sha256": "5ebf927eec0337ddf3ce95911dd4416dea2b05baa534269085d6077e4d4f8a36"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 2077,
+          "expected_sha256": "7d4a898f607b419b573cbb11f5a7399a5aad54d3c45d2282b2d1226a66d6630b",
+          "observed_bytes": 2077,
+          "observed_sha256": "7d4a898f607b419b573cbb11f5a7399a5aad54d3c45d2282b2d1226a66d6630b"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "chainedtotherhythm-0edb9a9a3184",
+      "title": "Chained To The Rhythm",
+      "artist": "Katy Perry Featuring Skip Marley",
+      "rank_in_lot": 83,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2017-03-04",
+      "chart_year": 2017,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 22964,
+          "expected_sha256": "4b325d96c10d61214e24b48dae5246362eb52c464ba5c8252b58345cc0c0396a",
+          "observed_bytes": 22964,
+          "observed_sha256": "4b325d96c10d61214e24b48dae5246362eb52c464ba5c8252b58345cc0c0396a"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2615,
+          "expected_sha256": "9240d23d75dcc54e52673b1291996330af48009fc1ff617a4255f8b4377580bc",
+          "observed_bytes": 2615,
+          "observed_sha256": "9240d23d75dcc54e52673b1291996330af48009fc1ff617a4255f8b4377580bc"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 2067,
+          "expected_sha256": "ea881cbd01e5ec1cb790e474af1ca7a73b0662f979673e1ccc383261dded8ec6",
+          "observed_bytes": 2067,
+          "observed_sha256": "ea881cbd01e5ec1cb790e474af1ca7a73b0662f979673e1ccc383261dded8ec6"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "perfect-39406821f2d1",
+      "title": "Perfect",
+      "artist": "Ed Sheeran",
+      "rank_in_lot": 84,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2017-03-25",
+      "chart_year": 2017,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 6040,
+          "expected_sha256": "f5c13d92bd17aa8496904da1459ab5c2b59b00adbd42cd5ecce16e0725495ae8",
+          "observed_bytes": 6040,
+          "observed_sha256": "f5c13d92bd17aa8496904da1459ab5c2b59b00adbd42cd5ecce16e0725495ae8"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1556,
+          "expected_sha256": "9f21fa799f5e93f61d6efba94d437acb31546f74961dfce1a9d91b1e5a5a6e00",
+          "observed_bytes": 1556,
+          "observed_sha256": "9f21fa799f5e93f61d6efba94d437acb31546f74961dfce1a9d91b1e5a5a6e00"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1008,
+          "expected_sha256": "ef1ae41883ec6a2d571314a9818c91213ee6e0378b1ef477c5850cc44a22f7d8",
+          "observed_bytes": 1008,
+          "observed_sha256": "ef1ae41883ec6a2d571314a9818c91213ee6e0378b1ef477c5850cc44a22f7d8"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "attention-56f0dd89532b",
+      "title": "Attention",
+      "artist": "Charlie Puth",
+      "rank_in_lot": 85,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2017-05-13",
+      "chart_year": 2017,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 24071,
+          "expected_sha256": "cd9e6caeaffb21a90116da10d8ad9df5aa7218b6c206ae5ee4e33e22e9f273ac",
+          "observed_bytes": 24071,
+          "observed_sha256": "cd9e6caeaffb21a90116da10d8ad9df5aa7218b6c206ae5ee4e33e22e9f273ac"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2660,
+          "expected_sha256": "ec0b39d2bafa534ff842b122f17a747414fb9ee90451efba661b06b8f2b69fe6",
+          "observed_bytes": 2660,
+          "observed_sha256": "ec0b39d2bafa534ff842b122f17a747414fb9ee90451efba661b06b8f2b69fe6"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 2195,
+          "expected_sha256": "665b2e003c9d26bc999ed389d907a67a893d35e59a8364b2f398595d224bb9ed",
+          "observed_bytes": 2195,
+          "observed_sha256": "665b2e003c9d26bc999ed389d907a67a893d35e59a8364b2f398595d224bb9ed"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "thunder-85aebd86e1d8",
+      "title": "Thunder",
+      "artist": "Imagine Dragons",
+      "rank_in_lot": 86,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop",
+        "rock"
+      ],
+      "first_observed_hot100_date": "2017-05-20",
+      "chart_year": 2017,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 47703,
+          "expected_sha256": "1b9062845b97e45ac8c6d59cb2eee01edb0d9f7f268cb582b4c59828de960a10",
+          "observed_bytes": 47703,
+          "observed_sha256": "1b9062845b97e45ac8c6d59cb2eee01edb0d9f7f268cb582b4c59828de960a10"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2305,
+          "expected_sha256": "1e41f71d99cff994842890d66e8aa693648a7cf8b6d6f5e6e4f8d2ade0111ad4",
+          "observed_bytes": 2305,
+          "observed_sha256": "1e41f71d99cff994842890d66e8aa693648a7cf8b6d6f5e6e4f8d2ade0111ad4"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 13737,
+          "expected_sha256": "478a78849f0738b7fc845ea775f0c9e5a6eb866ef6dbde03fce7bea22785144f",
+          "observed_bytes": 13737,
+          "observed_sha256": "478a78849f0738b7fc845ea775f0c9e5a6eb866ef6dbde03fce7bea22785144f"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "havana-38561f0b5959",
+      "title": "Havana",
+      "artist": "Camila Cabello Featuring Young Thug",
+      "rank_in_lot": 87,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2017-08-26",
+      "chart_year": 2017,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 23991,
+          "expected_sha256": "aba893a7dfdd1cd945984957e6daba806bfc7a1d4db087ae2ed07f9ba749bbb1",
+          "observed_bytes": 23991,
+          "observed_sha256": "aba893a7dfdd1cd945984957e6daba806bfc7a1d4db087ae2ed07f9ba749bbb1"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2185,
+          "expected_sha256": "d2e555ae8f2d400c11aae0ac61ae3da6d383ce1ac30a78cf2738be818ca25995",
+          "observed_bytes": 2185,
+          "observed_sha256": "d2e555ae8f2d400c11aae0ac61ae3da6d383ce1ac30a78cf2738be818ca25995"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "lookwhatyoumademedo-da44417224ee",
+      "title": "Look What You Made Me Do",
+      "artist": "Taylor Swift",
+      "rank_in_lot": 88,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2017-09-09",
+      "chart_year": 2017,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 53341,
+          "expected_sha256": "8745e63c82d15fda90b245c8f57eb33bffb0f67e80503528a697e919f88d489d",
+          "observed_bytes": 53341,
+          "observed_sha256": "8745e63c82d15fda90b245c8f57eb33bffb0f67e80503528a697e919f88d489d"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2526,
+          "expected_sha256": "d0c145405ef22dd6fc9b4daa359bfcf448d5d5d8316ded4487c0e69d9b2f9f98",
+          "observed_bytes": 2526,
+          "observed_sha256": "d0c145405ef22dd6fc9b4daa359bfcf448d5d5d8316ded4487c0e69d9b2f9f98"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 9206,
+          "expected_sha256": "b050bd19b7e92f3402f2e3e6df5142601c8adf447abc87baf371e9db9181cecb",
+          "observed_bytes": 9206,
+          "observed_sha256": "b050bd19b7e92f3402f2e3e6df5142601c8adf447abc87baf371e9db9181cecb"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "toogoodatgoodbyes-bb4be80c6ffc",
+      "title": "Too Good At Goodbyes",
+      "artist": "Sam Smith",
+      "rank_in_lot": 89,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2017-09-30",
+      "chart_year": 2017,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 3442,
+          "expected_sha256": "8c9fc798e444b1c7eab67156ee6e63388bbcf50e9430d7f8e659c36b8e889f6a",
+          "observed_bytes": 3442,
+          "observed_sha256": "8c9fc798e444b1c7eab67156ee6e63388bbcf50e9430d7f8e659c36b8e889f6a"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1987,
+          "expected_sha256": "a24e6de90a3fdeb27c843dce596d74e8c0066770b2ef84570ec502fdfdbe0ce5",
+          "observed_bytes": 1987,
+          "observed_sha256": "a24e6de90a3fdeb27c843dce596d74e8c0066770b2ef84570ec502fdfdbe0ce5"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1377,
+          "expected_sha256": "a2c9b98d4c2d1cae6a635ee1ae1e97423a2b22643bed17d4ee9fc02998a23311",
+          "observed_bytes": 1377,
+          "observed_sha256": "a2c9b98d4c2d1cae6a635ee1ae1e97423a2b22643bed17d4ee9fc02998a23311"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "notearslefttocry-527b9e24b9d3",
+      "title": "No Tears Left To Cry",
+      "artist": "Ariana Grande",
+      "rank_in_lot": 90,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2018-05-05",
+      "chart_year": 2018,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 7792,
+          "expected_sha256": "9988d1c29fa2539fa6fd43abb9d9221e380c5c7d8d32181e826757c7b72f08d2",
+          "observed_bytes": 7792,
+          "observed_sha256": "9988d1c29fa2539fa6fd43abb9d9221e380c5c7d8d32181e826757c7b72f08d2"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2567,
+          "expected_sha256": "9bbfeaabf0d877f9304f03c2c8781f76e128adfb9b6e965d438211232f8e0566",
+          "observed_bytes": 2567,
+          "observed_sha256": "9bbfeaabf0d877f9304f03c2c8781f76e128adfb9b6e965d438211232f8e0566"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1922,
+          "expected_sha256": "fb9aaf888513ccc2abf6e7321627dc0899bb9c4a54ab8c669229e0df9fba6474",
+          "observed_bytes": 1922,
+          "observed_sha256": "fb9aaf888513ccc2abf6e7321627dc0899bb9c4a54ab8c669229e0df9fba6474"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "girlslikeyou-be3770df0d03",
+      "title": "Girls Like You",
+      "artist": "Maroon 5 Featuring Cardi B",
+      "rank_in_lot": 91,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2018-06-09",
+      "chart_year": 2018,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 13752,
+          "expected_sha256": "ff50b6e399e9eed00922e46cc54f3b53fc084ab4418fbbba1708059ec370ade2",
+          "observed_bytes": 13752,
+          "observed_sha256": "ff50b6e399e9eed00922e46cc54f3b53fc084ab4418fbbba1708059ec370ade2"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2601,
+          "expected_sha256": "43155a8ea60c6fc231732eb687c508dde67e72ddd4ff033f6aa6e2aaaeccc836",
+          "observed_bytes": 2601,
+          "observed_sha256": "43155a8ea60c6fc231732eb687c508dde67e72ddd4ff033f6aa6e2aaaeccc836"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "highhopes-f025a87af509",
+      "title": "High Hopes",
+      "artist": "Panic! At The Disco",
+      "rank_in_lot": 92,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2018-06-09",
+      "chart_year": 2018,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 14981,
+          "expected_sha256": "1d8eb6e89689d65fc380febd7d6f9491d0b2871194e964409c190d4573e32e48",
+          "observed_bytes": 14981,
+          "observed_sha256": "1d8eb6e89689d65fc380febd7d6f9491d0b2871194e964409c190d4573e32e48"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2450,
+          "expected_sha256": "97f52eb0a3c4250574e59de14ceabf3bc101c234e5e25ef950c9bb2f047e9b54",
+          "observed_bytes": 2450,
+          "observed_sha256": "97f52eb0a3c4250574e59de14ceabf3bc101c234e5e25ef950c9bb2f047e9b54"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1616,
+          "expected_sha256": "8fc24c018e804564bd4c09e64f7dfe771f12be1018fadbf8951bc0d8d5673ff8",
+          "observed_bytes": 1616,
+          "observed_sha256": "8fc24c018e804564bd4c09e64f7dfe771f12be1018fadbf8951bc0d8d5673ff8"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "withoutme-0965021130f0",
+      "title": "Without Me",
+      "artist": "Halsey",
+      "rank_in_lot": 93,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2018-10-20",
+      "chart_year": 2018,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 7979,
+          "expected_sha256": "ade6a6ad8b1b5c1bbc52c6e1b37ddfd90769a9a6dc2239736945a7213e8ec0df",
+          "observed_bytes": 7979,
+          "observed_sha256": "ade6a6ad8b1b5c1bbc52c6e1b37ddfd90769a9a6dc2239736945a7213e8ec0df"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2177,
+          "expected_sha256": "6ca16ea6c9a748061995afd8e0b08a660e730462419cbb91b5b81b95e37dd310",
+          "observed_bytes": 2177,
+          "observed_sha256": "6ca16ea6c9a748061995afd8e0b08a660e730462419cbb91b5b81b95e37dd310"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "talk-94133925e4fd",
+      "title": "Talk",
+      "artist": "Khalid",
+      "rank_in_lot": 94,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2019-02-23",
+      "chart_year": 2019,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 7351,
+          "expected_sha256": "54479f6476fcff362a1bc7e579d897931cd1575deecedb11583e78c2568c7fe4",
+          "observed_bytes": 7351,
+          "observed_sha256": "54479f6476fcff362a1bc7e579d897931cd1575deecedb11583e78c2568c7fe4"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1392,
+          "expected_sha256": "cf088edc0f58ba48bd72f1d56280f8a6dd34eabf1636715ce0675dcf6d4110de",
+          "observed_bytes": 1392,
+          "observed_sha256": "cf088edc0f58ba48bd72f1d56280f8a6dd34eabf1636715ce0675dcf6d4110de"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1066,
+          "expected_sha256": "c0aa9518b6d656353d2df5c9d6a5466e38b11c0ab7bda959f7a26dbf33aec8ec",
+          "observed_bytes": 1066,
+          "observed_sha256": "c0aa9518b6d656353d2df5c9d6a5466e38b11c0ab7bda959f7a26dbf33aec8ec"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "sucker-a0fbfb1c88a6",
+      "title": "Sucker",
+      "artist": "Jonas Brothers",
+      "rank_in_lot": 95,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2019-03-16",
+      "chart_year": 2019,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 10771,
+          "expected_sha256": "75ae6f4275b927bffc0f4f6ea14c65219b0d8f8271d9b8034aaf05af50adf3ea",
+          "observed_bytes": 10771,
+          "observed_sha256": "75ae6f4275b927bffc0f4f6ea14c65219b0d8f8271d9b8034aaf05af50adf3ea"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2196,
+          "expected_sha256": "574cabb97bcebc250288bc3740ff70e7b506a75a20b429f9d239d4ada7fda2d1",
+          "observed_bytes": 2196,
+          "observed_sha256": "574cabb97bcebc250288bc3740ff70e7b506a75a20b429f9d239d4ada7fda2d1"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1976,
+          "expected_sha256": "d1102fefcb371cb202d2c92d730a6d98d5316816458fc886232fd33cb4853fc1",
+          "observed_bytes": 1976,
+          "observed_sha256": "d1102fefcb371cb202d2c92d730a6d98d5316816458fc886232fd33cb4853fc1"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "badguy-f3b86f48cc7b",
+      "title": "Bad Guy",
+      "artist": "Billie Eilish",
+      "rank_in_lot": 96,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2019-04-13",
+      "chart_year": 2019,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 6249,
+          "expected_sha256": "6126947e08aa4a3a59e9afa612b549c309011d4517dc4a01d7039e6f6057c163",
+          "observed_bytes": 6249,
+          "observed_sha256": "6126947e08aa4a3a59e9afa612b549c309011d4517dc4a01d7039e6f6057c163"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1262,
+          "expected_sha256": "87b819e5838c6602449c10dec2c831ee97461ec3f60b3082e6ae6eec6189a53e",
+          "observed_bytes": 1262,
+          "observed_sha256": "87b819e5838c6602449c10dec2c831ee97461ec3f60b3082e6ae6eec6189a53e"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1420,
+          "expected_sha256": "7cf9b5bb1620a42a9d6bb098a3f9e523b030ca9a3bf0ee83881cabe863e1f29b",
+          "observed_bytes": 1420,
+          "observed_sha256": "7cf9b5bb1620a42a9d6bb098a3f9e523b030ca9a3bf0ee83881cabe863e1f29b"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "me-9eb6b7741447",
+      "title": "ME!",
+      "artist": "Taylor Swift Featuring Brendon Urie",
+      "rank_in_lot": 97,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2019-05-04",
+      "chart_year": 2019,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 9433,
+          "expected_sha256": "3b9e6c7fb320b3b89b93e549ea8eecc84927a950e9a01f9e60c93905408158f2",
+          "observed_bytes": 9433,
+          "observed_sha256": "3b9e6c7fb320b3b89b93e549ea8eecc84927a950e9a01f9e60c93905408158f2"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2589,
+          "expected_sha256": "7e7ed2852a618a4dcb9a63a4bfc3d44d635c19dfb76be3af317191d616bc4977",
+          "observed_bytes": 2589,
+          "observed_sha256": "7e7ed2852a618a4dcb9a63a4bfc3d44d635c19dfb76be3af317191d616bc4977"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 2125,
+          "expected_sha256": "81440eb6868886cf6a97361eb94ff928b2d00900c64b34e9c6898791099625aa",
+          "observed_bytes": 2125,
+          "observed_sha256": "81440eb6868886cf6a97361eb94ff928b2d00900c64b34e9c6898791099625aa"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "truthhurts-c46a6d75c12d",
+      "title": "Truth Hurts",
+      "artist": "Lizzo",
+      "rank_in_lot": 98,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2019-05-18",
+      "chart_year": 2019,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 6693,
+          "expected_sha256": "5639ce047d786306625036f698e153aa4dd585e086abeffa8a03c9b061f0c6c0",
+          "observed_bytes": 6693,
+          "observed_sha256": "5639ce047d786306625036f698e153aa4dd585e086abeffa8a03c9b061f0c6c0"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2460,
+          "expected_sha256": "3aa1e89daf08e15a360d3203c959ad0dc27087debe12c653a00999b8ef6dc964",
+          "observed_bytes": 2460,
+          "observed_sha256": "3aa1e89daf08e15a360d3203c959ad0dc27087debe12c653a00999b8ef6dc964"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 2135,
+          "expected_sha256": "c8c26fd580ce69a71dcf55a9565f1546c28b6c920016eeb23c15fb95210a19ea",
+          "observed_bytes": 2135,
+          "observed_sha256": "c8c26fd580ce69a71dcf55a9565f1546c28b6c920016eeb23c15fb95210a19ea"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "ificanthaveyou-b7045588bca5",
+      "title": "If I Can't Have You",
+      "artist": "Shawn Mendes",
+      "rank_in_lot": 99,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2019-05-18",
+      "chart_year": 2019,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 8440,
+          "expected_sha256": "c3650b5dde12d9ab9518b25804383c5c030c298e85312b5415ae6081c63e82e6",
+          "observed_bytes": 8440,
+          "observed_sha256": "c3650b5dde12d9ab9518b25804383c5c030c298e85312b5415ae6081c63e82e6"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 2094,
+          "expected_sha256": "5aa972aae8c3ebc02fb22075c3cf87a44d665a2aef75ce4d81807a9c0362ba59",
+          "observed_bytes": 2094,
+          "observed_sha256": "5aa972aae8c3ebc02fb22075c3cf87a44d665a2aef75ce4d81807a9c0362ba59"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1961,
+          "expected_sha256": "7d3e0c47b6ba033445d148eb0d63abcb8800ec69e61e1a221f8445d8f4d3fab0",
+          "observed_bytes": 1961,
+          "observed_sha256": "7d3e0c47b6ba033445d148eb0d63abcb8800ec69e61e1a221f8445d8f4d3fab0"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    },
+    {
+      "catalogue_id": "someoneyouloved-1a7e3c0b2824",
+      "title": "Someone You Loved",
+      "artist": "Lewis Capaldi",
+      "rank_in_lot": 100,
+      "priority": "song_top5",
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "first_observed_hot100_date": "2019-05-25",
+      "chart_year": 2019,
+      "files": {
+        "score.mid": {
+          "class": "ok",
+          "expected_bytes": 3812,
+          "expected_sha256": "f1e80c2ae5e8b270ee4ae967f9f71e69cc4dd234e6f9abdc8a20231c2bdc275a",
+          "observed_bytes": 3812,
+          "observed_sha256": "f1e80c2ae5e8b270ee4ae967f9f71e69cc4dd234e6f9abdc8a20231c2bdc275a"
+        },
+        "lyrics.txt": {
+          "class": "ok",
+          "expected_bytes": 1614,
+          "expected_sha256": "69ab4dcb8e144a0aca8c3323f118bf7194d0fcc8bcd503874be1584c40169cf5",
+          "observed_bytes": 1614,
+          "observed_sha256": "69ab4dcb8e144a0aca8c3323f118bf7194d0fcc8bcd503874be1584c40169cf5"
+        },
+        "lyrics-timed.tsv": {
+          "class": "ok",
+          "expected_bytes": 1340,
+          "expected_sha256": "63a55adda3b6f17ba384d9fbe95dbd19a4c3649e22df1b3829fba384d94b24e4",
+          "observed_bytes": 1340,
+          "observed_sha256": "63a55adda3b6f17ba384d9fbe95dbd19a4c3649e22df1b3829fba384d94b24e4"
+        }
+      },
+      "extra_files": [],
+      "metadata_json_present": true,
+      "sha_conforme": true
+    }
+  ],
+  "honesty": {
+    "genre": "étiquettes de genre source publiées telles quelles, non vérifiées indépendamment",
+    "year_label": "année de classement / première observation Hot 100, jamais année de sortie",
+    "lot_is_sha_conforme_subset_only": true,
+    "selection_bias": "This lot is the most-charted (song_top5), best-tagged ('pop' in the lyrics source tags) and best-transcribed (>=3 sounding channels, MIDI sha256 present, earliest first Hot 100 observations) slice of the committed corpus. It is not a representative sample of the corpus, of the Hot 100, or of pop music; every downstream chantier-54 deliverable must carry this bias."
+  }
+}
