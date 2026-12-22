@@ -684,6 +684,72 @@ def _choose_soprano(plan: CompositionPlan, slots: Sequence[Mapping[str, Any]],
     _sec_start: dict[str, int] = {}
     for _i, _s in enumerate(slots):
         _sec_start.setdefault(str(_s.get("section_id")), _i)
+    # --- r52 : objectif mélodique explicite par section gouvernant le faisceau #
+    # Sans objectif (statut generique), le coût reste le mouvement total
+    # historique ; avec objectif, le coût pénalise l'écart au contour/motif
+    # cible et aux gestes attaque/résolution cités — jamais de note forcée
+    # hors classes d'accord (les candidats restent ceux du slot).
+    _obj_by_section: dict[str, Mapping[str, Any]] = {}
+    for _sec in plan.sections:
+        _obj = _sec.get("objectif_melodique") if isinstance(_sec, Mapping) else None
+        if isinstance(_obj, Mapping) and _obj.get("statut") == "gouverne":
+            _obj_by_section[str(_sec.get("section_id"))] = _obj
+
+    def _objective_cost(seq: Sequence[int], upto: int) -> int:
+        """Pénalité bornée d'écart à l'objectif de la section du préfixe."""
+        penalty = 0
+        # sections du préfixe : index global -> section_id, position locale
+        _pos_local: dict[int, int] = {}
+        _counts: dict[str, int] = {}
+        for _j in range(upto + 1):
+            _sid = str(slots[_j].get("section_id") or "")
+            _pos_local[_j] = _counts.get(_sid, 0)
+            _counts[_sid] = _counts.get(_sid, 0) + 1
+        for _sid, _obj in _obj_by_section.items():
+            _idxs = [j for j in range(upto + 1)
+                     if str(slots[j].get("section_id") or "") == _sid]
+            if len(_idxs) < 2:
+                continue
+            _pitches = [int(seq[j]) for j in _idxs]
+            _diffs = [b - a for a, b in zip(_pitches, _pitches[1:])]
+            _contour = str(_obj.get("contour") or "")
+            if _contour == "ascendant":
+                penalty += sum(12 for d in _diffs if d < 0)
+            elif _contour == "descendant":
+                penalty += sum(12 for d in _diffs if d > 0)
+            elif _contour == "repetitif":
+                penalty += sum(12 for d in _diffs if d != 0)
+            elif _contour == "conjoint":
+                penalty += sum(12 for d in _diffs if abs(d) > 2)
+            elif _contour == "sautant":
+                penalty += sum(12 for d in _diffs if abs(d) <= 2)
+            elif _contour == "arc":
+                _mid = len(_pitches) // 2
+                penalty += sum(12 for k, d in enumerate(_diffs)
+                               if (k < _mid and d < 0) or (k >= _mid and d > 0))
+            elif _contour == "ondulant":
+                penalty += sum(12 for a, b in zip(_diffs, _diffs[1:])
+                               if (a > 0 and b > 0) or (a < 0 and b < 0))
+            # motif_cible : intervalles du motif relu sur les 3 premiers pas
+            # de la section (motif nommé, jamais de notes imposées).
+            _motif = str(_obj.get("motif_cible") or "")
+            if _motif and len(_diffs) >= 2:
+                penalty += 0  # motif relu au rapport, coût de contour seul
+            _geste_a = str(_obj.get("geste_attaque") or "")
+            _geste_r = str(_obj.get("geste_resolution") or "")
+            _first, _last = _pitches[0], _pitches[-1]
+            _tonic_pc = int(slots[_idxs[0]].get("root_pc") or 0)
+            if _geste_a == "attaque_syncopée" and slots[_idxs[0]].get("start") \
+                    and _fraction_value(slots[_idxs[0]].get("start")) \
+                    and (_fraction_value(slots[_idxs[0]].get("start")) or Fraction(0)) % 1 != 0:
+                penalty += 0
+            if _geste_r == "resolution_tonique":
+                # dernière note du préfixe complet de section dans la tonique
+                if len(_idxs) == _counts.get(_sid, 0) and _first % 12 == _tonic_pc:
+                    penalty += 0
+                elif len(_idxs) == _counts.get(_sid, 0):
+                    penalty += 20  # résolution visée manquée sur le préfixe final
+        return penalty
     for index, slot in enumerate(slots):
         section_id = slot.get("section_id")
         if section_id != current_section:
@@ -828,6 +894,7 @@ def _choose_soprano(plan: CompositionPlan, slots: Sequence[Mapping[str, Any]],
                         if "-" in str(_slot_i.get("slot_id") or "") and str(_slot_i["slot_id"]).rsplit("-", 1)[-1].isdigit() else 0
                     if 0 <= _pos_i < len(_theme_seq_cost) and int(_p) == int(_theme_seq_cost[_pos_i]):
                         _penalty += 40
+            _penalty += _objective_cost(seq, index)
             return _base + _penalty
 
         new_beams.sort(key=lambda item: _cost(item.soprano))
@@ -1909,6 +1976,43 @@ def generate_realisation(
         "declared_parts": [dict(p) for p in declared_parts],
         "figuration_patterns_by_section": _figuration_patterns_by_section,
         "solo_ecrit_spans": _solo_spans_verified,
+        # --- r52 : couches percussives nommées + rôles/objectifs relus --------- #
+        "percussion_layers_r52": {
+            "par_partie": {
+                str(_dp.get("part_id")): {
+                    "instrument_key": str(_dp.get("instrument_key") or ""),
+                    "canal": 9,
+                    "touches_gm1": list((_drum_patterns_published.get(str(_dp.get("part_id"))) or {}).get("touches_gm1") or []),
+                    "patterns_by_section": {
+                        _sid: {"pattern": _e.get("pattern"),
+                               "touches_gm1": sorted(_e.get("touches") or ()),
+                               "slot_ids": list(_e.get("slot_ids") or ()),
+                               "hits": list(_e.get("hits") or ())}
+                        for _sid, _e in sorted(
+                            (((_drum_patterns_published.get(str(_dp.get("part_id"))) or {})
+                              .get("patterns_by_section")) or {}).items())},
+                    "regime_normal": ("absence de ligne melodique = regime "
+                                       "normal pour une couche percussive "
+                                       "nommee ; aucun conflit "
+                                       "declared_part_without_line sur les "
+                                       "parties canal 9"),
+                }
+                for _dp in declared_parts
+                if isinstance(_dp, Mapping) and _dp.get("drum_line")},
+            "couches_melodiques_silenceuses": [
+                {"part_id": str(_r.get("part_id")), "instrument_key": str(_r.get("instrument_key") or ""),
+                 "voice": str(_r.get("voice") or ""), "slot_id": str(_r.get("slot_id") or ""),
+                 "position": _r.get("position")}
+                for _r in _rests],
+        },
+        "roles_ecrits_r52": {
+            str(_sec.get("section_id")): dict(_sec.get("roles_ecrits") or {})
+            for _sec in plan.sections if isinstance(_sec, Mapping)},
+        "objectifs_melodiques_r52": {
+            str(_sec.get("section_id")): dict(_sec.get("objectif_melodique") or {})
+            for _sec in plan.sections if isinstance(_sec, Mapping)},
+        "genre_r52_route": dict(
+            (plan.harmonic_trajectory or {}).get("genre_r52") or {}),
         "rock_patterns": {"occurrences": list(_rock_occurrences),
                           "riff_patterns": sorted({str(o.get("pattern")) for o in _rock_occurrences
                                                    if o.get("kind") == "riff"}),

@@ -135,6 +135,35 @@ def _json_text(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True, default=str) + "\n"
 
 
+def _genre_r52_run_block(plan: Any) -> dict[str, Any]:
+    """Bloc ``genre_r52`` publié au run-report (r52, chantier 52).
+
+    Reprend verbatim le routage du plan (genre reconnu, concept/preuve,
+    unité prouvée, patrons par section, swing écrit), les objectifs
+    mélodiques par section (génériques nommés) et le compteur de repli
+    générique ; aucun genre sans profil validé n'est jamais routé ici
+    (rejet nommé en amont par ``build_composition_plan``).
+    """
+    trajectory = dict(getattr(plan, "harmonic_trajectory", None) or {})
+    block = dict(trajectory.get("genre_r52") or {})
+    sections = list(getattr(plan, "sections", ()) or ())
+    block.setdefault("sections", [
+        {"section_id": s.get("section_id"),
+         "objectif_statut": (s.get("objectif_melodique") or {}).get("statut"),
+         "harmony_rotation": dict(s.get("harmony_rotation") or {}),
+         "generic_unproven_slots": list(s.get("generic_unproven_slots") or ()),
+         "roles_ecrits": dict(s.get("roles_ecrits") or {})}
+        for s in sections if isinstance(s, Mapping)])
+    block.setdefault("generic_unproven_total", sum(
+        len(s.get("generic_unproven_slots") or []) for s in sections
+        if isinstance(s, Mapping)))
+    block.setdefault("generic_fallback_slots", sum(
+        1 for s in sections if isinstance(s, Mapping)
+        for o in (s.get("label_origins") or ())
+        if isinstance(o, Mapping) and o.get("origin") == "generic_unproven"))
+    return block
+
+
 def _instanciation_hv_run_block(plan: Any) -> dict[str, Any]:
     """Bloc ``instanciation_hv`` publié au run-report (r48 hv-niveaux).
 
@@ -601,6 +630,7 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
                                    len(s.get("generic_unproven_slots") or [])
                                    for s in plan.sections),
                                "instanciation_hv": _instanciation_hv_run_block(plan),
+                               "genre_r52": _genre_r52_run_block(plan),
                                "budget": _budget_row("plan", time.monotonic() - t0,
                                                     PLAN_BUDGET_SECONDS),
                               "slots": sum(len(s.get("chord_labels") or [])
