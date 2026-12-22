@@ -91,6 +91,21 @@ rang (``gabarit_annonce`` : forme chanson non prouvée r50, jamais promue
 section détectée). Signature conservée, aucun champ Intent nouveau, LLM
 cantonné à l'Intent validé et à la liste blanche de paramètres.
 
+Depuis r51 (chantier 51), le paramètre de plan ``genre_body_template``
+(instancié par position sur les sections de l'Intent, jamais de notes,
+jamais une forme détectée) branche les unités prouvées et les gabarits
+nommés sur le corps entier : ``moderne_chanson`` nomme intro/couplet/
+refrain/bridge sur les sections déclarées et exige un solo écrit nommé
+(``solo`` : partie soliste seule sur >= 4 mesures, autres parties en
+silence vérifié ou accompagnement nommé par la figuration déclarée) ;
+``sonate_classique`` nomme exposition (thèmes en régions tonique puis
+dominante distincte), développement motivique et réexposition reprise en
+tonique, thèmes construits depuis les unités prouvées motif/phrase/
+cadence/région citées par position. Samba/rock restent sans preuve
+(extension_r50) : refus nommés, jamais promus par analogie canal 9. Le
+taux ``generic_unproven`` hors queue de cadence citée est publié par
+section et pour la pièce (``genre_body_template_piece``), sans relabeling.
+
 Contraintes strictes reconnues mécaniquement (documentées, jamais étendues
 en silence) : cadence exigée/interdite nommée dans ``Intent.constraints``
 et accord interdit sous les formes ``accord X interdit``,
@@ -142,7 +157,153 @@ PARAMETER_SPECS: dict[str, dict[str, Any]] = {
     "meter_at_slot": {"type": "meter_at_slot", "default": None},
     "silences_at_slot": {"type": "silences_at_slot", "default": None},
     "roles_by_section": {"type": "roles_by_section", "default": None},
+    "genre_body_template": {"type": "genre_body_template", "default": None},
 }
+
+# Gabarits de corps entier r51 (paramètre de plan, jamais de notes, jamais de
+# forme détectée) : ``moderne_chanson`` instancie par position une forme
+# chanson déclarée (intro/couplet/refrain/bridge) sur les sections de
+# l'Intent, avec un solo écrit nommé (partie soliste seule >= 4 mesures,
+# autres parties en silence vérifié ou accompagnement nommé par la
+# figuration déclarée) ; ``sonate_classique`` instancie par position la
+# forme sonate complète nommée (exposition à thèmes en régions tonales
+# distinctes, développement motivique, réexposition en reprise), thèmes
+# construits depuis les unités prouvées motif/phrase/cadence/région citées
+# par position. Samba/rock et toute forme chanson *détectée* restent sans
+# preuve (extension_r50 du registre) : aucun patron ni gabarit r51 ne les
+# promeut, un genre sans preuve demandé est refusé nommément.
+GENRE_TEMPLATE_KINDS = ("moderne_chanson", "sonate_classique")
+GENRE_SONG_SECTION_NAMES = ("intro", "couplet", "refrain", "bridge", "outro")
+GENRE_SOLO_MODES = ("silence_autres", "accompagnement_nommes")
+GENRE_THEME_REGIONS = ("tonique", "dominante", "developpement")
+
+
+def _genre_body_template_problem(value: Any, intent: Any) -> Optional[str]:
+    """Contrôle structurel du gabarit de corps entier r51 (aucune note).
+
+    Sexe/section references are checked against the Intent form template
+    (section ids ``S1..`` in order, or their keys); span bounds against declared
+    section length are checked at build time (bars/bars_per_chord known there).
+    """
+    if not isinstance(value, Mapping) or not value:
+        return ("genre_body_template : objet non vide {kind, sections} attendu "
+                "(aucune note)")
+    if set(value) - {"kind", "sections"}:
+        return (f"genre_body_template : champs {sorted(set(value) - {'kind', 'sections'})} "
+                "hors contrat (kind + sections seulement ; aucune note)")
+    kind = value.get("kind")
+    if kind not in GENRE_TEMPLATE_KINDS:
+        return (f"genre_body_template.kind : {kind!r} hors kinds nommés "
+                f"{list(GENRE_TEMPLATE_KINDS)} (samba/rock et genres sans preuve "
+                "r50/r51 refusés nommément, jamais promus par analogie)")
+    form_template = FORM_SECTIONS.get(str(getattr(intent, "form", "") or ""))
+    if form_template is None:
+        return "genre_body_template : forme Intent sans gabarit de sections"
+    if kind == "sonate_classique" and str(intent.form) != "sonata":
+        return ("genre_body_template sonate_classique : requiert la forme Intent "
+                "'sonata' (exposition/developpement/reexposition), reçu "
+                f"{intent.form!r}")
+    if kind == "moderne_chanson" and len(form_template) < 4:
+        return ("genre_body_template moderne_chanson : forme chanson déclarée "
+                "intro/couplet/refrain/bridge requiert >= 4 sections Intent, reçu "
+                f"{len(form_template)}")
+    entries = value.get("sections")
+    if not isinstance(entries, (list, tuple)) or not entries:
+        return "genre_body_template.sections : liste non vide attendue (aucune note)"
+    if len(entries) != len(form_template):
+        return (f"genre_body_template.sections : {len(entries)} entrées pour "
+                f"{len(form_template)} sections de la forme {intent.form} "
+                "(une entrée par section, par position)")
+    instrumentation = [str(i).strip().lower() for i in (getattr(intent, "instrumentation", ()) or ())]
+    names_seen: list[str] = []
+    solo_count = 0
+    for idx, entry in enumerate(entries):
+        where = f"genre_body_template.sections[{idx}]"
+        if not isinstance(entry, Mapping) or not entry:
+            return f"{where} : objet non vide attendu"
+        if set(entry) - {"section", "nom", "themes", "solo"}:
+            return (f"{where} : champs {sorted(set(entry) - {'section', 'nom', 'themes', 'solo'})} "
+                    "hors contrat (section/nom/themes/solo ; aucune note)")
+        ref = entry.get("section")
+        want_id, want_key = f"S{idx + 1}", form_template[idx][0]
+        if ref not in (want_id, want_key):
+            return (f"{where}.section : {ref!r} != position {idx} "
+                    f"({want_id!r} ou clé {want_key!r})")
+        nom = entry.get("nom")
+        if not isinstance(nom, str) or not nom.strip():
+            return f"{where}.nom : nom de section/gabarit non vide attendu"
+        nom = nom.strip().lower()
+        names_seen.append(nom)
+        if kind == "moderne_chanson" and nom not in GENRE_SONG_SECTION_NAMES:
+            return (f"{where}.nom : {nom!r} hors noms de forme chanson déclarée "
+                    f"{list(GENRE_SONG_SECTION_NAMES)}")
+        if kind == "sonate_classique" and nom != want_key:
+            return (f"{where}.nom : {nom!r} != nom de forme sonate {want_key!r} "
+                    "(exposition/developpement/reexposition nommés)")
+        themes = entry.get("themes") or []
+        if not isinstance(themes, (list, tuple)):
+            return f"{where}.themes : liste attendue"
+        for t_idx, theme in enumerate(themes):
+            t_where = f"{where}.themes[{t_idx}]"
+            if not isinstance(theme, Mapping) or set(theme) != {"nom", "start", "end", "region"}:
+                return (f"{t_where} : objet {{nom, start, end, region}} exactement "
+                        "attendu (aucune note)")
+            if not isinstance(theme.get("nom"), str) or not theme["nom"].strip():
+                return f"{t_where}.nom : nom de thème non vide attendu"
+            start, end = theme.get("start"), theme.get("end")
+            if not isinstance(start, int) or isinstance(start, bool) or start < 0 \
+                    or not isinstance(end, int) or isinstance(end, bool) or end <= start:
+                return f"{t_where} : span [start, end) d'entiers avec 0 <= start < end attendu"
+            if theme.get("region") not in GENRE_THEME_REGIONS:
+                return (f"{t_where}.region : {theme.get('region')!r} hors régions nommées "
+                        f"{list(GENRE_THEME_REGIONS)}")
+        solo = entry.get("solo")
+        if solo is not None:
+            solo_count += 1
+            s_where = f"{where}.solo"
+            if not isinstance(solo, Mapping) or set(solo) != {"partie", "start", "end", "mode"}:
+                return (f"{s_where} : objet {{partie, start, end, mode}} exactement "
+                        "attendu (aucune note)")
+            partie = solo.get("partie")
+            if not isinstance(partie, str) or partie.strip().lower() not in instrumentation:
+                return (f"{s_where}.partie : {partie!r} hors instrumentation déclarée "
+                        f"{instrumentation} (solo écrit nommé sur une partie déclarée)")
+            start, end = solo.get("start"), solo.get("end")
+            if not isinstance(start, int) or isinstance(start, bool) or start < 0 \
+                    or not isinstance(end, int) or isinstance(end, bool) or end <= start:
+                return f"{s_where} : span [start, end) d'entiers avec 0 <= start < end attendu"
+            if solo.get("mode") not in GENRE_SOLO_MODES:
+                return (f"{s_where}.mode : {solo.get('mode')!r} hors modes nommés "
+                        f"{list(GENRE_SOLO_MODES)}")
+    if kind == "moderne_chanson":
+        for required in ("couplet", "refrain", "bridge"):
+            if required not in names_seen:
+                return (f"genre_body_template moderne_chanson : section {required!r} "
+                        "absente des noms déclarés "
+                        f"{names_seen} (forme chanson intro/couplet/refrain/bridge "
+                        "incomplète, refus nommé)")
+        if solo_count != 1:
+            return (f"genre_body_template moderne_chanson : exactement un solo écrit "
+                    f"nommé attendu, reçu {solo_count}")
+    else:
+        if solo_count:
+            return ("genre_body_template sonate_classique : champ solo hors gabarit "
+                    "sonate (thèmes exposition/developpement/reexposition, pas de "
+                    "solo nommé déclaré)")
+        expo_regions = [str(t.get("region")) for t in (entries[0].get("themes") or [])]
+        if len(expo_regions) < 2 or expo_regions[0] != "tonique" or expo_regions[1] != "dominante":
+            return ("genre_body_template sonate_classique.exposition : au moins deux "
+                    "thèmes, le premier en région tonique et le second en région "
+                    "dominante distincte, attendus")
+        dev = entries[1].get("themes") or []
+        if len(dev) < 1 or "motif" not in str(dev[0].get("nom") or "").lower():
+            return ("genre_body_template sonate_classique.developpement : au moins un "
+                    "thème motivique nommé ('motif' dans le nom) attendu")
+        reexp_regions = [str(t.get("region")) for t in (entries[2].get("themes") or [])]
+        if len(reexp_regions) < 2 or any(r != "tonique" for r in reexp_regions):
+            return ("genre_body_template sonate_classique.reexposition : au moins deux "
+                    "thèmes repris en région tonique attendus")
+    return None
 
 FIGURATION_PARAMETER = "figuration_by_section"
 FIGURATION_PARAMETER_ALIAS = "figuration"
@@ -486,6 +647,12 @@ def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any
                 accepted[key] = value
         elif kind == "roles_by_section":
             problem = _roles_by_section_problem(value)
+            if problem:
+                reject(problem)
+            else:
+                accepted[key] = value
+        elif kind == "genre_body_template":
+            problem = _genre_body_template_problem(value, intent)
             if problem:
                 reject(problem)
             else:
@@ -1177,6 +1344,269 @@ def _corps_par_position(vocabulary: Any, *, chord_labels: Sequence[str],
                                          if isinstance(v, str)}
         out.append(entry)
     return out
+
+
+def _genre_citations(vocabulary: Any, pairs: Sequence[tuple[str, str, str, str]]) -> list[dict[str, Any]]:
+    """Citations r51 par dimension ``(unit, concept, dimension, combinatoire)``."""
+    out: list[dict[str, Any]] = []
+    if vocabulary is None:
+        return out
+    for unit_id, concept_id, dimension, combinatoire in pairs:
+        for cit in _hv_citations_for(vocabulary, unit_id, [concept_id]):
+            out.append({**cit, "dimension": dimension, "combinatoire": combinatoire})
+    return out
+
+
+def _genre_apply_template(vocabulary: Any, *, sections: list[dict[str, Any]],
+                          template: Mapping[str, Any], form_template: Sequence[Any],
+                          tonic_pc: int, bars_per_chord: int,
+                          instrumentation: Sequence[str],
+                          final_cadence: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Instancie un gabarit r51 par position sur les sections déjà construites.
+
+    Publie sur chaque section un bloc ``genre_template`` (nom de gabarit,
+    thèmes résolus avec région tonale et signature de fin de thème, solo
+    écrit résolu) et enrichit chaque entrée ``corps_par_position`` (section
+    et copie ``instanciation_hv``) : nom de gabarit, thème/région/solo par
+    position, unités prouvées citées par dimension (motif/transformation,
+    phrase, reprise, pivot de région, rôle solo). Toute incohérence
+    (span hors section, recouvrement, solo < 4 mesures, régions sonate non
+    distinctes, figuration contraire au mode solo déclaré) est un conflit
+    nommé ``genre_template_*`` : le plan n'est pas exécutable, jamais un
+    relabeling silencieux. Les étiquettes d'accords et leurs origines
+    gouvernées/génériques ne sont pas modifiées : le taux
+    ``generic_unproven`` reste celui publié par position.
+    """
+    conflicts: list[dict[str, Any]] = []
+    blocks: list[dict[str, Any]] = []
+    kind = str(template.get("kind") or "")
+    entries = list(template.get("sections") or [])
+    region_pcs = {"tonique": int(tonic_pc) % 12,
+                  "dominante": (int(tonic_pc) + 7) % 12,
+                  "developpement": None}
+    for index, section in enumerate(sections):
+        entry: Mapping[str, Any] = entries[index] if index < len(entries) else {}
+        sid = str(section.get("section_id") or f"S{index + 1}")
+        nom = str(entry.get("nom") or "").strip().lower()
+        labels = [str(x) for x in (section.get("chord_labels") or [])]
+        count = len(labels)
+        closing = str(form_template[index][2]) if index < len(form_template) else "final"
+        _head_len, tail_len = _vocabulary_head_tail_len(count, closing, final_cadence)
+        resolved_themes: list[dict[str, Any]] = []
+        theme_by_pos: dict[int, dict[str, Any]] = {}
+        raw_themes = [dict(t) for t in (entry.get("themes") or []) if isinstance(t, Mapping)]
+        prev_end: Optional[int] = None
+        for theme in raw_themes:
+            start, end = int(theme["start"]), int(theme["end"])
+            t_nom = str(theme["nom"]).strip().lower()
+            region = str(theme["region"])
+            if start < 0 or end > count or end <= start:
+                conflicts.append({"kind": "genre_template_theme_out_of_range",
+                                  "detail": f"section {sid} thème {t_nom!r} : span "
+                                            f"[{start}, {end}) hors section ({count} créneaux)"})
+                continue
+            if prev_end is not None and start < prev_end:
+                conflicts.append({"kind": "genre_template_theme_overlap",
+                                  "detail": f"section {sid} thème {t_nom!r} : span "
+                                            f"[{start}, {end}) recouvre le thème précédent"})
+                continue
+            if kind == "sonate_classique":
+                want_start = 0 if prev_end is None else prev_end
+                if start != want_start:
+                    conflicts.append({"kind": "genre_template_theme_gap",
+                                      "detail": f"section {sid} thème {t_nom!r} : départ "
+                                                f"{start} != fin du thème précédent {want_start} "
+                                                "(thèmes sonate contigus attendus)"})
+            prev_end = end
+            resolved = {"nom": t_nom, "start": start, "end": end, "region": region,
+                        "region_tonic_pc": region_pcs.get(region),
+                        "chord_labels": labels[start:end],
+                        "end_label": labels[end - 1] if labels else None,
+                        "cadence_tail_labels": (labels[count - tail_len:]
+                                                if end == count and tail_len else [])}
+            resolved_themes.append(resolved)
+            for _pos in range(start, end):
+                theme_by_pos[_pos] = resolved
+        if kind == "sonate_classique" and resolved_themes and prev_end != count:
+            conflicts.append({"kind": "genre_template_theme_uncovered_tail",
+                              "detail": f"section {sid} : thèmes sonate jusqu'à {prev_end} "
+                                        f"pour {count} créneaux (couverture complète attendue)"})
+        if kind == "sonate_classique" and index in (0, 2):
+            regs = [str(t["region"]) for t in resolved_themes]
+            want = ["tonique", "dominante"] if index == 0 else ["tonique", "tonique"]
+            if regs[:2] != want:
+                conflicts.append({"kind": "genre_template_regions_not_distinct",
+                                  "detail": f"section {sid} : régions des deux premiers thèmes "
+                                            f"{regs[:2]} != {want} (exposition : tonique puis "
+                                            "dominante distincte ; réexposition : reprise tonique)"})
+        # --- solo écrit ---
+        solo_resolved: Optional[dict[str, Any]] = None
+        solo_by_pos: dict[int, dict[str, Any]] = {}
+        raw_solo = entry.get("solo") if isinstance(entry.get("solo"), Mapping) else None
+        if raw_solo is not None:
+            partie = str(raw_solo["partie"]).strip().lower()
+            s_start, s_end = int(raw_solo["start"]), int(raw_solo["end"])
+            mode = str(raw_solo["mode"])
+            mesures = (s_end - s_start) * int(bars_per_chord)
+            if s_start < 0 or s_end > count or s_end <= s_start:
+                conflicts.append({"kind": "genre_template_solo_out_of_range",
+                                  "detail": f"section {sid} solo {partie!r} : span "
+                                            f"[{s_start}, {s_end}) hors section ({count} créneaux)"})
+            elif mesures < 4:
+                conflicts.append({"kind": "genre_template_solo_too_short",
+                                  "detail": f"section {sid} solo {partie!r} : {mesures} mesure(s) "
+                                            "(>= 4 mesures requises pour un solo écrit nommé)"})
+            patterns = ((section.get("figuration") or {}).get("patterns_by_part") or {})
+            def _pattern_of(part_key: str) -> Optional[str]:
+                pres = patterns.get(part_key)
+                if isinstance(pres, Mapping):
+                    return canonical_figuration_pattern(pres.get("pattern"))
+                return canonical_figuration_pattern(pres) if pres is not None else None
+            others = [str(p).strip().lower() for p in instrumentation
+                      if str(p).strip().lower() != partie]
+            if mode == "silence_autres":
+                bad = [p for p in others if _pattern_of(p) != "silence"]
+                if bad:
+                    conflicts.append({"kind": "genre_template_solo_silence_not_instanciated",
+                                      "detail": f"section {sid} solo {partie!r} mode "
+                                                "silence_autres : parties "
+                                                f"{bad} sans patron figuration 'silence' déclaré "
+                                                "(les autres parties doivent être tacet sur tout "
+                                                "le solo, vérifié en génération/MIDI)"})
+            elif mode == "accompagnement_nommes":
+                bad = [p for p in others if not _pattern_of(p) or _pattern_of(p) == "silence"]
+                if bad:
+                    conflicts.append({"kind": "genre_template_solo_accompaniment_not_named",
+                                      "detail": f"section {sid} solo {partie!r} mode "
+                                                "accompagnement_nommes : parties "
+                                                f"{bad} sans patron d'accompagnement nommé déclaré"})
+            if _pattern_of(partie) == "silence":
+                conflicts.append({"kind": "genre_template_solo_part_silent",
+                                  "detail": f"section {sid} : partie soliste {partie!r} déclarée "
+                                            "'silence' sur son propre solo"})
+            solo_resolved = {"partie": partie, "start": s_start, "end": s_end,
+                             "mode": mode, "mesures": mesures,
+                             "autres_parties": others,
+                             "patterns_autres": {p: _pattern_of(p) for p in others},
+                             "pattern_soliste": _pattern_of(partie)}
+            for _pos in range(max(0, s_start), min(count, s_end)):
+                solo_by_pos[_pos] = solo_resolved
+        meter_changes: list[dict[str, Any]] = []
+        _mas = section.get("meter_at_slot") or {}
+        for _pos_key in sorted(_mas, key=lambda k: int(k)):
+            _m = _mas[_pos_key]
+            meter_changes.append({"position": int(_pos_key),
+                                  "numerator": int(_m["numerator"]),
+                                  "denominator": int(_m["denominator"]),
+                                  "scope": "intra_section"})
+        sec_meter = section.get("meter") if isinstance(section.get("meter"), Mapping) else {}
+        if index > 0:
+            _prev = sections[index - 1].get("meter") or {}
+            if sec_meter and (int(sec_meter.get("numerator") or 0), int(sec_meter.get("denominator") or 0)) != \
+                    (int(_prev.get("numerator") or 0), int(_prev.get("denominator") or 0)):
+                meter_changes.insert(0, {"position": 0,
+                                         "numerator": int(sec_meter["numerator"]),
+                                         "denominator": int(sec_meter["denominator"]),
+                                         "scope": "section_boundary"})
+        block = {
+            "kind": kind, "nom": nom, "section_id": sid,
+            "section_key": str(section.get("key") or ""),
+            "statut": "declaree_au_plan_jamais_detectee",
+            "themes": resolved_themes,
+            "solo_ecrit": solo_resolved,
+            "meter_changes": meter_changes,
+            "tail_len": tail_len,
+            "tail_labels": labels[count - tail_len:] if tail_len else [],
+        }
+        blocks.append(block)
+        section["genre_template"] = block
+        section["nom_gabarit"] = nom
+        # --- enrichissement par position (corps section + copie hv) ---
+        # Sections réutilisées : le corps copié partage les dicts de la
+        # première occurrence ; copies indépendantes avant mutation pour
+        # que l'enrichissement r51 d'une reprise n'écrase pas l'originale.
+        def _independent_copy(corps: Sequence[Any]) -> list[Any]:
+            out_copy: list[Any] = []
+            for _e in corps:
+                if isinstance(_e, Mapping):
+                    _ce = dict(_e)
+                    _ce["unites_instanciees"] = [dict(u) for u in (_e.get("unites_instanciees") or [])
+                                                 if isinstance(u, Mapping)]
+                    out_copy.append(_ce)
+                else:
+                    out_copy.append(_e)
+            return out_copy
+        section["corps_par_position"] = _independent_copy(list(section.get("corps_par_position") or []))
+        _hv0 = section.get("instanciation_hv")
+        if isinstance(_hv0, dict) and isinstance(_hv0.get("corps_par_position"), list):
+            _hv0["corps_par_position"] = _independent_copy(list(_hv0.get("corps_par_position") or []))
+        def _enrich(corps: Sequence[Any]) -> None:
+            for corps_entry in corps:
+                if not isinstance(corps_entry, dict):
+                    continue
+                pos = int(corps_entry.get("position") or 0)
+                corps_entry["gabarit_nom"] = nom
+                corps_entry["genre_kind"] = kind
+                theme = theme_by_pos.get(pos)
+                corps_entry["theme"] = (dict(theme) if theme else None)
+                corps_entry["region_tonale"] = (theme.get("region") if theme else None)
+                corps_entry["solo_ecrit"] = (dict(solo_by_pos[pos]) if pos in solo_by_pos else None)
+                additions: list[dict[str, Any]] = []
+                if theme is not None:
+                    additions += _genre_citations(vocabulary, (
+                        ("motif_transformation_ordonnee", "motif.direct_pitch_transposition",
+                         "theme_motif_transformation", "transformation"),
+                        ("phrase_hierarchie_harmonique", "form.harmonic_phrase_hierarchy",
+                         "theme_phrase", "enchainement"),
+                    ))
+                    if kind == "sonate_classique" and index == 2:
+                        additions += _genre_citations(vocabulary, (
+                            ("motif_reprise_exacte", "motif.exact_recurrence",
+                             "theme_reprise", "reprise"),
+                        ))
+                    if pos == int(theme["start"]):
+                        _rc = ("harmony.diatonic_pivot" if theme["region"] == "dominante"
+                               else "harmony.tonal_installation_evidence")
+                        additions += _genre_citations(vocabulary, (
+                            ("region_tonale_installation_pivot", _rc,
+                             "region_tonale", "enchainement"),
+                        ))
+                    if pos == int(theme["end"]) - 1:
+                        additions += _genre_citations(vocabulary, (
+                            ("cadence_schema_arrivee", "harmony.cadential_arrival_shape",
+                             "theme_cadence", "enchainement"),
+                        ))
+                if pos in solo_by_pos and solo_resolved is not None:
+                    additions += _genre_citations(vocabulary, (
+                        ("r50_echanges_reciproques_alternance_prouvee",
+                         "orchestration.reciprocal_exchange",
+                         "solo_role_ecrit", "alternance_prouvee"),
+                    ))
+                    if solo_resolved["mode"] == "accompagnement_nommes":
+                        additions += _genre_citations(vocabulary, (
+                            ("r49_figuration_entrees_accompagnement",
+                             "motif.recurring_entry_accompaniment",
+                             "accompagnement_nommes", "enchainement"),
+                        ))
+                    else:
+                        additions += _genre_citations(vocabulary, (
+                            ("grille_notation_metrique", "rhythm.notated_grid",
+                             "solo_silence_autres", "grille_declaree_silences_dates"),
+                        ))
+                if additions:
+                    existing = corps_entry.setdefault("unites_instanciees", [])
+                    seen = {(str(u.get("unit_id")), str(u.get("concept_id")),
+                             str(u.get("dimension"))) for u in existing if isinstance(u, Mapping)}
+                    for add in additions:
+                        key = (str(add.get("unit_id")), str(add.get("concept_id")),
+                               str(add.get("dimension")))
+                        if key not in seen:
+                            existing.append(dict(add)); seen.add(key)
+        _enrich(list(section.get("corps_par_position") or []))
+        _hv = section.get("instanciation_hv") or {}
+        if isinstance(_hv, Mapping):
+            _enrich(list(_hv.get("corps_par_position") or []))
+    return blocks, conflicts
 
 
 def build_instanciation_hv(*, vocabulary: Any,
@@ -2638,6 +3068,84 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                              f"section finale {section_key} : cadence {confirmed} confirmée par l'évaluateur commun ({evaluation['evaluator']})",
                              cadence_sources + [_intent_source("tonality")], "evaluated",
                              cadence_kind=confirmed, expected_cadence=expected)
+    # --- gabarit de corps entier r51 (moderne_chanson / sonate_classique) ---- #
+    if isinstance(accepted.get("genre_body_template"), Mapping):
+        from anamu.harmony.pitch import parse_tonic as _parse_tonic_genre
+        _genre_template = dict(accepted["genre_body_template"])
+        _genre_blocks, _genre_conflicts = _genre_apply_template(
+            vocab_obj, sections=sections, template=_genre_template,
+            form_template=form_template,
+            tonic_pc=_parse_tonic_genre(str(intent.tonality.get("tonic") or "C")),
+            bars_per_chord=bars_per_chord,
+            instrumentation=list(intent.instrumentation),
+            final_cadence=final_cadence)
+        for _gc in _genre_conflicts:
+            conflicts.append({"kind": _gc.get("kind") or "genre_template_conflict",
+                              "detail": _gc.get("detail"),
+                              "sources": [param_source("genre_body_template"),
+                                          _intent_source("form")]})
+        _genre_total = 0
+        _genre_total_body = 0
+        _genre_generic_body = 0
+        _genre_by_section: list[dict[str, Any]] = []
+        for _idx, (_blk, _sec) in enumerate(zip(_genre_blocks, sections)):
+            _labels_n = len(_sec.get("chord_labels") or [])
+            _gen = sorted(int(x) for x in (_sec.get("generic_unproven_slots") or []))
+            _body_gen = [g for g in _gen if g < _labels_n - int(_blk.get("tail_len") or 0)]
+            _genre_total += _labels_n
+            _genre_total_body += max(0, _labels_n - int(_blk.get("tail_len") or 0))
+            _genre_generic_body += len(_body_gen)
+            _genre_by_section.append({
+                "section_id": _sec.get("section_id"), "nom": _blk.get("nom"),
+                "slots": _labels_n, "generic_unproven": len(_gen),
+                "tail_len": int(_blk.get("tail_len") or 0),
+                "generic_body_hors_queue": len(_body_gen),
+                "body_slots_hors_queue": max(0, _labels_n - int(_blk.get("tail_len") or 0)),
+                "generic_positions": _gen,
+                "themes": [{"nom": t.get("nom"), "start": t.get("start"),
+                            "end": t.get("end"), "region": t.get("region"),
+                            "region_tonic_pc": t.get("region_tonic_pc"),
+                            "end_label": t.get("end_label")}
+                           for t in (_blk.get("themes") or [])],
+                "solo_ecrit": _blk.get("solo_ecrit"),
+                "meter_changes": _blk.get("meter_changes") or []})
+            add_decision(
+                "genre_template_section",
+                f"section {_sec.get('section_id')} ({_sec.get('key')}) gabarit "
+                f"{_genre_template.get('kind')} nom {_blk.get('nom')!r} : thèmes "
+                f"{[t.get('nom') for t in (_blk.get('themes') or [])]} "
+                f"(régions {[t.get('region') for t in (_blk.get('themes') or [])]}), "
+                f"solo écrit {_blk.get('solo_ecrit') or 'aucun'} ; unités prouvées "
+                "citées par position dans corps_par_position (motif/phrase/"
+                "cadence/région/solo), déclarations au plan jamais détectées",
+                [param_source("genre_body_template"), _intent_source("form")],
+                "declared", section_id=_sec.get("section_id"),
+                genre_template=dict(_blk),
+                generic_unproven_slots=_gen)
+        add_decision(
+            "genre_body_template_piece",
+            f"gabarit corps entier {_genre_template.get('kind')} instancié par "
+            f"position sur {_genre_total} créneaux : generic_unproven corps "
+            f"hors queue de cadence citée {_genre_generic_body}/{_genre_total_body} "
+            f"(seuil r51 <= 25 % corps hors queue, par pièce) ; détail par section "
+            "publié au plan et relu par le garde-fou r51",
+            [param_source("genre_body_template"), _intent_source("form")],
+            "declared",
+            genre_kind=str(_genre_template.get("kind") or ""),
+            sections=_genre_by_section,
+            generic_body_hors_queue=_genre_generic_body,
+            body_slots_hors_queue=_genre_total_body,
+            generic_share_hors_queue=(round(_genre_generic_body / _genre_total_body, 4)
+                                      if _genre_total_body else None),
+            seuil_r51=0.25)
+        limits.append("gabarit de corps entier r51 (genre_body_template, liste "
+                      "blanche) : forme chanson déclarée et sonate complète "
+                      "nommée instanciées par position sur les sections de "
+                      "l'Intent, jamais formes détectées ; samba/rock sans "
+                      "preuve r50 refusés nommément ; le taux generic_unproven "
+                      "reste publié par emplacement, jamais repeint par le "
+                      "gabarit.")
+
     whole_evaluation = _evaluate_section(flat_labels, harmony_key, stack, intent) if flat_labels else {}
     _flat_generic_count = sum(len(s.get("generic_unproven_slots") or []) for s in sections)
     add_decision("trajectoire_harmonique",
