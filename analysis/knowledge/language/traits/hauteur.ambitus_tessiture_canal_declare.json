@@ -1,0 +1,126 @@
+{
+  "type_document": "trait",
+  "trait_id": "hauteur.ambitus_tessiture_canal_declare",
+  "concept_refs": [
+    "notation.key_events"
+  ],
+  "nom_fr": "ambitus par canal déclaré (étendue des touches, canal 9 exclu)",
+  "question": "Quelles notes, commandes et simultanéités le fichier encode-t-il réellement ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee-online/OMPRD-386.md",
+      "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    },
+    {
+      "path": "docs/courses/berklee/CM-343.md",
+      "heading": "Apprentissage 2 — Distinguer l'écriture MIDI et la notation/jouabilité réelles"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Touches des attaques d'un canal déclaré hors canal 9 (le canal 9 est exclu : ses touches sont nominales GM, pas des hauteurs)."
+    },
+    "fenetre": "morceau",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "etendue",
+    "detecteurs_source": [
+      "event_inventory",
+      "pitch_collection_context"
+    ],
+    "parametres": {
+      "canal_exclu": "9 (touches nominales de percussion, jamais des hauteurs au sens de l'ambitus)"
+    }
+  },
+  "quantification": {
+    "metrique": "ecart_max_min_touches_par_canal_hors9",
+    "numerateur": "pour chaque canal déclaré hors canal 9, maximum moins minimum des touches attaquées dans la portée",
+    "denominateur": "chanson (1) : l'écart est publié par canal ; le repère relatif compare le plus grand écart de canal au lot"
+  },
+  "seuil": {
+    "type": "relatif_lot",
+    "valeur": 31,
+    "comparaison": "ge",
+    "justification": "Repère relatif publié : « présent » signifie plus grand écart de canal hors canal 9 ≥ médiane du lot (31 demi-tons), pas une tessiture instrumentale établie. La tessiture jouable exige des références instrumentales absentes du MIDI seul (limite recopiée).",
+    "distribution_lot": "Projections v2 lot100, champ etendues_hauteurs_par_canal hors canal 9 : pour chaque chanson, plus grand ecart (maximum-minimum), n=96 : min 10, Q1 25,5, médiane 31, Q3 40, max 78 demi-tons."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Projections v2 lot100 : champ etendues_hauteurs_par_canal (minimum/maximum/ecart par canal) sur 96/96 chansons ; la distribution ci-dessus en est calculée."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Ambitus par canal déclaré (hors canal 9) : plus grand écart {ecart_canal} demi-tons (canal {canal}, touches {minimum}-{maximum}), sur {nombre_canaux} canaux déclarés, spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier ; repère lot100 médiane 31 demi-tons, n=96) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "ecart_canal",
+        "type": "nombre",
+        "unite": "touche_midi_declaree"
+      },
+      {
+        "nom": "canal",
+        "type": "nombre",
+        "unite": "sans_dimension"
+      },
+      {
+        "nom": "minimum",
+        "type": "nombre",
+        "unite": "touche_midi_declaree"
+      },
+      {
+        "nom": "maximum",
+        "type": "nombre",
+        "unite": "touche_midi_declaree"
+      },
+      {
+        "nom": "nombre_canaux",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Une note MIDI ne prouve ni hauteur écrite, geste instrumental, extinction acoustique ou intention.",
+    "Une piste ou un canal n'est pas nécessairement une voix musicale.",
+    "Une hauteur encodée n'identifie pas l'instrument réel, sa tessiture jouable ni son doigté ; les fins MIDI ne sont pas des fins de phrase.",
+    "Le canal 9 est exclu de l'ambitus : ses numéros de touches sont des déclarations GM nominales, pas des hauteurs."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

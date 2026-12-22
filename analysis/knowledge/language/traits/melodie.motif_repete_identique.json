@@ -1,0 +1,113 @@
+{
+  "type_document": "trait",
+  "trait_id": "melodie.motif_repete_identique",
+  "concept_refs": [
+    "motif.exact_recurrence"
+  ],
+  "nom_fr": "motif répété à l'identique (spans d'attaques récurrents dans la même couche déclarée)",
+  "question": "Quelles étendues d'attaques se répètent exactement, avec ou sans transposition constante, et lesquelles conservent également les durées des touches ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee-online/OCOMP-485.md",
+      "heading": "Q1 — Processus répétitif : distinguer répétition stable et transformation avec règle"
+    },
+    {
+      "path": "docs/courses/berklee/CP-215.md",
+      "heading": "Apprentissage 2 — Comparer sujet et contre-sujet candidats"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Fenêtres contiguës d'attaques d'une même piste/canal déclaré ; silences internes et simultanéités conservés ; jamais une voix supposée."
+    },
+    "fenetre": "section",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "repetition_spans",
+    "detecteurs_source": [
+      "exact_recurrence",
+      "maximal_recurrence_context"
+    ],
+    "parametres": {
+      "minimum_groupes": "au moins trois groupes d'attaques contigus (paramètre interne publié du concept et du lexique)",
+      "transposition": "autorisée uniquement pour les canaux mélodiques sous profil GM1 déclaré ; canal 9 et profil inconnu restent littéraux"
+    }
+  },
+  "quantification": {
+    "metrique": "paires_recurrence_exacte_par_couche",
+    "numerateur": "paires de fenêtres d'attaques à hauteurs et dates relatives identiques (durées de touches comparées séparément)",
+    "denominateur": "couche déclarée (piste/canal) de la portée ; les paires maximales sont publiées en effectifs"
+  },
+  "seuil": {
+    "type": "absolu",
+    "valeur": 3,
+    "comparaison": "ge",
+    "justification": "Minimum sourcé au concept (limits : « au moins trois groupes d'attaques contigus ») et au lexique r59 (definition_courte de source_partition_recurrence : « au moins trois groupes d'attaques »). Le statut present exige ≥1 paire satisfaisant ce minimum ; le seuil porte sur la taille de fenêtre, jamais sur un nombre de répétitions inventé."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Projections v2 lot100 : kind source_partition_recurrence présent dans 55/96 chansons (count médian 14,5). Écart §3.4 : « motif répété à l'identique » = ce concept, les spans sont publiés, jamais rebaptisés."
+  },
+  "rendu_fr": {
+    "lexique_ref": "corpus/pop/lexique/inventaire.json",
+    "kind_detecteur": {
+      "kind": "source_partition_recurrence",
+      "detector": "exact_recurrence"
+    },
+    "gabarit": "Motif répété à l'identique (au moins 3 groupes d'attaques) : {nombre_paires} paires dans la couche déclarée, spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) (source_partition_recurrence / exact_recurrence)",
+    "slots": [
+      {
+        "nom": "nombre_paires",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Une récurrence exacte n'est pas une preuve de motif entendu, sujet, retour formel ou développement.",
+    "Les fenêtres sont prises par piste/canal, pas par voix supposée.",
+    "Par défaut au moins trois groupes d'attaques contigus, silences internes et simultanéités conservés ; pas de limite de longueur de motif. La transposition est autorisée uniquement pour les canaux mélodiques sous profil GM1 déclaré ; le canal 9 GM1 et le profil inconnu restent littéraux.",
+    "Comparaison indépendante des attaques et des attaques avec durées de touches ; les dénombrements rythmiques ignorent les hauteurs et multiplicités. Chevauchement des événements distinct d'un chevauchement acoustique.",
+    "Deux millions de paires de départs et vingt mille paires maximales par partition par défaut, paramètres du noyau ; dépassement explicite sans relevé tronqué. Les anciens relevés de trois groupes restent disponibles. Les inversions, changements d'échelle temporelle, variantes approximatives et fonctions relèvent d'autres concepts.",
+    "Une récurrence exacte n'est pas une preuve de motif entendu, sujet, retour formel ou développement ; les fenêtres sont prises par piste/canal, pas par voix supposée.",
+    "L'égalité des durées de touches est un invariant distinct, publié séparément ; les inversions et variantes approximatives relèvent d'autres concepts."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

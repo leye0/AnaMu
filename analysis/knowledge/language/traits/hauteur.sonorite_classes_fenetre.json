@@ -1,0 +1,123 @@
+{
+  "type_document": "trait",
+  "trait_id": "hauteur.sonorite_classes_fenetre",
+  "concept_refs": [
+    "harmony.sonority",
+    "pitch.collection_class"
+  ],
+  "nom_fr": "sonorité candidate (classes de hauteur simultanément actives) par fenêtre",
+  "question": "Quels ensembles de hauteurs et quelles lectures verticales sont compatibles avec les notes actives ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/mcgill/MUTH-251.md",
+      "heading": "Q1 — Symétrie de l'accord et fonction dans la phrase : deux niveaux distincts"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCOMP-367.md",
+      "heading": "Q1 — Une suite de sonorités n'implique pas une progression fonctionnelle"
+    },
+    {
+      "path": "docs/courses/mcgill/MUTH-350.md",
+      "heading": "Q1 — Classes de hauteurs : relation mathématique versus fonction musicale"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCOMP-367.md",
+      "heading": "Plan public découpé en contenu transmissible"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Touches simultanément actives des pistes/canaux déclarés dans la fenêtre ; le canal 9 est exclu des classes de hauteur (touches nominales GM, pas des hauteurs)."
+    },
+    "fenetre": "fenetre_ticks_explicite",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "presence",
+    "detecteurs_source": [
+      "sonority_candidates",
+      "pitch_collection_context"
+    ],
+    "parametres": {
+      "fenetre": "fenêtre explicite en ticks (tranche d'observation du détecteur) ; ensemble non ordonné modulo 12, forme première publiée sans identifiant Forte ni centre"
+    }
+  },
+  "quantification": {
+    "metrique": "ensemble_classes_hauteur_actives",
+    "numerateur": "fenêtres où l'ensemble des classes de hauteur simultanément actives est non vide et publié",
+    "denominateur": "fenêtres explicites éligibles de la portée (celles sans attaque de hauteur sont comptées à part, jamais imputées)"
+  },
+  "seuil": {
+    "type": "aucune_conclusion",
+    "justification": "Sonorité candidate = ensemble publié, sans fonction ni fondamentale tranchée ; aucun seuil de lecture tonale n'est admis en v0 (harmony.function sans détecteur fidèle). Le trait conclut sur l'existence et le contenu de l'ensemble, pas sur sa lecture."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Définitions uniquement : aucun kind sonority ne figure dans les 44 couples des projections v2 committées ; le gabarit ci-dessus est une proposition de définition (phase A/B), comme l'exemple backbeat vague 1."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Sonorité candidate dans la fenêtre : classes {classes} ({nombre_classes} classes, {nombre_notes} notes actives), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "classes",
+        "type": "texte"
+      },
+      {
+        "nom": "nombre_classes",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_notes",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Les notes tenues par pédale et la résonance ne sont pas reconstruites comme notes sonores.",
+    "Les appoggiatures et doublures peuvent modifier les ensembles observés.",
+    "Un accord reconnu comme ensemble n'est pas une fonction tonale.",
+    "Tempérament à douze classes; forme première selon l'ordre normal le plus compact, départage vers la gauche déclaré, pas d'identifiant Forte.",
+    "Fenêtres par grille explicite; pas de centre, axe saillant, ordre d'attaques ni identité perceptive déduits de l'ensemble.",
+    "Un accord reconnu comme ensemble n'est pas une fonction tonale ; aucune fondamentale, graphie ni fonction n'est fixée par ce trait.",
+    "Les notes tenues par pédale et la résonance ne sont pas reconstruites comme notes sonores ; les appoggiatures et doublures peuvent modifier les ensembles observés."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

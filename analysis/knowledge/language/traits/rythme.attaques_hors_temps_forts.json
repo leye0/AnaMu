@@ -1,0 +1,123 @@
+{
+  "type_document": "trait",
+  "trait_id": "rythme.attaques_hors_temps_forts",
+  "concept_refs": [
+    "rhythm.metric_hierarchy"
+  ],
+  "nom_fr": "attaques en position métrique faible (déplacements conditionnels à une hiérarchie explicite)",
+  "question": "Quelles lectures sont conventionnelles, soutenues par le relief encodé, ou seulement possibles; quels déplacements dépendent de la lecture choisie ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee-online/OCMUS-105.md",
+      "heading": "Leçons attestées, deux chemins parallèles : pulsation corporelle puis notation"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCMUS-105.md",
+      "heading": "Contrôle C-1 — mêmes six croches, deux organisations du temps : 6/8 / 3/4"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCMUS-105.md",
+      "heading": "C-6 — trois manières de lire neuf croches en 9/8"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Attaques des pistes/canaux déclarés sur mesures complètes écrites (/4 et /8 du concept) ; aucune couche n'est promue voix."
+    },
+    "fenetre": "mesure",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "ratio",
+    "detecteurs_source": [
+      "rhythmic_context"
+    ],
+    "parametres": {
+      "hierarchie": "hiérarchie métrique explicitement proposée pour la mesure (niveaux d'appui publiés avec la mesure) ; partitions en deux et trois croches seulement"
+    }
+  },
+  "quantification": {
+    "metrique": "ratio_attaques_positions_faibles",
+    "numerateur": "attaques (et notes tenues traversant une frontière) placées sur les positions faibles de la hiérarchie proposée",
+    "denominateur": "attaques totales des mesures complètes éligibles (/4 ou /8) de la portée"
+  },
+  "seuil": {
+    "type": "relatif_lot",
+    "valeur": 130.5,
+    "comparaison": "ge",
+    "justification": "Repère relatif publié sur le count du kind par chanson (médiane du lot) ; le ratio publié par chanson reste la mesure, le seuil ne tranche que le statut present/absent au regard du lot. Le mot « syncope » n'est jamais émis : le concept refuse « toute affirmation de syncope sans contexte ».",
+    "distribution_lot": "Projections v2 lot100, count de metric_displacement_context par chanson, n=96 : min 0, Q1 90, médiane 130,5, Q3 230, max 881."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Projections v2 lot100 : kind metric_displacement_context présent dans 94/96 chansons (count médian 130,5)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "corpus/pop/lexique/inventaire.json",
+    "kind_detecteur": {
+      "kind": "metric_displacement_context",
+      "detector": "rhythmic_context"
+    },
+    "gabarit": "Attaques en position métrique faible : {nombre_faibles} sur {nombre_total} attaques (ratio {ratio} ; hiérarchie explicite publiée avec le résultat), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier ; repère lot100 médiane 130,5 occurrences par chanson, n=96) (metric_displacement_context / rhythmic_context)",
+    "slots": [
+      {
+        "nom": "nombre_faibles",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_total",
+        "type": "denominateur"
+      },
+      {
+        "nom": "ratio",
+        "type": "nombre",
+        "unite": "ratio"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Mesures complètes /4 et /8, deux à douze croches, attaques exactement sur la grille; seules partitions en deux et trois croches.",
+    "Niveaux métriques conditionnels et contrastes stricts; aucun classement perceptif ni affirmation de syncope sans contexte. Une tenue de touche n'est ni une liaison notée ni une durée acoustique.",
+    "Pas de tenue de percussion GM, pas de franchissement de barre ni de subdivision plus fine; appariements ambigus bloquent les candidats de tenue.",
+    "Une attaque en position faible n'est pas une syncope établie : le concept interdit toute affirmation de syncope sans contexte, et ce trait ne fournit pas ce contexte.",
+    "Une tenue de touche n'est ni une liaison notée ni une durée acoustique ; pas de franchissement de barre ni de subdivision plus fine que les croches du concept."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

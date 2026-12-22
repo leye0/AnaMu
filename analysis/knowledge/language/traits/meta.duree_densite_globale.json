@@ -1,0 +1,114 @@
+{
+  "type_document": "trait",
+  "trait_id": "meta.duree_densite_globale",
+  "concept_refs": [
+    "notation.key_events"
+  ],
+  "nom_fr": "durée totale et densité globale d'attaques (attaques par noire, canaux déclarés)",
+  "question": "Quelles notes, commandes et simultanéités le fichier encode-t-il réellement ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee-online/OMPRD-386.md",
+      "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    },
+    {
+      "path": "docs/courses/berklee/CM-343.md",
+      "heading": "Apprentissage 2 — Distinguer l'écriture MIDI et la notation/jouabilité réelles"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Toutes les pistes/canaux déclarés du fichier comptés tels quels ; canal 9 inclus dans le total mais publié séparément quand il est présent ; aucun canal n'est rebaptisé voix ou instrument."
+    },
+    "fenetre": "morceau",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "ratio",
+    "detecteurs_source": [
+      "event_inventory"
+    ],
+    "parametres": {
+      "duree": "ticks du fichier + secondes par carte de tempo écrite (duree_secondes_base declare des projections v2) ; non_porte nommé si la conversion est impossible"
+    }
+  },
+  "quantification": {
+    "metrique": "densite_globale_attaques_par_noire",
+    "numerateur": "attaques totales déclarées (tous canaux, canal 9 inclus et publié à part)",
+    "denominateur": "duree_noires : durée en noires déclarées du fichier (ticks / ticks_per_quarter)"
+  },
+  "seuil": {
+    "type": "relatif_lot",
+    "valeur": 10.3472,
+    "comparaison": "ge",
+    "justification": "Repère relatif publié : conclure « présent » signifie densité globale ≥ médiane du lot de référence (10,3472 attaques/noire), pas une propriété absolue. Seuil publié avant tout run de ce trait ; tout ajustement ultérieur sera consigné avec date et version.",
+    "distribution_lot": "Projections v2 lot100, densité globale = somme des attaques de densites_par_canal / duree_noires, n=96 : min 1,02687, Q1 7,08734, médiane 10,3472, Q3 14,0879, max 34,1106 attaques/noire. Projections v2 lot100, champs duree_ticks/duree_secondes/duree_noires, n=96 : duree_ticks min 19968, Q1 36664, médiane 49277,5, Q3 80657,2, max 935232 ; duree_secondes (base déclarée) min 31,7542, Q1 46,6737, médiane 51,0121, Q3 182,018, max 288 ; duree_noires min 43,9917, Q1 73,3036, médiane 100,738, Q3 323,837, max 608,125. Les queues hautes sont publiées telles quelles. Projections v2 lot100, champ densites_par_canal (effectif de canaux déclarés avec au moins une attaque), n=96 : min 3, Q1 7,75, médiane 10, Q3 12, max 16."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Projections v2 lot100 : densites_par_canal + duree_ticks/duree_noires/duree_secondes sur 96/96 chansons."
+  },
+  "rendu_fr": {
+    "lexique_ref": "corpus/pop/lexique/inventaire.json",
+    "kind_detecteur": {
+      "kind": "midi_inventory",
+      "detector": "event_inventory"
+    },
+    "gabarit": "Durée {duree_ticks} ticks ({duree_secondes} s par tempo écrit au fichier), {nombre_attaques} attaques sur {nombre_canaux} canaux déclarés (calque {densite} attaques/noire ; repère lot100 {seuil} attaques/noire, médiane n=96) (midi_inventory / event_inventory)",
+    "slots": [
+      {
+        "nom": "duree_ticks",
+        "type": "nombre",
+        "unite": "ticks"
+      },
+      {
+        "nom": "duree_secondes",
+        "type": "nombre",
+        "unite": "secondes"
+      },
+      {
+        "nom": "nombre_attaques",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_canaux",
+        "type": "effectif"
+      },
+      {
+        "nom": "densite",
+        "type": "nombre",
+        "unite": "attaques_par_noire"
+      },
+      {
+        "nom": "seuil",
+        "type": "nombre",
+        "unite": "attaques_par_noire"
+      }
+    ]
+  },
+  "limites": [
+    "Une note MIDI ne prouve ni hauteur écrite, geste instrumental, extinction acoustique ou intention.",
+    "Une piste ou un canal n'est pas nécessairement une voix musicale.",
+    "La densité globale mélange les canaux déclarés : elle ne décrit ni une voix ni un instrument, et le canal 9 (touches nominales) y est compté comme attaques, pas comme hauteurs.",
+    "La durée en secondes repose sur la carte de tempo écrite ; sans elle, seules les durées en ticks et en noires déclarées sont publiées."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

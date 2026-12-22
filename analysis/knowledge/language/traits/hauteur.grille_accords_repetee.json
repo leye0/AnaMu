@@ -1,0 +1,123 @@
+{
+  "type_document": "trait",
+  "trait_id": "hauteur.grille_accords_repetee",
+  "concept_refs": [
+    "harmony.sonority",
+    "pitch.vertical_collection"
+  ],
+  "nom_fr": "suite de sonorités par mesure répétée (grille mesurée, sans fonction affirmée)",
+  "question": "Les agrégats de touches actives se répondent-ils par transformation, et quelles notes sont effectivement maintenues ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/mcgill/MUTH-251.md",
+      "heading": "Q1 — Symétrie de l'accord et fonction dans la phrase : deux niveaux distincts"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCOMP-367.md",
+      "heading": "Q1 — Une suite de sonorités n'implique pas une progression fonctionnelle"
+    },
+    {
+      "path": "docs/courses/berklee/CM-311.md",
+      "heading": "Q1 — Harmonie non fonctionnelle : distinguer relation intervallique et syntaxe tonale"
+    },
+    {
+      "path": "docs/courses/berklee/CP-350.md",
+      "heading": "Apprentissage 2 — Comparer autonomie rythmique et collisions harmoniques"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Touches actives des pistes/canaux déclarés (GM1 explicite, appariements non ambigus) ; canal 9 exclu des hauteurs."
+    },
+    "fenetre": "mesure",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "repetition_spans",
+    "detecteurs_source": [
+      "pitch_paired_context",
+      "sonority_candidates"
+    ],
+    "parametres": {
+      "regle": "au moins trois classes actives par tranche ; transformations T/I ou classes Z entre tranches successives signalées seulement si le silence ne dépasse aucune de leurs durées ; aucun son imputé au silence"
+    }
+  },
+  "quantification": {
+    "metrique": "repetition_suite_sonorites_par_mesure",
+    "numerateur": "mesures dont la collection de classes actives répète la suite déjà observée (identité de classes ou transformation T/I/Z publiée)",
+    "denominateur": "mesures éligibles de la portée avec au moins trois classes actives et appariements non ambigus"
+  },
+  "seuil": {
+    "type": "aucune_conclusion",
+    "justification": "La répétition mesurée de la suite de sonorités est le fait publié ; aucune grille fonctionnelle (cycle, progression) n'est tranchée : harmony.function est sans détecteur fidèle en v0. Aucun seuil de comptage de répétitions n'est inventé."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Définitions uniquement : aucun kind de collection verticale ne figure dans les 44 couples committés ; gabarit proposé (phase A/B)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Suite de sonorités répétée : {nombre_mesures_repetees} mesures sur {mesures_eligibles} éligibles répètent la suite de {nombre_mesures_suite} mesures, spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "nombre_mesures_repetees",
+        "type": "effectif"
+      },
+      {
+        "nom": "mesures_eligibles",
+        "type": "denominateur"
+      },
+      {
+        "nom": "nombre_mesures_suite",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Les notes tenues par pédale et la résonance ne sont pas reconstruites comme notes sonores.",
+    "Les appoggiatures et doublures peuvent modifier les ensembles observés.",
+    "Un accord reconnu comme ensemble n'est pas une fonction tonale.",
+    "GM1 explicite, appariements non ambigus; au moins trois classes actives; seules les transformations T/I ou Z sont signalées entre tranches successives si le silence ne dépasse aucune de leurs durées. Aucun son n'est imputé au silence.",
+    "Pas de voix inférée, de jugement de fonction, de fusion perceptive ou de résonance acoustique.",
+    "Une suite de sonorités répétée n'implique pas une progression fonctionnelle ; aucune fonction, cadence ni tonalité n'est déduite de la répétition.",
+    "L'intersection des classes ne garantit pas les mêmes notes actives ; pas de voix inférée, de fusion perceptive ou de résonance acoustique imputée au silence."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

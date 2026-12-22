@@ -1,0 +1,124 @@
+{
+  "type_document": "trait",
+  "trait_id": "rythme.subdivisions_par_section",
+  "concept_refs": [
+    "rhythm.subdivision_alternatives"
+  ],
+  "nom_fr": "subdivisions présentes par section mesurée (comparaison de grilles rationnelles)",
+  "question": "Les attaques soutiennent-elles une division régulière, un partage inégal récurrent ou un écart aux grilles comparées; quelles interprétations demeurent compatibles ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee-online/OPERC-160.md",
+      "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+    },
+    {
+      "path": "docs/courses/berklee-online/OMPRD-386.md",
+      "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCMUS-105.md",
+      "heading": "Leçons attestées, deux chemins parallèles : pulsation corporelle puis notation"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Attaques des pistes/canaux déclarés d'une section mesurée (fenêtre de mesures complètes d'une même signature écrite) ; le canal 9 n'est inclus que sous profil GM1 déclaré et ses touches restent des nombres, pas des hauteurs."
+    },
+    "fenetre": "section",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "distribution_slots",
+    "detecteurs_source": [
+      "rhythmic_context"
+    ],
+    "parametres": {
+      "grilles_comparees": "divisions 2,3,4,5,6,7,8,9,10,12,14,15,16,21 de la cellule (paramètres publiés du concept) ; une attaque sur la borne seule ne départage aucune grille",
+      "cellules": "noire, unité du dénominateur, composée conventionnelle, mesure entière /8, groupement additif observé"
+    }
+  },
+  "quantification": {
+    "metrique": "occurrences_subdivision_compatible_par_section",
+    "numerateur": "occurrences de subdivision compatible produites par la section (kinds rational_subdivision_context / unequal_pair_context du détecteur)",
+    "denominateur": "chanson (1) pour le repère du lot ; par section, le dénominateur publié est le nombre de mesures complètes éligibles de la section"
+  },
+  "seuil": {
+    "type": "relatif_lot",
+    "valeur": 135,
+    "comparaison": "ge",
+    "justification": "Repère relatif publié : « présent » signifie nombre d'occurrences ≥ médiane du lot de référence (135/chanson), pas une propriété absolue de subdivision. Seuil publié avant tout run de ce trait.",
+    "distribution_lot": "Projections v2 lot100, fichier effectifs_par_kind_detecteur projeté par chanson : count de rational_subdivision_context, n=96 chansons (0 si absent) : min 0, Q1 91, médiane 135, Q3 236,75, max 1025."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Projections v2 lot100 : kind rational_subdivision_context présent dans 94/96 chansons (count médian 135)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "corpus/pop/lexique/inventaire.json",
+    "kind_detecteur": {
+      "kind": "rational_subdivision_context",
+      "detector": "rhythmic_context"
+    },
+    "gabarit": "Attaques compatibles avec une subdivision en {subdivision} par temps dans {nombre_occurrences} occurrences ({mesures_eligibles} mesures éligibles), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier ; repère lot100 médiane 135 occurrences, n=96) (rational_subdivision_context / rhythmic_context)",
+    "slots": [
+      {
+        "nom": "subdivision",
+        "type": "nombre",
+        "unite": "sans_dimension"
+      },
+      {
+        "nom": "nombre_occurrences",
+        "type": "effectif"
+      },
+      {
+        "nom": "mesures_eligibles",
+        "type": "denominateur"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Mesures complètes intégrales /2, /4, /8, /16; cellules de noire, unité du dénominateur, composée conventionnelle, mesure entière /8 et groupement additif observé. Divisions 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 21. Une attaque sur la borne seule ne départage aucune grille.",
+    "Les rapports utilisent la durée nominale de la cellule; l'attaque suivante réellement observée est séparée, y compris à la barre. Les chemins de factorisation partagent une même grille; les enfants localement complets proposent des subdivisions imbriquées sans prouver une notation. Les marques MusicXML restent une preuve distincte.",
+    "Les fractions et résidus signés restent exacts; la compatibilité à un demi-tick avec affectation unique de toutes les cases ne constitue pas une tolérance d'interprétation. Les chaînes de paires conservent les deux parités, la phase par rapport au parent déclaré et les écarts de période sous borne explicite; les rapports en ticks et temps physique utilisent l'horloge MIDI. Les appuis de caisse claire sont conditionnels à GM1 déclaré. Pas de swing perçu, inférence de tuplet écrit ni jugement de qualité.",
+    "Aucun swing perçu, aucune inférence de tuplet écrit ni jugement de qualité : seules des compatibilités de grilles rationnelles sur cellules explicites sont publiées.",
+    "Le swing perçu est hors_perimetre_midi pour ce trait ; les rapports de paires ancrées (ex. ≥1,5 de style.swing_nominal_inegal) sont publiés comme mesures, jamais comme perception."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

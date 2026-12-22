@@ -1,0 +1,121 @@
+{
+  "type_document": "trait",
+  "trait_id": "texture.effectif_pistes_actives",
+  "concept_refs": [
+    "notation.key_events",
+    "orchestration.active_texture_density"
+  ],
+  "nom_fr": "effectif de pistes/canaux déclarés actifs par fenêtre",
+  "question": "Quelles densités coexistent dans la fenêtre, pendant combien de temps, et quelles parties y contribuent ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee-online/OMPRD-386.md",
+      "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    },
+    {
+      "path": "docs/courses/berklee/CM-343.md",
+      "heading": "Apprentissage 2 — Distinguer l'écriture MIDI et la notation/jouabilité réelles"
+    },
+    {
+      "path": "docs/courses/berklee/CM-441.md",
+      "heading": "Apprentissage 2 — Couches orchestrales et équilibre"
+    },
+    {
+      "path": "docs/courses/berklee/AR-331.md",
+      "heading": "Q1 — De la section réduite au tutti : qualifier la densité avec prudence"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Partitions sources déclarées (piste/canal) avec au moins une attaque dans la fenêtre ; canal 9 compté à part dans le détail publié."
+    },
+    "fenetre": "fenetre_ticks_explicite",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "compte",
+    "detecteurs_source": [
+      "event_inventory",
+      "orchestral_texture_context"
+    ],
+    "parametres": {
+      "axes_independants": "nombre de couches actives, nombre de notes, hauteurs distinctes et classes distinctes publiés comme axes séparés"
+    }
+  },
+  "quantification": {
+    "metrique": "nombre_canaux_decls_actifs_par_fenetre",
+    "numerateur": "pistes/canaux déclarés avec au moins une attaque dans la fenêtre",
+    "denominateur": "fenêtre explicite éligible ; par chanson, le repère relatif compare l'effectif maximal publié au lot"
+  },
+  "seuil": {
+    "type": "relatif_lot",
+    "valeur": 10,
+    "comparaison": "ge",
+    "justification": "Repère relatif publié : effectif ≥ médiane du lot (10 canaux déclarés actifs) signifie « présent » au sens du lot, pas une texture catégorielle absolue.",
+    "distribution_lot": "Projections v2 lot100, champ densites_par_canal (effectif de canaux déclarés avec au moins une attaque), n=96 : min 3, Q1 7,75, médiane 10, Q3 12, max 16."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Projections v2 lot100 : champ densites_par_canal sur 96/96 chansons (médiane 10 canaux actifs)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "corpus/pop/lexique/inventaire.json",
+    "kind_detecteur": {
+      "kind": "midi_inventory",
+      "detector": "event_inventory"
+    },
+    "gabarit": "Pistes/canaux déclarés actifs : {nombre_actifs} dans la fenêtre (repère lot100 médiane 10 canaux actifs, n=96), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) (midi_inventory / event_inventory)",
+    "slots": [
+      {
+        "nom": "nombre_actifs",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Une note MIDI ne prouve ni hauteur écrite, geste instrumental, extinction acoustique ou intention.",
+    "Une piste ou un canal n'est pas nécessairement une voix musicale.",
+    "GM1 explicite, appariements non ambigus. Grille explicite disponible via les profils d'attaques de hauteur, portion terminale marquée; régions sans attaque de hauteur entière peuvent manquer. Les attaques de percussion sont listées séparément, pas traitées comme hauteurs.",
+    "Temps de touche et non temps acoustique; couche piste/canal, pas nombre de voix ni de musiciens. Programme observé dans la piste source seulement.",
+    "Couche piste/canal, pas nombre de voix ni de musiciens ; une piste déclarée n'est pas une voix musicale.",
+    "Les régions sans attaque de hauteur entière peuvent manquer selon les profils ; programme observé dans la piste source seulement."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

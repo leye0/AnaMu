@@ -1,0 +1,103 @@
+{
+  "type_document": "trait",
+  "trait_id": "rythme.silences_par_couche_declaree",
+  "concept_refs": [
+    "rhythm.reference_projection"
+  ],
+  "nom_fr": "couche déclarée absente entre deux passages identiques (silence écrit borné)",
+  "question": "Quelle référence encodée change ou cesse, sur quels événements antérieurs repose sa projection et quels autres profils persistent ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee-online/OCMUS-105.md",
+      "heading": "Contrôle C-5 — ôter le clic sans ôter le temps"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Profils de piste/canal déclarés (dates, touches, vélocités) sur mesures complètes contiguës de même signature écrite ; les événements projetés pendant la lacune sont publiés comme non observés."
+    },
+    "fenetre": "section",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "presence",
+    "detecteurs_source": [
+      "rhythmic_context"
+    ],
+    "parametres": {
+      "series": "changement entre deux séries d'au moins deux mesures avec autre couche stable ; projection du dernier profil répété au moins deux fois avant l'absence, sans retour futur"
+    }
+  },
+  "quantification": {
+    "metrique": "presence_lacune_couche_bornee",
+    "numerateur": "lacunes bornées observées (une couche présente dans les mesures de référence, absente pendant l'intervalle, autres couches invariantes)",
+    "denominateur": "chanson (1) : présence publiée par chanson ; les mesures éligibles sont publiées en effectifs"
+  },
+  "seuil": {
+    "type": "aucune_conclusion",
+    "justification": "L'existence d'une lacune bornée (ou son absence) est la conclusion ; aucun taux de silence n'est tranché au registre. Distribution du lot publiée pour contexte : count reference_layer_gap présent dans 56/96 chansons, médiane du lot 1 occurrence/chanson (min 0, Q1 0, Q3 7,25, max 154 ; calculé sur effectifs_par_kind_detecteur)."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Projections v2 lot100 : kind reference_layer_gap présent dans 56/96 chansons."
+  },
+  "rendu_fr": {
+    "lexique_ref": "corpus/pop/lexique/inventaire.json",
+    "kind_detecteur": {
+      "kind": "reference_layer_gap",
+      "detector": "rhythmic_context"
+    },
+    "gabarit": "Couche absente entre deux passages identiques (silence écrit borné, événements projetés non observés) : {nombre_lacunes} lacunes, spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) (reference_layer_gap / rhythmic_context)",
+    "slots": [
+      {
+        "nom": "nombre_lacunes",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Mesures complètes contiguës de même signature, profils de piste/canal comprenant dates, touches, vélocités ; changement entre deux séries d'au moins deux mesures avec autre couche stable.",
+    "Projection du dernier profil répété au moins deux fois avant l'absence, sans employer un retour futur pour l'établir ; région terminée distinguée d'un retour observé.",
+    "Aucune identité de métronome, battue intériorisée, intention de jouer au clic ou silence acoustique déduite.",
+    "Aucune identité de métronome, battue intériorisée, intention de jouer au clic ou silence acoustique déduite : seule l'absence écrite de dates d'attaque de la couche déclarée est constatée.",
+    "Un silence de couche déclarée n'est pas un silence perçu : les autres couches, la résonance et le rendu audio restent hors de ce trait."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

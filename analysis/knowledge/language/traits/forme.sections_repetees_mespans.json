@@ -1,0 +1,129 @@
+{
+  "type_document": "trait",
+  "trait_id": "forme.sections_repetees_mespans",
+  "concept_refs": [
+    "motif.exact_recurrence",
+    "form.independent_returns"
+  ],
+  "nom_fr": "sections par répétition mesurée de spans (jamais nommées couplet/refrain comme vérité)",
+  "question": "Quels retours coïncident, lesquels sont décalés et quels paramètres restent invariants ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee-online/OCOMP-485.md",
+      "heading": "Q1 — Processus répétitif : distinguer répétition stable et transformation avec règle"
+    },
+    {
+      "path": "docs/courses/berklee/CP-215.md",
+      "heading": "Apprentissage 2 — Comparer sujet et contre-sujet candidats"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCOMP-367.md",
+      "heading": "Témoin AnaMu — faire revenir la collection avant le motif"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCOMP-367.md",
+      "heading": "Q3 — Forme mosaïque / moment : tester une autre fonction que préparation→résolution"
+    },
+    {
+      "path": "docs/courses/mcgill/MUTH-251.md",
+      "heading": "Q3 — Hiérarchie locale/globale : une cadence peut prolonger une tension plus vaste"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Récurrences mesurées dans les partitions sources déclarées (piste/canal, GM1) ; les équivalences nommées (couplet/refrain) ne sont jamais émises par ce trait."
+    },
+    "fenetre": "section",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "repetition_spans",
+    "detecteurs_source": [
+      "exact_recurrence",
+      "formal_context"
+    ],
+    "parametres": {
+      "retours": "comparaison par mesure complète dans chaque région de signature déclarée ; retours exacts de dessins d'au moins trois positions d'attaque (paramètre de recherche publié)"
+    }
+  },
+  "quantification": {
+    "metrique": "nombre_repetitions_mesurees_spans",
+    "numerateur": "spans de répétition mesurés (positions de début publiées) dans la portée, toutes partitions déclarées confondues et séparées par couche",
+    "denominateur": "chanson (1) pour le repère du lot ; par section, les mesures éligibles sont publiées en effectifs"
+  },
+  "seuil": {
+    "type": "relatif_lot",
+    "valeur": 46,
+    "comparaison": "ge",
+    "justification": "Repère relatif publié : « présent » (riche en répétitions mesurées) signifie nombre total de répétitions ≥ médiane du lot (46/chanson), pas une forme nommée. Les spans restent mesurés ; couplet/refrain ne sont jamais affirmés.",
+    "distribution_lot": "Projections v2 lot100, champ repetitions_mesurees.total, n=96 : min 0, Q1 9, médiane 46, Q3 100,25, max 441 répétitions mesurées par chanson."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Projections v2 lot100 : champ repetitions_mesurees.total et positions_debut_ticks sur 96/96 chansons (médiane 46)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "corpus/pop/lexique/inventaire.json",
+    "kind_detecteur": {
+      "kind": "source_partition_recurrence",
+      "detector": "exact_recurrence"
+    },
+    "gabarit": "Répétitions mesurées de spans : {nombre_repetitions} répétitions (repère lot100 médiane 46 par chanson, n=96), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) (source_partition_recurrence / exact_recurrence)",
+    "slots": [
+      {
+        "nom": "nombre_repetitions",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Une récurrence exacte n'est pas une preuve de motif entendu, sujet, retour formel ou développement.",
+    "Les fenêtres sont prises par piste/canal, pas par voix supposée.",
+    "Par défaut au moins trois groupes d'attaques contigus, silences internes et simultanéités conservés ; pas de limite de longueur de motif. La transposition est autorisée uniquement pour les canaux mélodiques sous profil GM1 déclaré ; le canal 9 GM1 et le profil inconnu restent littéraux.",
+    "Comparaison indépendante des attaques et des attaques avec durées de touches ; les dénombrements rythmiques ignorent les hauteurs et multiplicités. Chevauchement des événements distinct d'un chevauchement acoustique.",
+    "Deux millions de paires de départs et vingt mille paires maximales par partition par défaut, paramètres du noyau ; dépassement explicite sans relevé tronqué. Les anciens relevés de trois groupes restent disponibles. Les inversions, changements d'échelle temporelle, variantes approximatives et fonctions relèvent d'autres concepts.",
+    "Comparaison par mesure complète dans chaque région de signature déclarée, par piste/canal GM1; collections et dessins issus des attaques, pas des tenues ou d'une voix identifiée.",
+    "Retours exacts de dessins d'au moins trois positions d'attaque; la longueur est un paramètre de recherche, pas une définition du motif.",
+    "Un retour de collection ou de dessin ne détermine ni tonalité, ni phrase, ni identité thématique.",
+    "Un retour de collection ou de dessin ne détermine ni tonalité, ni phrase, ni identité thématique ; les sections de ce trait sont des spans répétés mesurés, jamais des formes nommées.",
+    "Collections et dessins issus des attaques seulement (pas des tenues ni d'une voix identifiée) ; par piste/canal, pas par voix supposée."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}
