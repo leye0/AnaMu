@@ -45,7 +45,7 @@ def _add_heavy_run_options(subparser):
                            help="Resource-cap mechanism (default auto: systemd-run scope when available, else the labelled supervisor fallback; env ANAMU_RESOURCE_MODE)")
     subparser.add_argument("--resource-time-ceiling-seconds", type=float,
                            default=env_float("ANAMU_RESOURCE_TIME_CEILING_SECONDS", BUDGET_TIME_CEILING_SECONDS),
-                           help="Wall-time ceiling for a heavy complete-piece run in seconds (default 60; env ANAMU_RESOURCE_TIME_CEILING_SECONDS; chantier-43 production ceiling: raising it for a heavy run is refused before launch, lowering it for a forced-exceedance test is allowed)")
+                           help="Wall-time ceiling for a heavy complete-piece run in seconds (default 300 since the project owner's 2026-12-22 decision raised the chantier-43 production ceiling from 60; env ANAMU_RESOURCE_TIME_CEILING_SECONDS; values above the production ceiling are refused before launch, lowering it for a forced-exceedance test is allowed)")
     subparser.add_argument("--resource-size-ceiling-bytes", type=int,
                            default=env_int("ANAMU_RESOURCE_SIZE_CEILING_BYTES", BUDGET_SIZE_CEILING_BYTES),
                            help="Size ceiling in bytes for the default report of a heavy complete-piece run (default 26214400 = 25 Mio; env ANAMU_RESOURCE_SIZE_CEILING_BYTES; chantier-43 production ceiling: raising it for a heavy run is refused before launch, lowering it for a forced-exceedance test is allowed)")

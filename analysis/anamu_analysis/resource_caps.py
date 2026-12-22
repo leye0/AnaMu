@@ -75,7 +75,10 @@ MAX_HEAVY_FRACTION = 0.5
 # (doctoral léger, evidence ``traits``) <= 25 Mio.  Serrement monotone :
 # ces valeurs ne peuvent que baisser ; les relever pour un run lourd est
 # refusé avant lancement (voir ``validate_budget_ceilings``).
-BUDGET_TIME_CEILING_SECONDS = 60.0
+# Décision du propriétaire du projet (22 décembre 2026) : le plafond temps
+# est relevé à 300 s pour permettre l'analyse des pièces longues de la
+# banque ; les plafonds taille, RAM et CPU restent inchangés.
+BUDGET_TIME_CEILING_SECONDS = 300.0
 BUDGET_SIZE_CEILING_BYTES = 26_214_400
 MAX_POLL_INTERVAL_SECONDS = 0.5
 DEFAULT_POLL_INTERVAL_SECONDS = 0.25
