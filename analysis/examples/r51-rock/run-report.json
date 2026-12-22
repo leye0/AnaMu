@@ -1,0 +1,760 @@
+{
+  "task": "r51-piece-rock",
+  "machine": {
+    "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+    "python": "3.14.6",
+    "cpus": 4
+  },
+  "commande": "timeout 600 python3 analysis/validation/r51_campaign_rock.py",
+  "enveloppe": "un run lourd séquentiel, threads bornés à 1, timeout explicite 300 s par génération, sorties sous $TMPDIR puis copies uniques committées, seed 51, no_llm=True (aucun réseau), compose() sans vocabulary explicite (défaut étendu), backend audio midi (Timidity réel)",
+  "budgets_publies": {
+    "version": "anamu.composition-time-budgets/2",
+    "max_slots_prouve": 120,
+    "paliers": {
+      "0-16": 2.0,
+      "17-32": 5.0,
+      "33-64": 5.0,
+      "65-120": 16.0
+    },
+    "audio_seconds": 20.0,
+    "conversion_par_conversion_seconds": 20.0,
+    "llm": "aucun réseau (no_llm=True, Intent structuré)"
+  },
+  "intent": {
+    "schema_version": "1.0",
+    "style_frame": "r51 rock mixolydien, riff varie, batterie complete, basse pontee, structure chanson intro couplet refrain bridge",
+    "form": "song",
+    "instrumentation": [
+      "guitar",
+      "double_bass",
+      "drums"
+    ],
+    "duration": {
+      "target_seconds": 60,
+      "bars": 20
+    },
+    "tonality": {
+      "tonic": "E",
+      "mode": "mixolydian"
+    },
+    "desired_motifs_traits": [],
+    "constraints": [],
+    "acceptance_criteria": [
+      "riff repete/varié >=80% des mesures concernees aux positions publiees",
+      "batterie complete 36/38/42-46 relue canal 9 dans le MIDI type 1",
+      "basse pontee en octaves liee au riff (racine et onsets)",
+      "mix Timidity sha d'entree = MIDI committé, densites par section publiees"
+    ]
+  },
+  "plan_parameters": {
+    "bars_per_section": 4,
+    "bars_per_chord": 1,
+    "tempo_bpm": 120,
+    "silences_at_slot": {
+      "S1": {
+        "double_bass": [
+          0
+        ]
+      }
+    },
+    "figuration_by_section": {
+      "S1": {
+        "guitar": "riff",
+        "double_bass": "basse_pontee",
+        "drums": "rock_intro"
+      },
+      "S2": {
+        "guitar": "riff",
+        "double_bass": "basse_pontee",
+        "drums": "rock_couplet"
+      },
+      "S3": {
+        "guitar": "riff_transposition",
+        "double_bass": "basse_pontee",
+        "drums": "rock_refrain"
+      },
+      "S4": {
+        "guitar": "riff_fragmentation",
+        "double_bass": "basse_pontee",
+        "drums": "rock_bridge"
+      },
+      "S5": {
+        "guitar": "riff_augmentation",
+        "double_bass": "basse_pontee",
+        "drums": "rock_refrain"
+      }
+    }
+  },
+  "seed": 51,
+  "wall_seconds": 3.355,
+  "run_status": "proposed",
+  "run_error": null,
+  "promotion": {
+    "promu": true,
+    "motifs_non_promotion": [],
+    "regle": "promu ssi statut proposed + symbolic ok dans budget + riff >=0.80 + toutes gates vraies ; sinon tentative NON promue avec ecarts nommes, jamais backbeat renomme"
+  },
+  "relecture": {
+    "cles_sections": [
+      "intro",
+      "couplet",
+      "refrain",
+      "bridge",
+      "refrain"
+    ],
+    "gabarit": {
+      "gabarit": "song",
+      "forme_chanson_prouvee_r51": true,
+      "jamais_promu_section_detectee": true,
+      "unite_r51": "r51_structure_chanson",
+      "positions_sections": [
+        "intro",
+        "couplet",
+        "refrain",
+        "bridge",
+        "refrain"
+      ]
+    },
+    "suite_degrees": [
+      "I",
+      "IV",
+      "v",
+      "v",
+      "I",
+      "IV",
+      "v",
+      "IV",
+      "I",
+      "IV",
+      "v",
+      "IV",
+      "I",
+      "IV",
+      "v",
+      "IV",
+      "I",
+      "IV",
+      "v",
+      "I"
+    ],
+    "accords_distincts": [
+      "I",
+      "IV",
+      "v"
+    ],
+    "accords_distincts_n": 3,
+    "generic_unproven": {
+      "slots": 20,
+      "generic": 5,
+      "generic_share": 0.25,
+      "par_section": {
+        "S1": [
+          0
+        ],
+        "S2": [
+          0
+        ],
+        "S3": [
+          0
+        ],
+        "S4": [
+          0
+        ],
+        "S5": [
+          0
+        ]
+      }
+    },
+    "riff": {
+      "occurrences_guitare": 60,
+      "patrons": [
+        "riff",
+        "riff_augmentation",
+        "riff_fragmentation",
+        "riff_transposition"
+      ],
+      "cellule_base": [
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          2,
+          3,
+          0
+        ]
+      ],
+      "positions_exactes": true,
+      "ratio_mesures_couvertes": 1.0
+    },
+    "batterie": {
+      "patrons_publies": [
+        "rock_bridge",
+        "rock_couplet",
+        "rock_intro",
+        "rock_refrain"
+      ],
+      "signatures_hits_distinctes": 5,
+      "erreurs_publiees": [],
+      "touches_publiees": [
+        36,
+        38,
+        42,
+        46
+      ],
+      "canal_publie": 9,
+      "touches_relues_midi": [
+        36,
+        38,
+        42,
+        46
+      ],
+      "canaux_relus_midi": [
+        9
+      ],
+      "programmes_melodiques_midi": []
+    },
+    "basse": {
+      "occurrences": 19,
+      "liee_au_riff": true,
+      "detail_ecarts": "",
+      "present_publie": true
+    },
+    "silences_dates_par_section": {
+      "S1": [
+        {
+          "bar_in_section": 0,
+          "part": "double_bass",
+          "position": 0,
+          "section_id": "S1",
+          "section_key": "intro",
+          "source": "llm_parameter"
+        }
+      ],
+      "S2": [],
+      "S3": [],
+      "S4": [],
+      "S5": []
+    },
+    "rests_relus": {
+      "n": 1,
+      "exemples": [
+        {
+          "duration": [
+            4,
+            1
+          ],
+          "fine": true,
+          "instrument_key": "double_bass",
+          "part_id": "double_bass_1",
+          "pattern": "silence",
+          "position": 0,
+          "section_id": "S1",
+          "slot_id": "S1-1",
+          "start": [
+            0,
+            1
+          ],
+          "voice": "bass"
+        }
+      ]
+    },
+    "diversite_figuration": {
+      "double_bass": [
+        "basse_pontee"
+      ],
+      "drums": [
+        "rock_bridge",
+        "rock_couplet",
+        "rock_intro",
+        "rock_refrain"
+      ],
+      "guitar": [
+        "riff",
+        "riff_augmentation",
+        "riff_fragmentation",
+        "riff_transposition"
+      ]
+    },
+    "programmes_erreurs": [],
+    "midi_relu": {
+      "type": 1,
+      "nb_pistes": 3,
+      "ticks_per_beat": 480,
+      "sha256": "598fe5204ca5325c729dae9aaf7e995fca04201ad0b2b597ed5e8afdf5fb8595",
+      "octets": 6382
+    },
+    "midi_pistes_sans_notes": [
+      {
+        "nom": "double_bass_1",
+        "programmes": [
+          {
+            "canal": 0,
+            "programme": 43
+          }
+        ],
+        "note_on": 152,
+        "touches": [
+          40,
+          45,
+          47,
+          52,
+          57,
+          59
+        ],
+        "canaux": [
+          0
+        ]
+      },
+      {
+        "nom": "drums_1",
+        "programmes": [],
+        "note_on": 256,
+        "touches": [
+          36,
+          38,
+          42,
+          46
+        ],
+        "canaux": [
+          9
+        ]
+      },
+      {
+        "nom": "guitar_1",
+        "programmes": [
+          {
+            "canal": 1,
+            "programme": 24
+          }
+        ],
+        "note_on": 408,
+        "touches": [
+          40,
+          45,
+          47,
+          52,
+          54,
+          56,
+          57,
+          59,
+          61,
+          62,
+          64,
+          66,
+          68,
+          69,
+          71,
+          73,
+          74,
+          76,
+          78,
+          80,
+          83
+        ],
+        "canaux": [
+          1
+        ]
+      }
+    ],
+    "rendu": {
+      "statut": "ok",
+      "backend": "midi-reel",
+      "moteur": "midi-reel-timidity",
+      "soundfont": {
+        "chemin": "/usr/share/sounds/sf2/FluidR3_GM.sf2",
+        "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+        "taille_octets": 148398306,
+        "licence": "MIT"
+      },
+      "midi_entree_sha256": "598fe5204ca5325c729dae9aaf7e995fca04201ad0b2b597ed5e8afdf5fb8595",
+      "mix_sha256_entree_midi": "598fe5204ca5325c729dae9aaf7e995fca04201ad0b2b597ed5e8afdf5fb8595",
+      "mix_sha256_sortie": "045d81b4ef2d53d4edbfa31b6ef21a9f4da1631f47f55f57e9e764388ea8c0b1",
+      "mix_fichier": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r51-campagne-rock/rock/stems/mix.wav",
+      "conversions": [
+        {
+          "label": "stem:double_bass_1",
+          "statut": "converti",
+          "temps_mural_secondes": 0.409,
+          "budget_secondes": 20.0,
+          "duree_wav_secondes": 40.000454,
+          "ecart_duree_secondes": 0.000454
+        },
+        {
+          "label": "stem:drums_1",
+          "statut": "converti",
+          "temps_mural_secondes": 0.408,
+          "budget_secondes": 20.0,
+          "duree_wav_secondes": 43.500454,
+          "ecart_duree_secondes": 3.500454
+        },
+        {
+          "label": "stem:guitar_1",
+          "statut": "converti",
+          "temps_mural_secondes": 0.477,
+          "budget_secondes": 20.0,
+          "duree_wav_secondes": 42.000454,
+          "ecart_duree_secondes": 2.000454
+        },
+        {
+          "label": "mix",
+          "statut": "converti",
+          "temps_mural_secondes": 0.699,
+          "budget_secondes": 20.0,
+          "duree_wav_secondes": 43.500454,
+          "ecart_duree_secondes": 3.500454
+        }
+      ],
+      "pistes": [
+        {
+          "nom_piste": "double_bass_1",
+          "part_id": "double_bass_1",
+          "programme_gm": 43,
+          "canal": 0,
+          "evenements_note_on": 152,
+          "sha256": "7f245fc2697e1c44123b6bf86d2234fd8494632a25ef648a3eb67f6699aef27f",
+          "octets": 7056124,
+          "duree_wav_secondes": 40.000454,
+          "statut": "converti"
+        },
+        {
+          "nom_piste": "drums_1",
+          "part_id": "drums_1",
+          "programme_gm": null,
+          "canal": null,
+          "evenements_note_on": 256,
+          "sha256": "6aad6f581bf86d3e6915568fa328310538a41610ef9ff749ae8403f8ae0e48c3",
+          "octets": 7673524,
+          "duree_wav_secondes": 43.500454,
+          "statut": "converti"
+        },
+        {
+          "nom_piste": "guitar_1",
+          "part_id": "guitar_1",
+          "programme_gm": 24,
+          "canal": 1,
+          "evenements_note_on": 408,
+          "sha256": "9268271b85446d46c92788c3e3a346b083a54af911bb867d25fc2f71661d95b6",
+          "octets": 7408924,
+          "duree_wav_secondes": 42.000454,
+          "statut": "converti"
+        }
+      ]
+    },
+    "timings": {
+      "intent": {
+        "status": "ok",
+        "wall_seconds": 0.0,
+        "budget_seconds": null,
+        "within_budget": null
+      },
+      "traits": {
+        "status": "skipped",
+        "wall_seconds": 0.005,
+        "budget_seconds": null,
+        "within_budget": null
+      },
+      "plan": {
+        "status": "ok",
+        "wall_seconds": 0.172,
+        "budget_seconds": 10.0,
+        "within_budget": true
+      },
+      "symbolic": {
+        "status": "ok",
+        "wall_seconds": 0.284,
+        "budget_seconds": 5.0,
+        "within_budget": true
+      },
+      "reanalyse": {
+        "status": "skipped",
+        "wall_seconds": 0.0,
+        "budget_seconds": null,
+        "within_budget": null
+      },
+      "facade": {
+        "status": "skipped",
+        "wall_seconds": 0.012,
+        "budget_seconds": 60.0,
+        "within_budget": true
+      },
+      "critique": {
+        "status": "ok",
+        "wall_seconds": 0.1,
+        "budget_seconds": 30.0,
+        "within_budget": true
+      },
+      "audio": {
+        "status": "ok",
+        "wall_seconds": 2.269,
+        "budget_seconds": 20.0,
+        "within_budget": true
+      },
+      "review": {
+        "status": "ok",
+        "wall_seconds": 0.108,
+        "budget_seconds": null,
+        "within_budget": null
+      }
+    },
+    "depasseurs_budget_nommes": [],
+    "seuils": {
+      "riff_ratio_couvert": {
+        "valeur": 1.0,
+        "seuil": 0.8,
+        "atteint": true,
+        "mesures_concernees": 20,
+        "mesures_couvertes": 20
+      },
+      "batterie_touches_midi": [
+        36,
+        38,
+        42,
+        46
+      ],
+      "batterie_touches_requises": [
+        36,
+        38,
+        42,
+        46
+      ],
+      "basse_occurrences": 19
+    },
+    "gates": {
+      "structure_chanson_song": true,
+      "riff_positions_exactes": true,
+      "riff_cellule_base": true,
+      "riff_variations_nommes": true,
+      "batterie_publiee_complete": true,
+      "batterie_midi_canal9": true,
+      "basse_pontee_liee": true,
+      "programmes_gm": true,
+      "silence_intro_date": true,
+      "midi_type1": true,
+      "mix_sha_entree_egale_midi": true,
+      "backend_midi_reel": true
+    },
+    "slots_par_section": {
+      "S1": 4,
+      "S2": 4,
+      "S3": 4,
+      "S4": 4,
+      "S5": 4
+    }
+  },
+  "densites_par_section": {
+    "S1": {
+      "bornes_ticks": [
+        0,
+        7680
+      ],
+      "duree_quartes": [
+        16,
+        1
+      ],
+      "note_on_total": 164,
+      "note_on_par_partie": {
+        "double_bass_1": 24,
+        "drums_1": 44,
+        "guitar_1": 96
+      },
+      "densite_note_on_par_mesure": 41.0
+    },
+    "S2": {
+      "bornes_ticks": [
+        7680,
+        15360
+      ],
+      "duree_quartes": [
+        16,
+        1
+      ],
+      "note_on_total": 180,
+      "note_on_par_partie": {
+        "double_bass_1": 32,
+        "drums_1": 52,
+        "guitar_1": 96
+      },
+      "densite_note_on_par_mesure": 45.0
+    },
+    "S3": {
+      "bornes_ticks": [
+        15360,
+        23040
+      ],
+      "duree_quartes": [
+        16,
+        1
+      ],
+      "note_on_total": 180,
+      "note_on_par_partie": {
+        "double_bass_1": 32,
+        "drums_1": 52,
+        "guitar_1": 96
+      },
+      "densite_note_on_par_mesure": 45.0
+    },
+    "S4": {
+      "bornes_ticks": [
+        23040,
+        30720
+      ],
+      "duree_quartes": [
+        16,
+        1
+      ],
+      "note_on_total": 160,
+      "note_on_par_partie": {
+        "double_bass_1": 32,
+        "drums_1": 56,
+        "guitar_1": 72
+      },
+      "densite_note_on_par_mesure": 40.0
+    },
+    "S5": {
+      "bornes_ticks": [
+        30720,
+        38400
+      ],
+      "duree_quartes": [
+        16,
+        1
+      ],
+      "note_on_total": 132,
+      "note_on_par_partie": {
+        "double_bass_1": 32,
+        "drums_1": 52,
+        "guitar_1": 48
+      },
+      "densite_note_on_par_mesure": 33.0
+    }
+  },
+  "contre_cas": {
+    "patron_injecte_touches": [
+      38
+    ],
+    "erreurs_nommees": [
+      "r51_batterie_une_seule_touche:SX:touches=[38]"
+    ],
+    "detecte": true
+  },
+  "artefacts_publies": {
+    "rock.mid": {
+      "sha256": "598fe5204ca5325c729dae9aaf7e995fca04201ad0b2b597ed5e8afdf5fb8595",
+      "octets": 6382
+    },
+    "rock-mix.wav": {
+      "sha256": "045d81b4ef2d53d4edbfa31b6ef21a9f4da1631f47f55f57e9e764388ea8c0b1",
+      "octets": 7673524
+    },
+    "plan.json": {
+      "sha256": "0976d02ad9aa25aab92e6b227f77e83f362d29a9771806db712950f450ed0fcb",
+      "octets": 459405
+    }
+  },
+  "checks": [
+    {
+      "check": "worker_ok",
+      "ok": true,
+      "detail": "exit=0 wall=3.355 stderr="
+    },
+    {
+      "check": "sym_crit_audio_ok_dans_budgets",
+      "ok": true,
+      "detail": "sym=ok/{'budget_seconds': 5.0, 'budget_status': 'within_budget', 'slots': 20, 'step': 'symbolic', 'wall_seconds': 0.185, 'within_budget': True} crit=ok audio=ok/midi-reel err=None"
+    },
+    {
+      "check": "contre_cas_une_seule_touche",
+      "ok": true,
+      "detail": "{'patron_injecte_touches': [38], 'erreurs_nommees': ['r51_batterie_une_seule_touche:SX:touches=[38]'], 'detecte': True}"
+    },
+    {
+      "check": "midi_commite_sha_egale_generation",
+      "ok": true,
+      "detail": "commite=598fe5204ca5325c729dae9aaf7e995fca04201ad0b2b597ed5e8afdf5fb8595 genere=598fe5204ca5325c729dae9aaf7e995fca04201ad0b2b597ed5e8afdf5fb8595"
+    },
+    {
+      "check": "wav_mix_sha_egale_rendu",
+      "ok": true,
+      "detail": "publie={'sha256': '045d81b4ef2d53d4edbfa31b6ef21a9f4da1631f47f55f57e9e764388ea8c0b1', 'octets': 7673524} rendu=045d81b4ef2d53d4edbfa31b6ef21a9f4da1631f47f55f57e9e764388ea8c0b1"
+    },
+    {
+      "check": "gate_structure_chanson_song",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_riff_positions_exactes",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_riff_cellule_base",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_riff_variations_nommes",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_batterie_publiee_complete",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_batterie_midi_canal9",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_basse_pontee_liee",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_programmes_gm",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_silence_intro_date",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_midi_type1",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_mix_sha_entree_egale_midi",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_backend_midi_reel",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "riff_seuil_80",
+      "ok": true,
+      "detail": "{'valeur': 1.0, 'seuil': 0.8, 'atteint': True, 'mesures_concernees': 20, 'mesures_couvertes': 20} promu=True"
+    },
+    {
+      "check": "conversions_dans_budget",
+      "ok": true,
+      "detail": "[{'label': 'stem:double_bass_1', 'statut': 'converti', 'temps_mural_secondes': 0.409, 'budget_secondes': 20.0, 'duree_wav_secondes': 40.000454, 'ecart_duree_secondes': 0.000454}, {'label': 'stem:drums_1', 'statut': 'converti', 'temps_mural_secondes': 0.408, 'budget_secondes': 20.0, 'duree_wav_secondes': 43.500454, 'ecart_duree_secondes': 3.500454}, {'label': 'stem:guitar_1', 'statut': 'converti', 'temps_mural_secondes': 0.477, 'budget_secondes': 20.0, 'duree_wav_secondes': 42.000454, 'ecart_duree_secondes': 2.000454}, {'label': 'mix', 'statut': 'converti', 'temps_mural_secondes': 0.699, 'budget_secondes': 20.0, 'duree_wav_secondes': 43.500454, 'ecart_duree_secondes': 3.500454}]"
+    },
+    {
+      "check": "stems_convertis_hashes",
+      "ok": true,
+      "detail": "[('double_bass_1', 'converti'), ('drums_1', 'converti'), ('guitar_1', 'converti')]"
+    }
+  ],
+  "ok_gates": true,
+  "failures": []
+}
