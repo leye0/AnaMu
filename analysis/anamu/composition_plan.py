@@ -168,6 +168,20 @@ PARAMETER_SPECS: dict[str, dict[str, Any]] = {
     # jamais un swing percu infere du patron quantifie (CM-320).
     "jazz_blues_grid": {"type": "enum", "values": ("none", "blues12"), "default": "none"},
     "swing_written": {"type": "enum", "values": ("none", "two_to_one", "three_to_two"), "default": "none"},
+    # r52 : routage par reconnaissance validée. ``genre_r52`` nomme un genre
+    # dont le profil mesuré est promu en concept ``style.*`` (preuve_r52,
+    # concepts.json) ; tout autre nom est refusé nommément (« style non
+    # identifiable ») par build_composition_plan — jamais un genre inventé
+    # ni promu par analogie. Le profil route ses patrons obligatoires
+    # (figuration/métriques/swing/silences/rôles) par section, l'appelant
+    # gardant la priorité par clé.
+    "genre_r52": {"type": "genre_r52", "default": "none"},
+    # r52 : objectif mélodique explicite par section {section: {contour,
+    # motif_cible, geste_attaque, geste_resolution}} (jamais de notes) ;
+    # il gouverne le faisceau de soprano en génération. Une section sans
+    # objectif est publiée générique (objectif_statut), jamais gouvernée
+    # en silence.
+    "melodic_objectives": {"type": "melodic_objectives", "default": None},
 }
 
 # Gabarits de corps entier r51 (paramètre de plan, jamais de notes, jamais de
@@ -186,6 +200,171 @@ GENRE_TEMPLATE_KINDS = ("moderne_chanson", "sonate_classique")
 GENRE_SONG_SECTION_NAMES = ("intro", "couplet", "refrain", "bridge", "outro")
 GENRE_SOLO_MODES = ("silence_autres", "accompagnement_nommes")
 GENRE_THEME_REGIONS = ("tonique", "dominante", "developpement")
+
+# --- Routage par reconnaissance validée (r52, chantier 52) ------------------- #
+#: Genres dont le profil mesuré a été promu en concept ``style.*`` prouvé-de-
+#: trait ou déclaré borné (``preuve_r52`` dans concepts.json, profils
+#: ``r52-style-study`` : samba/bossa n=1, jazz/blues n=7, rock/funk n=6,
+#: moderne/film/voix n=4, classique n=1). Seuls ces genres sont routables par
+#: le paramètre ``genre_r52`` ; tout autre nom de genre (pop sans témoin
+#: MIDI, swing perçu sans preuve, classeur refusé « style non identifiable »,
+#: genre hors profils) est refusé nommément — jamais promu par analogie.
+#: Les patterns obligatoires ci-dessous sont les patrons de figuration et
+#: métriques déjà prouvés au vocabulaire (r50/r51/r52) que le profil route
+#: par section : touches, canaux et durées sont publiés par le générateur
+#: (couches percussives nommées), jamais recopiés depuis un témoin d'un
+#: autre genre (anti-recyclage, benchmark r52 figé avant reconnaissance).
+GENRE_R52_KINDS = ("samba_bossa", "jazz_blues", "rock_funk",
+                   "moderne_film_voix", "classique_personnel")
+#: Alias acceptés (normalisés) des genres routables — aucun « pop ».
+GENRE_R52_ALIASES = {
+    "samba": "samba_bossa", "samba_bossa": "samba_bossa", "bossa": "samba_bossa",
+    "bossa_nova": "samba_bossa",
+    "jazz": "jazz_blues", "jazz_blues": "jazz_blues", "blues": "jazz_blues",
+    "jazz-blues": "jazz_blues",
+    "rock": "rock_funk", "rock_funk": "rock_funk", "funk": "rock_funk",
+    "rock-funk": "rock_funk",
+    "moderne": "moderne_film_voix", "moderne_film_voix": "moderne_film_voix",
+    "film": "moderne_film_voix", "voix": "moderne_film_voix",
+    "moderne_film": "moderne_film_voix",
+    "classique": "classique_personnel", "classique_personnel": "classique_personnel",
+}
+#: Profil conceptuel de chaque genre routable : concept ``style.*`` (preuve
+#: r52 citée par concept_id dans le plan), unité prouvée du vocabulaire qui
+#: relit ses mesures (concepts déjà prouvés, jamais les hypothèses r52),
+#: patrons de percussion obligatoires par section (S1.. en ordre), swing
+#: écrit déclaré (jazz/blues), métriques fonctionnelles (moderne), et
+#: rôle écrit obligatoire (chaque section porte entrées/sorties/tacet/solo
+#: écrits par section avec partie nommée — voir ``roles_by_section`` r52).
+GENRE_R52_PROFILES: dict[str, dict[str, Any]] = {
+    "samba_bossa": {
+        "concept_id": "style.samba_bossa_profil",
+        "concept_statut": "declare_borne_n1",
+        "preuve": ("GM76 comptée n=1 (r51-samba-non-promue touches "
+                   "[42,70,76]) ; clave authentique/montuno sans preuve "
+                   "(rapport.md:17-18), confidence plafonnée 0.49"),
+        "unite_prouvee": "r52_backbeat_kit_rock_mesure",
+        "unite_concepts": ("percussion.attack_layout", "percussion.nominal_key_contrast"),
+        "percussion_par_section": ("p7_3_2_gm42_superpose", "p7_2_3_gm42_superpose",
+                                   "pr5_maracas_huit", "p7_3_2_gm42_superpose"),
+        "swing_written": "none",
+        "decision_nom": ("profil_borne_n1_sans_preuve_authenticite : les cinq "
+                         "coups P-7 ne sont jamais nommés clave traditionnelle ; "
+                         "surdo/tamborim/teleco-teco non promus (R51_NON_PROMOTED)"),
+    },
+    "jazz_blues": {
+        "concept_id": "style.profil_jazz_blues",
+        "concept_statut": "declare_borne",
+        "preuve": ("4/7 reconnus, 3 refus nommés (classification.md:70) ; swing "
+                   "nominal médiane >=1.5 sur témoins OPERC-160"),
+        "unite_prouvee": "r52_swing_nominal_mesure",
+        "unite_concepts": ("rhythm.subdivision_alternatives", "rhythm.encoded_grouping"),
+        "percussion_par_section": ("charleston", "backbeat_charleston",
+                                   "backbeat_charleston", "charleston"),
+        "swing_written": "two_to_one",
+        "decision_nom": ("swing nominal seulement (r52_swing_nominal_mesure) : "
+                         "le swing perçu reste sans preuve (perceived_swing=null), "
+                         "jamais inféré du patron quantifié"),
+    },
+    "rock_funk": {
+        "concept_id": "style.profil_rock_funk",
+        "concept_statut": "declare_borne",
+        "preuve": "6/6 reconnus ; confusion entrante moderne->rock n=1 (classification.md:71)",
+        "unite_prouvee": "r52_backbeat_kit_rock_mesure",
+        "unite_concepts": ("percussion.attack_layout", "percussion.nominal_key_contrast"),
+        "percussion_par_section": ("rock_intro", "rock_couplet", "rock_refrain",
+                                   "rock_bridge", "rock_refrain"),
+        "swing_written": "none",
+        "decision_nom": ("kit {36,38,42} + backbeat_presence >=0.5 mesurés "
+                         "(r52_backbeat_kit_rock_mesure) ; GM76 présente et "
+                         "swing inégal sont des contraires rock publiés"),
+    },
+    "moderne_film_voix": {
+        "concept_id": "style.profil_moderne_film_voix",
+        "concept_statut": "declare_borne",
+        "preuve": ("1/4 reconnu, 2 refus, 1 confondu (classification.md:72) ; "
+                   "voix chantée/film sans preuve mesurable (rapport.md:115-116)"),
+        "unite_prouvee": "r52_horloge_moderne_mesuree",
+        "unite_concepts": ("rhythm.metric_clock_relation",),
+        "percussion_par_section": ("silence", "silence", "silence", "silence"),
+        "swing_written": "none",
+        "decision_nom": ("horloge_changements >=2 mesurée (clock_context v1) ; "
+                         "ni la voix ni le film ne sont prouvés par ce profil "
+                         "(profil_borne_voix_film_sans_preuve)"),
+    },
+    "classique_personnel": {
+        "concept_id": "style.profil_classique_opera",
+        "concept_statut": "declare_borne_n1",
+        "preuve": ("6/12, classique->moderne n=2 sur opéra disjoints "
+                   "(classification.md:73,77) ; style stylistique sans preuve "
+                   "(rapport.md:129)"),
+        "unite_prouvee": "r52_horloge_moderne_mesuree",
+        "unite_concepts": ("rhythm.metric_clock_relation",),
+        "percussion_par_section": ("silence", "silence", "silence", "silence"),
+        "swing_written": "none",
+        "decision_nom": ("absence de canal 9 + pulse mesurés seuls ; aucun "
+                         "détecteur ne prouve un style classique "
+                         "(profil_borne_style_stylistique_sans_preuve)"),
+    },
+}
+#: Refus nommé unique pour tout genre non routable (même libellé que le
+#: classifieur r52 ``r52_style_classifier.REFUS``).
+STYLE_NON_IDENTIFIABLE = "style non identifiable"
+#: Contours mélodiques admis pour un objectif de section (jamais de notes).
+MELODIC_CONTOURS = ("ascendant", "descendant", "arc", "conjoint", "repetitif",
+                    "sautant", "ondulant")
+#: Gestes mélodiques cités (attaque/résolution) admis pour un objectif.
+MELODIC_ATTACK_GESTURES = ("attaque_temps_fort", "attaque_contretemps",
+                           "attaque_syncopée", "attaque_anacrouse")
+MELODIC_RESOLUTION_GESTURES = ("resolution_tonique", "resolution_dominante",
+                               "evitement_resolution", "retour_motif")
+
+
+def _genre_r52_problem(value: Any) -> Optional[str]:
+    """Contrôle structurel du paramètre ``genre_r52`` (aucune note)."""
+    if not isinstance(value, str) or not value.strip():
+        return ("genre_r52 : nom de genre non vide attendu parmi "
+                f"{list(GENRE_R52_KINDS)} (reconnaissance validée r52 requise)")
+    name = value.strip().lower()
+    if name == "none":
+        return None
+    if name not in GENRE_R52_ALIASES:
+        return (f"genre_r52 : {value!r} sans profil validé r52 — « {STYLE_NON_IDENTIFIABLE} » : "
+                f"genres routables {list(GENRE_R52_KINDS)} seulement (pop sans témoin MIDI, "
+                "swing perçu sans preuve et tout genre hors profils mesurés "
+                "refusés nommément, jamais promus par analogie)")
+    return None
+
+
+def _melodic_objectives_problem(value: Any) -> Optional[str]:
+    """Contrôle structurel des objectifs mélodiques (aucune note)."""
+    if not isinstance(value, Mapping) or not value:
+        return ("melodic_objectives : objet non vide {section_id|section_key: "
+                "{contour, motif_cible, geste_attaque, geste_resolution}} attendu "
+                "(aucune note)")
+    for section_key, entry in value.items():
+        if not isinstance(section_key, str) or not section_key.strip():
+            return f"melodic_objectives : clé de section illisible {section_key!r}"
+        if not isinstance(entry, Mapping) or set(entry) != {
+                "contour", "motif_cible", "geste_attaque", "geste_resolution"}:
+            return (f"melodic_objectives.{section_key} : objet "
+                    "{contour, motif_cible, geste_attaque, geste_resolution} "
+                    "exactement attendu (aucune note)")
+        if entry.get("contour") not in MELODIC_CONTOURS:
+            return (f"melodic_objectives.{section_key}.contour : "
+                    f"{entry.get('contour')!r} hors contours nommés "
+                    f"{list(MELODIC_CONTOURS)}")
+        if entry.get("geste_attaque") not in MELODIC_ATTACK_GESTURES:
+            return (f"melodic_objectives.{section_key}.geste_attaque : "
+                    f"{entry.get('geste_attaque')!r} hors gestes d'attaque "
+                    f"nommés {list(MELODIC_ATTACK_GESTURES)}")
+        if entry.get("geste_resolution") not in MELODIC_RESOLUTION_GESTURES:
+            return (f"melodic_objectives.{section_key}.geste_resolution : "
+                    f"{entry.get('geste_resolution')!r} hors gestes de "
+                    f"résolution nommés {list(MELODIC_RESOLUTION_GESTURES)}")
+        if not isinstance(entry.get("motif_cible"), str) or not entry["motif_cible"].strip():
+            return f"melodic_objectives.{section_key}.motif_cible : nom de motif non vide attendu"
+    return None
 
 
 def _genre_body_template_problem(value: Any, intent: Any) -> Optional[str]:
@@ -866,6 +1045,19 @@ def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any
                 accepted[key] = value
         elif kind == "genre_body_template":
             problem = _genre_body_template_problem(value, intent)
+            if problem:
+                reject(problem)
+            else:
+                accepted[key] = value
+        elif kind == "genre_r52":
+            problem = _genre_r52_problem(value)
+            if problem:
+                reject(problem)
+            else:
+                accepted[key] = GENRE_R52_ALIASES.get(
+                    str(value).strip().lower(), "none") if str(value).strip().lower() != "none" else "none"
+        elif kind == "melodic_objectives":
+            problem = _melodic_objectives_problem(value)
             if problem:
                 reject(problem)
             else:
@@ -2268,6 +2460,147 @@ def _vocabulary_head_tail_len(count: int, closing: str, cadence_kind: str) -> tu
     return count - tail_len, tail_len
 
 
+# --- Harmonie depuis les unités prouvées (r52, chantier 52) ------------------ #
+#: Rotations fonctionnelles gouvernées par des unités prouvées, nommées
+#: par position. Le cycle bouclé tonique→prédominante→dominante n'est plus
+#: le moteur par défaut du corps entier (r49) : chaque section choisit sa
+#: rotation depuis ce catalogue fermé — prolongation tonique (I–IV–I,
+#: unité ``accord_fonction_en_contexte``), descente de tierces (I–iii–vi,
+#: même unité), retour par sous-médiante (vi–IV–I), ouverture par
+#: sous-médiante (vi–IV–I–ii–V), prédominant→dominant seulement aux
+#: articulations/queues gouvernées (``schema_predominant_dominante``).
+#: Toute position sans rotation citable est ``generic_unproven`` avec motif,
+#: comptée ; le repli ``_fill_labels`` n'est jamais silencieux.
+_HARMONY_ROTATIONS: dict[str, tuple[str, tuple[str, ...]]] = {
+    # (unité, concepts) gouvernant la rotation entière de la section.
+    "prolongation_tonique": (
+        "accord_fonction_en_contexte", ("harmony.functional_unit_candidate",)),
+    "descente_tierces": (
+        "accord_fonction_en_contexte", ("harmony.functional_unit_candidate",)),
+    "retour_sous_mediante": (
+        "accord_fonction_en_contexte", ("harmony.functional_unit_candidate",)),
+    "ouverture_sous_mediante": (
+        "accord_fonction_en_contexte", ("harmony.functional_unit_candidate",)),
+    "predominant_dominant_preterminal": (
+        "schema_predominant_dominante",
+        ("harmony.predominant_path", "harmony.dominant_continuation")),
+}
+#: Séquences de degrés (1-indexées) de chaque rotation, tête = corps avant
+#: la queue de cadence gouvernée ; toutes se terminent par une articulation
+#: lisible par les évaluateurs communs (prolongation, descente, retour,
+#: ouverture) sauf la queue finale qui reste celle du schéma de cadence.
+_HARMONY_ROTATION_DEGREES: dict[str, tuple[int, ...]] = {
+    "prolongation_tonique": (1, 4, 1),
+    "descente_tierces": (1, 3, 6),
+    "retour_sous_mediante": (6, 4, 1),
+    "ouverture_sous_mediante": (6, 4, 1, 2, 5),
+    "predominant_dominant_preterminal": (2, 5),
+}
+
+
+def _major_minor_degree_labels(tonic: str, mode: str) -> Optional[dict[int, str]]:
+    """Étiquettes par degré du mode majeur/mineur via l'opérateur harmony."""
+    if mode not in ("major", "minor"):
+        return None
+    from anamu.harmony.pitch import Key
+    from anamu.harmony.functions import predominant_candidates
+    text = f"{tonic}m" if mode == "minor" else f"{tonic} major"
+    try:
+        key = Key.parse(text)
+    except Exception:
+        return None
+    folk = "I" if mode == "major" else "i"
+    pred = predominant_candidates(key, seventh=False)[0]
+    if mode == "major":
+        return {1: "I", 2: pred, 3: "iii", 4: "IV", 5: "V", 6: "vi", 7: "vii°"}
+    return {1: "i", 2: pred, 3: "III", 4: "iv", 5: "v", 6: "VI", 7: "VII"}
+
+
+def _fill_labels_from_units(roles: dict[str, str], count: int, closing: str,
+                            cadence_kind: str, vocabulary: Any,
+                            *, rotation_degrees: Optional[dict[int, str]] = None,
+                            rotation_name: Optional[str] = None,
+                            ) -> tuple[list[str], list[dict[str, Any]], list[str], list[int], dict[str, Any]]:
+    """Étiquettes d'une section depuis des unités prouvées (r52).
+
+    Retourne (étiquettes, citations, concepts, indices génériques, rotation).
+    La queue d'articulation reste gouvernée par ``cadence_schema_arrivee``
+    (inchangée) ; le corps choisit sa rotation dans le catalogue fermé
+    ``_HARMONY_ROTATIONS`` (prolongation tonique, descente de tierces,
+    retour/ouverture par sous-médiante, prédominant→dominant pré-terminal
+    seulement) — plus jamais le cycle bouclé I–pred–V par défaut. Sans
+    rotation citable (vocabulaire absent, concept non vérifiable), les
+    positions de corps sont ``generic_unproven`` avec motif publié par
+    l'appelant ; le repli ``_fill_labels`` n'est invoqué que là, nommé.
+    """
+    schema_citations = _vocabulary_citations(vocabulary, _VOCAB_SCHEMA_UNIT, _VOCAB_SCHEMA_CONCEPTS)
+    cadence_citations = _vocabulary_citations(vocabulary, _VOCAB_CADENCE_UNIT, _VOCAB_CADENCE_CONCEPTS)
+    return_citations = _vocabulary_citations(vocabulary, _BODY_RETURN_UNIT, [_BODY_RETURN_CONCEPT])
+    if closing == "final" and cadence_kind == "plagal":
+        tail = [roles["plagal_predominant"], roles["tonic"]]
+    elif closing == "final":
+        tail = ([roles["predominant"], roles["dominant"], roles["tonic"]]
+                if count >= 3 else [roles["dominant"], roles["tonic"]])
+    elif closing == "open":
+        tail = [roles["dominant"]]
+    else:
+        tail = [roles["predominant"]]
+    tail = tail[-count:] if count < len(tail) else tail
+    head_len, tail_len = _vocabulary_head_tail_len(count, closing, cadence_kind)
+    head_room = max(0, head_len)
+    # Rotation choisie : catalogue fermé, degrés par position (mod majeur/
+    # mineur uniquement ; en modal, degrés via tonal.degrees ci-dessous).
+    rotation_info: dict[str, Any] = {"nom": None, "unite": None, "statut": "generic_unproven",
+                                     "rotation_degrees": None}
+    body: list[str] = []
+    governed: set[int] = set()
+    prefix_cycle = [roles["tonic"], roles["submediant"], roles["tonic"], roles["predominant"]]
+    if rotation_degrees and rotation_name and rotation_name in _HARMONY_ROTATION_DEGREES:
+        seq_degrees = _HARMONY_ROTATION_DEGREES[rotation_name]
+        unit_id, concepts = _HARMONY_ROTATIONS[rotation_name]
+        unit_cits = _vocabulary_citations(vocabulary, unit_id, concepts)
+        body = [rotation_degrees[seq_degrees[pos % len(seq_degrees)]] for pos in range(head_room)]
+        if unit_cits:
+            rotation_info = {"nom": rotation_name, "unite": unit_id,
+                             "statut": "prouvee",
+                             "rotation_degrees": list(seq_degrees)}
+            governed.update(range(head_room))
+            # Adjacence prédominant→dominant franchissant tête→queue reste
+            # gouvernée par le schéma (queue ouvre par la dominante).
+            if head_room and tail and tail[0] == roles["dominant"] \
+                    and body and body[-1] == roles["predominant"] and schema_citations:
+                governed.add(head_room - 1)
+        else:
+            rotation_info = {"nom": rotation_name, "unite": unit_id,
+                             "statut": "generic_unproven",
+                             "rotation_degrees": list(seq_degrees),
+                             "motif": (f"rotation {rotation_name} nommée mais unité "
+                                       f"{unit_id} sans citation vérifiable au "
+                                       "vocabulaire chargé : positions génériques")}
+    else:
+        body = [prefix_cycle[i % len(prefix_cycle)] for i in range(head_room)]
+    if cadence_citations:
+        governed.update(range(count - tail_len, count))
+    else:
+        if closing == "final" and schema_citations and tail and cadence_kind != "plagal" \
+                and len(tail) >= 2 and tail[0] == roles["predominant"] \
+                and tail[1] == roles["dominant"]:
+            governed.add(count - tail_len); governed.add(count - tail_len + 1)
+    generic = sorted(set(range(head_room)) - governed
+                     | (set(range(count - tail_len, count)) - governed))
+    citations: list[dict[str, Any]] = []
+    concepts: list[str] = []
+    for cit in schema_citations + cadence_citations + return_citations:
+        if cit not in citations:
+            citations.append(cit); concepts.append(cit["concept_id"])
+    if rotation_info["statut"] == "prouvee":
+        _unit_id, _concepts = _HARMONY_ROTATIONS[str(rotation_info["nom"])]
+        for cit in _vocabulary_citations(vocabulary, _unit_id, _concepts):
+            if cit not in citations:
+                citations.append(cit); concepts.append(cit["concept_id"])
+    return body + tail, citations, concepts, generic, rotation_info
+
+
 def _fill_labels_from_vocabulary(roles: dict[str, str], count: int, closing: str,
                                  cadence_kind: str, vocabulary: Any) -> tuple[list[str], list[dict[str, Any]], list[str], list[int]]:
     """Choisit les étiquettes d'une section depuis des unités prouvées r47.
@@ -2589,17 +2922,28 @@ def _resolve_figuration_pattern(part_key: str, entry: Any,
 
 def _figuration_block_for_section(section_id: str, section_key: str,
                                   accepted: Mapping[str, Any],
-                                  instrumentation: Sequence[str]) -> dict[str, Any]:
+                                  instrumentation: Sequence[str],
+                                  *, genre_percussion: Optional[str] = None) -> dict[str, Any]:
     """Bloc figuration résolu d'une section (défaut homorythmique si absent)."""
     vocabulary = _load_composition_vocabulary()
     raw = accepted.get(FIGURATION_PARAMETER) or {}
-    entry: Mapping[str, Any] = {}
+    entry: dict[str, Any] = {}
     matched_by: Optional[str] = None
     if isinstance(raw, Mapping):
         if section_id in raw:
-            entry, matched_by = raw[section_id], "section_id"
+            entry, matched_by = dict(raw[section_id]), "section_id"
         elif section_key in raw:
-            entry, matched_by = raw[section_key], "section_key"
+            entry, matched_by = dict(raw[section_key]), "section_key"
+    # r52 : le profil de genre routé fournit le patron de percussion
+    # obligatoire de cette section ; une figuration explicite de
+    # l'appelant reste prioritaire par clé (jamais écrasée).
+    _declared = [str(i) for i in instrumentation]
+    _perc_parts = [p for p in _declared if p in PERCUSSION_PARTS]
+    if genre_percussion and _perc_parts:
+        for _pk in _perc_parts:
+            if _pk not in entry:
+                entry[_pk] = genre_percussion
+                matched_by = matched_by or "genre_r52_profil"
     declared = [str(i) for i in instrumentation]
     patterns: dict[str, Any] = {}
     errors: list[dict[str, Any]] = []
@@ -2664,6 +3008,61 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         params["bars_per_section"] = int(default_bars_per_section)
     blues_active = accepted.get("jazz_blues_grid") == "blues12"
     swing_written_name = str(accepted.get("swing_written") or "none")
+    # --- r52 : routage par reconnaissance validée --------------------------- #
+    # Un genre demandé sans profil validé (paramètre genre_r52 rejeté par la
+    # liste blanche, ou genre nommé dans le style_frame sans profil) est
+    # refusé nommément « style non identifiable » : PlanRejected ici, donc
+    # compose()/build_composition_plan rejettent la demande avant toute
+    # génération — jamais un repli générique silencieux. Un genre reconnu
+    # route ses patterns de profil (voir GENRE_R52_PROFILES) par section.
+    genre_r52_name = str(accepted.get("genre_r52") or "none")
+    if any(p.get("parameter") == "genre_r52" for p in rejected_params):
+        _bad = next((p for p in rejected_params if p.get("parameter") == "genre_r52"), {})
+        raise PlanRejected(
+            f"{STYLE_NON_IDENTIFIABLE} : {_bad.get('reason')}")
+    if any(p.get("parameter") == "melodic_objectives" for p in rejected_params):
+        _bad_obj = next((p for p in rejected_params
+                         if p.get("parameter") == "melodic_objectives"), {})
+        raise PlanRejected(
+            f"objectif mélodique invalide : {_bad_obj.get('reason')}")
+    _lf_style = str(getattr(intent, "style_frame", "") or "").lower()
+    _genre_tokens = ("samba", "bossa", "jazz", "blues", "rock", "funk",
+                     "pop", "moderne", "film", "classique")
+    _named_genre = next((t for t in _genre_tokens if t in _lf_style), None)
+    # « piece moderne » / « moderne » seul n'est pas un genre routable sauf
+    # via genre_r52 explicite ; seule une demande de genre explicite
+    # (paramètre) ou un profil reconnu déclenche le routage. Le rejet
+    # nommé ci-dessus couvre tout nom non validé passé en paramètre.
+    genre_profile: Optional[dict[str, Any]] = None
+    if genre_r52_name != "none" and genre_r52_name in GENRE_R52_PROFILES:
+        genre_profile = GENRE_R52_PROFILES[genre_r52_name]
+        if genre_profile.get("swing_written") not in (None, "none") \
+                and "swing_written" not in accepted:
+            swing_written_name = str(genre_profile["swing_written"])
+            accepted = {**accepted, "swing_written": swing_written_name}
+            params["swing_written"] = swing_written_name
+    # patrons de percussion du profil, par section (S1.. en ordre, cyclés) :
+    # seul un appelant sans figuration explicite pour la couche reçoit le
+    # patron de profil ; une figuration explicite reste prioritaire par clé.
+    _genre_percussion_by_section: dict[str, str] = {}
+    if genre_profile is not None:
+        _pats = list(genre_profile.get("percussion_par_section") or ())
+        for _i in range(len(FORM_SECTIONS.get(str(intent.form), ()))):
+            if _pats:
+                _genre_percussion_by_section[f"S{_i + 1}"] = _pats[_i % len(_pats)]
+    _raw_fig = accepted.get(FIGURATION_PARAMETER) or {}
+    # objectifs mélodiques explicites par section (r52) : {section_id: objectif}
+    _melodic_objectives_raw = accepted.get("melodic_objectives") or {}
+    _melodic_by_section: dict[str, dict[str, Any]] = {}
+    if isinstance(_melodic_objectives_raw, Mapping):
+        for _sec_key, _entry in _melodic_objectives_raw.items():
+            if isinstance(_entry, Mapping):
+                _melodic_by_section[str(_sec_key)] = {
+                    "contour": str(_entry.get("contour") or ""),
+                    "motif_cible": str(_entry.get("motif_cible") or ""),
+                    "geste_attaque": str(_entry.get("geste_attaque") or ""),
+                    "geste_resolution": str(_entry.get("geste_resolution") or ""),
+                }
 
     def param_source(name: str) -> dict[str, Any]:
         kind = "llm_parameter" if name in accepted else "plan_default"
@@ -2958,7 +3357,8 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                             "clotures et schemas cites relus par les evaluateurs communs"),
         }
         _figuration_block = _figuration_block_for_section(
-            f"S{index + 1}", section_key, accepted, list(intent.instrumentation))
+            f"S{index + 1}", section_key, accepted, list(intent.instrumentation),
+            genre_percussion=_genre_percussion_by_section.get(f"S{index + 1}"))
         _sec_meter = _section_meter(
             f"S{index + 1}", section_key, accepted,
             int(params["meter_numerator"]), int(params["meter_denominator"]))
@@ -3052,12 +3452,36 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                               "sources": [_intent_source("form"), param_source("bars_per_chord")]})
             chord_count = 2
         generic_motifs: dict[int, str] = {}
+        # r52 : rotation harmonique nommée depuis les unités prouvées
+        # (catalogue fermé _HARMONY_ROTATIONS) — le cycle I–pred–V bouclé
+        # n'est plus le moteur par défaut ; sans rotation citable, les
+        # positions restent generic_unproven avec motif (repli ci-dessous).
+        _rot_name = ("prolongation_tonique" if index % 3 == 0
+                     else "descente_tierces" if index % 3 == 1
+                     else "retour_sous_mediante")
+        _rot_degrees: Optional[dict[int, str]] = None
+        if stack == "harmony.major_minor":
+            _rot_degrees = _major_minor_degree_labels(
+                str(key_block.get("tonic") or "C"), str(key_block.get("mode") or "major"))
+            # la prédominante gouvernée reste celle de predominant_candidates
+            if _rot_degrees is not None:
+                _rot_degrees[2] = roles["predominant"]
+        else:
+            _rot_degrees = dict(modal_labels)
+        _harmony_rotation: dict[str, Any] = {"nom": None, "unite": None,
+                                             "statut": "generic_unproven",
+                                             "rotation_degrees": None}
         if vocab_obj is not None:
-            labels, vocab_citations, _covered, generic_from_fill = _fill_labels_from_vocabulary(
-                roles, chord_count, closing, final_cadence, vocab_obj)
+            labels, vocab_citations, _covered, generic_from_fill, _harmony_rotation = \
+                _fill_labels_from_units(
+                    roles, chord_count, closing, final_cadence, vocab_obj,
+                    rotation_degrees=_rot_degrees, rotation_name=_rot_name)
             schema_cits = [c for c in vocab_citations if c["unit_id"] == _VOCAB_SCHEMA_UNIT]
             cadence_cits = [c for c in vocab_citations if c["unit_id"] == _VOCAB_CADENCE_UNIT]
             return_cits = [c for c in vocab_citations if c["unit_id"] == _BODY_RETURN_UNIT]
+            rotation_cits = [c for c in vocab_citations
+                             if c["unit_id"] not in (_VOCAB_SCHEMA_UNIT, _VOCAB_CADENCE_UNIT,
+                                                     _BODY_RETURN_UNIT)]
             head_len, tail_len = _vocabulary_head_tail_len(chord_count, closing, final_cadence)
             governed_queue = bool(cadence_cits)
             generic_set = set(generic_from_fill)
@@ -3065,6 +3489,12 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
             for pos in range(chord_count):
                 if pos in generic_set:
                     label_origins.append({"origin": "generic_unproven"})
+                elif pos < head_len and rotation_cits:
+                    cit = rotation_cits[0]
+                    label_origins.append({"origin": "vocabulary", "unit_id": cit["unit_id"],
+                                          "concept_id": cit["concept_id"],
+                                          "evidence_ref": cit["evidence_ref"],
+                                          "combinatoire_gouvernante": f"harmonie_depuis_unites_{_rot_name}"})
                 elif pos < head_len:
                     # Tête gouvernée : adjacence prédominant→dominant ou
                     # continuation dominante (schema_predominant_dominante).
@@ -3258,6 +3688,60 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                   "detail": f"section {f'S{index + 1}'} ({section_key}) : partie "
                                             f"{_part_key!r} absente de l'instrumentation déclarée",
                                   "sources": [param_source("roles_by_section")]})
+        # --- r52 : rôles écrits par section (entrée/sortie/tacet/solo) --------- #
+        # Chaque section déclare par partie nommée : entree (attaque à la
+        # frontière), sortie (dernière position sonnante), tacet (silence
+        # daté publié) ou solo (partie soliste seule). Sans paramètre
+        # explicite, le profil de genre routé (ou le défaut) écrit la
+        # première partie mélodique en entree/sortie et les autres en
+        # accompagnement ; un tacet explicite exige un silence daté.
+        _sec_roles_ecrits: dict[str, dict[str, Any]] = {}
+        _instruments_r52 = [str(i) for i in (intent.instrumentation or ())]
+        _melodic_parts = [p for p in _instruments_r52
+                          if p not in PERCUSSION_PARTS] or _instruments_r52
+        _lead = _melodic_parts[0] if _melodic_parts else None
+        _tacet_parts = {str(s["part"]) for s in _sec_silences_dates
+                        if str(s.get("part") or "")}
+        _explicit_solo = next((p for p, r in _sec_roles.items()
+                               if r in ("solo", "soliste")), None)
+        for _p in _instruments_r52:
+            if _p in _tacet_parts:
+                _kind = "tacet"
+            elif _explicit_solo == _p:
+                _kind = "solo"
+            elif _sec_roles.get(_p) in ("tacet",):
+                _kind = "tacet"
+            elif _p == _lead:
+                _kind = "entree"
+            else:
+                _kind = "accompagnement"
+            _sec_roles_ecrits[_p] = {"role_ecrit": _kind,
+                                     "partie": _p,
+                                     "entree_position": 0 if _kind == "entree" else None,
+                                     "sortie_position": (len(labels) - 1
+                                                         if _kind in ("entree", "solo")
+                                                         and labels else None),
+                                     "tacet_positions": sorted(
+                                         int(s["position"]) for s in _sec_silences_dates
+                                         if str(s.get("part") or "") == _p)}
+        if any(v["role_ecrit"] == "tacet" for v in _sec_roles_ecrits.values()) \
+                and not _sec_silences_dates and _sec_roles:
+            conflicts.append({"kind": "r52_tacet_without_dated_silence",
+                              "detail": f"section {f'S{index + 1}'} : rôle "
+                                        "tacet écrit sans silence daté publié "
+                                        "(silences_at_slot requis) ; refus nommé",
+                              "sources": [param_source("roles_by_section")]})
+        # objectif mélodique explicite de la section (r52), jamais de notes :
+        # sans objectif, la section est publiée générique (objectif_statut).
+        _objectif = (_melodic_by_section.get(f"S{index + 1}")
+                     or _melodic_by_section.get(str(section_key)))
+        _objectif_block: dict[str, Any] = (
+            {"statut": "gouverne", **dict(_objectif)}
+            if _objectif else
+            {"statut": "generique", "contour": None, "motif_cible": None,
+             "geste_attaque": None, "geste_resolution": None,
+             "motif": ("section sans objectif mélodique explicite : ligne "
+                       "générique publiée, faisceau non gouverné")})
         _corps = _corps_par_position(
             vocab_obj, chord_labels=labels, label_origins=label_origins,
             generic_slots=generic_slots, generic_motifs=generic_motifs,
@@ -3285,8 +3769,18 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                            "meter_at_slot": (
                                                {str(_p): dict(_m) for _p, _m in sorted(_sec_meter_at_slot.items())}
                                                if _sec_meter_at_slot else None),
-                                           "silences_dates": list(_sec_silences_dates),
-                                            "roles_by_section": (dict(_sec_roles) if _sec_roles else None),
+                                            "silences_dates": list(_sec_silences_dates),
+                                             "roles_by_section": (dict(_sec_roles) if _sec_roles else None),
+                                             "roles_ecrits": dict(_sec_roles_ecrits),
+                                             "objectif_melodique": dict(_objectif_block),
+                                             "harmony_rotation": dict(_harmony_rotation),
+                                             "genre_r52": ({"kind": genre_r52_name,
+                                                            "concept_id": (genre_profile or {}).get("concept_id"),
+                                                            "concept_statut": (genre_profile or {}).get("concept_statut"),
+                                                            "unite_prouvee": (genre_profile or {}).get("unite_prouvee"),
+                                                            "percussion_pattern": _genre_percussion_by_section.get(f"S{index + 1}"),
+                                                            "swing_written": (str((genre_profile or {}).get("swing_written") or "none"))}
+                                                           if genre_profile is not None else None),
                                             **({"jazz_role": jazz_role_for_section(index, section_key, form_template[0][0]),
                                                 "jazz_blues_grid": {"degrees": list(BLUES12_DEGREES),
                                                                     "labels": list(labels),
@@ -3358,6 +3852,36 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                          [param_source("roles_by_section")], "declared",
                          section_id=section_block["section_id"],
                          roles_by_section=dict(_sec_roles))
+        add_decision("roles_ecrits_r52",
+                     f"section {section_key} ({section_block['section_id']}) : rôles "
+                     f"écrits par partie nommée "
+                     f"{{ {', '.join(f'{k}={v.get('role_ecrit')}' for k, v in sorted(_sec_roles_ecrits.items()))} }} "
+                     f"(entrée/sortie/tacet/solo ; tacet = silences datés "
+                     f"{[ (s['part'], s['position']) for s in _sec_silences_dates ]})",
+                     [param_source("roles_by_section")] if "roles_by_section" in accepted
+                     else [_intent_source("instrumentation")],
+                     "declared", section_id=section_block["section_id"],
+                     roles_ecrits=dict(_sec_roles_ecrits))
+        if _objectif_block["statut"] == "gouverne":
+            add_decision("objectif_melodique_section",
+                         f"section {section_key} ({section_block['section_id']}) : objectif "
+                         f"mélodique explicite contour={_objectif_block.get('contour')!r} "
+                         f"motif_cible={_objectif_block.get('motif_cible')!r} "
+                         f"geste_attaque={_objectif_block.get('geste_attaque')!r} "
+                         f"geste_resolution={_objectif_block.get('geste_resolution')!r} "
+                         "gouvernant le faisceau de soprano en génération",
+                         [param_source("melodic_objectives")], "declared",
+                         section_id=section_block["section_id"],
+                         objectif_melodique=dict(_objectif_block))
+        else:
+            add_decision("objectif_melodique_generique",
+                         f"section {section_key} ({section_block['section_id']}) : section "
+                         "sans objectif mélodique explicite nommée générique "
+                         "(objectif_statut=generique), faisceau non gouverné",
+                         [{"source_kind": "plan_default", "parameter": "melodic_objectives",
+                           "value": "generique"}], "declared",
+                         section_id=section_block["section_id"],
+                         objectif_melodique=dict(_objectif_block))
         if labels and forbidden_labels:
             hit = [lab for lab in labels if lab in forbidden_labels]
             if hit:
@@ -3843,6 +4367,66 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
             corps_positions=list(_section.get("corps_par_position") or []),
         )
     _hv_piece = _hv_piece_summary(sections)
+    # --- r52 : bloc genre routé + harmonie depuis unités + objectifs --------- #
+    _r52_generic_fallback_count = 0
+    for _s in sections:
+        for _o in _s.get("label_origins") or []:
+            if isinstance(_o, Mapping) and _o.get("origin") == "generic_unproven":
+                _r52_generic_fallback_count += 1
+    _r52_block: dict[str, Any] = {
+        "genre": genre_r52_name, "profil_reconnu": bool(genre_profile),
+        "concept_id": (genre_profile or {}).get("concept_id"),
+        "concept_statut": (genre_profile or {}).get("concept_statut"),
+        "preuve": (genre_profile or {}).get("preuve"),
+        "unite_prouvee": (genre_profile or {}).get("unite_prouvee"),
+        "unite_concepts": list((genre_profile or {}).get("unite_concepts") or ()),
+        "decision_nom": (genre_profile or {}).get("decision_nom"),
+        "swing_written": swing_written_name,
+        "percussion_par_section": dict(_genre_percussion_by_section),
+        "sections": [{"section_id": _s.get("section_id"),
+                      "objectif_statut": (_s.get("objectif_melodique") or {}).get("statut"),
+                      "harmony_rotation": dict(_s.get("harmony_rotation") or {}),
+                      "generic_unproven_slots": list(_s.get("generic_unproven_slots") or []),
+                      "roles_ecrits": dict(_s.get("roles_ecrits") or {})}
+                     for _s in sections],
+        "generic_unproven_total": _flat_generic_count,
+        "generic_fallback_slots": _r52_generic_fallback_count,
+        "politique_harmonie": ("harmonie depuis unites prouvees citees par position "
+                               "(rotations nommees) ; le cycle tonique->predominante->"
+                               "dominante boucle n'est plus le moteur par defaut ; "
+                               "repli _fill_labels seulement nomme avec motif, "
+                               "compte dans generic_fallback_slots/generic_unproven_total"),
+        "limite": ("reconnaissance validee r52 seulement : tout genre sans profil "
+                   "valide est refuse nomme « style non identifiable » ; les "
+                   "patterns routes sont les patrons prouves du vocabulaire "
+                   "instancies par section, jamais recopies d'un temoin d'un "
+                   "autre genre (anti-recyclage)"),
+    }
+    if genre_profile is not None:
+        _genre_cits_r52: list[dict[str, Any]] = []
+        if vocab_obj is not None:
+            for _cid in (genre_profile.get("unite_concepts") or ()):
+                try:
+                    _genre_cits_r52.append(vocab_obj.citation_for(
+                        str(genre_profile.get("unite_prouvee")), str(_cid)))
+                except Exception:
+                    pass
+        add_decision("genre_r52_route",
+                     f"genre {genre_r52_name} reconnu (profil "
+                     f"{genre_profile.get('concept_id')} "
+                     f"{genre_profile.get('concept_statut')}) : patterns de profil "
+                     f"routes par section (percussion "
+                     f"{_genre_percussion_by_section}, swing_written="
+                     f"{swing_written_name}) cites par position dans les sections",
+                     [param_source("genre_r52")]
+                     + [_vocabulary_source(_c) for _c in _genre_cits_r52],
+                     "declared", genre_r52=dict(_r52_block),
+                     vocabulary_citations=_genre_cits_r52)
+        limits.append("routage r52 (genre_r52) : reconnaissance validee d'abord "
+                      f"({genre_profile.get('concept_id')}) ; patrons obligatoires "
+                      "du profil routes par section, citations par position ; "
+                      "tout genre sans profil valide refuse nomme "
+                      "« style non identifiable ».")
     limits.append("instanciation hv par niveau (r48 hv-niveaux) : chaque section publie "
                   "instanciation_hv sur les 9 niveaux (evenement, sonorite, accord_fonction, "
                   "ligne, motif, phrase_cadence, section_forme, oeuvre, texture) ; seules les "
@@ -3863,6 +4447,7 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                              "dominant_chain": chain_detail or None,
                              "vocabulary": {**vocab_block, "fill_policy": "generic_unproven_libelle_par_section"},
                              "generic_unproven_slots_total": _flat_generic_count,
+                             "genre_r52": dict(_r52_block),
                              "instanciation_hv_piece": _hv_piece},
         motifs=tuple(motifs), rhythm=rhythm, texture=texture,
         constraints_block=constraints_block, preferences=tuple(preferences),
