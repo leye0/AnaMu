@@ -6,6 +6,7 @@ Mis à jour : 22 décembre 2026 (R3 terminée, 1285/1331 résolues — reste la 
 
 - **MusicBrainz abandonné** (22 déc.) : pilote lot100 trop lent (14 min 28 s pour 90/100 chansons à cause des 503 en cascade sur les retries). Ne pas relancer. La recherche graduée passe par les sources internes du dépôt + réexamen de connaissance.
 - Pas de promotion sans preuve : toutes les annotations « connaissance » sont `verification_independante=false`, non signées humainement.
+- **Artefacts ad hoc supprimés** (22 déc., sortie de session moteur) : `calculer_traits50.py`, `generer_texte_traits.py`, `confrontation_traits_aveugles.py` et leurs sorties (`traits-calcules-50.json`, `analyses-depuis-traits/`) — calcul direct hors moteur, remplacé par la voie traits→moteur des chantiers §3.3 de `new_chantiers.md`. Historique git conservé.
 
 ## Fait et mergé sur `main`
 
