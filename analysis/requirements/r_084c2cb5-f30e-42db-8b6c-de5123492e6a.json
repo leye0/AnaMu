@@ -1678,7 +1678,6 @@
    "objective": "Établir les chiffres de référence avant correction (benchmark figé) : combien d'octets le cache contient-il vraiment, pour quelles chansons retenues, et où sont les octets doublons ou inutiles — notamment le zip genius-clean.zip téléchargé en entier (162 Mio) alors que seuls des membres précis servent au lot. Contribution à l'usage idéal : aucun dédoublonnage crédible sans mesure reproductible de l'existant.",
    "scope": "Nouvel outil en lecture seule corpus/pop/tools/pop_cache_audit.py (parcours borné du seul dossier cache canonique ~/projects/anamu-data/pop/cache/, jamais de balayage récursif de la machine) et rapport committé corpus/pop/cache-audit/{mesure.json,mesure.md}. Mesures : fichiers par type et octets, intervalles main-* (union vs somme, recouvrements nommés), doublons par sha256 de fichier, membres genius présents réellement nécessaires à la sélection du lot (index central du zip local lu en borné) vs taille du zip entier, bourrage inter-membres des groupes Range actuels estimé depuis les offsets du catalogue.",
    "files": [
-    "corpus/pop/cache-audit/",
     "corpus/pop/cache-audit/mesure.json",
     "corpus/pop/lot100/selection.json",
     "corpus/pop/tools/pop_cache_audit.py"
@@ -1757,7 +1756,7 @@
    "objective": "Prouver par rejeu complet que le nouveau régime tient ses promesses sur le chemin réel le plus petit (le lot de 100) : cache vide → téléchargement des seuls intervalles nécessaires → chansons sha-conformes, aucun octet en double. Contribution à l'usage idéal : la mesure avant correction (audit) et après correction (ce rejeu) sont les deux chiffres opposables du chantier.",
    "scope": "Exécution bornée (un seul run réseau) : nouveau cache sous $TMPDIR, matérialisation de la sélection du lot de 100 dans une destination temporaire hors dépôt, confrontation sha de chaque fichier au manifeste, mesure du cache par pop_cache_audit.py, purge des temporaires $TMPDIR après mesure. Rapport committé corpus/pop/cache-audit/rejeu.md.",
    "files": [
-    "corpus/pop/cache-audit/rejeu.md.",
+    "corpus/pop/cache-audit/rejeu.md",
     "corpus/pop/lot100/selection.json",
     "corpus/pop/tools/materialize.py",
     "corpus/pop/tools/pop_cache_audit.py"
@@ -2040,7 +2039,6 @@
    "objective": "Fermer le chantier d'étiquetage : chaque identité a un genre et un sous-genre documentés ou un inconnu motivé nommé, et la qualité est mesurée sur un échantillon relu. Contribution à l'usage idéal : le lookup de genre du chantier E ne répondra que sur des étiquettes dont la couverture et l'accord sont publiés.",
    "scope": "Fusion bornée des annotations (règles + assistant relues) par corpus/pop/tools/pop_genre_annotate.py (mode couverture) ; sorties committées corpus/pop/genre/couverture.json, couverture.md et controle.json : partition des 1 331 par (genre, sous-genre, méthode) et inconnus_motives par raison fermée ; échantillon de contrôle stratifié (≥130 chansons, ≥10 % ou la totalité des petites familles) relu par un humain indépendant de l'annotateur initial quand il est nommé, taux d'accord et désaccords classés publiés.",
    "files": [
-    "corpus/pop/genre/couverture",
     "corpus/pop/genre/couverture.json",
     "corpus/pop/tools/pop_genre_annotate.py"
    ],
