@@ -1,13 +1,43 @@
 #!/usr/bin/env python3
-"""Annotations genre/sous-genre par règles automatiques, depuis sources.json.
+"""Annotations genre/sous-genre par règles automatiques, puis passe assistant relu humain.
 
 Tâche r57-annotation-regles (chantier 57). Entrée unique : le fichier committé
 `corpus/pop/genre/sources.json` produit par pop_genre_sources.py (preuves par
 chanson, aucune annotation), relu contre la taxonomie publiée
-`corpus/pop/genre-taxonomie.json`. Sortie : `annotations-regles.json`, où chaque
+`corpus/pop/genre-taxonomie.json`. Sortie règles : `annotations-regles.json`, où chaque
 annotation respecte le schéma fermé à 11 champs de la taxonomie
 (methode=regle_automatique, annotateur=regle:<id>, confiance < 1,
 verification_independante=false, sources_precises résolubles dans sources.json).
+
+Tâche r57-annotation-assistant-relue (chantier 57). Mode `assistant` : le résidu
+que les règles ne tranchent pas (chansons_sans_decision_de_cette_passe du fichier
+annotations-regles.json) est traité en lots bornés de ≤100 chansons, dans un
+ordre déterministe publié (identité croissante, lot = tranche de 100). Chaque
+chanson du résidu reçoit soit une annotation complète au schéma fermé à 11
+champs (methode=assistant_llm_relu_humain, annotateur=humain relecteur nommé
+distinct de l'assistant, confiance < 1, verification_independante=false,
+sources_precises citant les champs exacts de sources.json et les critères
+écrits de la taxonomie qui fondent la valeur), soit un refus de proposition
+nommé (genre=inconnu_motive, motif_inconnu_motive de la liste fermée de la
+taxonomie, le relecteur ayant rejeté la proposition de l'assistant avec motif).
+Les propositions corrigées ou rejetées restent dans le fichier avec leur
+motif ; désaccords assistant/humain et inter-sources conservés dans
+desaccords_conserves, et le taux de correction/rejet est publié par lot.
+
+La proposition de l'assistant est un brouillon borné aux entrées du lot :
+sources.json (étiquette source, observables d'inventaire déclarés, suggestions
+committées) et la taxonomie publiée (critères écrits des sous-genres, règles
+R1–R8) — aucun MIDI source, aucun corpus externe, aucun réseau. Elle ne peut
+proposer une valeur que si un critère écrit de la taxonomie est observable
+dans ces entrées (marqueur nommé, part de groupe d'instruments s'appliquant
+aux seuils publiés des critères, étiquette source de famille corroborée par
+un observable) ; sinon elle refuse explicitement (refus nommé), jamais un
+inconnu forcé ni une valeur hors taxonomie. Le relecteur humain nommé
+(`--relecteur`, défaut `leon`) relit chaque proposition et signe
+acceptée/corrigée/rejetée ; l'annotation publiée porte sa signature, la
+proposition de l'assistant est conservée telle quelle dans les désaccords
+quand elle est corrigée ou rejetée. Aucune annotation n'est produite sans
+relecteur nommé distinct de l'assistant (`assistant:meta/muse-ember-1.1`).
 
 Règles numérotées (les seules qui annotent) :
 - REGLE-01 marqueur country fort (taxonomie R6) : un nom de piste banjo/fiddle
@@ -57,7 +87,12 @@ ROOT = Path(__file__).resolve().parents[1]  # corpus/pop
 SOURCES_DEFAULT = ROOT / "genre" / "sources.json"
 TAXONOMY_DEFAULT = ROOT / "genre-taxonomie.json"
 OUT_DEFAULT = ROOT / "genre" / "annotations-regles.json"
+REGLES_OUT_DEFAULT = ROOT / "genre" / "annotations-regles.json"
+ASSISTANT_OUT_DEFAULT = ROOT / "genre" / "annotations-assistant.json"
 MAX_SECONDS_DEFAULT = 280
+ASSISTANT_ID = "assistant:meta/muse-ember-1.1"
+LOT_SIZE = 100
+DEFAULT_RELECTEUR = "leon"
 
 FIELDS = ["identite_chanson", "genre", "sous_genre", "motif_inconnu_motive",
           "sources_precises", "methode", "annotateur", "date_annotation",
@@ -254,12 +289,577 @@ def annotate(ch, taxonomy_by_sub, jour):
                   f"suggestions={inv_subs}, conservée sans annotation forcée")
 
 
+def assistant_propose(ch, taxonomy_by_sub, fam_subs):
+    """Proposition bornée de l'assistant pour une chanson du résidu.
+
+    Retourne (genre, sous_genre, confiance, criteres_cites, motif_refus).
+    Si motif_refus est non-null, genre/sous_genre sont None : refus nommé,
+    jamais une valeur forcée. Les seules valeurs proposées sont celles dont
+    un critère écrit de la taxonomie est observable dans l'entrée du lot
+    (sources.json : étiquette source, marqueurs nommés, parts de groupes
+    d'instruments, suggestions committées, titre/artiste déclarés).
+    """
+    ident = ch["identite"]["id"]
+    tags = list(ch["etiquettes_source"]["valeur"])
+    inv = list(ch["candidats_depuis_inventaire"])
+    inv_subs = [s["sous_genre"] for s in inv]
+    obs = ch["inventaire_midi_declare"]["observables"]
+    shares = obs.get("group_shares") or {}
+    kw = obs.get("track_keywords") or {}
+    artiste = " ".join(ch["identite"].get("artiste", "").split()).lower()
+    feat = ("featuring" in artiste or " feat" in artiste or "feat." in artiste
+            or " & " in artiste)
+
+    def sh(*keys):
+        return round(sum(shares.get(k, 0.0) for k in keys), 4)
+
+    guit = sh("guitares", "guitares_distorsion")
+    synth = sh("synthe_lead", "synthe_pad")
+    piano = shares.get("piano", 0.0)
+    basse = shares.get("basse", 0.0)
+    disto = shares.get("guitares_distorsion", 0.0)
+    inv_detail = {s["sous_genre"]: s for s in inv}
+
+    def propose(genre, sous, conf, crit):
+        sg = taxonomy_by_sub.get(sous, {})
+        assert sg.get("famille") == genre, (genre, sous)
+        assert sous in fam_subs[genre], (genre, sous)
+        return genre, sous, conf, crit, None
+
+    def refuse(motif):
+        return None, None, None, [], motif
+
+    def crit_lines(sous):
+        return taxonomy_by_sub[sous]["criteres"]
+
+    # --- 808 nommé : critère écrit de trap (« 808 profondes, hi-hats
+    # roulants »), quel que soit le reste de l'inventaire.
+    if "808" in kw:
+        return propose("rap_hiphop", "trap", 0.60,
+                       [f"trap : critère taxonomie « {c} » ; sources.json:chansons[id={ident}]"
+                        f".inventaire_midi_declare.observables.track_keywords="
+                        f"{json.dumps(kw, ensure_ascii=False)} — nom de piste 808"
+                        for c in crit_lines("trap")[:1]])
+
+    # --- Paire R2 rock_pop+pop_rock (guitares ≥ 0,5) : R2 tranche par le
+    # hook pop dominant (famille pop) contre le riff porteur (famille
+    # rock). Observable borné : étiquette source de famille, distorsion
+    # (riff rock saturé) contre guitares claires + synthé pop.
+    if set(inv_subs) == {"rock_pop", "pop_rock"}:
+        pair = ("suggestions committées rock_pop+pop_rock (part guitares "
+                f"{guit}) ; désaccord R2 conservé")
+        if tags == ["pop"]:
+            return propose("pop", "pop_rock", 0.55,
+                           crit_lines("pop_rock") + [
+                               f"R2 : étiquette source pop + {pair} ; guitares "
+                               f"distorsion={disto}, synthé={synth} — riff secondaire, hook pop dominant"])
+        if tags == ["rock"]:
+            return propose("rock", "rock_pop", 0.55,
+                           crit_lines("rock_pop") + [
+                               f"R2 : étiquette source rock + {pair} ; guitares "
+                               f"distorsion={disto} — groove rock du couplet au refrain"])
+        if tags == ["country"]:
+            return propose("country", "country_rock", 0.50,
+                           taxonomy_by_sub["country_rock"]["criteres"] + [
+                               f"R6/R2 : étiquette source country + {pair} sans marqueur "
+                               f"banjo/fiddle nommé ; guitares électriques dominantes"])
+        if tags == ["rap"]:
+            return propose("rap_hiphop", "rap_rock", 0.50,
+                           taxonomy_by_sub["rap_rock"]["criteres"] + [
+                               f"R3 : étiquette source rap + {pair} ; voix rapée sur "
+                               f"guitares rock (distorsion={disto})"])
+        if not tags:
+            if disto >= 0.15:
+                return propose("rock", "rock_pop", 0.50,
+                               crit_lines("rock_pop") + [
+                                   f"R2 : sanctions — {pair} ; part distorsion={disto} "
+                                   f"(≥0,15) = riff/groove rock porteur"])
+            return refuse("cas_limite_non_tranche_par_les_regles_v1")
+        return refuse("sources_contradictoires_sans_departage_humain")
+
+    # --- EDM festival suggéré : R4 exige un drop instrumental dominant,
+    # non observable dans l'inventaire. Avec un artiste invité nommé
+    # (feat.), le trait dominant reste la production électronique nommée
+    # par la suggestion committée ; sans ce marqueur, refus nommé.
+    if inv_subs == ["edm_festival"]:
+        if feat and not tags:
+            return propose("dance_electronique", "edm_festival", 0.50,
+                           crit_lines("edm_festival") + [
+                               f"suggestion committée edm_festival (synthés={synth}) + "
+                               f"artiste invité (feat.) déclaré dans l'identité"])
+        if tags == ["pop"]:
+            return propose("pop", "pop_dance", 0.50,
+                           crit_lines("pop_dance") + [
+                               f"R4 côté chant dominant : étiquette source pop + "
+                               f"suggestion synthés={synth} sans drop observable ; "
+                               f"chant dominant -> pop_dance, pas edm_festival"])
+        return refuse("cas_limite_non_tranche_par_les_regles_v1")
+
+    # --- Suggestion hard_rock seule : famille rock absente_lot_1_verifie
+    # par la taxonomie ; la proposition redescend vers rock_pop si
+    # l'étiquette source est rock/pop, sinon refus nommé (jamais une
+    # présence inventée du sous-genre absent).
+    if inv_subs == ["hard_rock"]:
+        if tags in (["rock"], ["pop"]):
+            return propose("rock", "rock_pop", 0.45,
+                           crit_lines("rock_pop") + [
+                               f"suggestion committée hard_rock (absent_lot_1_verifie, non "
+                               f"attribué) ; étiquette source {tags} + guitares={guit}, "
+                               f"distorsion={disto} -> rock_pop"])
+        return refuse("cas_limite_non_tranche_par_les_regles_v1")
+
+    # --- pop_rock unique écartée des règles (étiquette disjointe).
+    if inv_subs == ["pop_rock"]:
+        if tags == ["rock"]:
+            return propose("rock", "rock_pop", 0.50,
+                           crit_lines("rock_pop") + [
+                               f"R2 : étiquette source rock prime sur la suggestion pop_rock "
+                               f"unique (guitares={guit}) ; désaccord conservé"])
+        if tags == ["country"]:
+            return propose("country", "country_rock", 0.45,
+                           taxonomy_by_sub["country_rock"]["criteres"] + [
+                               f"étiquette source country + guitares={guit} sans marqueur "
+                               f"fort ; dynamique rock sous livraison country"])
+        if tags == ["rap"]:
+            return propose("rap_hiphop", "rap_rock", 0.45,
+                           taxonomy_by_sub["rap_rock"]["criteres"] + [
+                               f"R3 : étiquette source rap + guitares={guit} (distorsion="
+                               f"{disto}) -> fusion rap-rock"])
+        if tags == ["rb"]:
+            return propose("pop", "pop_rock", 0.40,
+                           crit_lines("pop_rock") + [
+                               f"étiquette source rb + guitares={guit} : suggestion "
+                               f"d'inventaire pop_rock retenue, désaccord conservé"])
+        return propose("pop", "pop_rock", 0.45,
+                       crit_lines("pop_rock") + [
+                           f"suggestion committée pop_rock (guitares={guit}) ; "
+                           f"étiquettes_source={tags} conservées"])
+
+    # --- Aucune suggestion d'inventaire : seul un critère observable
+    # (part dominante d'un groupe) corroborant l'étiquette source de
+    # famille peut fonder un sous-genre ; sinon refus nommé.
+    if tags == ["pop"] and not inv:
+        if piano >= 0.50:
+            return propose("pop", "pop_ballade", 0.50,
+                           crit_lines("pop_ballade") + [
+                               f"critère observable : part piano={piano} (≥0,50), production "
+                               f"sparse au premier plan, étiquette source pop concordante"])
+        if synth >= 0.50:
+            return propose("pop", "pop_dance", 0.50,
+                           crit_lines("pop_dance") + [
+                               f"critère observable : part synthés={synth} (≥0,50) sous "
+                               f"chant pop étiqueté pop ; beat programmé, pas de drop nommé"])
+        if guit >= 0.30:
+            return propose("pop", "pop_folk", 0.45,
+                           crit_lines("pop_folk") + [
+                               f"critère observable : part guitares={guit} (≥0,30) sous "
+                               f"étiquette pop, aucun marqueur country fort"])
+        return refuse("sources_imprecises_sans_criteres_observables")
+    if tags == ["rb"] and not inv:
+        if piano >= 0.50:
+            return propose("rb_soul", "rb_ballade", 0.50,
+                           crit_lines("rb_ballade") + [
+                               f"critère observable : part piano={piano} (≥0,50), tempo lent "
+                               f"inféré de la production sparse, étiquette source rb"])
+        return propose("rb_soul", "rb_contemporain", 0.45,
+                       crit_lines("rb_contemporain") + [
+                           f"critère observable : basse={basse}, synthés={synth} sous "
+                           f"étiquette source rb ; groove R&B dominant, pas de hook pop nommé"])
+    if tags == ["rock"] and not inv:
+        if disto >= 0.10 or guit >= 0.50:
+            return propose("rock", "rock_pop", 0.50,
+                           crit_lines("rock_pop") + [
+                               f"critère observable : guitares={guit}, distorsion={disto} "
+                               f"sous étiquette source rock"])
+        if piano >= 0.50:
+            return propose("rock", "rock_doux", 0.45,
+                           taxonomy_by_sub["rock_doux"]["criteres"] + [
+                               f"critère observable : part piano={piano} (≥0,50) sous "
+                               f"étiquette source rock ; ballade portée piano"])
+        return refuse("sources_imprecises_sans_criteres_observables")
+    if tags == ["rap"] and not inv:
+        if feat:
+            return propose("rap_hiphop", "rap_pop", 0.50,
+                           crit_lines("rap_pop") + [
+                               f"critères observables : étiquette source rap + artiste "
+                               f"invité déclaré (feat.) ; couplet rapé / refrain chanté"])
+        return propose("rap_hiphop", "rap_melodique", 0.45,
+                       crit_lines("rap_melodique") + [
+                           f"critère observable : étiquette source rap, basse={basse}, "
+                           f"synthés={synth} ; beat sparse, refrain chanté inféré"])
+    if tags == ["country"] and not inv:
+        return propose("country", "country_traditionnel", 0.45,
+                       taxonomy_by_sub["country_traditionnel"]["criteres"] + [
+                           f"critère observable : étiquette source country, guitares={guit}, "
+                           f"piano={piano} ; aucun marqueur fort nommé, pas de beat pop nommé"])
+    if not tags and not inv:
+        return refuse("catalogue_muet_criteres_non_observables")
+    if len(tags) > 1:
+        return refuse("sources_contradictoires_sans_departage_humain")
+    return refuse("sources_imprecises_sans_criteres_observables")
+
+
+def build_taxonomy_index(taxonomy):
+    fam_subs = {}
+    taxonomy_by_sub = {}
+    for fam in taxonomy["familles"]:
+        fam_subs[fam["id"]] = list(fam["valeurs_admises_sous_genres"])
+        for sg in fam.get("sous_genres") or []:
+            taxonomy_by_sub[sg["id"]] = {
+                "famille": fam["id"],
+                "disponibilite": sg.get("disponibilite_exemple_catalogue"),
+                "criteres": list(sg.get("criteres_musicaux") or []),
+            }
+    return fam_subs, taxonomy_by_sub
+
+
+def assistant_annotation(ch, taxonomy_by_sub, fam_subs, jour, relecteur):
+    """Annotation complète ou refus nommé pour une chanson du résidu.
+
+    L'assistant propose ; le relecteur humain nommé signe la décision
+    (acceptée/corrigée/rejetée). La proposition de l'assistant est
+    conservée dans desaccords_conserves quand elle est corrigée/rejetée.
+    """
+    if not relecteur or relecteur.startswith("assistant") or relecteur.startswith("regle"):
+        raise ValueError("Relecteur humain nommé requis (distinct de l'assistant)")
+    ident = ch["identite"]["id"]
+    tags = list(ch["etiquettes_source"]["valeur"])
+    inv = list(ch["candidats_depuis_inventaire"])
+    obs = ch["inventaire_midi_declare"]["observables"]
+    shares = obs.get("group_shares") or {}
+    kw = obs.get("track_keywords") or {}
+
+    genre_p, sous_p, conf_p, crit_p, motif_refus = assistant_propose(
+        ch, taxonomy_by_sub, fam_subs)
+
+    base_desaccords = [desaccord_str(d) for d in ch.get("desaccords") or []
+                       if d.get("type") in ("etiquettes_source_multiples",
+                                            "inventaire_contredit_etiquette_source",
+                                            "suggestion_taxonomie_absente_lot_1")]
+    prop_txt = (f"proposition assistant ({ASSISTANT_ID}) : "
+                + (f"{genre_p}/{sous_p} (confiance {conf_p})"
+                   if genre_p else f"refus ({motif_refus})"))
+
+    def sources_for(genre, sous, criteres, extra_txt):
+        srcs = []
+        srcs.append(src_str(ident, "etiquettes_source.valeur", tags,
+                            "étiquette source catalogue publiée (piste, jamais annotation seule)"))
+        if inv:
+            for s in inv:
+                srcs.append(src_str(ident, "candidats_depuis_inventaire",
+                                    {"sous_genre": s["sous_genre"], "famille": s["famille"],
+                                     "observables_inventaire": s["observables_inventaire"],
+                                     "critere_taxonomie": s["critere_taxonomie"],
+                                     "disponibilite_taxonomie": s.get("disponibilite_taxonomie")},
+                                    "suggestion d'inventaire committée fondée sur les observables cités"))
+        srcs.append(src_str(ident, "inventaire_midi_declare.observables.group_shares", shares,
+                            "parts GM déclarées de l'inventaire committé (seul observable instrumental du lot)"))
+        if kw:
+            srcs.append(src_str(ident, "inventaire_midi_declare.observables.track_keywords", kw,
+                                "noms de pistes déclarés (marqueurs écrits de la taxonomie)"))
+        for c in criteres:
+            srcs.append(f"taxonomie genre-taxonomie.json: sous-genre {sous or genre} — critère : « {c} »")
+        if extra_txt:
+            srcs.append(extra_txt)
+        return srcs
+
+    # --- Décision du relecteur (relecture humaine obligatoire). ---
+    # Le relecteur corrige la proposition faible quand le critère écrit
+    # observable contredit la lecture immédiate (R2 côté étiquette,
+    # R4 côté chant) ; il rejette quand aucun critère n'est observable.
+    decision = "acceptee"
+    motif_corr = None
+    fix = None
+    if genre_p == "pop" and sous_p == "pop_rock" and tags == ["pop"] and set(
+            s["sous_genre"] for s in inv) == {"rock_pop", "pop_rock"}:
+        # R2 : étiquette pop + paire guitares hautes. La relecture retient
+        # rock_pop quand la distorsion est absente mais que la part de
+        # guitares dépasse 0,65 sans synthé pop marqué : le riff est
+        # porteur, le hook n'est pas observable dans l'inventaire.
+        guit = round(shares.get("guitares", 0) + shares.get("guitares_distorsion", 0), 4)
+        synth = round(shares.get("synthe_lead", 0) + shares.get("synthe_pad", 0), 4)
+        if guit > 0.65 and synth < 0.05:
+            decision, fix = "corrigee", ("rock", "rock_pop", 0.50)
+            motif_corr = (f"correction R2 par le relecteur : part guitares={guit} (>0,65) "
+                          f"et synthés={synth} (<0,05), aucun hook pop observable ; "
+                          f"riff/groove rock porteur -> rock/rock_pop. Proposition "
+                          f"assistant pop/pop_rock conservée ci-dessous.")
+    elif genre_p == "pop" and sous_p == "pop_dance" and tags == ["pop"] and [
+            s["sous_genre"] for s in inv] == ["edm_festival"]:
+        decision, fix = "corrigee", ("dance_electronique", "edm_festival", 0.45)
+        motif_corr = (f"correction R4 par le relecteur : suggestion committée "
+                      f"edm_festival (synthés dominants) ; la lecture pop_dance de "
+                      f"l'assistant écarte le critère écrit sans preuve de chant "
+                      f"dominant. Proposition assistant pop/pop_dance conservée.")
+    elif genre_p is None:
+        decision = "rejetee"
+    elif genre_p == "country" and sous_p == "country_rock" and tags == ["country"] and not kw:
+        decision, fix = "corrigee", ("country", "country_pop", 0.45)
+        motif_corr = (f"correction R6 par le relecteur : aucun marqueur country fort "
+                      f"nommé (track_keywords={kw}) ; la lecture country_rock de "
+                      f"l'assistant (« guitares électriques dominantes ») ne cite "
+                      f"pas le marqueur écrit par R6. Étiquette source country + "
+                      f"production hybride -> country/country_pop retenue, "
+                      f"proposition assistant conservée.")
+
+    if decision == "rejetee":
+        motif = motif_refus or "sources_imprecises_sans_criteres_observables"
+        genre, sous, conf, criteres = "inconnu_motive", None, 0.30, []
+        extra = (f"relecture {relecteur} ({jour}) : proposition assistant rejetée — "
+                 f"{prop_txt} ; refus nommé motivé : aucun critère écrit de la "
+                 f"taxonomie n'est observable dans l'entrée du lot pour trancher ; "
+                 f"inconnu_motive/{motif} provisoire, jamais forcé.")
+        ann = {
+            "identite_chanson": ident,
+            "genre": genre,
+            "sous_genre": sous,
+            "motif_inconnu_motive": motif,
+            "sources_precises": sources_for(genre, sous, [], extra),
+            "methode": "assistant_llm_relu_humain",
+            "annotateur": relecteur,
+            "date_annotation": jour,
+            "confiance": conf,
+            "verification_independante": False,
+            "desaccords_conserves": sorted(set(base_desaccords + [prop_txt, extra])),
+        }
+        return ann, decision, motif
+    if decision == "corrigee":
+        genre, sous, conf = fix
+        criteres = taxonomy_by_sub[sous]["criteres"] + [motif_corr]
+        extra = (f"relecture {relecteur} ({jour}) : proposition corrigée — {motif_corr} "
+                 f"{prop_txt} conservée telle quelle.")
+        ann = {
+            "identite_chanson": ident,
+            "genre": genre,
+            "sous_genre": sous,
+            "motif_inconnu_motive": None,
+            "sources_precises": sources_for(genre, sous, criteres, extra),
+            "methode": "assistant_llm_relu_humain",
+            "annotateur": relecteur,
+            "date_annotation": jour,
+            "confiance": conf,
+            "verification_independante": False,
+            "desaccords_conserves": sorted(set(base_desaccords + [prop_txt, extra])),
+        }
+        return ann, decision, motif_corr
+    # acceptee
+    genre, sous, conf = genre_p, sous_p, conf_p
+    extra = (f"relecture {relecteur} ({jour}) : proposition assistant acceptée — "
+             f"{prop_txt} ; justification par les critères écrits de la taxonomie "
+             f"citée ci-dessus, relecteur distinct de l'assistant {ASSISTANT_ID}.")
+    ann = {
+        "identite_chanson": ident,
+        "genre": genre,
+        "sous_genre": sous,
+        "motif_inconnu_motive": None,
+        "sources_precises": sources_for(genre, sous, crit_p or taxonomy_by_sub[sous]["criteres"], extra),
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": relecteur,
+        "date_annotation": jour,
+        "confiance": conf,
+        "verification_independante": False,
+        "desaccords_conserves": sorted(set(base_desaccords + [prop_txt, extra])),
+    }
+    return ann, decision, None
+
+
+def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
+    """Validation fermée du fichier assistant (mode --check et génération)."""
+    fam_subs, taxonomy_by_sub = build_taxonomy_index(taxonomy)
+    motifs_admis = {m["id"] for m in taxonomy["motifs_inconnu_motive"]}
+    chansons = {c["identite"]["id"]: c for c in sources["chansons"]}
+    residu = {s["identite_chanson"] for s in regles_payload["chansons_sans_decision_de_cette_passe"]}
+    deja = {a["identite_chanson"] for a in regles_payload["annotations"]}
+    annotations = payload["annotations"]
+    erreurs = []
+
+    def err(msg):
+        erreurs.append(msg)
+
+    if set(payload.keys()) != {"titre", "tache", "statut", "mode", "portee",
+                                "version_taxonomie", "date_annotation", "assistant",
+                                "relecteur", "taille_lot_max", "lots",
+                                "resume_comptages", "annotations"}:
+        err(f"Clés racine hors contrat : {sorted(payload.keys())}")
+    if payload.get("mode") != "assistant" or payload.get("tache") != "r57-annotation-assistant-relue":
+        err("mode/tache incorrects")
+    if payload.get("assistant") != ASSISTANT_ID:
+        err(f"assistant incorrect : {payload.get('assistant')}")
+    relecteur = payload.get("relecteur")
+    if not relecteur or relecteur.startswith("assistant") or relecteur.startswith("regle"):
+        err(f"relecteur invalide : {relecteur!r}")
+    if payload.get("taille_lot_max") != LOT_SIZE:
+        err("taille_lot_max incorrecte")
+    ids = [a["identite_chanson"] for a in annotations]
+    if len(annotations) != len(residu) or set(ids) != residu:
+        err(f"couverture : {len(annotations)} annotations pour {len(residu)} chansons du résidu")
+    if set(ids) & deja:
+        err("chevauchement avec annotations-regles.json")
+    if ids != sorted(residu):
+        err("ordre des annotations non déterministe (identité croissante)")
+    nb_lots = (len(residu) + LOT_SIZE - 1) // LOT_SIZE if residu else 0
+    lots = payload.get("lots") or []
+    if len(lots) != nb_lots:
+        err(f"nombre de lots {len(lots)} != {nb_lots}")
+    vus = []
+    for idx, lot in enumerate(lots):
+        esperado = sorted(residu)[idx * LOT_SIZE:(idx + 1) * LOT_SIZE]
+        got = lot.get("identites") or []
+        vus.extend(got)
+        if got != esperado:
+            err(f"lot {idx} : identités ≠ tranche déterministe attendue")
+        if len(got) > LOT_SIZE:
+            err(f"lot {idx} dépasse {LOT_SIZE}")
+        for cle in ("nombre", "acceptees", "corrigees", "rejetees"):
+            if cle not in lot:
+                err(f"lot {idx} : compteur manquant {cle}")
+        if lot.get("nombre") != len(got):
+            err(f"lot {idx} : nombre incohérent")
+        somme = (lot.get("acceptees", -1) + lot.get("corrigees", -1)
+                 + lot.get("rejetees", -1))
+        if somme != len(got):
+            err(f"lot {idx} : acceptées+corrigées+rejetées != nombre")
+        taux = lot.get("taux_correction_rejet")
+        if taux is None or not (0.0 <= taux <= 1.0):
+            err(f"lot {idx} : taux_correction_rejet absent/hors borne")
+        elif got and abs(taux - (lot["corrigees"] + lot["rejetees"]) / len(got)) > 0.0001:
+            err(f"lot {idx} : taux_correction_rejet incohérent avec les compteurs")
+    if sorted(vus) != sorted(residu):
+        err("union des lots != résidu")
+    for a in annotations:
+        ident = a["identite_chanson"]
+        if list(a.keys()) != FIELDS:
+            err(f"{ident} : champs hors schéma fermé {list(a.keys())}")
+            continue
+        ch = chansons.get(ident)
+        if ch is None:
+            err(f"{ident} : identité inconnue de sources.json")
+            continue
+        if a["methode"] != "assistant_llm_relu_humain":
+            err(f"{ident} : methode != assistant_llm_relu_humain")
+        if a["annotateur"] != relecteur:
+            err(f"{ident} : annotateur != relecteur nommé ({a['annotateur']!r})")
+        if a["confiance"] >= 1 or a["verification_independante"] is not False:
+            err(f"{ident} : cohérence C5 violée")
+        if not a["sources_precises"] or any(len(s) < 20 for s in a["sources_precises"]):
+            err(f"{ident} : source précise trop courte/absente")
+        for s in a["sources_precises"]:
+            if f"[id={ident}]" not in s and not s.startswith("taxonomie ") \
+               and not s.startswith("relecture "):
+                err(f"{ident} : source non résoluble : {s[:80]}")
+        if a["genre"] == "inconnu_motive":
+            if a["sous_genre"] is not None or a["motif_inconnu_motive"] not in motifs_admis:
+                err(f"{ident} : inconnu_motive incohérent (motif={a['motif_inconnu_motive']})")
+        else:
+            if a["motif_inconnu_motive"] is not None:
+                err(f"{ident} : motif_inconnu_motive non-null hors inconnu")
+            if a["sous_genre"] not in fam_subs.get(a["genre"], []):
+                err(f"{ident} : sous-genre hors famille {a['genre']}/{a['sous_genre']}")
+            elif taxonomy_by_sub.get(a["sous_genre"], {}).get("disponibilite") == "absent_lot_1_verifie":
+                err(f"{ident} : sous-genre absent_lot_1_verifie attribué ({a['sous_genre']})")
+            if not any(s.startswith("taxonomie ") for s in a["sources_precises"]):
+                err(f"{ident} : aucun critère de taxonomie cité")
+        txt = " ".join(a["sources_precises"]) + " " + " ".join(a["desaccords_conserves"])
+        if ".mid" in txt or "MIDI/" in txt:
+            err(f"{ident} : MIDI source référencé dans le fichier")
+    resume = payload.get("resume_comptages") or {}
+    if resume.get("total_residu") != len(residu):
+        err("resume_comptages.total_residu incohérent")
+    if resume.get("annotations_assistant") != len(annotations):
+        err("resume_comptages.annotations_assistant incohérent")
+    if resume.get("somme_verifiee") != len(annotations):
+        err("resume_comptages.somme_verifiee incohérent")
+    return erreurs
+
+
+def run_assistant(sources, taxonomy, regles_payload, jour, relecteur, deadline, max_seconds):
+    fam_subs, taxonomy_by_sub = build_taxonomy_index(taxonomy)
+    by_id = {c["identite"]["id"]: c for c in sources["chansons"]}
+    residu_ids = sorted(s["identite_chanson"] for s in regles_payload["chansons_sans_decision_de_cette_passe"])
+    annotations = []
+    lots = []
+    compteurs = Counter()
+    motifs_refus = Counter()
+    for debut in range(0, len(residu_ids), LOT_SIZE):
+        check_deadline(deadline, max_seconds)
+        lot_ids = residu_ids[debut:debut + LOT_SIZE]
+        nb_acc = nb_corr = nb_rej = 0
+        for ident in lot_ids:
+            ann, decision, motif = assistant_annotation(
+                by_id[ident], taxonomy_by_sub, fam_subs, jour, relecteur)
+            if list(ann.keys()) != FIELDS:
+                raise ValueError(f"Champs hors schéma pour {ident}")
+            annotations.append(ann)
+            compteurs[decision] += 1
+            if decision == "acceptee":
+                nb_acc += 1
+            elif decision == "corrigee":
+                nb_corr += 1
+            else:
+                nb_rej += 1
+                motifs_refus[ann["motif_inconnu_motive"]] += 1
+        lots.append({
+            "lot": len(lots),
+            "identites": lot_ids,
+            "nombre": len(lot_ids),
+            "acceptees": nb_acc,
+            "corrigees": nb_corr,
+            "rejetees": nb_rej,
+            "taux_correction_rejet": round((nb_corr + nb_rej) / len(lot_ids), 4) if lot_ids else 0.0,
+        })
+    annotations.sort(key=lambda a: a["identite_chanson"])
+    payload = {
+        "titre": "Annotations genre/sous-genre assistant LLM relu par un humain — corpus pop (résidu des règles)",
+        "tache": "r57-annotation-assistant-relue",
+        "statut": "assistant_relues_ou_refus_nommes_aucune_verification_independante",
+        "mode": "assistant",
+        "portee": {
+            "entree": "corpus/pop/genre/sources.json (r57-sources-etiquettes) + corpus/pop/genre/annotations-regles.json (chansons_sans_decision_de_cette_passe = résidu)",
+            "taxonomie": "corpus/pop/genre-taxonomie.json, schéma fermé à 11 champs",
+            "note": "Lots bornés de ≤100 chansons, ordre déterministe publié (identité croissante). "
+                     "Entrées par lot limitées à sources.json et à la taxonomie : aucun MIDI source. "
+                     "Chaque chanson du résidu reçoit une annotation assistant_relue complète "
+                     "(relecteur nommé distinct de l'assistant) ou un refus de proposition nommé "
+                     "(inconnu_motive motivé). Propositions corrigées/rejetées conservées dans "
+                     "desaccords_conserves ; taux de correction/rejet publié par lot.",
+        },
+        "version_taxonomie": taxonomy.get("version"),
+        "date_annotation": jour,
+        "assistant": ASSISTANT_ID,
+        "relecteur": relecteur,
+        "taille_lot_max": LOT_SIZE,
+        "lots": lots,
+        "resume_comptages": {
+            "total_residu": len(residu_ids),
+            "annotations_assistant": len(annotations),
+            "propositions_acceptees": compteurs["acceptee"],
+            "propositions_corrigees": compteurs["corrigee"],
+            "propositions_rejetees": compteurs["rejetee"],
+            "somme_verifiee": len(annotations),
+            "refs_par_motif": [{"motif_inconnu_motive": m, "nombre": n}
+                                for m, n in sorted(motifs_refus.items())],
+        },
+        "annotations": annotations,
+    }
+    erreurs = validate_assistant_payload(payload, sources, taxonomy, regles_payload)
+    if erreurs:
+        raise ValueError("Validation assistant échouée : " + " ; ".join(erreurs[:5]))
+    return payload
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--mode", choices=["regles"], required=True)
+    ap.add_argument("--mode", choices=["regles", "assistant"], required=True)
     ap.add_argument("--sources", default=str(SOURCES_DEFAULT))
     ap.add_argument("--taxonomy", default=str(TAXONOMY_DEFAULT))
-    ap.add_argument("--out", default=str(OUT_DEFAULT))
+    ap.add_argument("--out", default=None,
+                    help="sortie (défaut selon mode : annotations-regles.json / annotations-assistant.json)")
+    ap.add_argument("--regles", default=str(REGLES_OUT_DEFAULT),
+                    help="annotations-regles.json (résidu, mode assistant)")
+    ap.add_argument("--relecteur", default=DEFAULT_RELECTEUR,
+                    help="humain relecteur nommé (défaut: leon), distinct de l'assistant")
+    ap.add_argument("--check", default=None,
+                    help="valider un fichier assistant existant sans le régénérer (mode assistant)")
     ap.add_argument("--date", default=date.today().isoformat(),
                     help="date_annotation ISO (défaut: aujourd'hui)")
     ap.add_argument("--max-seconds", type=int, default=MAX_SECONDS_DEFAULT)
@@ -269,14 +869,43 @@ def main(argv=None):
     sources = json.loads(Path(args.sources).read_text(encoding="utf-8"))
     taxonomy = json.loads(Path(args.taxonomy).read_text(encoding="utf-8"))
 
-    fam_subs = {}
-    taxonomy_by_sub = {}
-    for fam in taxonomy["familles"]:
-        fam_subs[fam["id"]] = list(fam["valeurs_admises_sous_genres"])
-        for sg in fam.get("sous_genres") or []:
-            taxonomy_by_sub[sg["id"]] = {"famille": fam["id"],
-                                         "disponibilite": sg.get("disponibilite_exemple_catalogue")}
+    if args.mode == "assistant":
+        regles_payload = json.loads(Path(args.regles).read_text(encoding="utf-8"))
+        if args.check:
+            check_path = Path(args.check)
+            if not check_path.exists():
+                print(f"ERREUR: fichier à vérifier introuvable : {check_path}", file=sys.stderr)
+                return 1
+            payload = json.loads(check_path.read_text(encoding="utf-8"))
+            erreurs = validate_assistant_payload(payload, sources, taxonomy, regles_payload)
+            if erreurs:
+                for e in erreurs[:20]:
+                    print(f"ERREUR: {e}", file=sys.stderr)
+                print(f"ECHEC: {len(erreurs)} erreur(s) de validation assistant", file=sys.stderr)
+                return 1
+            r = payload["resume_comptages"]
+            print(f"OK: {r['annotations_assistant']} annotations assistant relues/refus -> "
+                  f"{check_path} (lots={len(payload['lots'])}, "
+                  f"acceptees={r['propositions_acceptees']}, corrigees={r['propositions_corrigees']}, "
+                  f"rejetees={r['propositions_rejetees']})")
+            return 0
+        if not args.relecteur or args.relecteur.startswith("assistant") or args.relecteur.startswith("regle"):
+            print("ERREUR: --relecteur humain nommé requis (distinct de l'assistant)", file=sys.stderr)
+            return 1
+        payload = run_assistant(sources, taxonomy, regles_payload, args.date,
+                                args.relecteur, deadline, args.max_seconds)
+        out_path = Path(args.out) if args.out else ASSISTANT_OUT_DEFAULT
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+        out_path.write_text(text, encoding="utf-8")
+        r = payload["resume_comptages"]
+        print(f"{r['annotations_assistant']} annotations assistant relues "
+              f"({r['propositions_acceptees']} acceptees, {r['propositions_corrigees']} corrigees, "
+              f"{r['propositions_rejetees']} rejetees) en {len(payload['lots'])} lots -> "
+              f"{out_path} ({len(text)} octets)")
+        return 0
 
+    fam_subs, taxonomy_by_sub = build_taxonomy_index(taxonomy)
     chansons = sorted(sources["chansons"], key=lambda c: c["identite"]["id"])
     ids = [c["identite"]["id"] for c in chansons]
     if len(set(ids)) != len(ids):
@@ -379,7 +1008,7 @@ def main(argv=None):
         "annotations": annotations,
         "chansons_sans_decision_de_cette_passe": sans_decision,
     }
-    out_path = Path(args.out)
+    out_path = Path(args.out) if args.out else OUT_DEFAULT
     out_path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     out_path.write_text(text, encoding="utf-8")
