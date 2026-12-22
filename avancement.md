@@ -1,0 +1,35 @@
+# Avancement — chantiers 101/102 (fichier vivant, tenu par l'orchestrateur)
+
+Mis à jour : 22 décembre 2026 (vague 3 lancée).
+
+## Décisions
+
+- **MusicBrainz abandonné** (22 déc.) : pilote lot100 trop lent (14 min 28 s pour 90/100 chansons à cause des 503 en cascade sur les retries). Ne pas relancer. La recherche graduée passe par les sources internes du dépôt + réexamen de connaissance.
+- Pas de promotion sans preuve : toutes les annotations « connaissance » sont `verification_independante=false`, non signées humainement.
+
+## Fait et mergé sur `main`
+
+- **Figeage** `c6a53469` + `new_chantiers.md` détaillé (655 lignes) `3115f147`, mergés `ecc02b2f`.
+- **Vague 1** : 101.1 requêtes MusicBrainz normalisées (1331 lignes, rejeu identique) #1265 ; triage LLM 5 chansons/232 affirmations (40 soutenues MIDI, 41 audio-only, 19 connaissance externe, 132 invérifiables) #1266 ; schéma v0 du langage L0/L1/L2 #1267.
+- **Vague 2 (102)** : 24 traits L1 définis et validés contre le schéma (24/24) #1275 ; calculs MIDI sur les 132 invérifiables du triage → 14 soutenues, **66 fausses confirmées**, 52 restantes #1276.
+- **101 connaissance — les 1 331 chansons classées par le modèle** (tranches 1–6 mergées #1268–#1273, consolidation #1274) :
+  - A premier coup : **360** · B hésitant : **928** · C recherche : **43** (partition fermée vérifiée contre le catalogue).
+  - Confrontation r57 (Tier 2, dans `corpus/pop/genre/connaissance-rapport.md`) : sur les A, 49 accords genre+sous-genre, 189 cas où r57 était inconnu, 57 désaccords de famille, 65 désaccords de sous-genre.
+  - File de recherche : 971 items B/C dans `corpus/pop/genre/file-recherche.json` (lot100 d'abord : 68 items).
+- **Vague 2 (lot100)** : 100 chansons éditées en genre/sous-genre de connaissance (analyse en conversation, à consigner comme couche si utile).
+
+## En cours — vague 3 : recherche graduée R2 sur les B/C
+
+Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre : détail r57 par chanson (`couverture.json` : sources précises, désaccords conservés ; `sources.json` : suggestions d'inventaire MIDI, étiquettes source), métadonnées catalogue, projections v2 du lot100 quand la chanson y est, analyses LLM des 21 chansons de référence quand applicable, puis connaissance approfondie (discographie de l'artiste, album, époque, featuring). Sortie par chanson : résolu (genre+sous-genre, preuves citées) ou reste hésitant/inconnu avec motif — jamais de remplissage.
+
+- [ ] R2 tranche 1 (B/C = 172) — agent lancé
+- [ ] R2 tranche 2 (B/C = 149) — agent lancé
+- [ ] R2 tranche 3 (B/C = 152) — agent lancé
+- [ ] R2 tranches 4–6 (à lancer après intégration 1–3)
+- [ ] Consolidation R2 : transitions A/B/C, restes nommés, prochaine gradation (échantillon humain / traits MIDI du lot100)
+
+## Restes connus
+
+- Pilote MusicBrainz lot100 : 90/100 en cache privé (124 réponses), abandonné sans fichier de sortie — assumé, voir décision ci-dessus.
+- 928 B : beaucoup d'hésitations sont des frontières de taxonomie (pop/dance, pop_rb/rb_contemporain, pop_rock/rock_pop) autant que des chansons non reconnues ; R2 sert à les trier.
+- Aucune écoute humaine consignée pour les promotions 102 antérieures ; rien n'est promu « à l'écoute » ici non plus.
