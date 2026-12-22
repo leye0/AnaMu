@@ -1,0 +1,48 @@
+{
+  "type_document": "primitive",
+  "primitive_id": "tempo_ecrit",
+  "nom_fr": "tempo écrit au fichier (événements tempo déclarés)",
+  "description": "Événements de tempo tels qu'écrits au fichier MIDI: microsecondes par noire déclarées et bpm dérivé par la règle bpm = 60000000 / microseconds_per_quarter. C'est une métadonnée écrite du fichier, jamais un tempo mesuré ni un tempo perçu.",
+  "unite": "bpm_declare",
+  "source_calcule": {
+    "support": "midi_fichier",
+    "description": "Événements tempo de la piste conductrice du fichier MIDI, lus tels quels (tick, microseconds_per_quarter). Même forme que le bloc tempo des projections v2 du lot100 (mediane_us_per_quarter, mediane_bpm, etendue, changements)."
+  },
+  "preuve": {
+    "temps": {
+      "spans_ticks": [[0, 1920]],
+      "conversion": {
+        "regle": "tempo_ecrit_fichier",
+        "detail": "bpm = 60000000 / microseconds_per_quarter, lu dans les événements tempo écrits du fichier; aucune mesure acoustique."
+      }
+    },
+    "pistes_declarees": [
+      {
+        "track": 0,
+        "statut_identification": "piste_declaree",
+        "description": "Événements tempo déclarés sur la piste conductrice; aucun canal sonore concerné."
+      }
+    ],
+    "effectifs": {
+      "nombre_evenements_declares": 2,
+      "nombre_changements": 1,
+      "conflits_simultanes": 0
+    }
+  },
+  "limites": [
+    "Tempo écrit au fichier, pas mesuré: il ne prouve ni la vitesse d'exécution réelle ni un tempo perçu.",
+    "Un tempo absent ou unique ne prouve pas un tempo constant joué; seule l'écriture au fichier est constatée.",
+    "La conversion ticks→secondes par ce tempo suppose la carte de tempo écrite; en son absence, les spans en secondes sont non_porte nommés."
+  ],
+  "version": "0.1.0",
+  "concept_refs": ["rhythm.notated_grid", "notation.key_events"],
+  "valeur": {
+    "mediane_bpm_declare": 125.0,
+    "mediane_microsecondes_par_noire": 480000,
+    "etendue_bpm_declare": [120.0, 125.0],
+    "changements_declares": [
+      {"tick": 0, "microsecondes_par_noire": 500000, "bpm_declare": 120.0},
+      {"tick": 1920, "microsecondes_par_noire": 480000, "bpm_declare": 125.0}
+    ]
+  }
+}

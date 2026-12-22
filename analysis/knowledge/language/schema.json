@@ -1,0 +1,1050 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anamu.org/schemas/language/102-schema-langage/v0",
+  "title": "AnaMu — Langage v0 (chantier 102, phase A): primitives L0, définitions de traits L1, résultats de traits",
+  "description": "Spécification v0 du langage en trois couches (§3.3 de new_chantiers.md). Un document racine validé par ce schéma est exactement l'un des quatre types ci-dessous: primitive L0, définition de trait L1, résultat de trait par chanson, ou registre d'opérateurs v0. Les exemples committés dans exemples/ valident respectivement contre #/$defs/primitive, #/$defs/trait et #/$defs/resultat_trait. Ce schéma est additif: il ne remplace ni concepts.json (extension référencée par concept_refs), ni le lexique r59 (référencé par rendu_fr), ni les traits actuels de analyse-piece (correspondance documentée dans le README).",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/primitive"
+    },
+    {
+      "$ref": "#/$defs/trait"
+    },
+    {
+      "$ref": "#/$defs/resultat_trait"
+    },
+    {
+      "$ref": "#/$defs/registre_operateurs"
+    }
+  ],
+  "$defs": {
+    "id_concept": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+      "description": "Identifiant de concept du registre analysis/knowledge/concepts.json (238 entrées vérifiées par motif le 22 décembre 2026). La référence est libre au sens où le schéma ne vérifie pas l'existence dans le registre (un validateur de registre le fera), mais le format est validé."
+    },
+    "trait_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+(_[a-z0-9_]+)+$",
+      "description": "Identifiant de trait L1: famille snake_case en tête (rythme, hauteur, forme, texture, meta, ...), point, puis au moins un segment snake_case final. Exemple: rythme.backbeat_caisse_claire."
+    },
+    "primitive_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(_[a-z0-9]+)+$",
+      "description": "Identifiant de primitive L0: snake_case, sans point (ex. tempo_ecrit, signature_ecrite, attaque_note)."
+    },
+    "version_semver": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "motif_nonvide": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Chaîne non vide et non blanche; les motifs fermés sont énumérés là où le vocabulaire est clos."
+    },
+    "statut_trait": {
+      "type": "string",
+      "enum": [
+        "present",
+        "absent",
+        "indetermine",
+        "hors_perimetre_midi"
+      ],
+      "description": "Statuts honnêtes fermés (§3.3 règle 4): present/absent = conclusion mesurée par le trait; indetermine = données insuffisantes pour conclure sur cette chanson; hors_perimetre_midi = phénomène audio/contextuel non observable au MIDI symbolique. Le README interdit de deviner."
+    },
+    "operateur_v0": {
+      "type": "string",
+      "enum": [
+        "presence",
+        "compte",
+        "ratio",
+        "mediane",
+        "moyenne",
+        "min_max",
+        "etendue",
+        "repetition_spans",
+        "variation_inter_fenetres",
+        "distribution_slots",
+        "coincidence_touches",
+        "classement_temporal"
+      ],
+      "description": "Vocabulaire fermé v0 (douze opérateurs). Aucun code libre: un trait référence un opérateur par cet identifiant seulement. La sémantique d'une phrase et les détecteurs sources de chacun sont publiés dans le README §4 et repris dans #/$defs/registre_operateurs. La règle des trois (un nouvel opérateur seulement s'il sert au moins trois traits) est une règle de gouvernance du README, elle n'est pas encodable dans ce schéma."
+    },
+    "source_cours": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "heading"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[^\\s]+\\.md$",
+          "description": "Chemin relatif à la racine du dépôt, comme dans concepts.json (docs/courses/<établissement>/<code>.md)."
+        },
+        "heading": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Titre de section exact dans le fichier cité (copie de concepts.json)."
+        }
+      }
+    },
+    "span_ticks": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[début, fin) en ticks MIDI."
+    },
+    "span_secondes": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "number",
+          "minimum": 0
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[début, fin) en secondes, toujours publié avec la règle de conversion (voir preuve.temps.regle_conversion et conversion_temps)."
+    },
+    "conversion_temps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "regle"
+      ],
+      "properties": {
+        "regle": {
+          "type": "string",
+          "enum": [
+            "tempo_ecrit_fichier",
+            "carte_tempo_fichier",
+            "non_porte"
+          ],
+          "description": "Règle de conversion ticks→secondes obligatoire (§3.3 règle 5): tempo écrit au fichier, carte de tempo du fichier si présente, sinon non_porte nommé. La valeur non_porte est un motif fermé, jamais un silence."
+        },
+        "detail": {
+          "type": "string",
+          "description": "Précision libre bornée: par ex. « bpm = 60000000 / microseconds_per_quarter, médiane 128 bpm déclarée » ou le motif du non_porte."
+        }
+      }
+    },
+    "piste_declaree": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statut_identification",
+        "description"
+      ],
+      "properties": {
+        "track": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Index de piste déclaré au fichier MIDI, ou null si non applicable."
+        },
+        "canal_zero_based": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 15,
+          "description": "Canal MIDI déclaré (0-based), ou null."
+        },
+        "programme_gm_declare": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 127,
+          "description": "Numéro de programme GM déclaré au fichier; déclaré, jamais prouvé comme instrument réel."
+        },
+        "statut_identification": {
+          "type": "string",
+          "enum": [
+            "piste_declaree",
+            "canal_9",
+            "programme_gm_declare",
+            "paroles_alignees_presentes",
+            "non_identifie"
+          ],
+          "description": "Statut exact de l'identification porté par le sélecteur (§3.3 règle 2): piste déclarée ≠ voix, programme GM = déclaré non prouvé, canal 9 ≠ batterie effective prouvée."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "primitive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive_id",
+        "nom_fr",
+        "description",
+        "unite",
+        "source_calcule",
+        "preuve",
+        "limites",
+        "version"
+      ],
+      "properties": {
+        "type_document": {
+          "const": "primitive"
+        },
+        "primitive_id": {
+          "$ref": "#/$defs/primitive_id"
+        },
+        "nom_fr": {
+          "$ref": "#/$defs/motif_nonvide"
+        },
+        "description": {
+          "$ref": "#/$defs/motif_nonvide",
+          "description": "Fait directement lu dans une entrée, sans interprétation (jamais « voix », « refrain », « swing perçu »)."
+        },
+        "unite": {
+          "type": "string",
+          "enum": [
+            "bpm_declare",
+            "microsecondes_par_noire_declares",
+            "ticks",
+            "secondes",
+            "mesures",
+            "attaques_par_noire",
+            "velocite_0_127",
+            "touche_midi_declaree",
+            "ratio",
+            "sans_dimension",
+            "nombre_evenements"
+          ],
+          "description": "Unité fermée documentée ci-dessous (vocabulaire clos v0). Toute autre unité exige une révision versionnée du schéma, jamais une chaîne libre."
+        },
+        "source_calcule": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "support",
+            "description"
+          ],
+          "properties": {
+            "support": {
+              "type": "string",
+              "enum": [
+                "midi_fichier",
+                "meta_fichier",
+                "audio",
+                "texte_aligne"
+              ],
+              "description": "Support lu: fichier MIDI, métadonnée externe sourcée, audio, ou paroles alignées. Le genre MusicBrainz éventuel relève de meta_fichier avec source externe citée."
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Où et comment le fait est lu (ex. « événement tempo du fichier MIDI, piste 0 »)."
+            }
+          }
+        },
+        "preuve": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "temps",
+            "pistes_declarees"
+          ],
+          "properties": {
+            "temps": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "spans_ticks"
+              ],
+              "properties": {
+                "spans_ticks": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/span_ticks"
+                  },
+                  "description": "Spans en ticks, toujours présents pour une primitive MIDI."
+                },
+                "spans_secondes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/span_secondes"
+                  },
+                  "description": "Spans en secondes; absents seulement si conversion_temps.regle = non_porte."
+                },
+                "conversion": {
+                  "$ref": "#/$defs/conversion_temps"
+                }
+              },
+              "if": {
+                "properties": {
+                  "spans_secondes": {
+                    "type": "array",
+                    "minItems": 1
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "conversion"
+                ]
+              },
+              "description": "Double publication ticks+secondes (§3.3 règle 5)."
+            },
+            "pistes_declarees": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/piste_declaree"
+              },
+              "description": "Pistes/canaux déclarés concernés, avec statut d'identification. Vide explicite seulement si la primitive est globale au fichier (ex. tempo écrit)."
+            },
+            "effectifs": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "integer",
+                  "number",
+                  "string"
+                ]
+              },
+              "description": "Compteurs bruts de la lecture (événements déclarés, changements, conflits)."
+            }
+          }
+        },
+        "limites": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/motif_nonvide"
+          },
+          "description": "Non vide, toujours. Pour une primitive tempo/métrique: « écrit au fichier, pas mesuré » doit y figurer (voir README)."
+        },
+        "version": {
+          "$ref": "#/$defs/version_semver"
+        },
+        "concept_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_concept"
+          },
+          "description": "Concepts du registre auxquels la primitive se rattache, le cas échéant (format validé, existence non vérifiée par ce schéma)."
+        },
+        "valeur": {
+          "description": "Valeur lue pour l'exemple documenté (nombre, tableau ou objet borné selon l'unité). L'exemple tempo porte ici bpm + microseconds_per_quarter déclarés."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "unite": {
+                "const": "bpm_declare"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "description": {
+                "type": "string",
+                "pattern": "écrit"
+              }
+            },
+            "description": "Une primitive bpm_declare doit énoncer dans sa description qu'elle est écrite au fichier."
+          }
+        }
+      ]
+    },
+    "trait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trait_id",
+        "concept_refs",
+        "nom_fr",
+        "question",
+        "requires",
+        "sources",
+        "portee",
+        "operateur",
+        "quantification",
+        "seuil",
+        "statuts",
+        "preuve",
+        "rendu_fr",
+        "limites",
+        "version"
+      ],
+      "properties": {
+        "type_document": {
+          "const": "trait"
+        },
+        "trait_id": {
+          "$ref": "#/$defs/trait_id"
+        },
+        "concept_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id_concept"
+          },
+          "description": "Ids existants du registre concepts.json, référencés (extension, pas réécriture). Format validé; l'existence est vérifiée par le contrôle de registre, pas par ce schéma."
+        },
+        "nom_fr": {
+          "$ref": "#/$defs/motif_nonvide"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Question musicale du trait, reprise du concept cité (champ question de concepts.json)."
+        },
+        "requires": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "midi",
+              "score",
+              "audio",
+              "context",
+              "lyrics"
+            ]
+          },
+          "description": "Modalités requises, vocabulaire aligné sur concepts.json (midi/score/audio/context/lyrics)."
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source_cours"
+          },
+          "description": "Au moins une source de cours path+heading exacts, comme concepts.json."
+        },
+        "portee": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "piste",
+            "fenetre",
+            "publication_temps"
+          ],
+          "properties": {
+            "piste": {
+              "$ref": "#/$defs/piste_declaree"
+            },
+            "fenetre": {
+              "type": "string",
+              "enum": [
+                "mesure",
+                "section",
+                "morceau",
+                "fenetre_ticks_explicite"
+              ],
+              "description": "Échelle de la fenêtre d'observation. « section » désigne une section mesurée (répétition de spans), jamais un couplet/refrain affirmé."
+            },
+            "publication_temps": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ticks",
+                "secondes"
+              ],
+              "properties": {
+                "ticks": {
+                  "const": true,
+                  "description": "Toujours publié."
+                },
+                "secondes": {
+                  "const": true,
+                  "description": "Toujours publié (avec conversion_temps de la preuve; non_porte nommé si la conversion est impossible)."
+                }
+              },
+              "description": "Double publication obligatoire des deux temps (§3.3 règle 5), encodée ici comme exigence du trait."
+            }
+          }
+        },
+        "operateur": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operateur_id"
+          ],
+          "properties": {
+            "operateur_id": {
+              "$ref": "#/$defs/operateur_v0"
+            },
+            "detecteurs_source": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "description": "Détecteur(s) concret(s) du dictionnaire DETECTORS (analysis/anamu_analysis/detectors.py) qui alimentent cet opérateur pour ce trait. Format validé; l'existence est vérifiée par le contrôle de registre."
+            },
+            "parametres": {
+              "type": "object",
+              "description": "Paramètres bornés de l'opérateur (seuils internes du détecteur, fenêtre, touche GM visée...), jamais de code libre."
+            }
+          },
+          "description": "Référence par id dans le vocabulaire fermé v0. Pas de code libre, pas de module par concept."
+        },
+        "quantification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "metrique",
+            "numerateur",
+            "denominateur"
+          ],
+          "properties": {
+            "metrique": {
+              "$ref": "#/$defs/motif_nonvide",
+              "description": "Nom de la métrique produite (ex. ratio_mesures_avec_backbeat)."
+            },
+            "numerateur": {
+              "$ref": "#/$defs/motif_nonvide",
+              "description": "Décrit explicitement ce qui est compté au numérateur."
+            },
+            "denominateur": {
+              "$ref": "#/$defs/motif_nonvide",
+              "description": "Décrit explicitement le dénominateur (ex. mesures_avec_batterie). Aucun ratio sans dénominateur nommé."
+            }
+          }
+        },
+        "seuil": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "absolu",
+                "relatif_lot",
+                "aucune_conclusion"
+              ]
+            },
+            "valeur": {
+              "type": "number",
+              "description": "Valeur du seuil; présente sauf si type = aucune_conclusion."
+            },
+            "comparaison": {
+              "type": "string",
+              "enum": [
+                "ge",
+                "gt",
+                "le",
+                "lt"
+              ]
+            },
+            "justification": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Obligatoire (§3.3 règle 3): absolu sourcé (cours ou convention du registre) ou relatif au lot publié avec distribution. Un seuil ajusté après observation est consigné avec date et motif, et la version du trait portée par la mesure est citée."
+            },
+            "distribution_lot": {
+              "type": "string",
+              "description": "Pour relatif_lot: médiane/quartiles du lot publiés. Pour absolu: la référence de la convention."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "absolu"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "valeur",
+                  "justification"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "relatif_lot"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "valeur",
+                  "justification",
+                  "distribution_lot"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "aucune_conclusion"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "justification"
+                ]
+              }
+            }
+          ]
+        },
+        "statuts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/statut_trait"
+          },
+          "description": "Sous-ensemble fermé des statuts que ce trait peut émettre. Pour un trait MIDI décidable: present/absent/indetermine; hors_perimetre_midi seulement si le phénomène est audio/contextuel."
+        },
+        "preuve": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "spans_ticks",
+            "spans_secondes",
+            "effectifs"
+          ],
+          "properties": {
+            "spans_ticks": {
+              "const": true
+            },
+            "spans_secondes": {
+              "const": true
+            },
+            "effectifs": {
+              "const": true,
+              "description": "Numérateur, dénominateur et nombre de fenêtres éligibles publiés dans chaque résultat."
+            },
+            "medianes": {
+              "type": "boolean",
+              "description": "Si la preuve publie des médianes (ex. frappe GM38 médiane des témoins r52)."
+            },
+            "exemple_temoin": {
+              "type": "string",
+              "description": "Référence à un témoin concret lu (fichier d'exemple pédagogique, span de rapport committé)."
+            }
+          },
+          "description": "Champs de preuve exigés à chaque exécution: spans dans les deux temps, effectifs/dénominateur."
+        },
+        "rendu_fr": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lexique_ref",
+            "gabarit",
+            "slots"
+          ],
+          "properties": {
+            "lexique_ref": {
+              "type": "string",
+              "enum": [
+                "corpus/pop/lexique/inventaire.json",
+                "corpus/pop/lexique/rythme-metrique.json",
+                "corpus/pop/lexique/basse.json",
+                "corpus/pop/lexique/hauteur-harmonie.json",
+                "a_creer_phase_b"
+              ],
+              "description": "Lien conceptuel au lexique r59 (corpus/pop/lexique/schema.json): fichier d'inventaire/famille qui porte le couple (kind, détecteur) de ce trait. a_creer_phase_b = le couple n'existe pas encore dans l'inventaire fermé des 44 couples; il faudra l'ajouter avant toute phrase L2."
+            },
+            "kind_detecteur": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "detector"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "detector": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                }
+              },
+              "description": "Couple (kind, détecteur) historique de analyse-piece quand il existe; c'est lui que le lookup r59 traduit."
+            },
+            "gabarit": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Phrase-type à slots {nom}, alignée sur formulation_type du lexique: unités humaines (chansons k/N, bpm, secondes, mesures, attaques par noire), code technique en citation à la fin seulement."
+            },
+            "slots": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "nom",
+                  "type"
+                ],
+                "properties": {
+                  "nom": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "nombre",
+                      "unite",
+                      "effectif",
+                      "denominateur",
+                      "span_ticks",
+                      "span_secondes",
+                      "texte"
+                    ]
+                  },
+                  "unite": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "Slots typés du gabarit. Aucune phrase L2 ne contient une information absente du trait (§3.4)."
+            }
+          }
+        },
+        "limites": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/motif_nonvide"
+          },
+          "description": "Non vide, toujours. Les propriétés audio-requises sont rendues comme limites nommées, jamais comme observations MIDI."
+        },
+        "version": {
+          "$ref": "#/$defs/version_semver"
+        },
+        "date_version": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Date de cette version du trait; un seuil ajusté porte sa date ici."
+        }
+      }
+    },
+    "resultat_trait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trait_id",
+        "version",
+        "statut",
+        "chanson"
+      ],
+      "properties": {
+        "type_document": {
+          "const": "resultat_trait"
+        },
+        "trait_id": {
+          "$ref": "#/$defs/trait_id"
+        },
+        "version": {
+          "$ref": "#/$defs/version_semver",
+          "description": "Version exacte du trait qui a produit ce résultat (la mesure cite sa version, §3.3 règle 3)."
+        },
+        "statut": {
+          "$ref": "#/$defs/statut_trait"
+        },
+        "chanson": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "identifiant"
+          ],
+          "properties": {
+            "identifiant": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Identifiant de chanson (ex. catalogue_id du lot pop ou nom du témoin pédagogique)."
+            },
+            "midi_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "titre": {
+              "type": "string"
+            },
+            "artiste": {
+              "type": "string"
+            }
+          }
+        },
+        "valeur": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "metrique"
+          ],
+          "properties": {
+            "metrique": {
+              "$ref": "#/$defs/motif_nonvide"
+            },
+            "nombre": {
+              "type": "number"
+            },
+            "unite": {
+              "type": "string",
+              "description": "Unité de la valeur (ratio sans dimension, bpm, mesure, attaque/noire, ticks, secondes...)."
+            }
+          },
+          "description": "Présente pour present/absent; absente pour indetermine/hors_perimetre_midi (le motif dit alors pourquoi)."
+        },
+        "spans": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "spans_ticks"
+          ],
+          "properties": {
+            "spans_ticks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/span_ticks"
+              }
+            },
+            "spans_secondes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/span_secondes"
+              }
+            },
+            "conversion": {
+              "$ref": "#/$defs/conversion_temps"
+            }
+          },
+          "description": "Spans de preuve dans les deux temps; spans_secondes seulement avec conversion nommée."
+        },
+        "effectifs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "numerateur": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "denominateur": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fenetres_eligibles": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "detail": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "integer",
+                  "number",
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "description": "Effectifs et dénominateur de la mesure, quand le statut conclut (present/absent)."
+        },
+        "pistes_declarees_concernees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/piste_declaree"
+          }
+        },
+        "motif": {
+          "type": "string",
+          "enum": [
+            "donnees_insuffisantes",
+            "canal_non_identifie",
+            "fenetres_eligibles_absentes",
+            "signature_non_4_4",
+            "profil_non_gm1",
+            "phenomene_audio_requis",
+            "phenomene_contextuel_requis",
+            "autre_motif_nomme"
+          ],
+          "description": "Motif fermé obligatoire si statut = indetermine ou hors_perimetre_midi. Le détail libre est dans motif_detail."
+        },
+        "motif_detail": {
+          "type": "string",
+          "description": "Précision du motif (effectifs manquants, fenêtre éligible absente...)."
+        },
+        "rendu_fr": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "phrase": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Phrase L2 produite depuis ce seul résultat (gabarit du trait rempli)."
+            },
+            "limite_affichee": {
+              "type": "string",
+              "description": "Limite nommée affichée quand aucun gabarit ne peut s'appliquer (indetermine/hors_perimetre_midi)."
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "statut": {
+                "enum": [
+                  "indetermine",
+                  "hors_perimetre_midi"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "motif"
+            ]
+          },
+          "description": "Un statut qui ne conclut pas porte toujours un motif fermé."
+        },
+        {
+          "if": {
+            "properties": {
+              "statut": {
+                "enum": [
+                  "present",
+                  "absent"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "valeur",
+              "effectifs"
+            ]
+          },
+          "description": "Une conclusion (present/absent) porte toujours valeur chiffrée et effectifs/dénominateur."
+        },
+        {
+          "if": {
+            "required": [
+              "spans"
+            ],
+            "properties": {
+              "spans": {
+                "required": [
+                  "spans_secondes"
+                ],
+                "properties": {
+                  "spans_secondes": {
+                    "type": "array",
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "spans": {
+                "required": [
+                  "conversion"
+                ]
+              }
+            }
+          },
+          "description": "Des spans en secondes sans règle de conversion nommée sont refusés."
+        }
+      ]
+    },
+    "registre_operateurs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "operateurs"
+      ],
+      "properties": {
+        "type_document": {
+          "const": "registre_operateurs"
+        },
+        "version": {
+          "$ref": "#/$defs/version_semver"
+        },
+        "operateurs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "operateur_id",
+              "semantique",
+              "detecteurs_source"
+            ],
+            "properties": {
+              "operateur_id": {
+                "$ref": "#/$defs/operateur_v0"
+              },
+              "semantique": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Sémantique en une phrase."
+              },
+              "detecteurs_source": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                }
+              },
+              "kinds_source": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "Forme du registre publié des douze opérateurs v0 (README §4). Le schéma l'accepte comme document racine; la liste committée de référence est celle du README."
+    }
+  }
+}
