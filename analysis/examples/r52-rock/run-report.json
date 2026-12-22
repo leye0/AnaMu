@@ -1,0 +1,4764 @@
+{
+  "task": "r52-piece-rock-funk",
+  "machine": {
+    "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+    "python": "3.14.6",
+    "cpus": 4
+  },
+  "commande": "timeout 600 python3 analysis/validation/r52_campaign_rock.py",
+  "enveloppe": "un run lourd séquentiel, threads bornés à 1, timeout explicite 300 s par génération, sorties sous $TMPDIR puis copies uniques committées, seed 52, no_llm=True (aucun réseau), compose() routé genre_r52=rock_funk (profil validé), backend audio midi (Timidity réel)",
+  "budgets_publies": {
+    "version": "anamu.composition-time-budgets/2",
+    "max_slots_prouve": 120,
+    "paliers": {
+      "0-16": 2.0,
+      "17-32": 5.0,
+      "33-64": 5.0,
+      "65-120": 16.0
+    },
+    "audio_seconds": 20.0,
+    "conversion_par_conversion_seconds": 20.0,
+    "llm": "aucun réseau (no_llm=True, Intent structuré)"
+  },
+  "intent": {
+    "schema_version": "1.0",
+    "style_frame": "r52 rock mixolydien profil rock_funk, riff varie, batterie complete, basse pontee, chanson",
+    "form": "song",
+    "instrumentation": [
+      "guitar",
+      "double_bass",
+      "drums"
+    ],
+    "duration": {
+      "target_seconds": 60,
+      "bars": 20
+    },
+    "tonality": {
+      "tonic": "E",
+      "mode": "mixolydian"
+    },
+    "desired_motifs_traits": [],
+    "constraints": [],
+    "acceptance_criteria": [
+      "riff repete identique puis varie (transposition/augmentation/fragmentation) >=80% des mesures aux positions publiees",
+      "batterie complete 36/38/42-46 relue canal 9 dans le MIDI type 1, patrons du profil rock_funk route",
+      "basse pontee en octaves liee au riff (racine commune, hauteurs/onsets publies, alignement mesure)",
+      "guitare idiomatique CM-225 nommee relue avec durees (arpege S4) ; structure chanson nommee au plan relue par section",
+      "generic_unproven corps <=0.25 sinon tentative non promue nommee",
+      "mix Timidity sha d'entree = MIDI committé, MusicXML exporte copie, densites par section publiees"
+    ]
+  },
+  "plan_parameters": {
+    "bars_per_section": 4,
+    "bars_per_chord": 1,
+    "tempo_bpm": 120,
+    "genre_r52": "rock_funk",
+    "silences_at_slot": {
+      "S1": {
+        "double_bass": [
+          0
+        ]
+      }
+    },
+    "figuration_by_section": {
+      "S1": {
+        "guitar": "riff",
+        "double_bass": "basse_pontee"
+      },
+      "S2": {
+        "guitar": "riff_augmentation",
+        "double_bass": "basse_pontee"
+      },
+      "S3": {
+        "guitar": "riff_transposition",
+        "double_bass": "basse_pontee"
+      },
+      "S4": {
+        "guitar": "arpege",
+        "double_bass": "basse_pontee"
+      },
+      "S5": {
+        "guitar": "riff_fragmentation",
+        "double_bass": "basse_pontee"
+      }
+    }
+  },
+  "seed": 52,
+  "wall_seconds": 3.371,
+  "run_status": "proposed",
+  "run_error": null,
+  "promotion": {
+    "promu": true,
+    "motifs_non_promotion": [],
+    "regle": "promu ssi statut proposed + symbolic ok dans budget + riff >=0.80 + generic_corps <=0.25 + toutes gates vraies ; sinon tentative NON promue avec ecarts nommes, jamais backbeat renomme"
+  },
+  "relecture": {
+    "cles_sections": [
+      "intro",
+      "couplet",
+      "refrain",
+      "bridge",
+      "refrain"
+    ],
+    "gabarit": {
+      "gabarit": "song",
+      "forme_chanson_prouvee_r51": true,
+      "jamais_promu_section_detectee": true,
+      "unite_r51": "r51_structure_chanson",
+      "positions_sections": [
+        "intro",
+        "couplet",
+        "refrain",
+        "bridge",
+        "refrain"
+      ]
+    },
+    "suite_degrees": [
+      "I",
+      "IV",
+      "I",
+      "v",
+      "I",
+      "iii°",
+      "vi",
+      "IV",
+      "vi",
+      "IV",
+      "I",
+      "IV",
+      "I",
+      "IV",
+      "I",
+      "IV",
+      "I",
+      "IV",
+      "v",
+      "I"
+    ],
+    "accords_distincts": [
+      "I",
+      "IV",
+      "v",
+      "iii°",
+      "vi"
+    ],
+    "accords_distincts_n": 5,
+    "generic_unproven": {
+      "slots": 20,
+      "generic": 0,
+      "generic_share": 0.0,
+      "par_section": {
+        "S1": [],
+        "S2": [],
+        "S3": [],
+        "S4": [],
+        "S5": []
+      }
+    },
+    "riff": {
+      "occurrences_guitare": 48,
+      "patrons": [
+        "riff",
+        "riff_augmentation",
+        "riff_fragmentation",
+        "riff_transposition"
+      ],
+      "cellule_base": [
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          2,
+          3,
+          0
+        ]
+      ],
+      "positions_exactes": true,
+      "ratio_mesures_couvertes": 0.8,
+      "occurrences_publiees": [
+        {
+          "slot_id": "S1-1",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            0,
+            1
+          ],
+          "onsets": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              7,
+              2
+            ]
+          ],
+          "pitches": [
+            64,
+            64,
+            71,
+            64,
+            64,
+            71,
+            76,
+            64
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S1-1",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            0,
+            1
+          ],
+          "onsets": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              7,
+              2
+            ]
+          ],
+          "pitches": [
+            52,
+            52,
+            59,
+            52,
+            52,
+            59,
+            64,
+            52
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S1-1",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            0,
+            1
+          ],
+          "onsets": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              7,
+              2
+            ]
+          ],
+          "pitches": [
+            40,
+            40,
+            47,
+            40,
+            40,
+            47,
+            52,
+            40
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S1-2",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            4,
+            1
+          ],
+          "onsets": [
+            [
+              4,
+              1
+            ],
+            [
+              9,
+              2
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              13,
+              2
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              15,
+              2
+            ]
+          ],
+          "pitches": [
+            57,
+            57,
+            64,
+            57,
+            57,
+            64,
+            69,
+            57
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S1-2",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            4,
+            1
+          ],
+          "onsets": [
+            [
+              4,
+              1
+            ],
+            [
+              9,
+              2
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              13,
+              2
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              15,
+              2
+            ]
+          ],
+          "pitches": [
+            57,
+            57,
+            64,
+            57,
+            57,
+            64,
+            69,
+            57
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S1-2",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            4,
+            1
+          ],
+          "onsets": [
+            [
+              4,
+              1
+            ],
+            [
+              9,
+              2
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              13,
+              2
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              15,
+              2
+            ]
+          ],
+          "pitches": [
+            45,
+            45,
+            52,
+            45,
+            45,
+            52,
+            57,
+            45
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S1-3",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            8,
+            1
+          ],
+          "onsets": [
+            [
+              8,
+              1
+            ],
+            [
+              17,
+              2
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              19,
+              2
+            ],
+            [
+              10,
+              1
+            ],
+            [
+              21,
+              2
+            ],
+            [
+              11,
+              1
+            ],
+            [
+              23,
+              2
+            ]
+          ],
+          "pitches": [
+            64,
+            64,
+            71,
+            64,
+            64,
+            71,
+            76,
+            64
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S1-3",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            8,
+            1
+          ],
+          "onsets": [
+            [
+              8,
+              1
+            ],
+            [
+              17,
+              2
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              19,
+              2
+            ],
+            [
+              10,
+              1
+            ],
+            [
+              21,
+              2
+            ],
+            [
+              11,
+              1
+            ],
+            [
+              23,
+              2
+            ]
+          ],
+          "pitches": [
+            52,
+            52,
+            59,
+            52,
+            52,
+            59,
+            64,
+            52
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S1-3",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            8,
+            1
+          ],
+          "onsets": [
+            [
+              8,
+              1
+            ],
+            [
+              17,
+              2
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              19,
+              2
+            ],
+            [
+              10,
+              1
+            ],
+            [
+              21,
+              2
+            ],
+            [
+              11,
+              1
+            ],
+            [
+              23,
+              2
+            ]
+          ],
+          "pitches": [
+            40,
+            40,
+            47,
+            40,
+            40,
+            47,
+            52,
+            40
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S1-4",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            12,
+            1
+          ],
+          "onsets": [
+            [
+              12,
+              1
+            ],
+            [
+              25,
+              2
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              27,
+              2
+            ],
+            [
+              14,
+              1
+            ],
+            [
+              29,
+              2
+            ],
+            [
+              15,
+              1
+            ],
+            [
+              31,
+              2
+            ]
+          ],
+          "pitches": [
+            59,
+            59,
+            66,
+            59,
+            59,
+            66,
+            71,
+            59
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 11
+        },
+        {
+          "slot_id": "S1-4",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            12,
+            1
+          ],
+          "onsets": [
+            [
+              12,
+              1
+            ],
+            [
+              25,
+              2
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              27,
+              2
+            ],
+            [
+              14,
+              1
+            ],
+            [
+              29,
+              2
+            ],
+            [
+              15,
+              1
+            ],
+            [
+              31,
+              2
+            ]
+          ],
+          "pitches": [
+            59,
+            59,
+            66,
+            59,
+            59,
+            66,
+            71,
+            59
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 11
+        },
+        {
+          "slot_id": "S1-4",
+          "section_id": "S1",
+          "pattern": "riff",
+          "start": [
+            12,
+            1
+          ],
+          "onsets": [
+            [
+              12,
+              1
+            ],
+            [
+              25,
+              2
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              27,
+              2
+            ],
+            [
+              14,
+              1
+            ],
+            [
+              29,
+              2
+            ],
+            [
+              15,
+              1
+            ],
+            [
+              31,
+              2
+            ]
+          ],
+          "pitches": [
+            47,
+            47,
+            54,
+            47,
+            47,
+            54,
+            59,
+            47
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2,
+            3,
+            0
+          ],
+          "root_pc": 11
+        },
+        {
+          "slot_id": "S2-1",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            16,
+            1
+          ],
+          "onsets": [
+            [
+              16,
+              1
+            ],
+            [
+              17,
+              1
+            ],
+            [
+              18,
+              1
+            ],
+            [
+              19,
+              1
+            ]
+          ],
+          "pitches": [
+            64,
+            64,
+            71,
+            64
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S2-1",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            16,
+            1
+          ],
+          "onsets": [
+            [
+              16,
+              1
+            ],
+            [
+              17,
+              1
+            ],
+            [
+              18,
+              1
+            ],
+            [
+              19,
+              1
+            ]
+          ],
+          "pitches": [
+            52,
+            52,
+            59,
+            52
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S2-1",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            16,
+            1
+          ],
+          "onsets": [
+            [
+              16,
+              1
+            ],
+            [
+              17,
+              1
+            ],
+            [
+              18,
+              1
+            ],
+            [
+              19,
+              1
+            ]
+          ],
+          "pitches": [
+            40,
+            40,
+            47,
+            40
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S2-2",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            20,
+            1
+          ],
+          "onsets": [
+            [
+              20,
+              1
+            ],
+            [
+              21,
+              1
+            ],
+            [
+              22,
+              1
+            ],
+            [
+              23,
+              1
+            ]
+          ],
+          "pitches": [
+            56,
+            56,
+            62,
+            56
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 8
+        },
+        {
+          "slot_id": "S2-2",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            20,
+            1
+          ],
+          "onsets": [
+            [
+              20,
+              1
+            ],
+            [
+              21,
+              1
+            ],
+            [
+              22,
+              1
+            ],
+            [
+              23,
+              1
+            ]
+          ],
+          "pitches": [
+            56,
+            56,
+            62,
+            56
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 8
+        },
+        {
+          "slot_id": "S2-2",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            20,
+            1
+          ],
+          "onsets": [
+            [
+              20,
+              1
+            ],
+            [
+              21,
+              1
+            ],
+            [
+              22,
+              1
+            ],
+            [
+              23,
+              1
+            ]
+          ],
+          "pitches": [
+            44,
+            44,
+            50,
+            44
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 8
+        },
+        {
+          "slot_id": "S2-3",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            24,
+            1
+          ],
+          "onsets": [
+            [
+              24,
+              1
+            ],
+            [
+              25,
+              1
+            ],
+            [
+              26,
+              1
+            ],
+            [
+              27,
+              1
+            ]
+          ],
+          "pitches": [
+            61,
+            61,
+            68,
+            61
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 1
+        },
+        {
+          "slot_id": "S2-3",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            24,
+            1
+          ],
+          "onsets": [
+            [
+              24,
+              1
+            ],
+            [
+              25,
+              1
+            ],
+            [
+              26,
+              1
+            ],
+            [
+              27,
+              1
+            ]
+          ],
+          "pitches": [
+            49,
+            49,
+            56,
+            49
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 1
+        },
+        {
+          "slot_id": "S2-3",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            24,
+            1
+          ],
+          "onsets": [
+            [
+              24,
+              1
+            ],
+            [
+              25,
+              1
+            ],
+            [
+              26,
+              1
+            ],
+            [
+              27,
+              1
+            ]
+          ],
+          "pitches": [
+            49,
+            49,
+            56,
+            49
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 1
+        },
+        {
+          "slot_id": "S2-4",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            28,
+            1
+          ],
+          "onsets": [
+            [
+              28,
+              1
+            ],
+            [
+              29,
+              1
+            ],
+            [
+              30,
+              1
+            ],
+            [
+              31,
+              1
+            ]
+          ],
+          "pitches": [
+            57,
+            57,
+            64,
+            57
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S2-4",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            28,
+            1
+          ],
+          "onsets": [
+            [
+              28,
+              1
+            ],
+            [
+              29,
+              1
+            ],
+            [
+              30,
+              1
+            ],
+            [
+              31,
+              1
+            ]
+          ],
+          "pitches": [
+            57,
+            57,
+            64,
+            57
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S2-4",
+          "section_id": "S2",
+          "pattern": "riff_augmentation",
+          "start": [
+            28,
+            1
+          ],
+          "onsets": [
+            [
+              28,
+              1
+            ],
+            [
+              29,
+              1
+            ],
+            [
+              30,
+              1
+            ],
+            [
+              31,
+              1
+            ]
+          ],
+          "pitches": [
+            45,
+            45,
+            52,
+            45
+          ],
+          "cell_degrees": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S3-1",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            32,
+            1
+          ],
+          "onsets": [
+            [
+              32,
+              1
+            ],
+            [
+              65,
+              2
+            ],
+            [
+              33,
+              1
+            ],
+            [
+              67,
+              2
+            ],
+            [
+              34,
+              1
+            ],
+            [
+              69,
+              2
+            ],
+            [
+              35,
+              1
+            ],
+            [
+              71,
+              2
+            ]
+          ],
+          "pitches": [
+            68,
+            68,
+            76,
+            68,
+            68,
+            76,
+            80,
+            68
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 1
+        },
+        {
+          "slot_id": "S3-1",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            32,
+            1
+          ],
+          "onsets": [
+            [
+              32,
+              1
+            ],
+            [
+              65,
+              2
+            ],
+            [
+              33,
+              1
+            ],
+            [
+              67,
+              2
+            ],
+            [
+              34,
+              1
+            ],
+            [
+              69,
+              2
+            ],
+            [
+              35,
+              1
+            ],
+            [
+              71,
+              2
+            ]
+          ],
+          "pitches": [
+            56,
+            56,
+            64,
+            56,
+            56,
+            64,
+            68,
+            56
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 1
+        },
+        {
+          "slot_id": "S3-1",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            32,
+            1
+          ],
+          "onsets": [
+            [
+              32,
+              1
+            ],
+            [
+              65,
+              2
+            ],
+            [
+              33,
+              1
+            ],
+            [
+              67,
+              2
+            ],
+            [
+              34,
+              1
+            ],
+            [
+              69,
+              2
+            ],
+            [
+              35,
+              1
+            ],
+            [
+              71,
+              2
+            ]
+          ],
+          "pitches": [
+            56,
+            56,
+            64,
+            56,
+            56,
+            64,
+            68,
+            56
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 1
+        },
+        {
+          "slot_id": "S3-2",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            36,
+            1
+          ],
+          "onsets": [
+            [
+              36,
+              1
+            ],
+            [
+              73,
+              2
+            ],
+            [
+              37,
+              1
+            ],
+            [
+              75,
+              2
+            ],
+            [
+              38,
+              1
+            ],
+            [
+              77,
+              2
+            ],
+            [
+              39,
+              1
+            ],
+            [
+              79,
+              2
+            ]
+          ],
+          "pitches": [
+            64,
+            64,
+            73,
+            64,
+            64,
+            73,
+            76,
+            64
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S3-2",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            36,
+            1
+          ],
+          "onsets": [
+            [
+              36,
+              1
+            ],
+            [
+              73,
+              2
+            ],
+            [
+              37,
+              1
+            ],
+            [
+              75,
+              2
+            ],
+            [
+              38,
+              1
+            ],
+            [
+              77,
+              2
+            ],
+            [
+              39,
+              1
+            ],
+            [
+              79,
+              2
+            ]
+          ],
+          "pitches": [
+            64,
+            64,
+            73,
+            64,
+            64,
+            73,
+            76,
+            64
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S3-2",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            36,
+            1
+          ],
+          "onsets": [
+            [
+              36,
+              1
+            ],
+            [
+              73,
+              2
+            ],
+            [
+              37,
+              1
+            ],
+            [
+              75,
+              2
+            ],
+            [
+              38,
+              1
+            ],
+            [
+              77,
+              2
+            ],
+            [
+              39,
+              1
+            ],
+            [
+              79,
+              2
+            ]
+          ],
+          "pitches": [
+            52,
+            52,
+            61,
+            52,
+            52,
+            61,
+            64,
+            52
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S3-3",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            40,
+            1
+          ],
+          "onsets": [
+            [
+              40,
+              1
+            ],
+            [
+              81,
+              2
+            ],
+            [
+              41,
+              1
+            ],
+            [
+              83,
+              2
+            ],
+            [
+              42,
+              1
+            ],
+            [
+              85,
+              2
+            ],
+            [
+              43,
+              1
+            ],
+            [
+              87,
+              2
+            ]
+          ],
+          "pitches": [
+            71,
+            71,
+            80,
+            71,
+            71,
+            80,
+            83,
+            71
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S3-3",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            40,
+            1
+          ],
+          "onsets": [
+            [
+              40,
+              1
+            ],
+            [
+              81,
+              2
+            ],
+            [
+              41,
+              1
+            ],
+            [
+              83,
+              2
+            ],
+            [
+              42,
+              1
+            ],
+            [
+              85,
+              2
+            ],
+            [
+              43,
+              1
+            ],
+            [
+              87,
+              2
+            ]
+          ],
+          "pitches": [
+            59,
+            59,
+            68,
+            59,
+            59,
+            68,
+            71,
+            59
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S3-3",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            40,
+            1
+          ],
+          "onsets": [
+            [
+              40,
+              1
+            ],
+            [
+              81,
+              2
+            ],
+            [
+              41,
+              1
+            ],
+            [
+              83,
+              2
+            ],
+            [
+              42,
+              1
+            ],
+            [
+              85,
+              2
+            ],
+            [
+              43,
+              1
+            ],
+            [
+              87,
+              2
+            ]
+          ],
+          "pitches": [
+            47,
+            47,
+            56,
+            47,
+            47,
+            56,
+            59,
+            47
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S3-4",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            44,
+            1
+          ],
+          "onsets": [
+            [
+              44,
+              1
+            ],
+            [
+              89,
+              2
+            ],
+            [
+              45,
+              1
+            ],
+            [
+              91,
+              2
+            ],
+            [
+              46,
+              1
+            ],
+            [
+              93,
+              2
+            ],
+            [
+              47,
+              1
+            ],
+            [
+              95,
+              2
+            ]
+          ],
+          "pitches": [
+            64,
+            64,
+            73,
+            64,
+            64,
+            73,
+            76,
+            64
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S3-4",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            44,
+            1
+          ],
+          "onsets": [
+            [
+              44,
+              1
+            ],
+            [
+              89,
+              2
+            ],
+            [
+              45,
+              1
+            ],
+            [
+              91,
+              2
+            ],
+            [
+              46,
+              1
+            ],
+            [
+              93,
+              2
+            ],
+            [
+              47,
+              1
+            ],
+            [
+              95,
+              2
+            ]
+          ],
+          "pitches": [
+            64,
+            64,
+            73,
+            64,
+            64,
+            73,
+            76,
+            64
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S3-4",
+          "section_id": "S3",
+          "pattern": "riff_transposition",
+          "start": [
+            44,
+            1
+          ],
+          "onsets": [
+            [
+              44,
+              1
+            ],
+            [
+              89,
+              2
+            ],
+            [
+              45,
+              1
+            ],
+            [
+              91,
+              2
+            ],
+            [
+              46,
+              1
+            ],
+            [
+              93,
+              2
+            ],
+            [
+              47,
+              1
+            ],
+            [
+              95,
+              2
+            ]
+          ],
+          "pitches": [
+            52,
+            52,
+            61,
+            52,
+            52,
+            61,
+            64,
+            52
+          ],
+          "cell_degrees": [
+            2,
+            2,
+            4,
+            2,
+            2,
+            4,
+            5,
+            2
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S5-1",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            64,
+            1
+          ],
+          "onsets": [
+            [
+              64,
+              1
+            ],
+            [
+              194,
+              3
+            ],
+            [
+              196,
+              3
+            ],
+            [
+              66,
+              1
+            ],
+            [
+              200,
+              3
+            ],
+            [
+              202,
+              3
+            ]
+          ],
+          "pitches": [
+            64,
+            71,
+            64,
+            71,
+            64,
+            71
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S5-1",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            64,
+            1
+          ],
+          "onsets": [
+            [
+              64,
+              1
+            ],
+            [
+              194,
+              3
+            ],
+            [
+              196,
+              3
+            ],
+            [
+              66,
+              1
+            ],
+            [
+              200,
+              3
+            ],
+            [
+              202,
+              3
+            ]
+          ],
+          "pitches": [
+            52,
+            59,
+            52,
+            59,
+            52,
+            59
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S5-1",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            64,
+            1
+          ],
+          "onsets": [
+            [
+              64,
+              1
+            ],
+            [
+              194,
+              3
+            ],
+            [
+              196,
+              3
+            ],
+            [
+              66,
+              1
+            ],
+            [
+              200,
+              3
+            ],
+            [
+              202,
+              3
+            ]
+          ],
+          "pitches": [
+            40,
+            47,
+            40,
+            47,
+            40,
+            47
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S5-2",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            68,
+            1
+          ],
+          "onsets": [
+            [
+              68,
+              1
+            ],
+            [
+              206,
+              3
+            ],
+            [
+              208,
+              3
+            ],
+            [
+              70,
+              1
+            ],
+            [
+              212,
+              3
+            ],
+            [
+              214,
+              3
+            ]
+          ],
+          "pitches": [
+            57,
+            64,
+            57,
+            64,
+            57,
+            64
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S5-2",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            68,
+            1
+          ],
+          "onsets": [
+            [
+              68,
+              1
+            ],
+            [
+              206,
+              3
+            ],
+            [
+              208,
+              3
+            ],
+            [
+              70,
+              1
+            ],
+            [
+              212,
+              3
+            ],
+            [
+              214,
+              3
+            ]
+          ],
+          "pitches": [
+            57,
+            64,
+            57,
+            64,
+            57,
+            64
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S5-2",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            68,
+            1
+          ],
+          "onsets": [
+            [
+              68,
+              1
+            ],
+            [
+              206,
+              3
+            ],
+            [
+              208,
+              3
+            ],
+            [
+              70,
+              1
+            ],
+            [
+              212,
+              3
+            ],
+            [
+              214,
+              3
+            ]
+          ],
+          "pitches": [
+            45,
+            52,
+            45,
+            52,
+            45,
+            52
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S5-3",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            72,
+            1
+          ],
+          "onsets": [
+            [
+              72,
+              1
+            ],
+            [
+              218,
+              3
+            ],
+            [
+              220,
+              3
+            ],
+            [
+              74,
+              1
+            ],
+            [
+              224,
+              3
+            ],
+            [
+              226,
+              3
+            ]
+          ],
+          "pitches": [
+            59,
+            66,
+            59,
+            66,
+            59,
+            66
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 11
+        },
+        {
+          "slot_id": "S5-3",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            72,
+            1
+          ],
+          "onsets": [
+            [
+              72,
+              1
+            ],
+            [
+              218,
+              3
+            ],
+            [
+              220,
+              3
+            ],
+            [
+              74,
+              1
+            ],
+            [
+              224,
+              3
+            ],
+            [
+              226,
+              3
+            ]
+          ],
+          "pitches": [
+            59,
+            66,
+            59,
+            66,
+            59,
+            66
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 11
+        },
+        {
+          "slot_id": "S5-3",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            72,
+            1
+          ],
+          "onsets": [
+            [
+              72,
+              1
+            ],
+            [
+              218,
+              3
+            ],
+            [
+              220,
+              3
+            ],
+            [
+              74,
+              1
+            ],
+            [
+              224,
+              3
+            ],
+            [
+              226,
+              3
+            ]
+          ],
+          "pitches": [
+            47,
+            54,
+            47,
+            54,
+            47,
+            54
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 11
+        },
+        {
+          "slot_id": "S5-4",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            76,
+            1
+          ],
+          "onsets": [
+            [
+              76,
+              1
+            ],
+            [
+              230,
+              3
+            ],
+            [
+              232,
+              3
+            ],
+            [
+              78,
+              1
+            ],
+            [
+              236,
+              3
+            ],
+            [
+              238,
+              3
+            ]
+          ],
+          "pitches": [
+            64,
+            71,
+            64,
+            71,
+            64,
+            71
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S5-4",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            76,
+            1
+          ],
+          "onsets": [
+            [
+              76,
+              1
+            ],
+            [
+              230,
+              3
+            ],
+            [
+              232,
+              3
+            ],
+            [
+              78,
+              1
+            ],
+            [
+              236,
+              3
+            ],
+            [
+              238,
+              3
+            ]
+          ],
+          "pitches": [
+            52,
+            59,
+            52,
+            59,
+            52,
+            59
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S5-4",
+          "section_id": "S5",
+          "pattern": "riff_fragmentation",
+          "start": [
+            76,
+            1
+          ],
+          "onsets": [
+            [
+              76,
+              1
+            ],
+            [
+              230,
+              3
+            ],
+            [
+              232,
+              3
+            ],
+            [
+              78,
+              1
+            ],
+            [
+              236,
+              3
+            ],
+            [
+              238,
+              3
+            ]
+          ],
+          "pitches": [
+            40,
+            47,
+            40,
+            47,
+            40,
+            47
+          ],
+          "cell_degrees": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "root_pc": 4
+        }
+      ]
+    },
+    "batterie": {
+      "patrons_publies": [
+        "rock_bridge",
+        "rock_couplet",
+        "rock_intro",
+        "rock_refrain"
+      ],
+      "signatures_hits_distinctes": 5,
+      "erreurs_publiees": [],
+      "touches_publiees": [
+        36,
+        38,
+        42,
+        46
+      ],
+      "canal_publie": 9,
+      "touches_relues_midi": [
+        36,
+        38,
+        42,
+        46
+      ],
+      "canaux_relus_midi": [
+        9
+      ],
+      "programmes_melodiques_midi": []
+    },
+    "basse": {
+      "occurrences": 19,
+      "liee_au_riff": true,
+      "detail_ecarts": "",
+      "present_publie": true,
+      "occurrences_publiees": [
+        {
+          "slot_id": "S1-2",
+          "section_id": "S1",
+          "start": [
+            4,
+            1
+          ],
+          "onsets": [
+            [
+              4,
+              1
+            ],
+            [
+              9,
+              2
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              11,
+              2
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              13,
+              2
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              15,
+              2
+            ]
+          ],
+          "pitches": [
+            45,
+            57,
+            45,
+            57,
+            45,
+            57,
+            45,
+            57
+          ],
+          "root_pitch": 45,
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S1-3",
+          "section_id": "S1",
+          "start": [
+            8,
+            1
+          ],
+          "onsets": [
+            [
+              8,
+              1
+            ],
+            [
+              17,
+              2
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              19,
+              2
+            ],
+            [
+              10,
+              1
+            ],
+            [
+              21,
+              2
+            ],
+            [
+              11,
+              1
+            ],
+            [
+              23,
+              2
+            ]
+          ],
+          "pitches": [
+            40,
+            52,
+            40,
+            52,
+            40,
+            52,
+            40,
+            52
+          ],
+          "root_pitch": 40,
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S1-4",
+          "section_id": "S1",
+          "start": [
+            12,
+            1
+          ],
+          "onsets": [
+            [
+              12,
+              1
+            ],
+            [
+              25,
+              2
+            ],
+            [
+              13,
+              1
+            ],
+            [
+              27,
+              2
+            ],
+            [
+              14,
+              1
+            ],
+            [
+              29,
+              2
+            ],
+            [
+              15,
+              1
+            ],
+            [
+              31,
+              2
+            ]
+          ],
+          "pitches": [
+            47,
+            59,
+            47,
+            59,
+            47,
+            59,
+            47,
+            59
+          ],
+          "root_pitch": 47,
+          "root_pc": 11
+        },
+        {
+          "slot_id": "S2-1",
+          "section_id": "S2",
+          "start": [
+            16,
+            1
+          ],
+          "onsets": [
+            [
+              16,
+              1
+            ],
+            [
+              33,
+              2
+            ],
+            [
+              17,
+              1
+            ],
+            [
+              35,
+              2
+            ],
+            [
+              18,
+              1
+            ],
+            [
+              37,
+              2
+            ],
+            [
+              19,
+              1
+            ],
+            [
+              39,
+              2
+            ]
+          ],
+          "pitches": [
+            40,
+            52,
+            40,
+            52,
+            40,
+            52,
+            40,
+            52
+          ],
+          "root_pitch": 40,
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S2-2",
+          "section_id": "S2",
+          "start": [
+            20,
+            1
+          ],
+          "onsets": [
+            [
+              20,
+              1
+            ],
+            [
+              41,
+              2
+            ],
+            [
+              21,
+              1
+            ],
+            [
+              43,
+              2
+            ],
+            [
+              22,
+              1
+            ],
+            [
+              45,
+              2
+            ],
+            [
+              23,
+              1
+            ],
+            [
+              47,
+              2
+            ]
+          ],
+          "pitches": [
+            44,
+            56,
+            44,
+            56,
+            44,
+            56,
+            44,
+            56
+          ],
+          "root_pitch": 44,
+          "root_pc": 8
+        },
+        {
+          "slot_id": "S2-3",
+          "section_id": "S2",
+          "start": [
+            24,
+            1
+          ],
+          "onsets": [
+            [
+              24,
+              1
+            ],
+            [
+              49,
+              2
+            ],
+            [
+              25,
+              1
+            ],
+            [
+              51,
+              2
+            ],
+            [
+              26,
+              1
+            ],
+            [
+              53,
+              2
+            ],
+            [
+              27,
+              1
+            ],
+            [
+              55,
+              2
+            ]
+          ],
+          "pitches": [
+            49,
+            61,
+            49,
+            61,
+            49,
+            61,
+            49,
+            61
+          ],
+          "root_pitch": 49,
+          "root_pc": 1
+        },
+        {
+          "slot_id": "S2-4",
+          "section_id": "S2",
+          "start": [
+            28,
+            1
+          ],
+          "onsets": [
+            [
+              28,
+              1
+            ],
+            [
+              57,
+              2
+            ],
+            [
+              29,
+              1
+            ],
+            [
+              59,
+              2
+            ],
+            [
+              30,
+              1
+            ],
+            [
+              61,
+              2
+            ],
+            [
+              31,
+              1
+            ],
+            [
+              63,
+              2
+            ]
+          ],
+          "pitches": [
+            45,
+            57,
+            45,
+            57,
+            45,
+            57,
+            45,
+            57
+          ],
+          "root_pitch": 45,
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S3-1",
+          "section_id": "S3",
+          "start": [
+            32,
+            1
+          ],
+          "onsets": [
+            [
+              32,
+              1
+            ],
+            [
+              65,
+              2
+            ],
+            [
+              33,
+              1
+            ],
+            [
+              67,
+              2
+            ],
+            [
+              34,
+              1
+            ],
+            [
+              69,
+              2
+            ],
+            [
+              35,
+              1
+            ],
+            [
+              71,
+              2
+            ]
+          ],
+          "pitches": [
+            49,
+            61,
+            49,
+            61,
+            49,
+            61,
+            49,
+            61
+          ],
+          "root_pitch": 49,
+          "root_pc": 1
+        },
+        {
+          "slot_id": "S3-2",
+          "section_id": "S3",
+          "start": [
+            36,
+            1
+          ],
+          "onsets": [
+            [
+              36,
+              1
+            ],
+            [
+              73,
+              2
+            ],
+            [
+              37,
+              1
+            ],
+            [
+              75,
+              2
+            ],
+            [
+              38,
+              1
+            ],
+            [
+              77,
+              2
+            ],
+            [
+              39,
+              1
+            ],
+            [
+              79,
+              2
+            ]
+          ],
+          "pitches": [
+            45,
+            57,
+            45,
+            57,
+            45,
+            57,
+            45,
+            57
+          ],
+          "root_pitch": 45,
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S3-3",
+          "section_id": "S3",
+          "start": [
+            40,
+            1
+          ],
+          "onsets": [
+            [
+              40,
+              1
+            ],
+            [
+              81,
+              2
+            ],
+            [
+              41,
+              1
+            ],
+            [
+              83,
+              2
+            ],
+            [
+              42,
+              1
+            ],
+            [
+              85,
+              2
+            ],
+            [
+              43,
+              1
+            ],
+            [
+              87,
+              2
+            ]
+          ],
+          "pitches": [
+            40,
+            52,
+            40,
+            52,
+            40,
+            52,
+            40,
+            52
+          ],
+          "root_pitch": 40,
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S3-4",
+          "section_id": "S3",
+          "start": [
+            44,
+            1
+          ],
+          "onsets": [
+            [
+              44,
+              1
+            ],
+            [
+              89,
+              2
+            ],
+            [
+              45,
+              1
+            ],
+            [
+              91,
+              2
+            ],
+            [
+              46,
+              1
+            ],
+            [
+              93,
+              2
+            ],
+            [
+              47,
+              1
+            ],
+            [
+              95,
+              2
+            ]
+          ],
+          "pitches": [
+            45,
+            57,
+            45,
+            57,
+            45,
+            57,
+            45,
+            57
+          ],
+          "root_pitch": 45,
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S4-1",
+          "section_id": "S4",
+          "start": [
+            48,
+            1
+          ],
+          "onsets": [
+            [
+              48,
+              1
+            ],
+            [
+              97,
+              2
+            ],
+            [
+              49,
+              1
+            ],
+            [
+              99,
+              2
+            ],
+            [
+              50,
+              1
+            ],
+            [
+              101,
+              2
+            ],
+            [
+              51,
+              1
+            ],
+            [
+              103,
+              2
+            ]
+          ],
+          "pitches": [
+            40,
+            52,
+            40,
+            52,
+            40,
+            52,
+            40,
+            52
+          ],
+          "root_pitch": 40,
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S4-2",
+          "section_id": "S4",
+          "start": [
+            52,
+            1
+          ],
+          "onsets": [
+            [
+              52,
+              1
+            ],
+            [
+              105,
+              2
+            ],
+            [
+              53,
+              1
+            ],
+            [
+              107,
+              2
+            ],
+            [
+              54,
+              1
+            ],
+            [
+              109,
+              2
+            ],
+            [
+              55,
+              1
+            ],
+            [
+              111,
+              2
+            ]
+          ],
+          "pitches": [
+            45,
+            57,
+            45,
+            57,
+            45,
+            57,
+            45,
+            57
+          ],
+          "root_pitch": 45,
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S4-3",
+          "section_id": "S4",
+          "start": [
+            56,
+            1
+          ],
+          "onsets": [
+            [
+              56,
+              1
+            ],
+            [
+              113,
+              2
+            ],
+            [
+              57,
+              1
+            ],
+            [
+              115,
+              2
+            ],
+            [
+              58,
+              1
+            ],
+            [
+              117,
+              2
+            ],
+            [
+              59,
+              1
+            ],
+            [
+              119,
+              2
+            ]
+          ],
+          "pitches": [
+            40,
+            52,
+            40,
+            52,
+            40,
+            52,
+            40,
+            52
+          ],
+          "root_pitch": 40,
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S4-4",
+          "section_id": "S4",
+          "start": [
+            60,
+            1
+          ],
+          "onsets": [
+            [
+              60,
+              1
+            ],
+            [
+              121,
+              2
+            ],
+            [
+              61,
+              1
+            ],
+            [
+              123,
+              2
+            ],
+            [
+              62,
+              1
+            ],
+            [
+              125,
+              2
+            ],
+            [
+              63,
+              1
+            ],
+            [
+              127,
+              2
+            ]
+          ],
+          "pitches": [
+            45,
+            57,
+            45,
+            57,
+            45,
+            57,
+            45,
+            57
+          ],
+          "root_pitch": 45,
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S5-1",
+          "section_id": "S5",
+          "start": [
+            64,
+            1
+          ],
+          "onsets": [
+            [
+              64,
+              1
+            ],
+            [
+              129,
+              2
+            ],
+            [
+              65,
+              1
+            ],
+            [
+              131,
+              2
+            ],
+            [
+              66,
+              1
+            ],
+            [
+              133,
+              2
+            ],
+            [
+              67,
+              1
+            ],
+            [
+              135,
+              2
+            ]
+          ],
+          "pitches": [
+            40,
+            52,
+            40,
+            52,
+            40,
+            52,
+            40,
+            52
+          ],
+          "root_pitch": 40,
+          "root_pc": 4
+        },
+        {
+          "slot_id": "S5-2",
+          "section_id": "S5",
+          "start": [
+            68,
+            1
+          ],
+          "onsets": [
+            [
+              68,
+              1
+            ],
+            [
+              137,
+              2
+            ],
+            [
+              69,
+              1
+            ],
+            [
+              139,
+              2
+            ],
+            [
+              70,
+              1
+            ],
+            [
+              141,
+              2
+            ],
+            [
+              71,
+              1
+            ],
+            [
+              143,
+              2
+            ]
+          ],
+          "pitches": [
+            45,
+            57,
+            45,
+            57,
+            45,
+            57,
+            45,
+            57
+          ],
+          "root_pitch": 45,
+          "root_pc": 9
+        },
+        {
+          "slot_id": "S5-3",
+          "section_id": "S5",
+          "start": [
+            72,
+            1
+          ],
+          "onsets": [
+            [
+              72,
+              1
+            ],
+            [
+              145,
+              2
+            ],
+            [
+              73,
+              1
+            ],
+            [
+              147,
+              2
+            ],
+            [
+              74,
+              1
+            ],
+            [
+              149,
+              2
+            ],
+            [
+              75,
+              1
+            ],
+            [
+              151,
+              2
+            ]
+          ],
+          "pitches": [
+            47,
+            59,
+            47,
+            59,
+            47,
+            59,
+            47,
+            59
+          ],
+          "root_pitch": 47,
+          "root_pc": 11
+        },
+        {
+          "slot_id": "S5-4",
+          "section_id": "S5",
+          "start": [
+            76,
+            1
+          ],
+          "onsets": [
+            [
+              76,
+              1
+            ],
+            [
+              153,
+              2
+            ],
+            [
+              77,
+              1
+            ],
+            [
+              155,
+              2
+            ],
+            [
+              78,
+              1
+            ],
+            [
+              157,
+              2
+            ],
+            [
+              79,
+              1
+            ],
+            [
+              159,
+              2
+            ]
+          ],
+          "pitches": [
+            40,
+            52,
+            40,
+            52,
+            40,
+            52,
+            40,
+            52
+          ],
+          "root_pitch": 40,
+          "root_pc": 4
+        }
+      ]
+    },
+    "silences_dates_par_section": {
+      "S1": [
+        {
+          "bar_in_section": 0,
+          "part": "double_bass",
+          "position": 0,
+          "section_id": "S1",
+          "section_key": "intro",
+          "source": "llm_parameter"
+        }
+      ],
+      "S2": [],
+      "S3": [],
+      "S4": [],
+      "S5": []
+    },
+    "genre_r52_route": {
+      "genre": "rock_funk",
+      "concept_id": "style.profil_rock_funk",
+      "unite_prouvee": "r52_backbeat_kit_rock_mesure",
+      "concept_statut": "declare_borne",
+      "profil_reconnu": true,
+      "percussion_par_section": {
+        "S1": "rock_intro",
+        "S2": "rock_couplet",
+        "S3": "rock_refrain",
+        "S4": "rock_bridge",
+        "S5": "rock_refrain"
+      },
+      "generic_unproven_total": 0,
+      "generic_fallback_slots": 0
+    },
+    "guitare_idiomatique": {
+      "sources": [
+        "CM-225 (voicings/arpèges idiomatiques, MIDI_PROXY)",
+        "MLAN-335",
+        "MHIS-322",
+        "MLAN-233"
+      ],
+      "arpege_S4": {
+        "patron_plan": "arpege",
+        "notes_relues": 48,
+        "durees_ticks": {
+          "480": 48
+        },
+        "duree_unique_noire_480": true,
+        "pcs_par_slot": [
+          {
+            "slot": 0,
+            "etiquette": "I",
+            "pcs_attendus": [
+              4,
+              8,
+              11
+            ],
+            "pcs_guitare_relues": [
+              4,
+              8,
+              11
+            ],
+            "sous_ensemble": true
+          },
+          {
+            "slot": 1,
+            "etiquette": "IV",
+            "pcs_attendus": [
+              1,
+              4,
+              9
+            ],
+            "pcs_guitare_relues": [
+              1,
+              4,
+              9
+            ],
+            "sous_ensemble": true
+          },
+          {
+            "slot": 2,
+            "etiquette": "I",
+            "pcs_attendus": [
+              4,
+              8,
+              11
+            ],
+            "pcs_guitare_relues": [
+              4,
+              8,
+              11
+            ],
+            "sous_ensemble": true
+          },
+          {
+            "slot": 3,
+            "etiquette": "IV",
+            "pcs_attendus": [
+              1,
+              4,
+              9
+            ],
+            "pcs_guitare_relues": [
+              1,
+              4,
+              9
+            ],
+            "sous_ensemble": true
+          }
+        ],
+        "pcs_sous_ensembles_accords": true
+      },
+      "riff_racine_quinte_octaves": {
+        "notes_relues_sections_riff": 312,
+        "durees_ticks": {
+          "240": 192,
+          "480": 48,
+          "320": 72
+        },
+        "groupes_simultanes_meme_pc": 104,
+        "nom_honnete": "cellule racine/quinte doublée en octaves par 3 voix (tons du power chord en proxy MIDI mono/octaves) ; accord simultané racine+quinte NON présent au MIDI relu",
+        "etouffement": "geste non encodé : CM-225 borne explicitement que l'exemple MIDI ne prouve ni étouffement ni résonance ; seules les durées courtes relues sont publiées"
+      }
+    },
+    "basse_alignement_onsets": {
+      "S1-2": {
+        "riff_patrons": [
+          "riff"
+        ],
+        "onsets_riff_alignes_sur_basse": 24,
+        "onsets_riff_total": 24,
+        "egalite_exacte_8_onsets": true,
+        "premier_onset_commun": true
+      },
+      "S1-3": {
+        "riff_patrons": [
+          "riff"
+        ],
+        "onsets_riff_alignes_sur_basse": 24,
+        "onsets_riff_total": 24,
+        "egalite_exacte_8_onsets": true,
+        "premier_onset_commun": true
+      },
+      "S1-4": {
+        "riff_patrons": [
+          "riff"
+        ],
+        "onsets_riff_alignes_sur_basse": 24,
+        "onsets_riff_total": 24,
+        "egalite_exacte_8_onsets": true,
+        "premier_onset_commun": true
+      },
+      "S2-1": {
+        "riff_patrons": [
+          "riff_augmentation"
+        ],
+        "onsets_riff_alignes_sur_basse": 12,
+        "onsets_riff_total": 12,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": true
+      },
+      "S2-2": {
+        "riff_patrons": [
+          "riff_augmentation"
+        ],
+        "onsets_riff_alignes_sur_basse": 12,
+        "onsets_riff_total": 12,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": true
+      },
+      "S2-3": {
+        "riff_patrons": [
+          "riff_augmentation"
+        ],
+        "onsets_riff_alignes_sur_basse": 12,
+        "onsets_riff_total": 12,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": true
+      },
+      "S2-4": {
+        "riff_patrons": [
+          "riff_augmentation"
+        ],
+        "onsets_riff_alignes_sur_basse": 12,
+        "onsets_riff_total": 12,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": true
+      },
+      "S3-1": {
+        "riff_patrons": [
+          "riff_transposition"
+        ],
+        "onsets_riff_alignes_sur_basse": 24,
+        "onsets_riff_total": 24,
+        "egalite_exacte_8_onsets": true,
+        "premier_onset_commun": true
+      },
+      "S3-2": {
+        "riff_patrons": [
+          "riff_transposition"
+        ],
+        "onsets_riff_alignes_sur_basse": 24,
+        "onsets_riff_total": 24,
+        "egalite_exacte_8_onsets": true,
+        "premier_onset_commun": true
+      },
+      "S3-3": {
+        "riff_patrons": [
+          "riff_transposition"
+        ],
+        "onsets_riff_alignes_sur_basse": 24,
+        "onsets_riff_total": 24,
+        "egalite_exacte_8_onsets": true,
+        "premier_onset_commun": true
+      },
+      "S3-4": {
+        "riff_patrons": [
+          "riff_transposition"
+        ],
+        "onsets_riff_alignes_sur_basse": 24,
+        "onsets_riff_total": 24,
+        "egalite_exacte_8_onsets": true,
+        "premier_onset_commun": true
+      },
+      "S4-1": {
+        "riff_patrons": [],
+        "lien": "racine_commune_accord_arpege_S4",
+        "racine_commune_accord": true,
+        "onsets_riff_total": 0,
+        "onsets_riff_alignes_sur_basse": 0,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": false
+      },
+      "S4-2": {
+        "riff_patrons": [],
+        "lien": "racine_commune_accord_arpege_S4",
+        "racine_commune_accord": true,
+        "onsets_riff_total": 0,
+        "onsets_riff_alignes_sur_basse": 0,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": false
+      },
+      "S4-3": {
+        "riff_patrons": [],
+        "lien": "racine_commune_accord_arpege_S4",
+        "racine_commune_accord": true,
+        "onsets_riff_total": 0,
+        "onsets_riff_alignes_sur_basse": 0,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": false
+      },
+      "S4-4": {
+        "riff_patrons": [],
+        "lien": "racine_commune_accord_arpege_S4",
+        "racine_commune_accord": true,
+        "onsets_riff_total": 0,
+        "onsets_riff_alignes_sur_basse": 0,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": false
+      },
+      "S5-1": {
+        "riff_patrons": [
+          "riff_fragmentation"
+        ],
+        "onsets_riff_alignes_sur_basse": 6,
+        "onsets_riff_total": 18,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": true
+      },
+      "S5-2": {
+        "riff_patrons": [
+          "riff_fragmentation"
+        ],
+        "onsets_riff_alignes_sur_basse": 6,
+        "onsets_riff_total": 18,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": true
+      },
+      "S5-3": {
+        "riff_patrons": [
+          "riff_fragmentation"
+        ],
+        "onsets_riff_alignes_sur_basse": 6,
+        "onsets_riff_total": 18,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": true
+      },
+      "S5-4": {
+        "riff_patrons": [
+          "riff_fragmentation"
+        ],
+        "onsets_riff_alignes_sur_basse": 6,
+        "onsets_riff_total": 18,
+        "egalite_exacte_8_onsets": false,
+        "premier_onset_commun": true
+      }
+    },
+    "musicxml_relu": {
+      "present": true,
+      "sha256": "2794a8e92592991397543ccc1f6f8b088d01a7c7a1115f6b6aa326af93c73dc5",
+      "octets": 396,
+      "racine": "score-partwise",
+      "parties": 1,
+      "mesures": 1,
+      "notes": 1,
+      "parse_ok": true
+    },
+    "rests_relus": {
+      "n": 1,
+      "exemples": [
+        {
+          "duration": [
+            4,
+            1
+          ],
+          "fine": true,
+          "instrument_key": "double_bass",
+          "part_id": "double_bass_1",
+          "pattern": "silence",
+          "position": 0,
+          "section_id": "S1",
+          "slot_id": "S1-1",
+          "start": [
+            0,
+            1
+          ],
+          "voice": "bass"
+        }
+      ]
+    },
+    "diversite_figuration": {
+      "double_bass": [
+        "basse_pontee"
+      ],
+      "drums": [
+        "rock_bridge",
+        "rock_couplet",
+        "rock_intro",
+        "rock_refrain"
+      ],
+      "guitar": [
+        "arpege",
+        "riff",
+        "riff_augmentation",
+        "riff_fragmentation",
+        "riff_transposition"
+      ]
+    },
+    "programmes_erreurs": [],
+    "midi_relu": {
+      "type": 1,
+      "nb_pistes": 3,
+      "ticks_per_beat": 480,
+      "sha256": "a0e865b22d78431e67371001fc50161e0600add7269297534d3030e264646bcb",
+      "octets": 6046
+    },
+    "midi_pistes_sans_notes": [
+      {
+        "nom": "double_bass_1",
+        "programmes": [
+          {
+            "canal": 0,
+            "programme": 43
+          }
+        ],
+        "note_on": 152,
+        "touches": [
+          40,
+          44,
+          45,
+          47,
+          49,
+          52,
+          56,
+          57,
+          59,
+          61
+        ],
+        "canaux": [
+          0
+        ]
+      },
+      {
+        "nom": "drums_1",
+        "programmes": [],
+        "note_on": 256,
+        "touches": [
+          36,
+          38,
+          42,
+          46
+        ],
+        "canaux": [
+          9
+        ]
+      },
+      {
+        "nom": "guitar_1",
+        "programmes": [
+          {
+            "canal": 1,
+            "programme": 24
+          }
+        ],
+        "note_on": 360,
+        "touches": [
+          40,
+          44,
+          45,
+          47,
+          49,
+          50,
+          52,
+          54,
+          56,
+          57,
+          59,
+          61,
+          62,
+          64,
+          66,
+          68,
+          69,
+          71,
+          73,
+          76,
+          80,
+          83
+        ],
+        "canaux": [
+          1
+        ]
+      }
+    ],
+    "rendu": {
+      "statut": "ok",
+      "backend": "midi-reel",
+      "moteur": "midi-reel-timidity",
+      "soundfont": {
+        "chemin": "/usr/share/sounds/sf2/FluidR3_GM.sf2",
+        "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+        "taille_octets": 148398306,
+        "licence": "MIT"
+      },
+      "midi_entree_sha256": "a0e865b22d78431e67371001fc50161e0600add7269297534d3030e264646bcb",
+      "mix_sha256_entree_midi": "a0e865b22d78431e67371001fc50161e0600add7269297534d3030e264646bcb",
+      "mix_sha256_sortie": "8d70e78916e7188a99eb12ec761a03c7724044664d97f7d8cd616c5c993b109a",
+      "mix_fichier": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r52-campagne-rock/rock/stems/mix.wav",
+      "conversions": [
+        {
+          "label": "stem:double_bass_1",
+          "statut": "converti",
+          "temps_mural_secondes": 0.413,
+          "budget_secondes": 20.0,
+          "duree_wav_secondes": 40.000454,
+          "ecart_duree_secondes": 0.000454
+        },
+        {
+          "label": "stem:drums_1",
+          "statut": "converti",
+          "temps_mural_secondes": 0.409,
+          "budget_secondes": 20.0,
+          "duree_wav_secondes": 43.500454,
+          "ecart_duree_secondes": 3.500454
+        },
+        {
+          "label": "stem:guitar_1",
+          "statut": "converti",
+          "temps_mural_secondes": 0.51,
+          "budget_secondes": 20.0,
+          "duree_wav_secondes": 42.000454,
+          "ecart_duree_secondes": 2.000454
+        },
+        {
+          "label": "mix",
+          "statut": "converti",
+          "temps_mural_secondes": 0.601,
+          "budget_secondes": 20.0,
+          "duree_wav_secondes": 43.500454,
+          "ecart_duree_secondes": 3.500454
+        }
+      ],
+      "pistes": [
+        {
+          "nom_piste": "double_bass_1",
+          "part_id": "double_bass_1",
+          "programme_gm": 43,
+          "canal": 0,
+          "evenements_note_on": 152,
+          "sha256": "b47fbddd2a6ff4bc681d108eda7833d89db3a5631b0b066356407433bcceffe4",
+          "octets": 7056124,
+          "duree_wav_secondes": 40.000454,
+          "statut": "converti"
+        },
+        {
+          "nom_piste": "drums_1",
+          "part_id": "drums_1",
+          "programme_gm": null,
+          "canal": null,
+          "evenements_note_on": 256,
+          "sha256": "6aad6f581bf86d3e6915568fa328310538a41610ef9ff749ae8403f8ae0e48c3",
+          "octets": 7673524,
+          "duree_wav_secondes": 43.500454,
+          "statut": "converti"
+        },
+        {
+          "nom_piste": "guitar_1",
+          "part_id": "guitar_1",
+          "programme_gm": 24,
+          "canal": 1,
+          "evenements_note_on": 360,
+          "sha256": "e1f64e5d89babafed1c4f9aeb56efa50fc8157d402fd2b48c731c04c473c20ea",
+          "octets": 7408924,
+          "duree_wav_secondes": 42.000454,
+          "statut": "converti"
+        }
+      ]
+    },
+    "timings": {
+      "intent": {
+        "status": "ok",
+        "wall_seconds": 0.001,
+        "budget_seconds": null,
+        "within_budget": null
+      },
+      "traits": {
+        "status": "skipped",
+        "wall_seconds": 0.035,
+        "budget_seconds": null,
+        "within_budget": null
+      },
+      "plan": {
+        "status": "ok",
+        "wall_seconds": 0.181,
+        "budget_seconds": 10.0,
+        "within_budget": true
+      },
+      "symbolic": {
+        "status": "ok",
+        "wall_seconds": 0.281,
+        "budget_seconds": 5.0,
+        "within_budget": true
+      },
+      "reanalyse": {
+        "status": "skipped",
+        "wall_seconds": 0.0,
+        "budget_seconds": null,
+        "within_budget": null
+      },
+      "facade": {
+        "status": "skipped",
+        "wall_seconds": 0.01,
+        "budget_seconds": 60.0,
+        "within_budget": true
+      },
+      "critique": {
+        "status": "ok",
+        "wall_seconds": 0.095,
+        "budget_seconds": 30.0,
+        "within_budget": true
+      },
+      "audio": {
+        "status": "ok",
+        "wall_seconds": 2.226,
+        "budget_seconds": 20.0,
+        "within_budget": true
+      },
+      "review": {
+        "status": "ok",
+        "wall_seconds": 0.115,
+        "budget_seconds": null,
+        "within_budget": null
+      }
+    },
+    "depasseurs_budget_nommes": [],
+    "seuils": {
+      "riff_ratio_couvert": {
+        "valeur": 0.8,
+        "seuil": 0.8,
+        "atteint": true,
+        "mesures_concernees": 20,
+        "mesures_couvertes": 16
+      },
+      "batterie_touches_midi": [
+        36,
+        38,
+        42,
+        46
+      ],
+      "batterie_touches_requises": [
+        36,
+        38,
+        42,
+        46
+      ],
+      "basse_occurrences": 19,
+      "generic_corps": {
+        "valeur": 0.0,
+        "seuil": 0.25,
+        "atteint": true,
+        "generique": 0,
+        "slots": 20
+      },
+      "guitare_arpege_S4_durees": {
+        "480": 48
+      }
+    },
+    "gates": {
+      "structure_chanson_song": true,
+      "genre_r52_route_rock_funk": true,
+      "generic_corps_le_025": true,
+      "guitare_arpege_cm225_relu": true,
+      "guitare_riff_octaves_relu": true,
+      "musicxml_export_parse": true,
+      "riff_positions_exactes": true,
+      "riff_cellule_base": true,
+      "riff_variations_nommes": true,
+      "batterie_publiee_complete": true,
+      "batterie_midi_canal9": true,
+      "basse_pontee_liee": true,
+      "programmes_gm": true,
+      "silence_intro_date": true,
+      "midi_type1": true,
+      "mix_sha_entree_egale_midi": true,
+      "backend_midi_reel": true
+    },
+    "slots_par_section": {
+      "S1": 4,
+      "S2": 4,
+      "S3": 4,
+      "S4": 4,
+      "S5": 4
+    }
+  },
+  "densites_par_section": {
+    "S1": {
+      "bornes_ticks": [
+        0,
+        7680
+      ],
+      "duree_quartes": [
+        16,
+        1
+      ],
+      "note_on_total": 164,
+      "note_on_par_partie": {
+        "double_bass_1": 24,
+        "drums_1": 44,
+        "guitar_1": 96
+      },
+      "densite_note_on_par_mesure": 41.0
+    },
+    "S2": {
+      "bornes_ticks": [
+        7680,
+        15360
+      ],
+      "duree_quartes": [
+        16,
+        1
+      ],
+      "note_on_total": 132,
+      "note_on_par_partie": {
+        "double_bass_1": 32,
+        "drums_1": 52,
+        "guitar_1": 48
+      },
+      "densite_note_on_par_mesure": 33.0
+    },
+    "S3": {
+      "bornes_ticks": [
+        15360,
+        23040
+      ],
+      "duree_quartes": [
+        16,
+        1
+      ],
+      "note_on_total": 180,
+      "note_on_par_partie": {
+        "double_bass_1": 32,
+        "drums_1": 52,
+        "guitar_1": 96
+      },
+      "densite_note_on_par_mesure": 45.0
+    },
+    "S4": {
+      "bornes_ticks": [
+        23040,
+        30720
+      ],
+      "duree_quartes": [
+        16,
+        1
+      ],
+      "note_on_total": 136,
+      "note_on_par_partie": {
+        "double_bass_1": 32,
+        "drums_1": 56,
+        "guitar_1": 48
+      },
+      "densite_note_on_par_mesure": 34.0
+    },
+    "S5": {
+      "bornes_ticks": [
+        30720,
+        38400
+      ],
+      "duree_quartes": [
+        16,
+        1
+      ],
+      "note_on_total": 156,
+      "note_on_par_partie": {
+        "double_bass_1": 32,
+        "drums_1": 52,
+        "guitar_1": 72
+      },
+      "densite_note_on_par_mesure": 39.0
+    }
+  },
+  "contre_cas": {
+    "patron_injecte_touches": [
+      38
+    ],
+    "erreurs_nommees": [
+      "r52_batterie_une_seule_touche:SX:touches=[38]"
+    ],
+    "detecte": true
+  },
+  "artefacts_publies": {
+    "rock.mid": {
+      "sha256": "a0e865b22d78431e67371001fc50161e0600add7269297534d3030e264646bcb",
+      "octets": 6046
+    },
+    "rock-mix.wav": {
+      "sha256": "8d70e78916e7188a99eb12ec761a03c7724044664d97f7d8cd616c5c993b109a",
+      "octets": 7673524
+    },
+    "rock.musicxml": {
+      "sha256": "2794a8e92592991397543ccc1f6f8b088d01a7c7a1115f6b6aa326af93c73dc5",
+      "octets": 396
+    },
+    "plan.json": {
+      "sha256": "5a7c9700c5017b2c0e1365911c4eed96075e1080c5977cc9257880dddd658a8b",
+      "octets": 508052
+    }
+  },
+  "checks": [
+    {
+      "check": "worker_ok",
+      "ok": true,
+      "detail": "exit=0 wall=3.371 stderr="
+    },
+    {
+      "check": "sym_crit_audio_ok_dans_budgets",
+      "ok": true,
+      "detail": "sym=ok/{'budget_seconds': 5.0, 'budget_status': 'within_budget', 'slots': 20, 'step': 'symbolic', 'wall_seconds': 0.182, 'within_budget': True} crit=ok audio=ok/midi-reel err=None"
+    },
+    {
+      "check": "contre_cas_une_seule_touche",
+      "ok": true,
+      "detail": "{'patron_injecte_touches': [38], 'erreurs_nommees': ['r52_batterie_une_seule_touche:SX:touches=[38]'], 'detecte': True}"
+    },
+    {
+      "check": "midi_commite_sha_egale_generation",
+      "ok": true,
+      "detail": "commite=a0e865b22d78431e67371001fc50161e0600add7269297534d3030e264646bcb genere=a0e865b22d78431e67371001fc50161e0600add7269297534d3030e264646bcb"
+    },
+    {
+      "check": "wav_mix_sha_egale_rendu",
+      "ok": true,
+      "detail": "publie={'sha256': '8d70e78916e7188a99eb12ec761a03c7724044664d97f7d8cd616c5c993b109a', 'octets': 7673524} rendu=8d70e78916e7188a99eb12ec761a03c7724044664d97f7d8cd616c5c993b109a"
+    },
+    {
+      "check": "musicxml_commite_sha_egal_generation",
+      "ok": true,
+      "detail": "publie={'sha256': '2794a8e92592991397543ccc1f6f8b088d01a7c7a1115f6b6aa326af93c73dc5', 'octets': 396} relu=2794a8e92592991397543ccc1f6f8b088d01a7c7a1115f6b6aa326af93c73dc5"
+    },
+    {
+      "check": "gate_structure_chanson_song",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_genre_r52_route_rock_funk",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_generic_corps_le_025",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_guitare_arpege_cm225_relu",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_guitare_riff_octaves_relu",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_musicxml_export_parse",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_riff_positions_exactes",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_riff_cellule_base",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_riff_variations_nommes",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_batterie_publiee_complete",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_batterie_midi_canal9",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_basse_pontee_liee",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_programmes_gm",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_silence_intro_date",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_midi_type1",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_mix_sha_entree_egale_midi",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "gate_backend_midi_reel",
+      "ok": true,
+      "detail": "promu=True motifs=[]"
+    },
+    {
+      "check": "riff_seuil_80",
+      "ok": true,
+      "detail": "{'valeur': 0.8, 'seuil': 0.8, 'atteint': True, 'mesures_concernees': 20, 'mesures_couvertes': 16} promu=True"
+    },
+    {
+      "check": "conversions_dans_budget",
+      "ok": true,
+      "detail": "[{'label': 'stem:double_bass_1', 'statut': 'converti', 'temps_mural_secondes': 0.413, 'budget_secondes': 20.0, 'duree_wav_secondes': 40.000454, 'ecart_duree_secondes': 0.000454}, {'label': 'stem:drums_1', 'statut': 'converti', 'temps_mural_secondes': 0.409, 'budget_secondes': 20.0, 'duree_wav_secondes': 43.500454, 'ecart_duree_secondes': 3.500454}, {'label': 'stem:guitar_1', 'statut': 'converti', 'temps_mural_secondes': 0.51, 'budget_secondes': 20.0, 'duree_wav_secondes': 42.000454, 'ecart_duree_secondes': 2.000454}, {'label': 'mix', 'statut': 'converti', 'temps_mural_secondes': 0.601, 'budget_secondes': 20.0, 'duree_wav_secondes': 43.500454, 'ecart_duree_secondes': 3.500454}]"
+    },
+    {
+      "check": "stems_convertis_hashes",
+      "ok": true,
+      "detail": "[('double_bass_1', 'converti'), ('drums_1', 'converti'), ('guitar_1', 'converti')]"
+    }
+  ],
+  "ok_gates": true,
+  "failures": []
+}
