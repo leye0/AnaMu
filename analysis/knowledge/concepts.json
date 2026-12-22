@@ -8318,6 +8318,1034 @@
         "motif.notated_segmented_rewrites",
         "form.written_harmonic_reduction_metric"
       ]
+    },
+    {
+      "id": "style.swing_nominal_inegal",
+      "name": "Swing nominal inégal mesuré (ratio de paires ancrées ≥1,5)",
+      "definition": "Rapport médian des paires de croches ancrées ≥1,5 mesuré par rhythmic_context v1 sur les témoins nommés du profil jazz/blues ; jamais le swing perçu (perceived_swing=null).",
+      "question": "Le rapport nominal des subdivisions est-il inégal sur ce témoin, et contraire à un swing droit ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+        }
+      ],
+      "limits": [
+        "Ratio nominal ≠ swing perçu/groove ressenti : perceived_swing reste null, jamais promu.",
+        "Témoins GMD à 1–2 paires : mesure fragile, citée avec son n_paires_nominales.",
+        "Re-reconnaissance des témoins des profils, pas généralisation disjointe (classification.md)."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.subdivision_alternatives"
+      ],
+      "distinguish_from": [
+        "rhythm.microtiming"
+      ],
+      "preuve_r52": {
+        "statut_r52": "prouve",
+        "detecteur": "rhythmic_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "OPERC-160/swing-croches-trois-rapports=1.5 (48 paires)",
+          "OPERC-160/shuffle-droit-inegal-demi-temps=2 (48 paires)",
+          "OPERC-160/gmd-groove2-drummer5=2.472 (2 paires)",
+          "OPERC-160/gmd-groove2-drummer7=2.692 (1 paire)"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 21,
+            "trait": "swing_ratio_nominal_mediane (jazz/blues, médiane 2.236, n=4)"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 23,
+            "trait": "J_swing_inegal ≥1.5 discriminant"
+          }
+        ],
+        "classification": "jazz/blues 4/7 reconnus (3 refus nommés), 0 confondu — classification.md:70",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.backbeat_rock",
+      "name": "Backbeat rock mesuré (caisse claire GM38 sur temps 2 et 4)",
+      "definition": "Présence backbeat ≥0,5 et frappe GM38 médiane ≥2 mesurées par rhythmic_context v1 sur les témoins rock/funk ; le kit {36,38,42} seul ne suffit pas.",
+      "question": "Le backbeat est-il mesuré (proportion de barres + frappes GM38), pas seulement présent au canal 9 ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+        }
+      ],
+      "limits": [
+        "Backbeat présent aussi sur 2 témoins jazz (OPERC-160 swing) : discriminant rock seulement conjoint kit+swing droit+GM38.",
+        "r51-rock-secondaire : backbeat non mesuré, reconnu par kit+swing droit seulement (score 0,5).",
+        "Absence opéra mesurée (0/11), jamais présentée comme présente sur le classique."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "rhythm.subdivision_alternatives",
+        "percussion.attack_layout"
+      ],
+      "distinguish_from": [],
+      "preuve_r52": {
+        "statut_r52": "prouve",
+        "detecteur": "rhythmic_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "OMPRD-386/quantization-groove-quatre-variables backbeat=0.75 GM38=2",
+          "OMPRD-386/backbeat-deplacement-tension-retour 0.5/2",
+          "OMPRD-386/basse-kick-alignement-anticipation-retard 1/2",
+          "OPERC-160/ghost-notes-ab 1/4",
+          "OPERC-160/deplacement-backbeat-ab 0.5/2"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 60,
+            "trait": "backbeat_presence rock/funk médiane 0.75 n=5"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 73,
+            "trait": "backbeat_frappe_gm38_mediane médiane 2 n=5"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 34,
+            "trait": "R_backbeat ≥0.5 discriminant"
+          }
+        ],
+        "classification": "rock/funk 6/6 reconnus — classification.md:71",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.kit_canal9_rock",
+      "name": "Kit canal 9 rock {36,38,42} et variantes comptées",
+      "definition": "Touches canal 9 distinctes et présence conjointe 36+38 lues en MIDI brut (percussion_context v1 pour le comptage des profils) : médiane 3 (3–4) sur 6 témoins rock/funk.",
+      "question": "Quelles touches canal 9 distinctes sont présentes, et 36+38 sont-elles conjointes ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+        },
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+        }
+      ],
+      "limits": [
+        "Le kit {36,38,42} avec swing droit est contraire jazz (J_kit_rock_droit_contraire) : le kit seul ne nomme aucun genre.",
+        "Lecture canal 9 brute du classifieur ; percussion_context exclue du classifieur (coût/lecture brute suffit)."
+      ],
+      "detectors": [
+        "percussion_context"
+      ],
+      "prerequisites": [
+        "percussion.attack_layout"
+      ],
+      "distinguish_from": [],
+      "preuve_r52": {
+        "statut_r52": "prouve",
+        "detecteur": "percussion_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "rock/funk 6 témoins touches [36,38,42] (5) et [36,38,42,46] (r51-rock-secondaire)"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 66,
+            "trait": "touches_canal9_distinctes rock/funk médiane 3 n=6"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 36,
+            "trait": "R_kick_snare_36_38 +2"
+          }
+        ],
+        "classification": "rock/funk 6/6 — voir style.backbeat_rock",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.clave_touche_gm76_comptee",
+      "name": "Touche canal 9 GM76 comptée (sans preuve de clave traditionnelle)",
+      "definition": "Présence de la touche GM76 au canal 9 sur le seul témoin samba/bossa nommé (r51-samba-non-promue, touches [42,70,76]) ; la clave traditionnelle reste sans preuve.",
+      "question": "La touche GM76 est-elle présente au canal 9 ? (ne prouve ni clave ni samba authentique)",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+        },
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+        }
+      ],
+      "limits": [
+        "GM76 ≠ clave/samba authentique : OPIAN-300 sans MIDI au dépôt ; r51-samba-non-promue est une tentative non promue (benchmark 0,25).",
+        "Profil samba n=1 : confidence plafonnée 0,49 ; taux 1/1 = re-reconnaissance d'un seul témoin.",
+        "Cycle P-7 3+2/2+3 de OMPRD-386 : « ne nomme pas un genre » (source r51)."
+      ],
+      "detectors": [
+        "percussion_context"
+      ],
+      "prerequisites": [
+        "percussion.attack_layout"
+      ],
+      "distinguish_from": [
+        "style.samba_bossa_profil"
+      ],
+      "preuve_r52": {
+        "statut_r52": "prouve",
+        "detecteur": "percussion_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "r51-samba-non-promue touches=[42,70,76] clave_presence_gm76=1"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 10,
+            "trait": "clave_presence_gm76=1 n=1"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 15,
+            "trait": "S_clave76_present +3 discriminant"
+          }
+        ],
+        "classification": "samba/bossa 1/1 (n=1, plafond 0,49) — classification.md:69",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.horloge_changements_moderne",
+      "name": "Changements d'horloge métrique fréquents (discriminant moderne/film/voix)",
+      "definition": "horloge_changements ≥2 mesuré par clock_context v1 : discriminant du profil moderne/film/voix (2 témoins mesurés, médiane 3) ; contre-épreuve opéra : présent sur 4/11 (1–11).",
+      "question": "Combien de changements d'horloge sont mesurés ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Q3 — Modulation métrique : vérifier l'égalité des durées de battue"
+        },
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Quatre temps deux horloges"
+        }
+      ],
+      "limits": [
+        "Horloge présente aussi sur l'opéra disjoint (4/11) : 2 témoins classiques confondus moderne (mutopia-1651, mutopia-2227).",
+        "« Film » et « voix chantée » restent sans preuve : seul l'horloge/pulse/pivot est mesuré."
+      ],
+      "detectors": [
+        "clock_context"
+      ],
+      "prerequisites": [
+        "rhythm.metric_clock_relation"
+      ],
+      "distinguish_from": [
+        "style.profil_moderne_film_voix"
+      ],
+      "preuve_r52": {
+        "statut_r52": "prouve",
+        "detecteur": "clock_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "CM-320/quatre-temps-deux-horloges=4",
+          "r51-moderne-secondaire=2"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 91,
+            "trait": "horloge_changements moderne médiane 3 n=2"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 139,
+            "trait": "horloge_changements opéra présent n=4 médiane 3"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 45,
+            "trait": "M_horloge ≥2 discriminant"
+          }
+        ],
+        "classification": "moderne 1/4 reconnu, 2 refus, 1 confondu rock ; classique→moderne n=2 — classification.md:72-78",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.grille_blues_12_mesures",
+      "name": "Grille blues 12 mesures (I7–IV7–V7) — déclarée, sans preuve de profil",
+      "definition": "Suite de 12 mesures I7/IV7/V7 déclarée au gabarit (r51, dominante septième par mesure) ; aucun témoin nommé du profil jazz/blues ne porte une grille 12 mesures mesurée par tonal_context.",
+      "question": "Une grille 12 mesures mesurée est-elle présente, ou seulement déclarée au plan ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document",
+          "heading": "Le triton commun n'est pas le même accord — 17 novembre 2026"
+        },
+        {
+          "path": "docs/courses/berklee/HR-211.md",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document",
+          "heading": "Substituer la dominante, conserver deux notes-guides"
+        }
+      ],
+      "limits": [
+        "Sans preuve r52 : CM-371 est une forme AABA annotée, pas une preuve de grille blues (profils.json traits_sans_preuve).",
+        "La grille r51 est un gabarit déclaré relu par le garde r51, pas une sortie de détecteur r52."
+      ],
+      "detectors": [],
+      "prerequisites": [
+        "harmony.functional_unit_candidate"
+      ],
+      "distinguish_from": [],
+      "preuve_r52": {
+        "statut_r52": "declare",
+        "detecteur": "tonal_context",
+        "detecteur_version": 1,
+        "temoins": [],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 49,
+            "trait": "sans preuve — grille_blues_12_mesures"
+          }
+        ],
+        "classification": "Aucun statut prouvé r52 ; voir unité hypothèse hyp_grille_blues_sans_preuve_r52",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.walking_bass_ligne",
+      "name": "Walking bass : une attaque par temps, ligne conjointe — déclarée sans preuve de profil r52",
+      "definition": "Attaque par temps sur la mesure avec hauteurs conjointes et approche vers la racine suivante, déclarées au plan (r51) ; aucun trait de profil r52 ne mesure une ligne walking (pas de sortie dans profils.json).",
+      "question": "La basse marche-t-elle par temps avec approche, mesuré ou seulement déclaré ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Le bourdon ne fixe pas l’harmonie — Brahms sur un thème de Haendel"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1110.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Apprentissage attesté : Deuxième espèce et indépendance des voix"
+        }
+      ],
+      "limits": [
+        "Sans preuve r52 : l'unité r51_walking_bass_comping cite des concepts déjà prouvés (appui persistant, attaques, indépendance), pas ce concept.",
+        "Aucun détecteur nommé ne distingue walking d'une basse par temps ordinaire dans les profils."
+      ],
+      "detectors": [],
+      "prerequisites": [
+        "harmony.persistent_bass_support"
+      ],
+      "distinguish_from": [
+        "style.compings_accords_courts"
+      ],
+      "preuve_r52": {
+        "statut_r52": "declare",
+        "detecteur": "contrapuntal_context",
+        "detecteur_version": 1,
+        "temoins": [],
+        "spans": [
+          {
+            "path": "analysis/knowledge/composition_vocabulary.json",
+            "line": 1,
+            "trait": "unité r51_walking_bass_comping (concepts déjà prouvés, pas ce concept)"
+          }
+        ],
+        "classification": "Déclaré seulement ; unité vocabulaire hypothèse, jamais prouvée r52",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.compings_accords_courts",
+      "name": "Comping : accords courts en contretemps — déclaré sans preuve de profil r52",
+      "definition": "Accords courts aux contretemps déclarés, distincts du plaque (attaque sur chaque temps) ; aucun trait de profil r52 ne mesure le comping.",
+      "question": "Les accords courts sont-ils en contretemps déclarés, jamais inférés comme feel ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OLART-234.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Le bourdon ne fixe pas l’harmonie — Brahms sur un thème de Haendel"
+        },
+        {
+          "path": "docs/courses/udem/MTE-1110.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Apprentissage attesté : Deuxième espèce et indépendance des voix"
+        }
+      ],
+      "limits": [
+        "Sans preuve r52 : même limite que walking ; le feel perçu/comping stylistique n'est pas mesuré.",
+        "Jazz.blues_comping_coordination (r50-genre) reste sans_preuve, décision d_detecteur_nouveau_requis_gel_r43."
+      ],
+      "detectors": [],
+      "prerequisites": [
+        "harmony.persistent_bass_support"
+      ],
+      "distinguish_from": [
+        "style.walking_bass_ligne"
+      ],
+      "preuve_r52": {
+        "statut_r52": "declare",
+        "detecteur": "contrapuntal_context",
+        "detecteur_version": 1,
+        "temoins": [],
+        "spans": [
+          {
+            "path": "analysis/knowledge/r50-genre-proofs.json",
+            "line": 1,
+            "trait": "jazz.blues_comping_coordination sans_preuve"
+          }
+        ],
+        "classification": "Déclaré seulement ; voir décision nommée",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.riff_rock_basse_pontee",
+      "name": "Riff rock : basse ponctuée répétée — déclaré (pattern r51 relu, trait non mesuré r52)",
+      "definition": "Basse ponctuée répétée déclarée au gabarit rock (r51 relu ticks) ; aucun trait des profils r52 ne mesure un riff (groove_rock_stylistique sans preuve).",
+      "question": "Un riff est-il répété et relu, ou seulement nommé ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+        },
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+        }
+      ],
+      "limits": [
+        "Sans preuve r52 : OMPRD-386/OPERC-160 mesurent backbeat/quantization/ghost notes ; le style rock n'est pas une sortie de détecteur (profils).",
+        "MLAN-335 : aucun MIDI représentatif ; jamais instancié comme preuve de riff."
+      ],
+      "detectors": [],
+      "prerequisites": [
+        "percussion.attack_layout"
+      ],
+      "distinguish_from": [],
+      "preuve_r52": {
+        "statut_r52": "declare",
+        "detecteur": "rhythmic_context",
+        "detecteur_version": 1,
+        "temoins": [],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 87,
+            "trait": "sans preuve — groove_rock_stylistique"
+          }
+        ],
+        "classification": "Déclaré seulement ; unité r51 existante inchangée",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.samba_bossa_profil",
+      "name": "Profil samba/bossa mesuré borné (n=1) — clave comptée, samba authentique sans preuve",
+      "definition": "Genre samba/bossa reconnu à S_clave76+touches 2–4+swing droit+sans backbeat sur l'unique témoin nommé r51-samba-non-promue ; l'authenticité samba/clave traditionnelle et le montuno restent sans preuve.",
+      "question": "Le profil borné samba est-il reconnu sans promouvoir authenticité ni montuno ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+        },
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+        }
+      ],
+      "limits": [
+        "n=1, confidence plafonnée 0,49 ; témoin non promu (benchmark 0,25).",
+        "Montuno mains séparées : CONTEXT_REQUIRED, mains non encodées (OPIAN-300 sans MIDI).",
+        "Aucun autre témoin samba au dépôt : généralisation non prouvée."
+      ],
+      "detectors": [
+        "percussion_context",
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "style.clave_touche_gm76_comptee"
+      ],
+      "distinguish_from": [],
+      "preuve_r52": {
+        "statut_r52": "declare",
+        "detecteur": "percussion_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "r51-samba-non-promue (366 notes, canal9=[42,70,76]) score samba=1"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 17,
+            "trait": "sans preuve — clave_presence_gm76_samba_authentique"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 18,
+            "trait": "sans preuve — montuno_mains_separees"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 84,
+            "trait": "confidence 0.49 plafond, score 1"
+          }
+        ],
+        "classification": "Reconnu 1/1 mais profil n=1 : statut déclaré borné, pas prouvé généralisable",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.profil_jazz_blues",
+      "name": "Profil jazz/blues mesuré borné (swing inégal discriminant, refus nommés)",
+      "definition": "Genre jazz/blues reconnu seulement sur swing nominal ≥1,5 mesuré (4/7) ; 3 refus nommés (groove sans paires inégales, forme sans canal 9) plutôt que devinés.",
+      "question": "Le swing inégal mesuré suffit-il, ou le classifieur refuse-t-il nommément ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+        }
+      ],
+      "limits": [
+        "3/7 refus : CM-371 (AABA sans canal 9), r51-jazz-blues-secondaire (sans canal 9), GMD drummer1 (swing non mesuré).",
+        "Grille blues et swing perçu sans preuve (voir concepts dédiés)."
+      ],
+      "detectors": [
+        "rhythmic_context"
+      ],
+      "prerequisites": [
+        "style.swing_nominal_inegal"
+      ],
+      "distinguish_from": [
+        "style.grille_blues_12_mesures"
+      ],
+      "preuve_r52": {
+        "statut_r52": "declare",
+        "detecteur": "rhythmic_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "reconnus: swing-croches(1.5), shuffle(2), gmd-drummer5(2.472), gmd-drummer7(2.692)"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 70,
+            "trait": "jazz/blues 4/7 refus 3"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 264,
+            "trait": "limites jazz"
+          }
+        ],
+        "classification": "Profil borné reconnu partiellement ; refus nommés publiés",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.profil_rock_funk",
+      "name": "Profil rock/funk mesuré borné (backbeat discriminant, 6/6)",
+      "definition": "Genre rock/funk reconnu sur backbeat mesuré + kit {36,38,42} + swing droit + GM38 (6/6) ; r51-rock-secondaire reconnu au score 0,5 sans backbeat mesuré.",
+      "question": "Le backbeat mesuré + kit suffisent-ils sans swing inégal ni GM76 ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+        }
+      ],
+      "limits": [
+        "Backbeat ≠ funk stylistique prouvé : groove_rock_stylistique sans preuve.",
+        "Confusion entrante : r51-moderne-secondaire classé rock (n=1)."
+      ],
+      "detectors": [
+        "rhythmic_context",
+        "percussion_context"
+      ],
+      "prerequisites": [
+        "style.backbeat_rock",
+        "style.kit_canal9_rock"
+      ],
+      "distinguish_from": [
+        "style.riff_rock_basse_pontee"
+      ],
+      "preuve_r52": {
+        "statut_r52": "declare",
+        "detecteur": "rhythmic_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "6 témoins rock/funk reconnus (5 backbeat mesuré + r51 kit seul)"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 71,
+            "trait": "rock/funk 6/6"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 188,
+            "trait": "r51-moderne → rock confusion"
+          }
+        ],
+        "classification": "Profil borné 6/6 sur témoins des profils (re-reconnaissance)",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.profil_moderne_film_voix",
+      "name": "Profil moderne/film/voix mesuré borné (horloge discriminant, voix/film sans preuve)",
+      "definition": "Genre moderne/film/voix reconnu à l'horloge ≥2 (+pulse/pivot) sur 1/4 témoins ; voix chantée et fonction film sans preuve mesurable.",
+      "question": "L'horloge mesurée suffit-elle sans inventer voix ni fonction film ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Q3 — Modulation métrique : vérifier l'égalité des durées de battue"
+        },
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Quatre temps deux horloges"
+        }
+      ],
+      "limits": [
+        "2 refus (ambiguïté courte), 1 confondu rock ; classique→moderne n=2 sur opéra disjoint.",
+        "Voix/film ABSENTS des profils : jamais instanciés."
+      ],
+      "detectors": [
+        "clock_context"
+      ],
+      "prerequisites": [
+        "style.horloge_changements_moderne"
+      ],
+      "distinguish_from": [],
+      "preuve_r52": {
+        "statut_r52": "declare",
+        "detecteur": "clock_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "CM-320/quatre-temps-deux-horloges reconnu 0.5556"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 115,
+            "trait": "sans preuve — voix_chantee"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 116,
+            "trait": "sans preuve — film_narratif"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 72,
+            "trait": "moderne 1/4"
+          }
+        ],
+        "classification": "Borné, faible reconnaissance publiée",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.profil_classique_opera",
+      "name": "Profil classique/opéra mesuré borné (absence canal 9/backbeat + pulse, confusions nommées)",
+      "definition": "Genre classique reconnu à absence canal 9/backbeat + pulse ≥16 sur le témoin classique nommé et 5/11 opéra disjoints ; 4 refus, 2 confondus moderne sur opéra disjoint.",
+      "question": "L'absence mesurée + pulse suffisent-elles, avec refus/confusions publiés ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Q3 — Modulation métrique : vérifier l'égalité des durées de battue"
+        },
+        {
+          "path": "docs/courses/berklee/CM-320.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Quatre temps deux horloges"
+        }
+      ],
+      "limits": [
+        "Profil n=1 (r51-classique-secondaire) + 11 opéra disjoints : seuls disjoints du dispositif.",
+        "Style classique stylistique sans preuve : aucun détecteur ne prouve un style classique (profils).",
+        "Pop n'est pas un verdict (aucun MIDI pop) : garde-fou vérifié contre proxy rock/samba."
+      ],
+      "detectors": [
+        "pulse_context"
+      ],
+      "prerequisites": [
+        "rhythm.layer_pulse_relation"
+      ],
+      "distinguish_from": [],
+      "preuve_r52": {
+        "statut_r52": "declare",
+        "detecteur": "pulse_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "r51-classique-secondaire pulse=16 reconnu",
+          "opéra disjoints reconnus 5/11, refus 4, confondus moderne 2"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 73,
+            "trait": "classique 6/12 refus 4 confondus 2"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 77,
+            "trait": "classique→moderne n=2"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 129,
+            "trait": "sans preuve — style_classique_stylistique"
+          }
+        ],
+        "classification": "Borné ; opéra seuls disjoints",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.swing_percu",
+      "name": "Swing perçu — sans preuve (jamais promu)",
+      "definition": "Swing ressenti/groove perçu : swing_relations publie perceived_swing=null ; seuls les ratios nominaux sont mesurés.",
+      "question": "Le swing perçu est-il mesuré, ou null ?",
+      "requires": [
+        "midi",
+        "audio",
+        "context"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OPERC-160.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+        },
+        {
+          "path": "docs/courses/berklee-online/OMPRD-386.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+        }
+      ],
+      "limits": [
+        "Sans preuve : jamais inférer feel/groove/laid-back du seul patron quantifié (limites CM-320/OMPRD-386)."
+      ],
+      "detectors": [],
+      "prerequisites": [
+        "rhythm.subdivision_alternatives"
+      ],
+      "distinguish_from": [
+        "style.swing_nominal_inegal"
+      ],
+      "preuve_r52": {
+        "statut_r52": "sans_preuve",
+        "detecteur": null,
+        "detecteur_version": null,
+        "temoins": [],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 50,
+            "trait": "sans preuve — swing_percu (perceived_swing=null)"
+          }
+        ],
+        "classification": "Décision nommée : sans preuve, hors promotion",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.pop_sans_temoin",
+      "name": "Pop — sans preuve (aucun MIDI pop au dépôt, jamais un verdict)",
+      "definition": "Aucun MIDI pop mesurable au dépôt (paquet privé, genre non vérifié indépendamment) : pop n'est pas un verdict du classifieur ; garde-fou vérifié contre proxy rock/samba.",
+      "question": "Un verdict pop est-il possible ? Non : aucun témoin mesurable.",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+        },
+        {
+          "path": "docs/courses/berklee/CM-343.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+        }
+      ],
+      "limits": [
+        "Sans preuve : corpus/pop absent (privé), pop_genre_independently_verified=false.",
+        "Jamais instancié ; classique→pop vérifié contre proxy rock/funk+samba (0)."
+      ],
+      "detectors": [],
+      "prerequisites": [
+        "percussion.attack_layout"
+      ],
+      "distinguish_from": [],
+      "preuve_r52": {
+        "statut_r52": "sans_preuve",
+        "detecteur": null,
+        "detecteur_version": null,
+        "temoins": [],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 128,
+            "trait": "sans preuve — corpus_pop_rock_rb_rap_country"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/classification.md",
+            "line": 258,
+            "trait": "classique non classé pop-proxy OK"
+          }
+        ],
+        "classification": "Décision nommée : sans preuve / hors verdict",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.pivot_tonal_compte",
+      "name": "Pivot tonal compté (bass_free_modal_compatibility, trait transversal non discriminant seul)",
+      "definition": "Pivot_tonal_presence ≥1 mesuré par tonal_context v1 sur témoins jazz (CM-371, r51-jazz), moderne (3 témoins 1–4) et classique (1) ; absent opéra mesuré (0/11).",
+      "question": "Le pivot tonal est-il compté, sans en faire un discriminant de genre seul ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document",
+          "heading": "Une dominante appliquée n'est pas encore un changement de tonalité — 17 novembre 2026"
+        },
+        {
+          "path": "docs/courses/berklee/CM-212.md",
+          "role": "course_document_or_documented_course_level; external_comparators remain identified in that document",
+          "heading": "Même D7–G, deux continuations"
+        }
+      ],
+      "limits": [
+        "Transversal : présent jazz/moderne/classique/rock(r51 seul) — validant faible, jamais discriminant seul (⊥ M_pivot2 conjoint).",
+        "Absent des témoins opéra mesurés : jamais présenté comme présent sur le classique sans mesure."
+      ],
+      "detectors": [
+        "tonal_context"
+      ],
+      "prerequisites": [
+        "harmony.diatonic_pivot"
+      ],
+      "distinguish_from": [],
+      "preuve_r52": {
+        "statut_r52": "prouve",
+        "detecteur": "tonal_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "jazz: CM-371=1, r51-jazz=1",
+          "moderne: 2,4,1 (3 témoins)",
+          "classique: r51-classique=1"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 40,
+            "trait": "pivot_tonal_presence jazz n=2"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 101,
+            "trait": "pivot moderne médiane 2 n=3"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 140,
+            "trait": "pivot opéra absent_des_temoins"
+          }
+        ],
+        "classification": "Trait transversal prouvé compté ; non discriminant seul",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
+    },
+    {
+      "id": "style.pulse_relations_comptees",
+      "name": "Relations de pulse comptées (pulse_context, trait transversal moderne/classique)",
+      "definition": "pulse_relations ≥16 mesuré par pulse_context v1 : validant moderne et discriminant positif classique ; opéra disjoint présent 7/11 (32–139) mais 2 confondus moderne via horloge.",
+      "question": "Les relations de pulse sont-elles comptées (≥16), sans prouver un genre seul ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Contrôle C-2 — cinq notes, quatre instants : 3:2 simultané puis linéarisé"
+        },
+        {
+          "path": "docs/courses/berklee-online/OCMUS-105.md",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document",
+          "heading": "Contrôle C-3 — trois phases du même 3:2 : coïncidence au début, au milieu, aucune"
+        }
+      ],
+      "limits": [
+        "Transversal moderne/classique/opéra : confusions classique→moderne n=2 nommées.",
+        "CM-320/quatre-temps pulse=5 seulement : l'horloge seule l'a reconnu."
+      ],
+      "detectors": [
+        "pulse_context"
+      ],
+      "prerequisites": [
+        "rhythm.layer_pulse_relation"
+      ],
+      "distinguish_from": [],
+      "preuve_r52": {
+        "statut_r52": "prouve",
+        "detecteur": "pulse_context",
+        "detecteur_version": 1,
+        "temoins": [
+          "moderne: 5,60,25",
+          "classique: r51-classique=16",
+          "opéra: 7/11 présents (32–139 médiane 77)"
+        ],
+        "spans": [
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 97,
+            "trait": "pulse_relations moderne n=3"
+          },
+          {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 141,
+            "trait": "pulse opéra présent n=7"
+          }
+        ],
+        "classification": "Trait transversal prouvé compté",
+        "registre_profils": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification_md": "analysis/examples/r52-style-study/classification.md"
+      }
     }
   ]
 }
