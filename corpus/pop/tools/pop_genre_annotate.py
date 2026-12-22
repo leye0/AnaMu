@@ -63,6 +63,19 @@ inconnu_motive à ce stade) :
 - REGLE-05 : pas de paire rock_pop+pop_rock (guitares ≥ 0,5) : R2 (hook pop vs
   riff porteur) n'est pas observable dans l'inventaire committé ; l'inventaire
   publié garde les deux lectures, la passe de règles ne tranche pas.
+
+Mode couverture (r57-couverture-controle) : fusion bornée PUBLIÉE des deux
+passes amont (règles + assistant proposé non signé, valeurs conservées telles
+quelles, aucune promotion de méthode) en couverture fermée des 1331 identités
+(genre+sous-genre documentés, ou inconnu_motive à motif fermé nommé — tout
+inconnu sans motif ou hors liste fait échouer) + échantillon de contrôle
+stratifié (genre×méthode ≥10 %, totalité des strates ≤10, ≥130 chansons, tirage
+déterministe seed publié) relu par un humain indépendant quand un relecteur
+nommé l'a signé (verdicts vides et taux d'accord null tant qu'aucun verdict
+nommé n'est consigné — jamais fabriqué). Sorties : couverture.json/.md et
+controle.json. Aucune étiquette ne porte verification_independante=true sans
+source indépendante citée dans sources.json ; les désaccords des passes amont
+sont présents tels quels dans la fusion.
 - REGLE-06 : pas de suggestion edm_festival seule : le critère écrit exige un
   drop instrumental structurel (R4), non observable ; une part de synthés ne
   suffit pas (suggestion publiée « faible » par l'extraction).
@@ -1309,6 +1322,408 @@ def build_sample_payload(assistant_payload, sources, jour):
     }
 
 
+CONTROLE_SEED = 20261222
+# Catégories fermées des désaccords du contrôle (critère 2 de la spec).
+CATEGORIES_DESACCORD = ("erreur_annotateur", "ambiguite_taxonomie", "source_contradictoire")
+
+
+def classer_desaccord(annotation, chanson):
+    """Catégorie fermée d'un désaccord préexistant de l'échantillon, déterministe.
+
+    - source_contradictoire : sources.json porte un désaccord inter-sources
+      (inventaire contre étiquette, étiquettes multiples, suggestion hors lot).
+    - ambiguite_taxonomie : motif d'inconnu cas_limite / proposition corrigée
+      (lecture R2/R4/R6, critère écrit non tranché à égalité).
+    - erreur_annotateur : reste (proposition rejetée/corrections sans les cas
+      ci-dessus — décision de proposition non corroborée par les observables).
+    """
+    types_src = {d.get("type") for d in (chanson.get("desaccords") or [])}
+    if types_src & {"inventaire_contredit_etiquette_source", "etiquettes_source_multiples",
+                    "suggestion_taxonomie_absente_lot_1"}:
+        return "source_contradictoire"
+    joined = " ".join(annotation.get("desaccords_conserves") or [])
+    if annotation.get("motif_inconnu_motive") == "cas_limite_non_tranche_par_les_regles_v1" \
+            or "decision=corrigee" in joined:
+        return "ambiguite_taxonomie"
+    return "erreur_annotateur"
+
+
+def build_controle_payload(fusionnees, sources, assistant_payload, jour):
+    """Échantillon de contrôle stratifié (genre × méthode) relu par un humain
+    indépendant quand il est nommé ; verdicts vides tant qu'aucun relecteur
+    nommé distinct de l'annotateur initial n'a consigné sa relecture.
+
+    Tirage déterministe publié : pour chaque strate (genre, methode) de taille
+    n, tirage sans remise de max(ceil(0.10*n), 1) identités via
+    random.Random(CONTROLE_SEED).sample sur la liste triée des identités de la
+    strate — soit ≥10 % par strate et la totalité des strates de taille ≤10
+    (petites familles au sens de la spec). Strates triées (genre, methode),
+    seed unique consommé dans cet ordre : tirage reproductible à l'identique.
+    Si le total tiré est < 130, complément déterministe par strates (même
+    ordre, sample élargi par pas successifs) jusqu'à ≥130 ou épuisement.
+
+    Taux d'accord : null tant qu'aucun verdict humain nommé n'est consigné
+    (jamais calculé depuis les propositions). Désaccords classés publiés :
+    les désaccords PRÉEXISTANTS des annotations échantillonnées, classés dans
+    les catégories fermées — aucune catégorie n'est inventée pour un verdict.
+    """
+    import math as _math
+    import random as _random
+    chansons = {c["identite"]["id"]: c for c in sources["chansons"]}
+    by_id = {a["identite_chanson"]: a for a in fusionnees}
+    relecteur = assistant_payload.get("relecteur")  # None tant que proposed
+    strates = {}
+    for a in fusionnees:
+        strates.setdefault((a["genre"], a["methode"]), []).append(a["identite_chanson"])
+    for k in strates:
+        strates[k] = sorted(strates[k])
+    rng = _random.Random(CONTROLE_SEED)
+    choisis = {}
+    for cle in sorted(strates):
+        ids = strates[cle]
+        k = len(ids) if len(ids) <= 10 else max(_math.ceil(0.10 * len(ids)), 1)
+        choisis[cle] = set(rng.sample(ids, k))
+    total = sum(len(v) for v in choisis.values())
+    # Complément borné : ≥130 chansons (critère spec).
+    passe = 0
+    while total < 130:
+        passe += 1
+        ajout = False
+        for cle in sorted(strates):
+            if total >= 130:
+                break
+            restants = [i for i in strates[cle] if i not in choisis[cle]]
+            if not restants:
+                continue
+            pick = rng.choice(restants)
+            choisis[cle].add(pick)
+            total += 1
+            ajout = True
+        if not ajout:
+            break
+        if passe > 10000:  # garde-fou : ne boucle jamais sans borne
+            raise ValueError("Complément d'échantillon sans borne atteinte")
+    temoins = []
+    for cle in sorted(choisis):
+        genre, methode = cle
+        for ident in sorted(choisis[cle]):
+            a = by_id[ident]
+            ch = chansons[ident]
+            verdicts = relecteur is not None
+            temoins.append({
+                "identite_chanson": ident,
+                "titre": ch["identite"].get("titre"),
+                "artiste": ch["identite"].get("artiste"),
+                "strate": {"genre": genre, "methode": methode,
+                           "taille_strate": len(strates[cle]),
+                           "echantillons_strate": len(choisis[cle])},
+                "valeur_publiee": {
+                    "genre": a["genre"], "sous_genre": a["sous_genre"],
+                    "motif_inconnu_motive": a["motif_inconnu_motive"],
+                    "methode": methode, "annotateur": a["annotateur"],
+                    "confiance": a["confiance"],
+                    "verification_independante": a["verification_independante"],
+                },
+                "desaccord_classe": classer_desaccord(a, ch),
+                "verdict_humain": {
+                    "relecteur": relecteur if verdicts else None,
+                    "date_relecture": None,
+                    "accord": None,
+                    "valeur_humaine": None,
+                    "categorie_desaccord": None,
+                    "note": ("à remplir uniquement par un relecteur humain nommé, indépendant "
+                             "de l'annotateur initial, après relecture ; jamais par la commande"
+                             if not verdicts else
+                             "relecteur nommé consigné ; accord/valeur/categorie à remplir par lui"),
+                },
+            })
+    temoins.sort(key=lambda x: (x["strate"]["genre"], x["strate"]["methode"], x["identite_chanson"]))
+    par_famille = {}
+    for cle in sorted(strates):
+        g, me = cle
+        par_famille.setdefault(g, {"taille": 0, "echantillon": 0, "par_methode": {}})
+        par_famille[g]["taille"] += len(strates[cle])
+        par_famille[g]["echantillon"] += len(choisis[cle])
+        par_famille[g]["par_methode"][me] = {"taille": len(strates[cle]),
+                                             "echantillon": len(choisis[cle])}
+    desacc = Counter(x["desaccord_classe"] for x in temoins)
+    return {
+        "titre": "Échantillon de contrôle — relecture humaine indépendante des étiquettes genre pop",
+        "tache": "r57-couverture-controle",
+        "statut": "signed" if relecteur else "en_attente_relecture_humaine_nommee",
+        "acceptation_humaine_revendiquee": bool(relecteur),
+        "mode": "couverture",
+        "portee": {
+            "entree": "corpus/pop/genre/couverture.json (fusion règles + assistant proposé, 1331)",
+            "note": ("Tirage déterministe stratifié (genre × méthode), seed 20261222 publié : "
+                     f"par strate max(ceil(10 % × n), 1) sans remise via random.Random(seed).sample "
+                     "sur identités triées, strates triées ; complément déterministe jusqu'à ≥130. "
+                     "Aucun verdict n'est rempli par la commande : taux d'accord null tant qu'un "
+                     "relecteur humain nommé indépendant de l'annotateur initial n'a pas consigné "
+                     "ses verdicts. Les désaccords classés sont ceux préexistants des annotations "
+                     "échantillonnées, catégories fermées de la spec."),
+        },
+        "seed_tirage": CONTROLE_SEED,
+        "date_generation": jour,
+        "relecteur_attendu": relecteur,
+        "relecteur_independant_de_l_annotateur_initial": bool(relecteur) and not str(relecteur).startswith(("assistant", "regle")),
+        "tirage": {
+            "description": ("random.Random(20261222).sample(identites_triees, max(ceil(0.10*n),1)) "
+                            "par strate (genre, methode) triée, sans remise ; strates de taille ≤10 "
+                            "tirées en totalité ; complément rng.choice sur restants triés jusqu'à ≥130"),
+            "seed": CONTROLE_SEED,
+            "part_cible_par_strate": 0.10,
+            "minimum_total": 130,
+            "complement_pour_minimum": int(total >= 130 and passe > 0),
+        },
+        "taux_accord": {
+            "global": None,
+            "par_famille": {g: None for g in sorted(par_famille)},
+            "verdicts_humains_consignes": 0,
+            "note": ("null : aucun relecteur humain nommé distinct de l'annotateur initial n'a "
+                     "consigné de verdict (annotations-assistant proposed, relecteur null). "
+                     "À calculer uniquement depuis des verdict_humain consignés."),
+        },
+        "desaccords_classes": {
+            "categories_fermees": list(CATEGORIES_DESACCORD),
+            "comptes_echantillon": {c: int(desacc.get(c, 0)) for c in CATEGORIES_DESACCORD},
+            "note": ("classement déterministe des désaccords préexistants (voir classer_desaccord) ; "
+                     "pas un verdict humain : quand un relecteur consignera, sa categorie_desaccord "
+                     "par témoin prévaudra et ce comptage sera republié."),
+        },
+        "resume_comptages": {
+            "total_chansons": len(fusionnees),
+            "echantillon": len(temoins),
+            "par_famille": par_famille,
+        },
+        "temoins": temoins,
+    }
+
+
+def validate_controle_payload(payload, fusionnees):
+    import math as _math
+    erreurs = []
+    def err(msg):
+        erreurs.append(msg)
+    if payload.get("mode") != "couverture" or payload.get("tache") != "r57-couverture-controle":
+        err("mode/tache du contrôle incorrects")
+    if payload.get("seed_tirage") != CONTROLE_SEED:
+        err(f"seed_tirage incorrect : {payload.get('seed_tirage')!r}")
+    strate_sizes = {}
+    for a in fusionnees:
+        strate_sizes.setdefault((a["genre"], a["methode"]), []).append(a["identite_chanson"])
+    tem = payload.get("temoins") or []
+    ids = [x["identite_chanson"] for x in tem]
+    if len(set(ids)) != len(ids):
+        err("contrôle : identités en double")
+    if len(tem) < 130:
+        err(f"contrôle : échantillon {len(tem)} < 130")
+    by_strate = Counter((x["strate"]["genre"], x["strate"]["methode"]) for x in tem)
+    for cle, pool in strate_sizes.items():
+        attendu_min = len(pool) if len(pool) <= 10 else max(_math.ceil(0.10 * len(pool)), 1)
+        if by_strate.get(cle, 0) < attendu_min:
+            err(f"contrôle : strate {cle} sous-échantillonnée ({by_strate.get(cle,0)} < {attendu_min})")
+    if set(by_strate) - set(strate_sizes):
+        err("contrôle : strate hors fusion")
+    ta = payload.get("taux_accord") or {}
+    if payload.get("relecteur_attendu") is None:
+        if ta.get("global") is not None or ta.get("verdicts_humains_consignes") != 0:
+            err("contrôle : taux d'accord fabriqué sans relecteur nommé")
+        if payload.get("acceptation_humaine_revendiquee") is not False:
+            err("contrôle : acceptation humaine revendiquée sans relecteur")
+    for x in tem:
+        if x.get("desaccord_classe") not in CATEGORIES_DESACCORD:
+            err(f"{x.get('identite_chanson')} : catégorie de désaccord hors liste fermée")
+        v = x.get("verdict_humain") or {}
+        if payload.get("relecteur_attendu") is None and (v.get("relecteur") is not None
+                or v.get("accord") is not None or v.get("valeur_humaine") is not None
+                or v.get("categorie_desaccord") is not None):
+            err(f"{x.get('identite_chanson')} : verdict pré-rempli (l'outil ne verdict jamais)")
+    dc = (payload.get("desaccords_classes") or {}).get("comptes_echantillon") or {}
+    if sum(dc.values()) != len(tem) or set(dc) != set(CATEGORIES_DESACCORD):
+        err("contrôle : comptes de désaccords classés incohérents avec l'échantillon")
+    return erreurs
+
+
+def build_couverture_payload(regles_payload, assistant_payload, sources, taxonomy, jour):
+    """Fusion bornée publiée (mode couverture) : partition fermée des 1331.
+
+    Contrairement à build_merged_payload (qui exige une signature humaine),
+    ce mode publie la couverture HONNÊTE de l'existant : annotations par
+    règles (signées par leur règle) + propositions assistant non signées
+    conservées telles quelles (methode=assistant_llm_relu_humain est le nom
+    fermé de la passe amont ; statut lu dans annotations-assistant.json, jamais
+    promu en « signé/relecteur » ici). Aucune valeur n'est inventée : chaque
+    identité vient de sources.json via exactement une passe amont.
+    """
+    fam_subs, taxonomy_by_sub = build_taxonomy_index(taxonomy)
+    motifs_admis = {m["id"] for m in taxonomy["motifs_inconnu_motive"]}
+    ids_sources = {c["identite"]["id"] for c in sources["chansons"]}
+    reg = list(regles_payload["annotations"])
+    asg = list(assistant_payload["annotations"])
+    ids_r = [a["identite_chanson"] for a in reg]
+    ids_a = [a["identite_chanson"] for a in asg]
+    if set(ids_r) & set(ids_a):
+        raise ValueError(f"Couverture refusée : chevauchement {sorted(set(ids_r) & set(ids_a))[:5]}")
+    if set(ids_r) | set(ids_a) != ids_sources or len(ids_r) + len(ids_a) != len(ids_sources):
+        raise ValueError("Couverture refusée : union des passes != identités de sources.json")
+    fusionnees = sorted(reg + asg, key=lambda a: a["identite_chanson"])
+    # Contrôle fermé avant toute publication : tout inconnu sans raison ou
+    # hors liste fait échouer (critère 1).
+    for a in fusionnees:
+        if list(a.keys()) != FIELDS:
+            raise ValueError(f"{a['identite_chanson']} : champs hors schéma fermé")
+        if a["verification_independante"] is not False:
+            raise ValueError(f"{a['identite_chanson']} : verification_independante true sans source indépendante citée (refusé)")
+        if a["confiance"] >= 1:
+            raise ValueError(f"{a['identite_chanson']} : confiance >= 1 sans vérification indépendante")
+        if a["genre"] == "inconnu_motive":
+            if a["sous_genre"] is not None or a["motif_inconnu_motive"] not in motifs_admis:
+                raise ValueError(f"{a['identite_chanson']} : inconnu_motive sans motif fermé ({a['motif_inconnu_motive']!r})")
+        else:
+            if a["motif_inconnu_motive"] is not None:
+                raise ValueError(f"{a['identite_chanson']} : motif non-null hors inconnu_motive")
+            if a["sous_genre"] not in fam_subs.get(a["genre"], []):
+                raise ValueError(f"{a['identite_chanson']} : sous-genre hors famille {a['genre']}/{a['sous_genre']}")
+    documentees = [a for a in fusionnees if a["genre"] != "inconnu_motive"]
+    inconnues = [a for a in fusionnees if a["genre"] == "inconnu_motive"]
+    part = Counter((a["genre"], a["sous_genre"], a["methode"]) for a in fusionnees)
+    inconnus_par_motif = Counter(a["motif_inconnu_motive"] for a in inconnues)
+    par_methode = Counter(a["methode"] for a in fusionnees)
+    par_confiance = Counter(str(a["confiance"]) for a in fusionnees)
+    par_methode_confiance = Counter((a["methode"], str(a["confiance"])) for a in fusionnees)
+    verifiees = [a["identite_chanson"] for a in fusionnees if a["verification_independante"]]
+    # Désaccords préexistants : présents tels quels dans la fusion (critère 3).
+    desacc_ok = all(set(a["desaccords_conserves"] or []) >= set(src["desaccords_conserves"] or [])
+                    for a, src in zip(fusionnees, sorted(reg + asg, key=lambda x: x["identite_chanson"]))) \
+        if fusionnees else True
+    total = len(fusionnees)
+    return {
+        "titre": "Couverture fermée des étiquettes genre/sous-genre — corpus pop (règles + assistant proposé)",
+        "tache": "r57-couverture-controle",
+        "statut": ("fusionne_signe" if assistant_payload.get("statut") == "signed"
+                   else "couverture_proposed_assistant_non_signe"),
+        "mode": "couverture",
+        "portee": {
+            "entree": ("corpus/pop/genre/annotations-regles.json (273 règles) + "
+                       "corpus/pop/genre/annotations-assistant.json (1058 propositions, "
+                       f"statut amont={assistant_payload.get('statut')!r})"),
+            "taxonomie": "corpus/pop/genre-taxonomie.json (motifs fermés inconnu_motive)",
+            "note": ("Partition fermée des 1331 identités de sources.json : chaque chanson a soit un "
+                     "genre+sous-genre documentés (méthode et sources de sa passe amont conservées "
+                     "telles quelles, aucune promotion), soit un inconnu_motive à motif fermé nommé. "
+                     "L'assistant reste proposé/non signé tant que son statut amont n'est pas signed : "
+                     "le lookup genre ne doit répondre que sur les étiquettes documentées ventilées "
+                     "ci-dessous, jamais en traitant inconnu_motive comme un genre."),
+        },
+        "version_taxonomie": taxonomy.get("version"),
+        "date_couverture": jour,
+        "statut_assistant_amont": assistant_payload.get("statut"),
+        "relecteur_assistant_amont": assistant_payload.get("relecteur"),
+        "verdicts_humains_consignes_amont": (assistant_payload.get("resume_comptages") or {}).get("verdicts_humains_consignes"),
+        "totaux": {
+            "total": total,
+            "documentees_genre_sous_genre": len(documentees),
+            "inconnus_motives": len(inconnues),
+            "somme_verifiee": len(documentees) + len(inconnues),
+            "par_methode": {k: int(par_methode[k]) for k in sorted(par_methode)},
+            "par_confiance": {k: int(par_confiance[k]) for k in sorted(par_confiance, key=float)},
+            "par_methode_et_confiance": [
+                {"methode": me, "confiance": float(cf), "nombre": n}
+                for (me, cf), n in sorted(par_methode_confiance.items(), key=lambda kv: (kv[0][0], float(kv[0][1])))],
+            "verifications_independantes": len(verifiees),
+            "desaccords_preexistants_conserves": bool(desacc_ok),
+        },
+        "partition": [
+            {"genre": g, "sous_genre": sg, "methode": me, "nombre": n}
+            for (g, sg, me), n in sorted(part.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]), kv[0][2]))],
+        "inconnus_motives_par_raison": [
+            {"motif_inconnu_motive": m, "nombre": n}
+            for m, n in sorted(inconnus_par_motif.items(), key=lambda kv: (-kv[1], kv[0]))],
+        "inconnus_motives": [
+            {"identite_chanson": a["identite_chanson"], "motif_inconnu_motive": a["motif_inconnu_motive"],
+             "methode": a["methode"], "annotateur": a["annotateur"], "confiance": a["confiance"]}
+            for a in inconnues],
+        "documentees": [
+            {"identite_chanson": a["identite_chanson"], "genre": a["genre"], "sous_genre": a["sous_genre"],
+             "methode": a["methode"], "annotateur": a["annotateur"], "confiance": a["confiance"]}
+            for a in documentees],
+        "annotations": fusionnees,
+    }
+
+
+def validate_couverture_payload(payload, sources, taxonomy):
+    erreurs = []
+    def err(msg):
+        erreurs.append(msg)
+    ids_sources = {c["identite"]["id"] for c in sources["chansons"]}
+    motifs_admis = {m["id"] for m in taxonomy["motifs_inconnu_motive"]}
+    ann = payload.get("annotations") or []
+    ids = [a["identite_chanson"] for a in ann]
+    t = payload.get("totaux") or {}
+    if set(ids) != ids_sources or len(ids) != len(ids_sources) or len(set(ids)) != len(ids):
+        err(f"partition : {len(ids)} annotations pour {len(ids_sources)} identités sources")
+    if t.get("total") != len(ids_sources) or t.get("somme_verifiee") != len(ids_sources):
+        err("partition : totaux incohérents")
+    doc = [a for a in ann if a["genre"] != "inconnu_motive"]
+    inc = [a for a in ann if a["genre"] == "inconnu_motive"]
+    if t.get("documentees_genre_sous_genre") != len(doc) or t.get("inconnus_motives") != len(inc):
+        err("partition : documentees+inconnus != annotations")
+    for a in inc:
+        if a["sous_genre"] is not None or a["motif_inconnu_motive"] not in motifs_admis:
+            err(f"{a['identite_chanson']} : inconnu sans motif fermé")
+    listed_inc = {x["identite_chanson"] for x in payload.get("inconnus_motives") or []}
+    if listed_inc != {a["identite_chanson"] for a in inc}:
+        err("partition : liste inconnus_motives divergente des annotations")
+    listed_doc = {x["identite_chanson"] for x in payload.get("documentees") or []}
+    if listed_doc != {a["identite_chanson"] for a in doc}:
+        err("partition : liste documentees divergente des annotations")
+    if any(a["verification_independante"] for a in ann):
+        err("vérification indépendante revendiquée sans source indépendante citée dans sources.json")
+    if sum(t.get("par_methode", {}).values()) != len(ids_sources):
+        err("par_methode incohérent")
+    return erreurs
+
+
+def controle_markdown(payload, couverture):
+    t = couverture["totaux"]
+    lignes = [
+        "# Contrôle genre pop — couverture fermée et échantillon relu (chantier 57)",
+        "",
+        f"Source : `couverture.json` + `controle.json` (générés par `pop_genre_annotate.py --mode couverture`). Date : {payload['date_generation']}.",
+        "",
+        "## Couverture",
+        "",
+        f"- Total : {t['total']} (= {t['documentees_genre_sous_genre']} documentées + {t['inconnus_motives']} inconnus motivés)",
+        f"- Par méthode : {', '.join(k+'='+str(v) for k, v in sorted(t['par_methode'].items()))}",
+        f"- Par confiance : {', '.join(k+'='+str(v) for k, v in sorted(t['par_confiance'].items(), key=lambda kv: float(kv[0])))}",
+        f"- Vérifications indépendantes revendiquées : {t['verifications_independantes']} (toute étiquette vérifiée exige une source indépendante citée dans sources.json + contrôle humain publié)",
+        "",
+        "| genre | sous-genre | méthode | nombre |",
+        "|---|---|---|---|",
+    ]
+    for p in couverture["partition"]:
+        lignes.append(f"| {p['genre']} | {p['sous_genre']} | {p['methode']} | {p['nombre']} |")
+    lignes += ["", "Inconnus motivés par raison fermée :", ""]
+    for x in couverture["inconnus_motives_par_raison"]:
+        lignes.append(f"- `{x['motif_inconnu_motive']}` : {x['nombre']}")
+    lignes += [
+        "", "## Échantillon de contrôle", "",
+        f"- Tirage déterministe : {payload['tirage']['description']} (seed {payload['seed_tirage']})",
+        f"- Échantillon : {payload['resume_comptages']['echantillon']} chansons (≥130, ≥10 % par strate genre×méthode, totalité des strates ≤10)",
+        f"- Relecteur nommé indépendant : {payload['relecteur_attendu']!r} (statut : {payload['statut']})",
+        f"- Taux d'accord global : {payload['taux_accord']['global']!r} — verdicts humains consignés : {payload['taux_accord']['verdicts_humains_consignes']} (null = aucun verdict nommé consigné ; jamais calculé depuis les propositions)",
+        "", "Par famille :", "",
+    ]
+    for g, v in sorted(payload["resume_comptages"]["par_famille"].items()):
+        lignes.append(f"- {g} : {v['echantillon']}/{v['taille']} échantillonnées ; taux d'accord {payload['taux_accord']['par_famille'][g]!r}")
+    lignes += ["", "Désaccords classés (échantillon, catégories fermées) :", ""]
+    for c, n in payload["desaccords_classes"]["comptes_echantillon"].items():
+        lignes.append(f"- `{c}` : {n}")
+    lignes += ["", payload["desaccords_classes"]["note"], ""]
+    return "\n".join(lignes)
+
+
 def validate_sample_payload(payload, assistant_payload, sources):
     """Contrôle fermé de l'échantillon : tirage reproductible, verdicts vides."""
     import random as _random
@@ -1343,7 +1758,11 @@ def validate_sample_payload(payload, assistant_payload, sources):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--mode", choices=["regles", "assistant"], required=True)
+    ap.add_argument("--mode", choices=["regles", "assistant", "couverture"], required=True)
+    ap.add_argument("--assistant", default=str(ASSISTANT_OUT_DEFAULT),
+                    help="annotations-assistant.json (mode couverture)")
+    ap.add_argument("--out-prefix", default=None,
+                    help="mode couverture : préfixe des sorties couverture.json/.md + controle.json (défaut corpus/pop/genre/couverture)")
     ap.add_argument("--sources", default=str(SOURCES_DEFAULT))
     ap.add_argument("--taxonomy", default=str(TAXONOMY_DEFAULT))
     ap.add_argument("--out", default=None,
@@ -1372,6 +1791,47 @@ def main(argv=None):
 
     sources = json.loads(Path(args.sources).read_text(encoding="utf-8"))
     taxonomy = json.loads(Path(args.taxonomy).read_text(encoding="utf-8"))
+
+    if args.mode == "couverture":
+        regles_payload = json.loads(Path(args.regles).read_text(encoding="utf-8"))
+        assistant_payload = json.loads(Path(args.assistant).read_text(encoding="utf-8"))
+        # Les passes amont doivent être valides en soi (contrôles fermés existants).
+        errs_reg = validate_assistant_payload(assistant_payload, sources, taxonomy, regles_payload) \
+            if assistant_payload.get("mode") == "assistant" else ["annotations-assistant: mode amont inattendu"]
+        if errs_reg:
+            for e in errs_reg[:10]:
+                print(f"ERREUR: amont invalide : {e}", file=sys.stderr)
+            print("ECHEC: couverture refusée (amont invalide, rien écrit)", file=sys.stderr)
+            return 1
+        try:
+            couverture = build_couverture_payload(regles_payload, assistant_payload, sources, taxonomy, args.date)
+        except ValueError as exc:
+            print(f"ERREUR: {exc}", file=sys.stderr)
+            print("ECHEC: couverture refusée (rien écrit)", file=sys.stderr)
+            return 1
+        erreurs = validate_couverture_payload(couverture, sources, taxonomy)
+        controle = build_controle_payload(couverture["annotations"], sources, assistant_payload, args.date)
+        erreurs += validate_controle_payload(controle, couverture["annotations"])
+        if erreurs:
+            for e in erreurs[:20]:
+                print(f"ERREUR: {e}", file=sys.stderr)
+            print("ECHEC: couverture/controle invalides (rien écrit)", file=sys.stderr)
+            return 1
+        prefixe = Path(args.out_prefix) if args.out_prefix else (ROOT / "genre" / "couverture")
+        prefixe.parent.mkdir(parents=True, exist_ok=True)
+        chemins = {"couverture": Path(str(prefixe) + ".json"),
+                   "resume": Path(str(prefixe) + ".md"),
+                   "controle": prefixe.parent / "controle.json"}
+        chemins["couverture"].write_text(json.dumps(couverture, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        chemins["controle"].write_text(json.dumps(controle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        chemins["resume"].write_text(controle_markdown(controle, couverture), encoding="utf-8")
+        t = couverture["totaux"]
+        print(f"COUVERTURE : {t['total']} = {t['documentees_genre_sous_genre']} documentees + "
+              f"{t['inconnus_motives']} inconnus motives -> {chemins['couverture']}")
+        print(f"CONTROLE : {controle['resume_comptages']['echantillon']} temoins (verdicts humains consignes="
+              f"{controle['taux_accord']['verdicts_humains_consignes']}, taux_accord={controle['taux_accord']['global']!r}) "
+              f"-> {chemins['controle']} ; resume -> {chemins['resume']}")
+        return 0
 
     if args.mode == "assistant":
         regles_payload = json.loads(Path(args.regles).read_text(encoding="utf-8"))
