@@ -1,0 +1,2407 @@
+{
+  "bornes": {
+    "fichiers_ecartes": [],
+    "max_notes_par_temoin": 3000,
+    "scan_recursif": false,
+    "temoins_nommes_seuls": true
+  },
+  "contre_epreuve_opera": {
+    "contre_epreuve_par_trait": [
+      {
+        "detecteur": "rhythmic_context",
+        "detecteur_version": 1,
+        "distribution_opera": null,
+        "lecture": "aucune mesure opéra : trait JAMAIS présenté comme présent sur le classique",
+        "mesure_opera": "absent_des_temoins_opera_mesures",
+        "n_temoins_opera_presents": 0,
+        "temoins_opera_presents": [],
+        "trait": "backbeat_frappe_gm38_mediane"
+      },
+      {
+        "detecteur": "rhythmic_context",
+        "detecteur_version": 1,
+        "distribution_opera": null,
+        "lecture": "aucune mesure opéra : trait JAMAIS présenté comme présent sur le classique",
+        "mesure_opera": "absent_des_temoins_opera_mesures",
+        "n_temoins_opera_presents": 0,
+        "temoins_opera_presents": [],
+        "trait": "backbeat_presence"
+      },
+      {
+        "detecteur": "formal_context",
+        "detecteur_version": 1,
+        "distribution_opera": {
+          "etendue": 616.0,
+          "iqr": 264.5,
+          "max": 640.0,
+          "mediane": 258.0,
+          "min": 24.0,
+          "n": 11,
+          "q1": 174.5,
+          "q3": 439.0
+        },
+        "lecture": "mesuré sur les témoins opéra nommés ci-dessus",
+        "mesure_opera": "present",
+        "n_temoins_opera_presents": 11,
+        "temoins_opera_presents": [
+          "opera/handel-giulio-baacoro",
+          "opera/mutopia-1035-lesFetesDeRamire-10",
+          "opera/mutopia-1176-Voi_che_le_mie_vicende",
+          "opera/mutopia-1651-DavidEtJonathas-1",
+          "opera/mutopia-1652-LWV61Phaeton-1",
+          "opera/mutopia-189-main",
+          "opera/mutopia-2227-main",
+          "opera/mutopia-2243-WhatPowerArtThou",
+          "opera/mutopia-2246-main",
+          "opera/mutopia-915-main",
+          "opera/mutopia-960-main"
+        ],
+        "trait": "blocs_formels"
+      },
+      {
+        "detecteur": "percussion_context",
+        "detecteur_version": 1,
+        "distribution_opera": null,
+        "lecture": "aucune mesure opéra : trait JAMAIS présenté comme présent sur le classique",
+        "mesure_opera": "absent_des_temoins_opera_mesures",
+        "n_temoins_opera_presents": 0,
+        "temoins_opera_presents": [],
+        "trait": "clave_presence_gm76"
+      },
+      {
+        "detecteur": "clock_context",
+        "detecteur_version": 1,
+        "distribution_opera": {
+          "etendue": 10.0,
+          "iqr": 4.0,
+          "max": 11.0,
+          "mediane": 3.0,
+          "min": 1.0,
+          "n": 4,
+          "q1": 1.75,
+          "q3": 5.75
+        },
+        "lecture": "mesuré sur les témoins opéra nommés ci-dessus",
+        "mesure_opera": "present",
+        "n_temoins_opera_presents": 4,
+        "temoins_opera_presents": [
+          "opera/mutopia-1035-lesFetesDeRamire-10",
+          "opera/mutopia-1651-DavidEtJonathas-1",
+          "opera/mutopia-2227-main",
+          "opera/mutopia-2243-WhatPowerArtThou"
+        ],
+        "trait": "horloge_changements"
+      },
+      {
+        "detecteur": "tonal_context",
+        "detecteur_version": 1,
+        "distribution_opera": null,
+        "lecture": "aucune mesure opéra : trait JAMAIS présenté comme présent sur le classique",
+        "mesure_opera": "absent_des_temoins_opera_mesures",
+        "n_temoins_opera_presents": 0,
+        "temoins_opera_presents": [],
+        "trait": "pivot_tonal_presence"
+      },
+      {
+        "detecteur": "pulse_context",
+        "detecteur_version": 1,
+        "distribution_opera": {
+          "etendue": 107.0,
+          "iqr": 71.5,
+          "max": 139.0,
+          "mediane": 77.0,
+          "min": 32.0,
+          "n": 7,
+          "q1": 39.5,
+          "q3": 111.0
+        },
+        "lecture": "mesuré sur les témoins opéra nommés ci-dessus",
+        "mesure_opera": "present",
+        "n_temoins_opera_presents": 7,
+        "temoins_opera_presents": [
+          "opera/handel-giulio-baacoro",
+          "opera/mutopia-1651-DavidEtJonathas-1",
+          "opera/mutopia-1652-LWV61Phaeton-1",
+          "opera/mutopia-189-main",
+          "opera/mutopia-2227-main",
+          "opera/mutopia-915-main",
+          "opera/mutopia-960-main"
+        ],
+        "trait": "pulse_relations"
+      },
+      {
+        "detecteur": "orchestral_texture_context",
+        "detecteur_version": 1,
+        "distribution_opera": null,
+        "lecture": "aucune mesure opéra : trait JAMAIS présenté comme présent sur le classique",
+        "mesure_opera": "absent_des_temoins_opera_mesures",
+        "n_temoins_opera_presents": 0,
+        "temoins_opera_presents": [],
+        "trait": "registre_couches_mediane"
+      },
+      {
+        "detecteur": "rhythmic_context",
+        "detecteur_version": 1,
+        "distribution_opera": {
+          "etendue": 13.36,
+          "iqr": 5.009625668449198,
+          "max": 13.36,
+          "mediane": 4.5,
+          "min": 0.0,
+          "n": 8,
+          "q1": 1.7176470588235295,
+          "q3": 6.7272727272727275
+        },
+        "lecture": "mesuré sur les témoins opéra nommés ci-dessus",
+        "mesure_opera": "present",
+        "n_temoins_opera_presents": 8,
+        "temoins_opera_presents": [
+          "opera/handel-giulio-baacoro",
+          "opera/mutopia-1035-lesFetesDeRamire-10",
+          "opera/mutopia-1651-DavidEtJonathas-1",
+          "opera/mutopia-1652-LWV61Phaeton-1",
+          "opera/mutopia-189-main",
+          "opera/mutopia-2227-main",
+          "opera/mutopia-915-main",
+          "opera/mutopia-960-main"
+        ],
+        "trait": "swing_ratio_nominal_dispersion_etendue"
+      },
+      {
+        "detecteur": "rhythmic_context",
+        "detecteur_version": 1,
+        "distribution_opera": {
+          "etendue": 2.8705882352941177,
+          "iqr": 0.0,
+          "max": 3.0,
+          "mediane": 1.0,
+          "min": 0.12941176470588237,
+          "n": 8,
+          "q1": 1.0,
+          "q3": 1.0
+        },
+        "lecture": "mesuré sur les témoins opéra nommés ci-dessus",
+        "mesure_opera": "present",
+        "n_temoins_opera_presents": 8,
+        "temoins_opera_presents": [
+          "opera/handel-giulio-baacoro",
+          "opera/mutopia-1035-lesFetesDeRamire-10",
+          "opera/mutopia-1651-DavidEtJonathas-1",
+          "opera/mutopia-1652-LWV61Phaeton-1",
+          "opera/mutopia-189-main",
+          "opera/mutopia-2227-main",
+          "opera/mutopia-915-main",
+          "opera/mutopia-960-main"
+        ],
+        "trait": "swing_ratio_nominal_mediane"
+      },
+      {
+        "detecteur": "percussion_context",
+        "detecteur_version": 1,
+        "distribution_opera": null,
+        "lecture": "aucune mesure opéra : trait JAMAIS présenté comme présent sur le classique",
+        "mesure_opera": "absent_des_temoins_opera_mesures",
+        "n_temoins_opera_presents": 0,
+        "temoins_opera_presents": [],
+        "trait": "touches_canal9_distinctes"
+      }
+    ],
+    "genre": "classique/opera-contre-epreuve",
+    "n_temoins": 11,
+    "temoins": [
+      "opera/handel-giulio-baacoro",
+      "opera/mutopia-1035-lesFetesDeRamire-10",
+      "opera/mutopia-1176-Voi_che_le_mie_vicende",
+      "opera/mutopia-1651-DavidEtJonathas-1",
+      "opera/mutopia-1652-LWV61Phaeton-1",
+      "opera/mutopia-189-main",
+      "opera/mutopia-2227-main",
+      "opera/mutopia-2243-WhatPowerArtThou",
+      "opera/mutopia-2246-main",
+      "opera/mutopia-915-main",
+      "opera/mutopia-960-main"
+    ],
+    "traits_par_temoin_opera": {
+      "opera/handel-giulio-baacoro": {
+        "blocs_formels": {
+          "axes_partitionnes": 10,
+          "valeur": 640.0
+        },
+        "pulse_relations": {
+          "kinds": {
+            "cross_boundary_pulse": 58,
+            "layer_pulse_relation": 72
+          },
+          "valeur": 130.0
+        },
+        "swing_ratio_nominal_dispersion_etendue": {
+          "n_paires_nominales": 178,
+          "valeur": 13.36
+        },
+        "swing_ratio_nominal_mediane": {
+          "max": 14.36,
+          "min": 1.0,
+          "n_paires_nominales": 178,
+          "valeur": 3.0
+        }
+      },
+      "opera/mutopia-1035-lesFetesDeRamire-10": {
+        "blocs_formels": {
+          "axes_partitionnes": 6,
+          "valeur": 24.0
+        },
+        "horloge_changements": {
+          "quarter_ratio_mediane": 1.0,
+          "valeur": 4.0
+        },
+        "swing_ratio_nominal_dispersion_etendue": {
+          "n_paires_nominales": 3,
+          "valeur": 0.8705882352941177
+        },
+        "swing_ratio_nominal_mediane": {
+          "max": 1.0,
+          "min": 0.12941176470588237,
+          "n_paires_nominales": 3,
+          "valeur": 0.12941176470588237
+        }
+      },
+      "opera/mutopia-1176-Voi_che_le_mie_vicende": {
+        "blocs_formels": {
+          "axes_partitionnes": 5,
+          "valeur": 455.0
+        }
+      },
+      "opera/mutopia-1651-DavidEtJonathas-1": {
+        "blocs_formels": {
+          "axes_partitionnes": 12,
+          "valeur": 423.0
+        },
+        "horloge_changements": {
+          "quarter_ratio_mediane": 1.3333333333333333,
+          "valeur": 2.0
+        },
+        "pulse_relations": {
+          "kinds": {
+            "layer_pulse_relation": 77
+          },
+          "valeur": 77.0
+        },
+        "swing_ratio_nominal_dispersion_etendue": {
+          "n_paires_nominales": 212,
+          "valeur": 2.5
+        },
+        "swing_ratio_nominal_mediane": {
+          "max": 3.0,
+          "min": 0.5,
+          "n_paires_nominales": 212,
+          "valeur": 1.0
+        }
+      },
+      "opera/mutopia-1652-LWV61Phaeton-1": {
+        "blocs_formels": {
+          "axes_partitionnes": 7,
+          "valeur": 343.0
+        },
+        "pulse_relations": {
+          "kinds": {
+            "layer_pulse_relation": 36
+          },
+          "valeur": 36.0
+        },
+        "swing_ratio_nominal_dispersion_etendue": {
+          "n_paires_nominales": 22,
+          "valeur": 0.0
+        },
+        "swing_ratio_nominal_mediane": {
+          "max": 1.0,
+          "min": 1.0,
+          "n_paires_nominales": 22,
+          "valeur": 1.0
+        }
+      },
+      "opera/mutopia-189-main": {
+        "blocs_formels": {
+          "axes_partitionnes": 6,
+          "valeur": 258.0
+        },
+        "pulse_relations": {
+          "kinds": {
+            "layer_pulse_relation": 92
+          },
+          "valeur": 92.0
+        },
+        "swing_ratio_nominal_dispersion_etendue": {
+          "n_paires_nominales": 147,
+          "valeur": 2.0
+        },
+        "swing_ratio_nominal_mediane": {
+          "max": 3.0,
+          "min": 1.0,
+          "n_paires_nominales": 147,
+          "valeur": 1.0
+        }
+      },
+      "opera/mutopia-2227-main": {
+        "blocs_formels": {
+          "axes_partitionnes": 15,
+          "valeur": 258.0
+        },
+        "horloge_changements": {
+          "quarter_ratio_mediane": 1.0824740824740824,
+          "valeur": 11.0
+        },
+        "pulse_relations": {
+          "kinds": {
+            "layer_pulse_relation": 32
+          },
+          "valeur": 32.0
+        },
+        "swing_ratio_nominal_dispersion_etendue": {
+          "n_paires_nominales": 245,
+          "valeur": 6.5
+        },
+        "swing_ratio_nominal_mediane": {
+          "max": 7.0,
+          "min": 0.5,
+          "n_paires_nominales": 245,
+          "valeur": 1.0
+        }
+      },
+      "opera/mutopia-2243-WhatPowerArtThou": {
+        "blocs_formels": {
+          "axes_partitionnes": 3,
+          "valeur": 105.0
+        },
+        "horloge_changements": {
+          "quarter_ratio_mediane": 1.0,
+          "valeur": 1.0
+        }
+      },
+      "opera/mutopia-2246-main": {
+        "blocs_formels": {
+          "axes_partitionnes": 2,
+          "valeur": 42.0
+        }
+      },
+      "opera/mutopia-915-main": {
+        "blocs_formels": {
+          "axes_partitionnes": 4,
+          "valeur": 244.0
+        },
+        "pulse_relations": {
+          "kinds": {
+            "layer_pulse_relation": 43
+          },
+          "valeur": 43.0
+        },
+        "swing_ratio_nominal_dispersion_etendue": {
+          "n_paires_nominales": 85,
+          "valeur": 6.7272727272727275
+        },
+        "swing_ratio_nominal_mediane": {
+          "max": 7.7272727272727275,
+          "min": 1.0,
+          "n_paires_nominales": 85,
+          "valeur": 1.0
+        }
+      },
+      "opera/mutopia-960-main": {
+        "blocs_formels": {
+          "axes_partitionnes": 5,
+          "valeur": 550.0
+        },
+        "pulse_relations": {
+          "kinds": {
+            "layer_pulse_relation": 139
+          },
+          "valeur": 139.0
+        },
+        "swing_ratio_nominal_dispersion_etendue": {
+          "n_paires_nominales": 433,
+          "valeur": 6.7272727272727275
+        },
+        "swing_ratio_nominal_mediane": {
+          "max": 7.7272727272727275,
+          "min": 1.0,
+          "n_paires_nominales": 433,
+          "valeur": 1.0
+        }
+      }
+    }
+  },
+  "duree_s": 215.253,
+  "genres": [
+    {
+      "genre": "samba/bossa",
+      "n_temoins": 1,
+      "profil": [
+        {
+          "detecteurs": [
+            "rhythmic_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 1.0,
+            "mediane": 1.0,
+            "min": 1.0,
+            "n": 1,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 1,
+          "temoins": [
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "r51-samba-non-promue",
+              "max": 1.0,
+              "min": 1.0,
+              "n_paires_nominales": 64,
+              "valeur": 1.0
+            }
+          ],
+          "trait": "swing_ratio_nominal_mediane"
+        },
+        {
+          "detecteurs": [
+            "percussion_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 3.0,
+            "mediane": 3.0,
+            "min": 3.0,
+            "n": 1,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 1,
+          "temoins": [
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "r51-samba-non-promue",
+              "touches": [
+                42,
+                70,
+                76
+              ],
+              "valeur": 3.0
+            }
+          ],
+          "trait": "touches_canal9_distinctes"
+        },
+        {
+          "detecteurs": [
+            "percussion_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 1.0,
+            "mediane": 1.0,
+            "min": 1.0,
+            "n": 1,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 1,
+          "temoins": [
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "r51-samba-non-promue",
+              "present": true,
+              "valeur": 1.0
+            }
+          ],
+          "trait": "clave_presence_gm76"
+        },
+        {
+          "detecteurs": [
+            "orchestral_texture_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 1.0,
+            "mediane": 1.0,
+            "min": 1.0,
+            "n": 1,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 1,
+          "temoins": [
+            {
+              "detecteur": "orchestral_texture_context",
+              "detecteur_version": 1,
+              "id_source": "r51-samba-non-promue",
+              "max": 1.0,
+              "min": 1.0,
+              "n_barres_texture": 16,
+              "valeur": 1.0
+            }
+          ],
+          "trait": "registre_couches_mediane"
+        },
+        {
+          "detecteurs": [
+            "formal_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 20.0,
+            "mediane": 20.0,
+            "min": 20.0,
+            "n": 1,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 1,
+          "temoins": [
+            {
+              "axes_partitionnes": 1,
+              "detecteur": "formal_context",
+              "detecteur_version": 1,
+              "id_source": "r51-samba-non-promue",
+              "valeur": 20.0
+            }
+          ],
+          "trait": "blocs_formels"
+        }
+      ],
+      "temoins": [
+        "r51-samba-non-promue"
+      ],
+      "traits_sans_preuve": [
+        {
+          "raison": "OPIAN-300 : aucun dossier de MIDI au dépôt (fiche seule) ; r51-samba est une tentative non promue (benchmark r52 : samba non promue 0,25). Aucune touche ne prouve la clave traditionnelle.",
+          "trait": "clave_presence_gm76_samba_authentique"
+        },
+        {
+          "raison": "OPIAN-300 annonce clave/guajeo/montuno/tumbao mais ne publie aucun MIDI ; séparation des mains non encodée (CONTEXT_REQUIRED).",
+          "trait": "montuno_mains_separees"
+        }
+      ],
+      "traits_sans_temoin_dans_temoins_nommees": [
+        "backbeat_presence"
+      ]
+    },
+    {
+      "genre": "jazz/blues",
+      "n_temoins": 7,
+      "profil": [
+        {
+          "detecteurs": [
+            "rhythmic_context"
+          ],
+          "distribution": {
+            "etendue": 1.1923076923076925,
+            "iqr": 0.6518218623481777,
+            "max": 2.6923076923076925,
+            "mediane": 2.23582995951417,
+            "min": 1.5,
+            "n": 4,
+            "q1": 1.875,
+            "q3": 2.5268218623481777
+          },
+          "n_temoins": 4,
+          "temoins": [
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/swing-croches-trois-rapports",
+              "max": 2.0,
+              "min": 1.0,
+              "n_paires_nominales": 48,
+              "valeur": 1.5
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/shuffle-droit-inegal-demi-temps",
+              "max": 2.0,
+              "min": 1.0,
+              "n_paires_nominales": 48,
+              "valeur": 2.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/gmd-groove2-drummer5",
+              "max": 4.0,
+              "min": 0.9433198380566802,
+              "n_paires_nominales": 2,
+              "valeur": 2.47165991902834
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/gmd-groove2-drummer7",
+              "max": 2.6923076923076925,
+              "min": 2.6923076923076925,
+              "n_paires_nominales": 1,
+              "valeur": 2.6923076923076925
+            }
+          ],
+          "trait": "swing_ratio_nominal_mediane"
+        },
+        {
+          "detecteurs": [
+            "rhythmic_context"
+          ],
+          "distribution": {
+            "etendue": 3.0566801619433197,
+            "iqr": 0.7641700404858298,
+            "max": 3.0566801619433197,
+            "mediane": 1.0,
+            "min": 0.0,
+            "n": 4,
+            "q1": 0.75,
+            "q3": 1.5141700404858298
+          },
+          "n_temoins": 4,
+          "temoins": [
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/swing-croches-trois-rapports",
+              "n_paires_nominales": 48,
+              "valeur": 1.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/shuffle-droit-inegal-demi-temps",
+              "n_paires_nominales": 48,
+              "valeur": 1.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/gmd-groove2-drummer5",
+              "n_paires_nominales": 2,
+              "valeur": 3.0566801619433197
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/gmd-groove2-drummer7",
+              "n_paires_nominales": 1,
+              "valeur": 0.0
+            }
+          ],
+          "trait": "swing_ratio_nominal_dispersion_etendue"
+        },
+        {
+          "detecteurs": [
+            "rhythmic_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 1.0,
+            "mediane": 1.0,
+            "min": 1.0,
+            "n": 2,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 2,
+          "temoins": [
+            {
+              "barres_avec_support": 12,
+              "barres_total": 12,
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/swing-croches-trois-rapports",
+              "valeur": 1.0
+            },
+            {
+              "barres_avec_support": 12,
+              "barres_total": 12,
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/shuffle-droit-inegal-demi-temps",
+              "valeur": 1.0
+            }
+          ],
+          "trait": "backbeat_presence"
+        },
+        {
+          "detecteurs": [
+            "percussion_context"
+          ],
+          "distribution": {
+            "etendue": 6.0,
+            "iqr": 5.0,
+            "max": 9.0,
+            "mediane": 5.0,
+            "min": 3.0,
+            "n": 5,
+            "q1": 3.0,
+            "q3": 8.0
+          },
+          "n_temoins": 5,
+          "temoins": [
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/swing-croches-trois-rapports",
+              "touches": [
+                36,
+                38,
+                51
+              ],
+              "valeur": 3.0
+            },
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/shuffle-droit-inegal-demi-temps",
+              "touches": [
+                36,
+                38,
+                42
+              ],
+              "valeur": 3.0
+            },
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/gmd-groove2-drummer1",
+              "touches": [
+                22,
+                26,
+                36,
+                37,
+                38,
+                40,
+                42,
+                44,
+                52
+              ],
+              "valeur": 9.0
+            },
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/gmd-groove2-drummer5",
+              "touches": [
+                22,
+                26,
+                36,
+                37,
+                38,
+                40,
+                42,
+                44
+              ],
+              "valeur": 8.0
+            },
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/gmd-groove2-drummer7",
+              "touches": [
+                36,
+                38,
+                42,
+                44,
+                46
+              ],
+              "valeur": 5.0
+            }
+          ],
+          "trait": "touches_canal9_distinctes"
+        },
+        {
+          "detecteurs": [
+            "tonal_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 1.0,
+            "mediane": 1.0,
+            "min": 1.0,
+            "n": 2,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 2,
+          "temoins": [
+            {
+              "detecteur": "tonal_context",
+              "detecteur_version": 1,
+              "id_source": "CM-371/exemple",
+              "kinds": {
+                "bass_free_modal_compatibility": 1
+              },
+              "valeur": 1.0
+            },
+            {
+              "detecteur": "tonal_context",
+              "detecteur_version": 1,
+              "id_source": "r51-jazz-blues-secondaire",
+              "kinds": {
+                "bass_free_modal_compatibility": 1
+              },
+              "valeur": 1.0
+            }
+          ],
+          "trait": "pivot_tonal_presence"
+        },
+        {
+          "detecteurs": [
+            "orchestral_texture_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 3.0,
+            "mediane": 3.0,
+            "min": 3.0,
+            "n": 2,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 2,
+          "temoins": [
+            {
+              "detecteur": "orchestral_texture_context",
+              "detecteur_version": 1,
+              "id_source": "CM-371/exemple",
+              "max": 3.0,
+              "min": 3.0,
+              "n_barres_texture": 32,
+              "valeur": 3.0
+            },
+            {
+              "detecteur": "orchestral_texture_context",
+              "detecteur_version": 1,
+              "id_source": "r51-jazz-blues-secondaire",
+              "max": 3.0,
+              "min": 3.0,
+              "n_barres_texture": 36,
+              "valeur": 3.0
+            }
+          ],
+          "trait": "registre_couches_mediane"
+        },
+        {
+          "detecteurs": [
+            "formal_context"
+          ],
+          "distribution": {
+            "etendue": 15.0,
+            "iqr": null,
+            "max": 108.0,
+            "mediane": 100.5,
+            "min": 93.0,
+            "n": 2,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 2,
+          "temoins": [
+            {
+              "axes_partitionnes": 3,
+              "detecteur": "formal_context",
+              "detecteur_version": 1,
+              "id_source": "CM-371/exemple",
+              "valeur": 93.0
+            },
+            {
+              "axes_partitionnes": 3,
+              "detecteur": "formal_context",
+              "detecteur_version": 1,
+              "id_source": "r51-jazz-blues-secondaire",
+              "valeur": 108.0
+            }
+          ],
+          "trait": "blocs_formels"
+        }
+      ],
+      "temoins": [
+        "CM-371/exemple",
+        "OPERC-160/gmd-groove2-drummer1",
+        "OPERC-160/gmd-groove2-drummer5",
+        "OPERC-160/gmd-groove2-drummer7",
+        "OPERC-160/shuffle-droit-inegal-demi-temps",
+        "OPERC-160/swing-croches-trois-rapports",
+        "r51-jazz-blues-secondaire"
+      ],
+      "traits_sans_preuve": [
+        {
+          "raison": "Aucun témoin nommé ne porte une grille 12 mesures mesurée par tonal_context ; CM-371 est une forme AABA annotée, pas une preuve de grille blues.",
+          "trait": "grille_blues_12_mesures"
+        },
+        {
+          "raison": "swing_relations publie perceived_swing=null : ratios nominaux mesurés, jamais un swing perçu promu.",
+          "trait": "swing_percu"
+        }
+      ],
+      "traits_sans_temoin_dans_temoins_nommees": []
+    },
+    {
+      "genre": "rock/funk",
+      "n_temoins": 6,
+      "profil": [
+        {
+          "detecteurs": [
+            "rhythmic_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": 0.0,
+            "max": 1.0,
+            "mediane": 1.0,
+            "min": 1.0,
+            "n": 6,
+            "q1": 1.0,
+            "q3": 1.0
+          },
+          "n_temoins": 6,
+          "temoins": [
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/quantization-groove-quatre-variables",
+              "max": 1.2222222222222223,
+              "min": 1.0,
+              "n_paires_nominales": 64,
+              "valeur": 1.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/backbeat-deplacement-tension-retour",
+              "max": 1.0,
+              "min": 1.0,
+              "n_paires_nominales": 64,
+              "valeur": 1.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/basse-kick-alignement-anticipation-retard",
+              "max": 1.0,
+              "min": 1.0,
+              "n_paires_nominales": 48,
+              "valeur": 1.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/ghost-notes-ab",
+              "max": 3.0,
+              "min": 1.0,
+              "n_paires_nominales": 40,
+              "valeur": 1.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/deplacement-backbeat-ab",
+              "max": 1.0,
+              "min": 1.0,
+              "n_paires_nominales": 32,
+              "valeur": 1.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "r51-rock-secondaire",
+              "max": 2.0,
+              "min": 1.0,
+              "n_paires_nominales": 188,
+              "valeur": 1.0
+            }
+          ],
+          "trait": "swing_ratio_nominal_mediane"
+        },
+        {
+          "detecteurs": [
+            "rhythmic_context"
+          ],
+          "distribution": {
+            "etendue": 0.5,
+            "iqr": 0.5,
+            "max": 1.0,
+            "mediane": 0.75,
+            "min": 0.5,
+            "n": 5,
+            "q1": 0.5,
+            "q3": 1.0
+          },
+          "n_temoins": 5,
+          "temoins": [
+            {
+              "barres_avec_support": 12,
+              "barres_total": 16,
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/quantization-groove-quatre-variables",
+              "valeur": 0.75
+            },
+            {
+              "barres_avec_support": 8,
+              "barres_total": 16,
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/backbeat-deplacement-tension-retour",
+              "valeur": 0.5
+            },
+            {
+              "barres_avec_support": 12,
+              "barres_total": 12,
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/basse-kick-alignement-anticipation-retard",
+              "valeur": 1.0
+            },
+            {
+              "barres_avec_support": 8,
+              "barres_total": 8,
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/ghost-notes-ab",
+              "valeur": 1.0
+            },
+            {
+              "barres_avec_support": 4,
+              "barres_total": 8,
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/deplacement-backbeat-ab",
+              "valeur": 0.5
+            }
+          ],
+          "trait": "backbeat_presence"
+        },
+        {
+          "detecteurs": [
+            "percussion_context"
+          ],
+          "distribution": {
+            "etendue": 1.0,
+            "iqr": 0.0,
+            "max": 4.0,
+            "mediane": 3.0,
+            "min": 3.0,
+            "n": 6,
+            "q1": 3.0,
+            "q3": 3.0
+          },
+          "n_temoins": 6,
+          "temoins": [
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/quantization-groove-quatre-variables",
+              "touches": [
+                36,
+                38,
+                42
+              ],
+              "valeur": 3.0
+            },
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/backbeat-deplacement-tension-retour",
+              "touches": [
+                36,
+                38,
+                42
+              ],
+              "valeur": 3.0
+            },
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/basse-kick-alignement-anticipation-retard",
+              "touches": [
+                36,
+                38,
+                42
+              ],
+              "valeur": 3.0
+            },
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/ghost-notes-ab",
+              "touches": [
+                36,
+                38,
+                42
+              ],
+              "valeur": 3.0
+            },
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/deplacement-backbeat-ab",
+              "touches": [
+                36,
+                38,
+                42
+              ],
+              "valeur": 3.0
+            },
+            {
+              "detecteur": "percussion_context",
+              "detecteur_version": 1,
+              "id_source": "r51-rock-secondaire",
+              "touches": [
+                36,
+                38,
+                42,
+                46
+              ],
+              "valeur": 4.0
+            }
+          ],
+          "trait": "touches_canal9_distinctes"
+        },
+        {
+          "detecteurs": [
+            "rhythmic_context"
+          ],
+          "distribution": {
+            "etendue": 2.0,
+            "iqr": 0.0,
+            "max": 4.0,
+            "mediane": 2.0,
+            "min": 2.0,
+            "n": 5,
+            "q1": 2.0,
+            "q3": 2.0
+          },
+          "n_temoins": 5,
+          "temoins": [
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/quantization-groove-quatre-variables",
+              "max": 2,
+              "min": 2,
+              "valeur": 2.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/backbeat-deplacement-tension-retour",
+              "max": 2,
+              "min": 2,
+              "valeur": 2.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/basse-kick-alignement-anticipation-retard",
+              "max": 2,
+              "min": 2,
+              "valeur": 2.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/ghost-notes-ab",
+              "max": 6,
+              "min": 2,
+              "valeur": 4.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "OPERC-160/deplacement-backbeat-ab",
+              "max": 2,
+              "min": 2,
+              "valeur": 2.0
+            }
+          ],
+          "trait": "backbeat_frappe_gm38_mediane"
+        },
+        {
+          "detecteurs": [
+            "tonal_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 1.0,
+            "mediane": 1.0,
+            "min": 1.0,
+            "n": 1,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 1,
+          "temoins": [
+            {
+              "detecteur": "tonal_context",
+              "detecteur_version": 1,
+              "id_source": "r51-rock-secondaire",
+              "kinds": {
+                "bass_free_modal_compatibility": 1
+              },
+              "valeur": 1.0
+            }
+          ],
+          "trait": "pivot_tonal_presence"
+        },
+        {
+          "detecteurs": [
+            "orchestral_texture_context"
+          ],
+          "distribution": {
+            "etendue": 1.0,
+            "iqr": null,
+            "max": 2.0,
+            "mediane": 1.5,
+            "min": 1.0,
+            "n": 2,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 2,
+          "temoins": [
+            {
+              "detecteur": "orchestral_texture_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/basse-kick-alignement-anticipation-retard",
+              "max": 1.0,
+              "min": 1.0,
+              "n_barres_texture": 12,
+              "valeur": 1.0
+            },
+            {
+              "detecteur": "orchestral_texture_context",
+              "detecteur_version": 1,
+              "id_source": "r51-rock-secondaire",
+              "max": 2.0,
+              "min": 1.0,
+              "n_barres_texture": 20,
+              "valeur": 2.0
+            }
+          ],
+          "trait": "registre_couches_mediane"
+        },
+        {
+          "detecteurs": [
+            "formal_context"
+          ],
+          "distribution": {
+            "etendue": 28.0,
+            "iqr": null,
+            "max": 40.0,
+            "mediane": 26.0,
+            "min": 12.0,
+            "n": 2,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 2,
+          "temoins": [
+            {
+              "axes_partitionnes": 1,
+              "detecteur": "formal_context",
+              "detecteur_version": 1,
+              "id_source": "OMPRD-386/basse-kick-alignement-anticipation-retard",
+              "valeur": 12.0
+            },
+            {
+              "axes_partitionnes": 2,
+              "detecteur": "formal_context",
+              "detecteur_version": 1,
+              "id_source": "r51-rock-secondaire",
+              "valeur": 40.0
+            }
+          ],
+          "trait": "blocs_formels"
+        }
+      ],
+      "temoins": [
+        "OMPRD-386/backbeat-deplacement-tension-retour",
+        "OMPRD-386/basse-kick-alignement-anticipation-retard",
+        "OMPRD-386/quantization-groove-quatre-variables",
+        "OPERC-160/deplacement-backbeat-ab",
+        "OPERC-160/ghost-notes-ab",
+        "r51-rock-secondaire"
+      ],
+      "traits_sans_preuve": [
+        {
+          "raison": "OMPRD-386/OPERC-160 mesurent backbeat/quantization/ghost notes ; le style rock n'est pas un sortie de détecteur.",
+          "trait": "groove_rock_stylistique"
+        },
+        {
+          "raison": "MLAN-335 : « aucun MIDI ne serait représentatif du cours » (fiche) ; aucun témoin MIDI nommé.",
+          "trait": "mlan335_rock_progressif"
+        }
+      ],
+      "traits_sans_temoin_dans_temoins_nommees": []
+    },
+    {
+      "genre": "moderne/film/voix",
+      "n_temoins": 4,
+      "profil": [
+        {
+          "detecteurs": [
+            "clock_context"
+          ],
+          "distribution": {
+            "etendue": 2.0,
+            "iqr": null,
+            "max": 4.0,
+            "mediane": 3.0,
+            "min": 2.0,
+            "n": 2,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 2,
+          "temoins": [
+            {
+              "detecteur": "clock_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/quatre-temps-deux-horloges",
+              "quarter_ratio_mediane": 1.0,
+              "valeur": 4.0
+            },
+            {
+              "detecteur": "clock_context",
+              "detecteur_version": 1,
+              "id_source": "r51-moderne-secondaire",
+              "quarter_ratio_mediane": 1.0,
+              "valeur": 2.0
+            }
+          ],
+          "trait": "horloge_changements"
+        },
+        {
+          "detecteurs": [
+            "rhythmic_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 1.0,
+            "mediane": 1.0,
+            "min": 1.0,
+            "n": 2,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 2,
+          "temoins": [
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/six-croches-deux-reliefs",
+              "max": 2.0,
+              "min": 1.0,
+              "n_paires_nominales": 160,
+              "valeur": 1.0
+            },
+            {
+              "detecteur": "rhythmic_context",
+              "detecteur_version": 1,
+              "id_source": "r51-moderne-secondaire",
+              "max": 3.0,
+              "min": 1.0,
+              "n_paires_nominales": 97,
+              "valeur": 1.0
+            }
+          ],
+          "trait": "swing_ratio_nominal_mediane"
+        },
+        {
+          "detecteurs": [
+            "pulse_context"
+          ],
+          "distribution": {
+            "etendue": 55.0,
+            "iqr": null,
+            "max": 60.0,
+            "mediane": 25.0,
+            "min": 5.0,
+            "n": 3,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 3,
+          "temoins": [
+            {
+              "detecteur": "pulse_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/quatre-temps-deux-horloges",
+              "kinds": {
+                "layer_pulse_relation": 5
+              },
+              "valeur": 5.0
+            },
+            {
+              "detecteur": "pulse_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/six-croches-deux-reliefs",
+              "kinds": {
+                "layer_pulse_relation": 60
+              },
+              "valeur": 60.0
+            },
+            {
+              "detecteur": "pulse_context",
+              "detecteur_version": 1,
+              "id_source": "r51-moderne-secondaire",
+              "kinds": {
+                "cross_boundary_pulse": 9,
+                "layer_pulse_relation": 16
+              },
+              "valeur": 25.0
+            }
+          ],
+          "trait": "pulse_relations"
+        },
+        {
+          "detecteurs": [
+            "tonal_context"
+          ],
+          "distribution": {
+            "etendue": 3.0,
+            "iqr": null,
+            "max": 4.0,
+            "mediane": 2.0,
+            "min": 1.0,
+            "n": 3,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 3,
+          "temoins": [
+            {
+              "detecteur": "tonal_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/quatre-temps-deux-horloges",
+              "kinds": {
+                "bass_free_modal_compatibility": 2
+              },
+              "valeur": 2.0
+            },
+            {
+              "detecteur": "tonal_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/six-croches-deux-reliefs",
+              "kinds": {
+                "bass_free_modal_compatibility": 4
+              },
+              "valeur": 4.0
+            },
+            {
+              "detecteur": "tonal_context",
+              "detecteur_version": 1,
+              "id_source": "r51-moderne-secondaire",
+              "kinds": {
+                "bass_free_modal_compatibility": 1
+              },
+              "valeur": 1.0
+            }
+          ],
+          "trait": "pivot_tonal_presence"
+        },
+        {
+          "detecteurs": [
+            "orchestral_texture_context"
+          ],
+          "distribution": {
+            "etendue": 3.0,
+            "iqr": 1.5,
+            "max": 5.0,
+            "mediane": 3.5,
+            "min": 2.0,
+            "n": 4,
+            "q1": 2.75,
+            "q3": 4.25
+          },
+          "n_temoins": 4,
+          "temoins": [
+            {
+              "detecteur": "orchestral_texture_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/quatre-temps-deux-horloges",
+              "max": 4.0,
+              "min": 4.0,
+              "n_barres_texture": 29,
+              "valeur": 4.0
+            },
+            {
+              "detecteur": "orchestral_texture_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/six-croches-deux-reliefs",
+              "max": 5.0,
+              "min": 5.0,
+              "n_barres_texture": 48,
+              "valeur": 5.0
+            },
+            {
+              "detecteur": "orchestral_texture_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/exemple",
+              "max": 2.0,
+              "min": 1.0,
+              "n_barres_texture": 6,
+              "valeur": 2.0
+            },
+            {
+              "detecteur": "orchestral_texture_context",
+              "detecteur_version": 1,
+              "id_source": "r51-moderne-secondaire",
+              "max": 3.0,
+              "min": 1.0,
+              "n_barres_texture": 41,
+              "valeur": 3.0
+            }
+          ],
+          "trait": "registre_couches_mediane"
+        },
+        {
+          "detecteurs": [
+            "formal_context"
+          ],
+          "distribution": {
+            "etendue": 270.0,
+            "iqr": 72.75,
+            "max": 280.0,
+            "mediane": 119.5,
+            "min": 10.0,
+            "n": 4,
+            "q1": 89.5,
+            "q3": 162.25
+          },
+          "n_temoins": 4,
+          "temoins": [
+            {
+              "axes_partitionnes": 36,
+              "detecteur": "formal_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/quatre-temps-deux-horloges",
+              "valeur": 116.0
+            },
+            {
+              "axes_partitionnes": 5,
+              "detecteur": "formal_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/six-croches-deux-reliefs",
+              "valeur": 280.0
+            },
+            {
+              "axes_partitionnes": 2,
+              "detecteur": "formal_context",
+              "detecteur_version": 1,
+              "id_source": "CM-320/exemple",
+              "valeur": 10.0
+            },
+            {
+              "axes_partitionnes": 9,
+              "detecteur": "formal_context",
+              "detecteur_version": 1,
+              "id_source": "r51-moderne-secondaire",
+              "valeur": 123.0
+            }
+          ],
+          "trait": "blocs_formels"
+        }
+      ],
+      "temoins": [
+        "CM-320/exemple",
+        "CM-320/quatre-temps-deux-horloges",
+        "CM-320/six-croches-deux-reliefs",
+        "r51-moderne-secondaire"
+      ],
+      "traits_sans_preuve": [
+        {
+          "raison": "Aucun témoin voix mesurable nommé au dépôt dans le périmètre borné ; r51-moderne n'est pas une pièce chantée. Trait absent, jamais inventé.",
+          "trait": "voix_chantee"
+        },
+        {
+          "raison": "Aucun détecteur existant ne mesure une fonction film ; seuls horloge/pulse/registre/blocs sont projetés.",
+          "trait": "film_narratif"
+        }
+      ],
+      "traits_sans_temoin_dans_temoins_nommees": []
+    },
+    {
+      "genre": "classique",
+      "n_temoins": 1,
+      "profil": [
+        {
+          "detecteurs": [
+            "pulse_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 16.0,
+            "mediane": 16.0,
+            "min": 16.0,
+            "n": 1,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 1,
+          "temoins": [
+            {
+              "detecteur": "pulse_context",
+              "detecteur_version": 1,
+              "id_source": "r51-classique-secondaire",
+              "kinds": {
+                "layer_pulse_relation": 16
+              },
+              "valeur": 16.0
+            }
+          ],
+          "trait": "pulse_relations"
+        },
+        {
+          "detecteurs": [
+            "tonal_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 1.0,
+            "mediane": 1.0,
+            "min": 1.0,
+            "n": 1,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 1,
+          "temoins": [
+            {
+              "detecteur": "tonal_context",
+              "detecteur_version": 1,
+              "id_source": "r51-classique-secondaire",
+              "kinds": {
+                "bass_free_modal_compatibility": 1
+              },
+              "valeur": 1.0
+            }
+          ],
+          "trait": "pivot_tonal_presence"
+        },
+        {
+          "detecteurs": [
+            "orchestral_texture_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 2.0,
+            "mediane": 2.0,
+            "min": 2.0,
+            "n": 1,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 1,
+          "temoins": [
+            {
+              "detecteur": "orchestral_texture_context",
+              "detecteur_version": 1,
+              "id_source": "r51-classique-secondaire",
+              "max": 2.0,
+              "min": 2.0,
+              "n_barres_texture": 48,
+              "valeur": 2.0
+            }
+          ],
+          "trait": "registre_couches_mediane"
+        },
+        {
+          "detecteurs": [
+            "formal_context"
+          ],
+          "distribution": {
+            "etendue": 0.0,
+            "iqr": null,
+            "max": 96.0,
+            "mediane": 96.0,
+            "min": 96.0,
+            "n": 1,
+            "q1": null,
+            "q3": null
+          },
+          "n_temoins": 1,
+          "temoins": [
+            {
+              "axes_partitionnes": 2,
+              "detecteur": "formal_context",
+              "detecteur_version": 1,
+              "id_source": "r51-classique-secondaire",
+              "valeur": 96.0
+            }
+          ],
+          "trait": "blocs_formels"
+        }
+      ],
+      "temoins": [
+        "r51-classique-secondaire"
+      ],
+      "traits_sans_preuve": [
+        {
+          "raison": "corpus/pop : MIDI en paquet privé absent du dépôt et genre non vérifié indépendamment (manifeste) ; aucun témoin pop instancié.",
+          "trait": "corpus_pop_rock_rb_rap_country"
+        },
+        {
+          "raison": "Aucun détecteur ne prouve un style classique ; seuls les traits mesurés (registre, blocs, pulse...) sont publiés, la contre-épreuve opéra est séparée.",
+          "trait": "style_classique_stylistique"
+        }
+      ],
+      "traits_sans_temoin_dans_temoins_nommees": [
+        "swing_ratio_nominal_mediane",
+        "backbeat_presence",
+        "touches_canal9_distinctes",
+        "horloge_changements"
+      ]
+    }
+  ],
+  "methode": "projections bornées des détecteurs existants (rhythmic_context dont swing_relations, pulse_context, clock_context, percussion_context, tonal_context, formal_context, orchestral_texture_context) ; aucun nouveau détecteur, aucune sémantique modifiée",
+  "perimetre_sans_preuve": [
+    {
+      "raison": "MIDI absents du dépôt (paquet privé AnaMu-pop-lot-01.zip, cf. corpus/pop/README.md) ; pop_genre_independently_verified=false. Aucun octet mesurable : témoins pop jamais instanciés.",
+      "source": "corpus/pop (manifeste entries/*.json.gz, tags rock137/rb24/rap18/country27/pop566)"
+    },
+    {
+      "raison": "Syllabus latin piano (clave, montuno, samba/bossa leçon 6) sans aucun fichier MIDI au dépôt : contexte cours seul, aucun trait mesuré.",
+      "source": "docs/courses/berklee-online/OPIAN-300.md"
+    },
+    {
+      "raison": "Fiche : « aucun MIDI ne serait représentatif du cours » ; aucun témoin mesurable.",
+      "source": "docs/courses/berklee/MLAN-335.md"
+    }
+  ],
+  "schema": "anamu.r52-style-study/1",
+  "tache": "r52-style-study-profils",
+  "temoins_meta": {
+    "CM-320/exemple": {
+      "canal9_touches": [],
+      "chemin": "docs/courses/berklee/CM-320/exemple.mid",
+      "duree_s": 0.053,
+      "erreurs_detecteurs": {},
+      "genre": "moderne/film/voix",
+      "nature": "exemple_cours_annote",
+      "notes": 14,
+      "profil_midi": "gm1",
+      "sha256": "2b5d0176105a9bf57814563a973a9b58cdd2a8d7a3104a6587c6d2a06e0f8e2c",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "CM-320/quatre-temps-deux-horloges": {
+      "canal9_touches": [],
+      "chemin": "docs/courses/berklee/CM-320/quatre-temps-deux-horloges.mid",
+      "duree_s": 2.9,
+      "erreurs_detecteurs": {},
+      "genre": "moderne/film/voix",
+      "nature": "exemple_cours_annote",
+      "notes": 234,
+      "profil_midi": "gm1",
+      "sha256": "06a59cab240a02ae8554aab38952004f0f9e2238d01320c875f9f4dc8baeb659",
+      "versions": {
+        "clock_context": 1,
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1,
+        "tonal_context": 1
+      }
+    },
+    "CM-320/six-croches-deux-reliefs": {
+      "canal9_touches": [],
+      "chemin": "docs/courses/berklee/CM-320/six-croches-deux-reliefs.mid",
+      "duree_s": 7.701,
+      "erreurs_detecteurs": {},
+      "genre": "moderne/film/voix",
+      "nature": "exemple_cours_annote",
+      "notes": 704,
+      "profil_midi": "gm1",
+      "sha256": "d870c1a16b21e51b3b4d59a3d5fdd9208b650545867ddda10b6774dc7964ea85",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1,
+        "tonal_context": 1
+      }
+    },
+    "CM-371/exemple": {
+      "canal9_touches": [],
+      "chemin": "docs/courses/berklee/CM-371/exemple.mid",
+      "duree_s": 1.959,
+      "erreurs_detecteurs": {},
+      "genre": "jazz/blues",
+      "nature": "exemple_cours_annote",
+      "notes": 448,
+      "profil_midi": "gm1",
+      "sha256": "4887c158ca60134ec9067b6e8521383c7d9351268a61c66cd4ad130967340968",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "rhythmic_context": 1,
+        "tonal_context": 1
+      }
+    },
+    "OMPRD-386/backbeat-deplacement-tension-retour": {
+      "canal9_touches": [
+        36,
+        38,
+        42
+      ],
+      "chemin": "docs/courses/berklee-online/OMPRD-386/backbeat-deplacement-tension-retour.mid",
+      "duree_s": 0.781,
+      "erreurs_detecteurs": {},
+      "genre": "rock/funk",
+      "nature": "exemple_cours_annote",
+      "notes": 192,
+      "profil_midi": "gm1",
+      "sha256": "74d602fc65dddb24e455a05a24c0c76edfe826743b9536ce663b6332468afbc4",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "percussion_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "OMPRD-386/basse-kick-alignement-anticipation-retard": {
+      "canal9_touches": [
+        36,
+        38,
+        42
+      ],
+      "chemin": "docs/courses/berklee-online/OMPRD-386/basse-kick-alignement-anticipation-retard.mid",
+      "duree_s": 0.703,
+      "erreurs_detecteurs": {},
+      "genre": "rock/funk",
+      "nature": "exemple_cours_annote",
+      "notes": 168,
+      "profil_midi": "gm1",
+      "sha256": "1b5b6e10c26d34e9c087e7ab034ef20230363ddef5d588a63893c603892492c8",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "percussion_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "OMPRD-386/quantization-groove-quatre-variables": {
+      "canal9_touches": [
+        36,
+        38,
+        42
+      ],
+      "chemin": "docs/courses/berklee-online/OMPRD-386/quantization-groove-quatre-variables.mid",
+      "duree_s": 0.779,
+      "erreurs_detecteurs": {},
+      "genre": "rock/funk",
+      "nature": "exemple_cours_annote",
+      "notes": 192,
+      "profil_midi": "gm1",
+      "sha256": "29b0b43fa8fa5ffe818afbc4cab1dd203629924e42741d1836017107ed356b0f",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "percussion_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "OPERC-160/deplacement-backbeat-ab": {
+      "canal9_touches": [
+        36,
+        38,
+        42
+      ],
+      "chemin": "docs/courses/berklee-online/OPERC-160/deplacement-backbeat-ab.mid",
+      "duree_s": 0.384,
+      "erreurs_detecteurs": {},
+      "genre": "rock/funk",
+      "nature": "exemple_cours_annote",
+      "notes": 96,
+      "profil_midi": "gm1",
+      "sha256": "4195d77c16832a5b4e0d7441ea15e40ab6738717c52b40f67b62518940b70f78",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "percussion_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "OPERC-160/ghost-notes-ab": {
+      "canal9_touches": [
+        36,
+        38,
+        42
+      ],
+      "chemin": "docs/courses/berklee-online/OPERC-160/ghost-notes-ab.mid",
+      "duree_s": 0.428,
+      "erreurs_detecteurs": {},
+      "genre": "rock/funk",
+      "nature": "exemple_cours_annote",
+      "notes": 112,
+      "profil_midi": "gm1",
+      "sha256": "bc68788c4f3ae581a6e3c073fb2246b329b759df6a6cc47a700eb772f7687be6",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "percussion_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "OPERC-160/gmd-groove2-drummer1": {
+      "canal9_touches": [
+        22,
+        26,
+        36,
+        37,
+        38,
+        40,
+        42,
+        44,
+        52
+      ],
+      "chemin": "docs/courses/berklee-online/OPERC-160/gmd-groove2-drummer1.mid",
+      "duree_s": 0.801,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "jazz/blues",
+      "nature": "exemple_cours_annote_externe_gmd",
+      "notes": 324,
+      "profil_midi": "unknown",
+      "sha256": "05bd92056f42f61de95702b55433dc083cd0064148ad6d478880470548bfced1",
+      "versions": {
+        "orchestral_texture_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "OPERC-160/gmd-groove2-drummer5": {
+      "canal9_touches": [
+        22,
+        26,
+        36,
+        37,
+        38,
+        40,
+        42,
+        44
+      ],
+      "chemin": "docs/courses/berklee-online/OPERC-160/gmd-groove2-drummer5.mid",
+      "duree_s": 0.782,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "jazz/blues",
+      "nature": "exemple_cours_annote_externe_gmd",
+      "notes": 334,
+      "profil_midi": "unknown",
+      "sha256": "60dc7b5d4c7d0a501ae10c34a9754aedbe1771ef599e70dacf840fe06c0522a8",
+      "versions": {
+        "orchestral_texture_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "OPERC-160/gmd-groove2-drummer7": {
+      "canal9_touches": [
+        36,
+        38,
+        42,
+        44,
+        46
+      ],
+      "chemin": "docs/courses/berklee-online/OPERC-160/gmd-groove2-drummer7.mid",
+      "duree_s": 0.603,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "jazz/blues",
+      "nature": "exemple_cours_annote_externe_gmd",
+      "notes": 254,
+      "profil_midi": "unknown",
+      "sha256": "b9b75dee2c266057675621bddff2c6a5405fdc7efa3dd15d58246877d21ab9ea",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "OPERC-160/shuffle-droit-inegal-demi-temps": {
+      "canal9_touches": [
+        36,
+        38,
+        42
+      ],
+      "chemin": "docs/courses/berklee-online/OPERC-160/shuffle-droit-inegal-demi-temps.mid",
+      "duree_s": 0.623,
+      "erreurs_detecteurs": {},
+      "genre": "jazz/blues",
+      "nature": "exemple_cours_annote",
+      "notes": 144,
+      "profil_midi": "gm1",
+      "sha256": "c4c85e9c52f8022dbe70b787aa915fc1c868e1804460a8bd5792bd0f8dc61804",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "percussion_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "OPERC-160/swing-croches-trois-rapports": {
+      "canal9_touches": [
+        36,
+        38,
+        51
+      ],
+      "chemin": "docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid",
+      "duree_s": 0.559,
+      "erreurs_detecteurs": {},
+      "genre": "jazz/blues",
+      "nature": "exemple_cours_annote",
+      "notes": 144,
+      "profil_midi": "gm1",
+      "sha256": "35a254049558282bb82e60cae4d1a54487c6877beed67a45a723946950dbfa00",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "percussion_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "opera/handel-giulio-baacoro": {
+      "canal9_touches": [],
+      "chemin": "corpus/opera/items/handel-giulio-baacoro/score.mid",
+      "duree_s": 13.867,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "classique/opera-contre-epreuve",
+      "nature": "contre_epreuve_opera",
+      "notes": 1439,
+      "profil_midi": "unknown",
+      "sha256": "14c14ca392eeb78b4ef0301e9b1bdfcae93a7593f817641ee857151becd67ac7",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "opera/mutopia-1035-lesFetesDeRamire-10": {
+      "canal9_touches": [],
+      "chemin": "corpus/opera/items/mutopia-1035-lesFetesDeRamire-10/score.mid",
+      "duree_s": 0.2,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "classique/opera-contre-epreuve",
+      "nature": "contre_epreuve_opera",
+      "notes": 109,
+      "profil_midi": "unknown",
+      "sha256": "b3836ac2aa0e20ecf72afc1dfc01afa289bd01f0603b51a258bf80dd3efc1bf1",
+      "versions": {
+        "clock_context": 1,
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "opera/mutopia-1176-Voi_che_le_mie_vicende": {
+      "canal9_touches": [],
+      "chemin": "corpus/opera/items/mutopia-1176-Voi_che_le_mie_vicende/score.mid",
+      "duree_s": 16.902,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "classique/opera-contre-epreuve",
+      "nature": "contre_epreuve_opera",
+      "notes": 2267,
+      "profil_midi": "unknown",
+      "sha256": "b7ba7cfb12a2cc9b86d6db79d14babdb29a6ca5b572e950b6f49cce2b22b185f",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "opera/mutopia-1651-DavidEtJonathas-1": {
+      "canal9_touches": [],
+      "chemin": "corpus/opera/items/mutopia-1651-DavidEtJonathas-1/score.mid",
+      "duree_s": 17.337,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "classique/opera-contre-epreuve",
+      "nature": "contre_epreuve_opera",
+      "notes": 1521,
+      "profil_midi": "unknown",
+      "sha256": "85519372f90b983d945c2df3d822cc67f9e7fc3385b31a09f2cc8bc9efb53265",
+      "versions": {
+        "clock_context": 1,
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "opera/mutopia-1652-LWV61Phaeton-1": {
+      "canal9_touches": [],
+      "chemin": "corpus/opera/items/mutopia-1652-LWV61Phaeton-1/score.mid",
+      "duree_s": 1.925,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "classique/opera-contre-epreuve",
+      "nature": "contre_epreuve_opera",
+      "notes": 479,
+      "profil_midi": "unknown",
+      "sha256": "0204b25dc71f501fd19cb8577db6beeab8ed740333978a98e220fc7490b38260",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "opera/mutopia-189-main": {
+      "canal9_touches": [],
+      "chemin": "corpus/opera/items/mutopia-189-main/score.mid",
+      "duree_s": 14.885,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "classique/opera-contre-epreuve",
+      "nature": "contre_epreuve_opera",
+      "notes": 1323,
+      "profil_midi": "unknown",
+      "sha256": "771ba19ac2eec48242c1825c46be6171fc4a2fd1524deb0dd2dbdd43b4a55092",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "opera/mutopia-2227-main": {
+      "canal9_touches": [],
+      "chemin": "corpus/opera/items/mutopia-2227-main/score.mid",
+      "duree_s": 40.365,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "classique/opera-contre-epreuve",
+      "nature": "contre_epreuve_opera",
+      "notes": 1896,
+      "profil_midi": "unknown",
+      "sha256": "334c663a0dce0e5df76a262445208f9ffe60a559ee99e179cb0b059b8409ef6a",
+      "versions": {
+        "clock_context": 1,
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "opera/mutopia-2243-WhatPowerArtThou": {
+      "canal9_touches": [],
+      "chemin": "corpus/opera/items/mutopia-2243-WhatPowerArtThou/score.mid",
+      "duree_s": 54.066,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "classique/opera-contre-epreuve",
+      "nature": "contre_epreuve_opera",
+      "notes": 1400,
+      "profil_midi": "unknown",
+      "sha256": "cbcb7f97c501d0e1e7eb4694cd7fe3f132870e187a2374dd0023ffe31f836706",
+      "versions": {
+        "clock_context": 1,
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "opera/mutopia-2246-main": {
+      "canal9_touches": [],
+      "chemin": "corpus/opera/items/mutopia-2246-main/score.mid",
+      "duree_s": 0.097,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "classique/opera-contre-epreuve",
+      "nature": "contre_epreuve_opera",
+      "notes": 175,
+      "profil_midi": "unknown",
+      "sha256": "1e0eb59ff1a02a2c9718f03d3f7fd31bf50117d9ee651133674a4d2cb1836949",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "opera/mutopia-915-main": {
+      "canal9_touches": [],
+      "chemin": "corpus/opera/items/mutopia-915-main/score.mid",
+      "duree_s": 13.028,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "classique/opera-contre-epreuve",
+      "nature": "contre_epreuve_opera",
+      "notes": 1093,
+      "profil_midi": "unknown",
+      "sha256": "931626deb1dca72717525c3996984729954fb54b6786a173356b46d2cf07565a",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "opera/mutopia-960-main": {
+      "canal9_touches": [],
+      "chemin": "corpus/opera/items/mutopia-960-main/score.mid",
+      "duree_s": 8.2,
+      "erreurs_detecteurs": {
+        "percussion_context": "ValueError: Explicit GM1 profile required"
+      },
+      "genre": "classique/opera-contre-epreuve",
+      "nature": "contre_epreuve_opera",
+      "notes": 2451,
+      "profil_midi": "unknown",
+      "sha256": "ac9d86e84d3d5b6bfed958074bf227e842781cd3187d168521218c42a0c42226",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1
+      }
+    },
+    "r51-classique-secondaire": {
+      "canal9_touches": [],
+      "chemin": "analysis/examples/r51-moderne-classique/classique.mid",
+      "duree_s": 1.024,
+      "erreurs_detecteurs": {},
+      "genre": "classique",
+      "nature": "geneere_r51_secondaire",
+      "notes": 608,
+      "profil_midi": "gm1",
+      "sha256": "09d01f2339c40d45a5cbdfbf341196f6836e848d158ca4c5372ee069f7a53466",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1,
+        "tonal_context": 1
+      }
+    },
+    "r51-jazz-blues-secondaire": {
+      "canal9_touches": [],
+      "chemin": "analysis/examples/r51-jazz-blues/jazz-blues.mid",
+      "duree_s": 1.288,
+      "erreurs_detecteurs": {},
+      "genre": "jazz/blues",
+      "nature": "geneere_r51_secondaire",
+      "notes": 324,
+      "profil_midi": "gm1",
+      "sha256": "6f8521dce656001635129901491f15d7506d084e392c33e25c7e813de116808e",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "rhythmic_context": 1,
+        "tonal_context": 1
+      }
+    },
+    "r51-moderne-secondaire": {
+      "canal9_touches": [
+        38,
+        42,
+        44
+      ],
+      "chemin": "analysis/examples/r51-moderne-classique/moderne.mid",
+      "duree_s": 9.349,
+      "erreurs_detecteurs": {},
+      "genre": "moderne/film/voix",
+      "nature": "geneere_r51_secondaire",
+      "notes": 688,
+      "profil_midi": "gm1",
+      "sha256": "15cb94d0e3670ffcc28bc11ab0f7b9492aa52abca9af697fd4321c7f954546c8",
+      "versions": {
+        "clock_context": 1,
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "percussion_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1,
+        "tonal_context": 1
+      }
+    },
+    "r51-rock-secondaire": {
+      "canal9_touches": [
+        36,
+        38,
+        42,
+        46
+      ],
+      "chemin": "analysis/examples/r51-rock/rock.mid",
+      "duree_s": 2.088,
+      "erreurs_detecteurs": {},
+      "genre": "rock/funk",
+      "nature": "geneere_r51_secondaire",
+      "notes": 816,
+      "profil_midi": "gm1",
+      "sha256": "598fe5204ca5325c729dae9aaf7e995fca04201ad0b2b597ed5e8afdf5fb8595",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "percussion_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1,
+        "tonal_context": 1
+      }
+    },
+    "r51-samba-non-promue": {
+      "canal9_touches": [
+        42,
+        70,
+        76
+      ],
+      "chemin": "analysis/examples/r51-samba/samba.mid",
+      "duree_s": 0.909,
+      "erreurs_detecteurs": {},
+      "genre": "samba/bossa",
+      "nature": "geneere_r51_secondaire",
+      "notes": 366,
+      "profil_midi": "gm1",
+      "sha256": "ad0c10a20f34f01cff9a6f45fe0ef2e75ad26ca71f70a9af79a17c388e427b7b",
+      "versions": {
+        "formal_context": 1,
+        "orchestral_texture_context": 1,
+        "percussion_context": 1,
+        "pulse_context": 1,
+        "rhythmic_context": 1,
+        "tonal_context": 1
+      }
+    }
+  }
+}
