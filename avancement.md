@@ -25,8 +25,10 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
 - [x] R2 tranche 1 (B/C = 172) — **160 résolues**, 12 hésitantes, 0 inconnue (#1277)
 - [x] R2 tranche 2 (B/C = 149) — **134 résolues**, 13 hésitantes, 2 inconnues (#1278)
 - [x] R2 tranche 3 (B/C = 152) — **123 résolues**, 28 hésitantes, 1 inconnue (#1279)
-- [ ] R2 tranches 4–6 (122 + 169 + 207 = 498 B/C) — agents lancés
-- [ ] Consolidation R2 : transitions A/B/C, restes nommés, prochaine gradation (échantillon humain / traits MIDI du lot100)
+- [x] R2 tranches 4–6 (122 + 169 + 207 B/C) — **116 + 155 + 192 résolues** (#1280–#1282)
+- [x] Consolidation R2 (#1283) : **1240/1331 résolues** (A 360 + R2 880), 79 hésitantes, 12 inconnues — détail dans `corpus/pop/genre/restes-apres-r2.json`
+- [ ] R3 sur les 91 restes : dossier par chanson (observables MIDI privés lot-01 quand présents + preuves R2 + connaissance focalisée sur la frontière nommée) — 2 agents lancés (46 + 45)
+- [ ] Consolidation R3 + échantillon de contrôle humain (à planifier)
 
 ## Restes connus
 
