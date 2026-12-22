@@ -1,0 +1,95 @@
+{
+  "schema": "anamu-pop-lexique-basse/v1",
+  "tache": "r59-lexique-basse",
+  "famille": "basse",
+  "statut": "couverture_complete_facette_v2_couples_inventaire_vides",
+  "portee": "Lexique humain de la famille basse : l'inventaire fermé (corpus/pop/lexique/inventaire.json) ne contient aucun couple (kind, detector) de famille basse (0 sur 44) ; la famille est exposée par la facette patron_basse des projections v2 committées, couverte ci-dessous par ses deux sous-champs nommés, sans inventer de détecteur.",
+  "sources": [
+    "corpus/pop/lexique/inventaire.json : compte_par_famille.basse = 0, tous les couples vocal_dependent = false",
+    "corpus/pop/lot100/projections-v2.json : patron_basse présent dans les 96 projections (par_signature liste dans 75, non_porte dans 21 ; partition_basse_selectionnee en valeur dans 74, non_porte dans 22)",
+    "corpus/pop/tools/pop_projection_v2.py : _regions_basse (ligne 394), _accumuler_note_basse (ligne 444), _assembler_patron_basse (ligne 616)",
+    "analysis/anamu_analysis/rhythmic_observations.py : rhythmic_observations (ligne 9), méthode de grille en croches reprise par la projection v2"
+  ],
+  "facettes_v2_couvertes": [
+    "patron_basse.par_signature",
+    "patron_basse.partition_basse_selectionnee"
+  ],
+  "couverture": {
+    "couples_exposes_famille_basse_dans_inventaire": 0,
+    "entrees_couples": 0,
+    "facettes_v2_exposees": [
+      "patron_basse.par_signature",
+      "patron_basse.partition_basse_selectionnee"
+    ],
+    "facettes_v2_couvertes": 2,
+    "orphelins": 0,
+    "criteres_sortie": "0 facette v2 exposée sans entrée et 0 couple exposé de la famille basse dans l'inventaire fermé sans entrée ni repli nommé"
+  },
+  "limites": [
+    "Aucun couple (kind, detector) de la famille basse n'existe dans l'inventaire fermé : les deux entrées ci-dessous traduisent les sous-champs de la facette patron_basse des projections v2, pas des détecteurs de traits ; aucun kind/detector n'est inventé pour eux.",
+    "La partition retenue est une partition source (piste, canal) choisie par une règle publiée de médiane de hauteurs : ni instrument, ni voix de basse, ni fonction fondatrice, rythmique ou formelle de la ligne ne sont établis.",
+    "Aucune entrée de cette famille n'est vocal_dependent (false partout) et aucune ne concerne la partie chantée : la limite « partie chantée non validée » ne s'y applique donc pas ; aucune répétition n'est présente dans cette famille.",
+    "Seules les attaques exactement sur la grille en croches des mesures complètes déclarées entrent dans le patron ; attaques hors grille, mesures incomplètes et signatures non éligibles sont publiées comme absences, jamais estimées."
+  ],
+  "entrees": [
+    {
+      "type_entree": "facette_projection_v2",
+      "facette": "patron_basse.par_signature",
+      "kind": null,
+      "detector": null,
+      "concepts": [],
+      "famille": "basse",
+      "mode": "traduit",
+      "nom_francais": "patron rythmique de la partition grave par signature déclarée, en croches",
+      "definition_courte": "Pour chaque signature métrique déclarée éligible (dénominateur 4 ou 8, numérateur de 1 à 12, division paire) et ses mesures complètes, grille en croches : pour chaque emplacement de croche, nombre de mesures complètes où la partition retenue pour la région attaque exactement à cet emplacement, avec le nombre de mesures complètes comptées. Seules les attaques exactement sur la grille d'une partition hors canal 9 sont comptées, sans compter deux attaques au même emplacement dans une même mesure plus d'une fois ; une attaque hors grille, une mesure incomplète ou une signature non éligible ne sont pas comptées. La méthode reprend la grille en croches de rhythmic_observations (analysis/anamu_analysis/rhythmic_observations.py) telle qu'appliquée par corpus/pop/tools/pop_projection_v2.py ; le patron ne dit ni les hauteurs des notes, ni l'instrument joué, ni la fonction de la ligne.",
+      "citation_source": {
+        "fichier": "corpus/pop/tools/pop_projection_v2.py",
+        "fonction": "_assembler_patron_basse",
+        "ligne_min": 616
+      },
+      "relecteur": "Muse Ember, agent de la tâche r59-lexique-basse (relecture du code cité, 2026-12-22)",
+      "sens_ecoute": "À l'écoute : on peut entendre des attaques revenir aux mêmes emplacements de croches d'une mesure complète à l'autre, sans que cela prouve un rythme effectivement joué à ces emplacements.",
+      "formulation_type": "« Patron de partition grave porté (… emplacements de croches attaqués sur … mesures complètes comptées), dans k chansons sur N du groupe » (patron_basse / par_signature)",
+      "effectifs_lot": {
+        "projections_v2": 96,
+        "chansons_avec_valeur": 75,
+        "chansons_non_porte": 21,
+        "details_non_porte": {
+          "aucune_partition_de_basse_eligible": 19,
+          "aucune_signature_metrique_declaree": 2
+        }
+      },
+      "vocal_dependent": false
+    },
+    {
+      "type_entree": "facette_projection_v2",
+      "facette": "patron_basse.partition_basse_selectionnee",
+      "kind": null,
+      "detector": null,
+      "concepts": [],
+      "famille": "basse",
+      "mode": "traduit",
+      "nom_francais": "partition (piste, canal) retenue comme la plus grave, par région",
+      "definition_courte": "Par région de mesure déclarée éligible, parmi les partitions source (piste, canal) hors canal 9 ayant au moins une attaque exactement sur la grille en croches dans les mesures complètes, celle dont la médiane des hauteurs MIDI des attaques sur grille est la plus basse, avec départage par (piste, canal) croissant. Si les régions retiennent des partitions différentes, le champ pour la chanson vaut non_porte avec la raison partitions_basses_differentes_selon_region ; s'il n'y a aucune partition éligible ou aucune signature déclarée, la raison fermée correspondante est publiée à la place. Cette sélection est une règle de tri sur les hauteurs encodées : elle n'établit ni un instrument, ni une voix de basse, ni une fonction fondatrice ou rythmique de la ligne.",
+      "citation_source": {
+        "fichier": "corpus/pop/tools/pop_projection_v2.py",
+        "fonction": "_assembler_patron_basse",
+        "ligne_min": 616
+      },
+      "relecteur": "Muse Ember, agent de la tâche r59-lexique-basse (relecture du code cité, 2026-12-22)",
+      "sens_ecoute": "À l'écoute : la partition retenue est celle dont les notes encodées sont en médiane les plus graves, ce qui ne prouve pas qu'une basse soit jouée ni entendue séparément.",
+      "formulation_type": "« Partition grave unique retenue pour la chanson (piste …, canal …), dans k chansons sur N du groupe » (patron_basse / partition_basse_selectionnee)",
+      "effectifs_lot": {
+        "projections_v2": 96,
+        "chansons_avec_valeur": 74,
+        "chansons_non_porte": 22,
+        "details_non_porte": {
+          "aucune_partition_de_basse_eligible": 19,
+          "aucune_signature_metrique_declaree": 2,
+          "partitions_basses_differentes_selon_region": 1
+        }
+      },
+      "vocal_dependent": false
+    }
+  ]
+}
