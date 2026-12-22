@@ -24,6 +24,25 @@ catalogue (regroupement Range reproduit, ancres d'octets des membres main).
 
 Sorties : --out (JSON) et le Markdown jumeau (--markdown-out, défaut :
 même chemin avec suffixe .md). Aucun payload musical n'est publié.
+
+Modes rebuild/purge explicites (chantier 55, jamais implicites) :
+- ``--verify-lot01 DIR`` : vérification sha256 streaming de chaque fichier
+  matérialisé de ``DIR/items/<id>/`` contre ``DIR/manifest.json`` (le manifeste
+  du lot matérialisé, dont les entries portent les sha256 publiés). Le premier
+  mismatch (absent, taille, sha256 divergent, surplus non publié) est nommé
+  et arrête tout immédiatement : purge interdite, aucun fichier purgé.
+- ``--purge-cache DIR`` : supprime explicitement, un par un, chaque fichier
+  régulier de ``DIR`` figurant dans la liste purgée publiée (noms + octets),
+  seulement après une vérification lot-01 à 100 %. Jamais de suppression
+  récursive : le dossier est conservé, sous-dossiers et liens refusés.
+- ``--rebuild`` (avec ``--destination``, ``--cache``, ``--selection`` et
+  ``--lot01``) : purge explicite si la vérification lot-01 est à 100 %, puis
+  reconstruction du cache par ``materialize.py`` (intervalles exacts) vers une
+  destination temporaire sous TMPDIR, mesure du nouveau cache (union des
+  intervalles par source == somme des tailles, invariant sans doublon, aucun
+  zip entier), et publication d'un rapport avec mesures avant/après en octets
+  et sha de ``lot-01/manifest.json`` et de son inventaire complet avant/après.
+  ``lot-01`` n'est jamais écrit.
 """
 import argparse
 import gzip
@@ -31,6 +50,8 @@ import hashlib
 import json
 import re
 import struct
+import subprocess
+import sys
 import time
 import zipfile
 from collections import defaultdict
@@ -40,6 +61,8 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[1]  # corpus/pop
 CHUNK = 1024 * 1024
 MAIN_NAME_RE = re.compile(r"^main-(\d+)-(\d+)\.bin$")
+NEW_CACHE_NAME_RE = re.compile(
+    r"^(main|genius|genius-queue)-(\d+)-(\d+)-([0-9a-f]{64})\.bin$")
 GENIUS_ZIP_NAME = "genius-clean.zip"
 MATCHES_MEMBER = "Lyrics/genius_lyrics_cleaned_matches.jsonl"
 # Constantes du regroupement actuel dans materialize.py (lignes du groupage).
@@ -586,18 +609,416 @@ def render_markdown(report):
     return "\n".join(lines)
 
 
+class Lot01Mismatch(Exception):
+    """Premier mismatch lot-01 : chemin, cause et attendus publiés."""
+
+    def __init__(self, path, cause, expected_sha256=None, expected_bytes=None,
+                 actual_sha256=None, actual_bytes=None):
+        super().__init__(f"{path}: {cause}")
+        self.path, self.cause = path, cause
+        self.expected_sha256, self.expected_bytes = expected_sha256, expected_bytes
+        self.actual_sha256, self.actual_bytes = actual_sha256, actual_bytes
+
+
+def inventory_lot01(lot01_dir, deadline, timeout_seconds):
+    """(manifeste_sha256, inventaire) : sha256 streaming de manifest.json et,
+    pour chaque fichier régulier sous items/<id>/ (hors metadata.json, hors
+    manifeste racine), son sha256 et sa taille. Borné à items/<id>/<fichier>,
+    aucun suivi de symlink, aucun sous-dossier profond."""
+    manifest_path = lot01_dir / "manifest.json"
+    if not manifest_path.is_file() or manifest_path.is_symlink():
+        raise Lot01Mismatch(str(manifest_path), "missing_or_symlink_manifest")
+    manifest_sha, manifest_bytes = sha256_stream(manifest_path, deadline, timeout_seconds)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    entries = manifest.get("entries")
+    if not isinstance(entries, list) or not entries:
+        raise Lot01Mismatch(str(manifest_path), "manifest_without_entries")
+    items_dir = lot01_dir / "items"
+    if not items_dir.is_dir():
+        raise Lot01Mismatch(str(items_dir), "missing_items_directory")
+    inv = {}
+    for path in sorted(items_dir.rglob("*")):
+        check_deadline(deadline, timeout_seconds)
+        if path.is_symlink() or not path.is_file():
+            continue
+        rel = path.relative_to(lot01_dir).as_posix()
+        sha, streamed = sha256_stream(path, deadline, timeout_seconds)
+        inv[rel] = {"sha256": sha, "bytes": streamed}
+    def combined(table):
+        h = hashlib.sha256()
+        for rel in sorted(table):
+            h.update(f"{rel}\t{table[rel]['sha256']}\t{table[rel]['bytes']}\n".encode())
+        return h.hexdigest()
+    return manifest_sha, manifest_bytes, inv, combined(inv), manifest
+
+
+def verify_lot01(lot01_dir, timeout_seconds):
+    """100 % des fichiers matérialisés sha-conformes au manifeste du lot.
+    Lève Lot01Mismatch au premier écart (entrée ou surplus inventorié)."""
+    deadline = time.monotonic() + timeout_seconds
+    lot01_dir = Path(lot01_dir).expanduser().resolve()
+    manifest_sha, manifest_bytes, inv, inv_sha, manifest = inventory_lot01(
+        lot01_dir, deadline, timeout_seconds)
+    expected = {}
+    for entry in manifest["entries"]:
+        item_id = entry.get("id", "")
+        for name, spec in entry.get("files", {}).items():
+            expected[f"items/{item_id}/{name}"] = (spec["sha256"], spec["bytes"])
+    checked = []
+    for rel in sorted(expected):
+        exp_sha, exp_bytes = expected[rel]
+        if rel not in inv:
+            raise Lot01Mismatch(rel, "published_file_missing",
+                                exp_sha, exp_bytes, None, None)
+        actual = inv[rel]
+        if actual["bytes"] != exp_bytes:
+            raise Lot01Mismatch(rel, "size_mismatch", exp_sha, exp_bytes,
+                                actual["sha256"], actual["bytes"])
+        if actual["sha256"] != exp_sha:
+            raise Lot01Mismatch(rel, "sha256_mismatch", exp_sha, exp_bytes,
+                                actual["sha256"], actual["bytes"])
+        checked.append(rel)
+    for rel in sorted(inv):
+        if rel.endswith("/metadata.json"):
+            continue
+        if rel not in expected:
+            raise Lot01Mismatch(rel, "unpublished_surplus_file",
+                                None, None, inv[rel]["sha256"], inv[rel]["bytes"])
+    return {
+        "lot01_directory": str(lot01_dir),
+        "manifest_sha256": manifest_sha, "manifest_bytes": manifest_bytes,
+        "inventory_sha256": inv_sha,
+        "inventory_file_count": len(inv),
+        "published_file_count": len(expected),
+        "verified_file_count": len(checked),
+        "verified_bytes": sum(inv[r]["bytes"] for r in checked),
+        "conformance_percent": 100,
+        "checked_paths": checked,
+        "inventory": inv,
+    }
+
+
+def list_cache_files(cache_dir, deadline, timeout_seconds):
+    """Inventaire borné un niveau : fichiers réguliers (sha streaming),
+    refuse sous-dossiers et symlinks nommément (jamais suivis)."""
+    if not cache_dir.is_dir():
+        raise ValueError(f"Cache directory not found: {cache_dir}")
+    files, refused = [], []
+    for path in sorted(cache_dir.iterdir(), key=lambda p: p.name):
+        check_deadline(deadline, timeout_seconds)
+        if path.is_symlink() or not path.is_file():
+            refused.append({"name": path.name,
+                            "reason": "directory_or_symlink_not_purged_or_followed"})
+            continue
+        sha, streamed = sha256_stream(path, deadline, timeout_seconds)
+        files.append({"name": path.name, "bytes": streamed, "sha256": sha})
+    return files, refused
+
+
+def purge_explicit(cache_dir, timeout_seconds):
+    """Supprime fichier par fichier la liste explicite (noms + octets).
+    L'inventaire est figé avant toute suppression ; chaque unlink est borné
+    au nom inventorié. Aucun rmtree, aucun glob."""
+    deadline = time.monotonic() + timeout_seconds
+    cache_dir = Path(cache_dir).expanduser().resolve()
+    files, refused = list_cache_files(cache_dir, deadline, timeout_seconds)
+    if refused:
+        raise ValueError(f"Purge refusée, entrées non supprimables nommées : {refused}")
+    purged = []
+    for record in files:
+        path = cache_dir / record["name"]
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Purge arrêtée avant suppression inattendue : {path}")
+        path.unlink()
+        purged.append(record)
+    remaining, _ = list_cache_files(cache_dir, deadline, timeout_seconds)
+    if remaining:
+        raise ValueError(f"Purge incomplète, restants : {[r['name'] for r in remaining]}")
+    return {"cache_directory": str(cache_dir), "purged_files": purged,
+            "purged_bytes": sum(r["bytes"] for r in purged),
+            "purged_file_count": len(purged), "remaining_files": remaining}
+
+
+def measure_new_cache(cache_dir, timeout_seconds):
+    """Union par source == somme des tailles ; sha embarqué == sha mesuré ;
+    aucun doublon sha ; aucun zip entier."""
+    deadline = time.monotonic() + timeout_seconds
+    files, refused = list_cache_files(Path(cache_dir), deadline, timeout_seconds)
+    by_source, intervals_by_source, mismatch = {}, {}, []
+    seen_sha = {}
+    dup_sha = []
+    for record in files:
+        m = NEW_CACHE_NAME_RE.match(record["name"])
+        if not m:
+            mismatch.append({**record, "cause": "name_outside_new_cache_scheme"})
+            continue
+        source, start, end, embedded = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)
+        span = end - start + 1
+        bad = []
+        if span != record["bytes"]:
+            bad.append(f"filename_span_{span}_!=_file_bytes_{record['bytes']}")
+        if embedded != record["sha256"]:
+            bad.append("embedded_sha256_!=_measured_sha256")
+        if bad:
+            mismatch.append({**record, "cause": ";".join(bad)})
+        intervals_by_source.setdefault(source, []).append((start, end, record["name"]))
+        by_source.setdefault(source, {"file_count": 0, "bytes": 0})
+        by_source[source]["file_count"] += 1
+        by_source[source]["bytes"] += record["bytes"]
+        if record["sha256"] in seen_sha:
+            dup_sha.append(record["sha256"])
+        seen_sha[record["sha256"]] = record["name"]
+    per_source = {}
+    for source, ivs in sorted(intervals_by_source.items()):
+        ivs.sort()
+        union = sum_span = 0
+        cur_s = cur_e = None
+        overlaps = []
+        for start, end, name in ivs:
+            sum_span += end - start + 1
+            if cur_s is None:
+                cur_s, cur_e = start, end
+                continue
+            if start <= cur_e:
+                overlaps.append({"overlap_bytes": min(end, cur_e) - start + 1,
+                                 "files": [name]})
+                cur_e = max(cur_e, end)
+            elif start == cur_e + 1:
+                cur_e = end
+            else:
+                union += cur_e - cur_s + 1
+                cur_s, cur_e = start, end
+        if cur_s is not None:
+            union += cur_e - cur_s + 1
+        per_source[source] = {"file_count": len(ivs), "sum_file_bytes": by_source[source]["bytes"],
+                              "sum_span_bytes": sum_span, "union_bytes": union,
+                              "overlaps": overlaps,
+                              "union_equals_sum": union == by_source[source]["bytes"] == sum_span}
+    total = sum(f["bytes"] for f in files)
+    return {"cache_directory": str(cache_dir), "total_bytes": total,
+            "file_count": len(files), "files": files, "refused": refused,
+            "by_source": per_source,
+            "union_equals_sum_overall": all(v["union_equals_sum"] for v in per_source.values()) and not mismatch,
+            "name_or_sha_mismatches": mismatch, "duplicate_sha256": sorted(set(dup_sha)),
+            "whole_genius_zip_present": (Path(cache_dir) / GENIUS_ZIP_NAME).exists()}
+
+
+def run_materialize_rehearsal(selection_path, cache_dir, timeout_seconds):
+    """materialize.py borné vers un dossier tampon sous TMPDIR (hors chantier)."""
+    import os
+    import shutil
+    import tempfile
+    tmp_root = Path(os.environ.get("TMPDIR") or
+                    "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp")
+    tmp_root.mkdir(parents=True, exist_ok=True)
+    sandbox = Path(tempfile.mkdtemp(prefix="r55-materialize-", dir=str(tmp_root)))
+    dest = sandbox / "lot-reconstructed"
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "materialize.py"),
+             "--destination", str(dest), "--cache", str(cache_dir),
+             "--selection", str(Path(selection_path).resolve())],
+            capture_output=True, text=True, timeout=timeout_seconds)
+        if proc.returncode != 0:
+            raise RuntimeError(f"materialize.py exit {proc.returncode}: "
+                               f"{proc.stdout[-2000:]} {proc.stderr[-2000:]}")
+        manifest = json.loads((dest / "manifest.json").read_text(encoding="utf-8"))
+        stats = manifest.get("cache_download_intervals", {})
+        return {"stdout_tail": proc.stdout.strip().splitlines()[-6:],
+                "cache_download_intervals": stats,
+                "reconstructed_manifest_sha256": hashlib.sha256(
+                    (dest / "manifest.json").read_bytes()).hexdigest()}
+    finally:
+        shutil.rmtree(sandbox, ignore_errors=True)
+
+
+def render_rebuild_markdown(report):
+    v = report["lot01_verification"]
+    b = report["before"]; a = report["after"]; p = report["purge"]
+    lines = [
+        "# Rebuild borné du cache pop et purge explicite — chantier 55",
+        "",
+        f"Reconstruit le {report['rebuilt_at']} (UTC) par `corpus/pop/tools/pop_cache_audit.py --rebuild`.",
+        "La purge n'a eu lieu qu'après vérification sha256 streaming à 100 % des fichiers "
+        "matérialisés de `lot-01/` contre son manifeste ; le premier mismatch aurait arrêté "
+        "tout sans purger un fichier. Aucune suppression récursive : liste explicite ci-dessous.",
+        "",
+        "## Vérification lot-01 avant purge (bloquante)",
+        "",
+        f"- Manifeste du lot : sha256 `{v['manifest_sha256']}` ({v['manifest_bytes']} o), "
+        f"inventaire sha256 `{v['inventory_sha256']}` ({v['inventory_file_count']} fichiers inventoriés).",
+        f"- Fichiers publiés vérifiés : {v['verified_file_count']}/{v['published_file_count']} "
+        f"({v['conformance_percent']} %), {v['verified_bytes']} o vérifiés en streaming.",
+        "",
+        "## Avant / après (octets)",
+        "",
+        "| | Fichiers | Octets |",
+        "|---|---:|---:|",
+        f"| Cache avant (audit de référence, mesuré avant purge) | {b['cache_before']['file_count']} | {b['cache_before']['total_bytes']} |",
+        f"| Cache purgé (liste explicite) | {p['purged_file_count']} | {p['purged_bytes']} |",
+        f"| Cache reconstruit (intervalles exacts, nouveau régime) | {a['file_count']} | {a['total_bytes']} |",
+        "",
+        f"- Avant : zip genius entier {b['cache_before']['by_component'][0]['bytes'] if b['cache_before']['by_component'] else 0} o "
+        f"dans la mesure d'audit ; voir `cache-audit/mesure.md` pour la décomposition d'origine "
+        f"({b['cache_before']['total_bytes']} o au total).",
+        f"- Après : union des intervalles par source égale à la somme des tailles de fichiers : "
+        f"{a['union_equals_sum_overall']} ; doublons sha256 : {a['duplicate_sha256'] or 'aucun'} ; "
+        f"zip genius entier présent : {a['whole_genius_zip_present']}.",
+        "",
+        "### Détail par source (nouveau cache)",
+        "",
+        "| Source | Fichiers | Somme (o) | Union (o) | Égalité |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for src, row in sorted(a["by_source"].items()):
+        lines.append(f"| {src} | {row['file_count']} | {row['sum_file_bytes']} | {row['union_bytes']} | {row['union_equals_sum']} |")
+    lines += [
+        "",
+        "Distribution du nouveau régime publiée par materialize.py :",
+        f"- `cache_download_intervals` : {json.dumps(report['materialize']['cache_download_intervals'], sort_keys=True)}",
+        "",
+        "## Intégrité lot-01 avant/après",
+        "",
+        f"- Manifeste avant : `{b['lot01_before']['manifest_sha256']}` ; après : `{report['lot01_after']['manifest_sha256']}` "
+        f"({'identique' if b['lot01_before']['manifest_sha256'] == report['lot01_after']['manifest_sha256'] else 'DIVERGENT'}).",
+        f"- Inventaire avant : `{b['lot01_before']['inventory_sha256']}` ; après : `{report['lot01_after']['inventory_sha256']}` "
+        f"({'identique' if b['lot01_before']['inventory_sha256'] == report['lot01_after']['inventory_sha256'] else 'DIVERGENT'}).",
+        f"- Fichiers vérifiés après reconstruction : {report['lot01_after']['verified_file_count']}/{report['lot01_after']['published_file_count']}.",
+        "",
+        "## Liste purgée explicite (noms + octets)",
+        "",
+        "| Fichier | Octets | sha256 |",
+        "|---|---:|---|",
+    ]
+    for r in p["purged_files"]:
+        lines.append(f"| `{r['name']}` | {r['bytes']} | `{r['sha256']}` |")
+    lines += [
+        "",
+        f"Total purgé : {p['purged_file_count']} fichiers, {p['purged_bytes']} o. "
+        "Chaque suppression est un `unlink` borné au nom inventorié ; le dossier cache est conservé.",
+        "",
+        "## Rejeu",
+        "",
+        "```bash",
+        "timeout 600 python3 corpus/pop/tools/pop_cache_audit.py --verify-lot01 ~/projects/anamu-data/pop/lot-01",
+        "timeout 120 python3 corpus/pop/tools/pop_cache_audit.py --cache ~/projects/anamu-data/pop/cache \\",
+        "  --selection corpus/pop/lot100/selection.json --out corpus/pop/cache-audit/mesure.json",
+        "```",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache", type=Path, required=True,
+    parser.add_argument("--cache", type=Path, default=None,
                         help="dossier cache canonique (parcours borné, lecture seule)")
-    parser.add_argument("--selection", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--selection", type=Path, default=None)
+    parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--markdown-out", type=Path, default=None,
                         help="défaut : --out avec suffixe .md")
     parser.add_argument("--timeout-seconds", type=int, default=120)
+    parser.add_argument("--verify-lot01", type=Path, default=None,
+                        help="vérification sha256 streaming du lot matérialisé (lecture seule, bloquante avant purge)")
+    parser.add_argument("--purge-cache", type=Path, default=None,
+                        help="purge explicite fichier par fichier ; exige --verify-lot01 passé à 100 pct")
+    parser.add_argument("--lot01", type=Path, default=None,
+                        help="lot matérialisé à vérifier avant purge (avec --rebuild)")
+    parser.add_argument("--rebuild", action="store_true",
+                        help="purge explicite puis reconstruction du cache par materialize.py (jamais implicite)")
+    parser.add_argument("--destination", type=Path, default=None,
+                        help="destination temporaire de la reconstruction (avec --rebuild)")
     args = parser.parse_args()
     if args.timeout_seconds <= 0:
         parser.error("--timeout-seconds doit être > 0")
+
+    if args.verify_lot01 is not None and not (args.rebuild or args.purge_cache):
+        try:
+            result = verify_lot01(args.verify_lot01.expanduser(), args.timeout_seconds)
+        except Lot01Mismatch as exc:
+            print(f"LOT01 MISMATCH (purge interdite, 0 fichier purgé) : {exc.path} — {exc.cause} "
+                  f"attendu sha256={exc.expected_sha256} bytes={exc.expected_bytes} ; "
+                  f"observé sha256={exc.actual_sha256} bytes={exc.actual_bytes}", file=sys.stderr)
+            raise SystemExit(2)
+        print(f"lot-01 vérifié : {result['verified_file_count']}/{result['published_file_count']} fichiers "
+              f"({result['verified_bytes']} o) sha-conformes ; manifeste {result['manifest_sha256']} ; "
+              f"inventaire {result['inventory_sha256']}")
+        return
+
+    if args.rebuild:
+        if not (args.cache and args.selection and args.lot01 and args.destination and args.out):
+            parser.error("--rebuild exige --cache, --selection, --lot01, --destination et --out")
+        deadline = time.monotonic() + args.timeout_seconds
+        cache_dir = args.cache.expanduser().resolve()
+        lot01_dir = args.lot01.expanduser().resolve()
+        selection_path = args.selection.resolve()
+        try:
+            before_audit = audit(cache_dir, selection_path, args.timeout_seconds)
+            verification = verify_lot01(lot01_dir, args.timeout_seconds)
+        except Lot01Mismatch as exc:
+            print(f"LOT01 MISMATCH (purge interdite, 0 fichier purgé) : {exc.path} — {exc.cause} "
+                  f"attendu sha256={exc.expected_sha256} bytes={exc.expected_bytes} ; "
+                  f"observé sha256={exc.actual_sha256} bytes={exc.actual_bytes}", file=sys.stderr)
+            raise SystemExit(2)
+        lot01_before = {"manifest_sha256": verification["manifest_sha256"],
+                        "manifest_bytes": verification["manifest_bytes"],
+                        "inventory_sha256": verification["inventory_sha256"],
+                        "inventory_file_count": verification["inventory_file_count"]}
+        cache_before = {"total_bytes": before_audit["cache"]["total_bytes"],
+                        "file_count": before_audit["cache"]["file_count"],
+                        "by_component": [{"component": c, "bytes": v["bytes"],
+                                          "file_count": v["file_count"]}
+                                         for c, v in sorted(before_audit["cache"]["by_component"].items())],
+                        "files": before_audit["cache"]["files"]}
+        purge = purge_explicit(cache_dir, args.timeout_seconds)
+        materialize = run_materialize_rehearsal(selection_path, cache_dir, args.timeout_seconds)
+        after = measure_new_cache(cache_dir, args.timeout_seconds)
+        after_verify = verify_lot01(lot01_dir, args.timeout_seconds)
+        lot01_after = {"manifest_sha256": after_verify["manifest_sha256"],
+                       "manifest_bytes": after_verify["manifest_bytes"],
+                       "inventory_sha256": after_verify["inventory_sha256"],
+                       "inventory_file_count": after_verify["inventory_file_count"],
+                       "verified_file_count": after_verify["verified_file_count"],
+                       "published_file_count": after_verify["published_file_count"]}
+        if lot01_before["manifest_sha256"] != lot01_after["manifest_sha256"] or \
+                lot01_before["inventory_sha256"] != lot01_after["inventory_sha256"]:
+            raise RuntimeError("lot-01 a changé pendant le rebuild — voir lot01_before/after")
+        if not after["union_equals_sum_overall"] or after["duplicate_sha256"] or after["whole_genius_zip_present"]:
+            raise RuntimeError(f"Nouveau cache invalide : {after['union_equals_sum_overall']}, "
+                               f"doublons={after['duplicate_sha256']}, zip={after['whole_genius_zip_present']}")
+        report = {"schema": "anamu-pop-cache-rebuild/v1",
+                  "rebuilt_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                  "tool": "corpus/pop/tools/pop_cache_audit.py --rebuild",
+                  "lot01_verification": {k: v for k, v in verification.items() if k != "inventory"},
+                  "before": {"cache_before": cache_before, "lot01_before": lot01_before},
+                  "purge": purge, "after": after, "lot01_after": lot01_after,
+                  "materialize": materialize}
+        out = args.out
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                       encoding="utf-8")
+        md_out = args.markdown_out or (ROOT / "cache-audit" / "rebuild.md")
+        md_out.parent.mkdir(parents=True, exist_ok=True)
+        md_out.write_text(render_rebuild_markdown(report), encoding="utf-8")
+        print(f"Rebuild: avant {cache_before['total_bytes']} o -> purgé {purge['purged_bytes']} o "
+              f"-> reconstruit {after['total_bytes']} o ({after['file_count']} fichiers) ; "
+              f"lot-01 manifeste {lot01_after['manifest_sha256']}, inventaire {lot01_after['inventory_sha256']}")
+        return
+
+    if args.purge_cache is not None:
+        if args.verify_lot01 is None:
+            parser.error("--purge-cache exige --verify-lot01 (vérification à 100 % avant purge)")
+        try:
+            verify_lot01(args.verify_lot01.expanduser(), args.timeout_seconds)
+        except Lot01Mismatch as exc:
+            print(f"LOT01 MISMATCH (purge interdite, 0 fichier purgé) : {exc.path} — {exc.cause}", file=sys.stderr)
+            raise SystemExit(2)
+        result = purge_explicit(args.purge_cache.expanduser(), args.timeout_seconds)
+        print(f"Purge explicite : {result['purged_file_count']} fichiers, {result['purged_bytes']} o supprimés un par un.")
+        return
+
+    if not (args.cache and args.selection and args.out):
+        parser.error("--cache, --selection et --out sont requis hors modes explicites")
     cache_dir = args.cache.expanduser().resolve()
     selection_path = args.selection.resolve()
     report = audit(cache_dir, selection_path, args.timeout_seconds)
