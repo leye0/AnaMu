@@ -5225,6 +5225,195 @@
           "formal_context"
         ]
       }
+    },
+    {
+      "id": "r51_grille_blues_12_dominantes",
+      "niveau": "accord_fonction_en_contexte",
+      "nom": "grille blues 12 mesures en dominantes septiemes (I7-IV7-V7 mesure par mesure, jamais le cycle I-ii generique)",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.functional_unit_candidate",
+        "harmony.dominant_continuation"
+      ],
+      "conditions_emploi": [
+        "grille declaree mesure par mesure realisee et relue par harmony.chords.realize / harmony.progression.analyze (meme evaluateurs que le corps generique) ; les septiemes dominantes sont des etiquettes du plan, jamais produites par le cycle predominant->dominant",
+        "sources imposees r51 conservees : CM-373 (12 mesures 4/4 en trois plages A/B/C), CM-320 (rapports de ticks), grille temoin 12 mesures de jazz-idioms-execution (C7/F7/G7) ; aucune grille de repertoire copiee"
+      ],
+      "combinatoire_horizontale": [
+        "sequence mesure par mesure I7(4) IV7(2) I7(2) V7(2) I7(1) V7(1) : continuation dominante par mesure, etiquettee par position au plan"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "unite fonctionnelle candidate en contexte jazz (dominantes etendues relues)",
+          "concept_id": "harmony.functional_unit_candidate",
+          "evidence_ref": {
+            "path": "analysis/examples/altered-dominant-execution.md",
+            "line": 3,
+            "concept_id": "harmony.functional_unit_candidate"
+          }
+        },
+        {
+          "nom": "continuation dominante (queue V7 de turnaround relue par l'evaluateur commun)",
+          "concept_id": "harmony.dominant_continuation",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "harmony.dominant_continuation"
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.functional_unit_candidate",
+          "detector": "jazz_voicing_context",
+          "detector_version": 1,
+          "path": "analysis/examples/altered-dominant-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.dominant_continuation",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "r51_walking_bass_comping",
+      "niveau": "ligne_melodie_tons_etrangers",
+      "nom": "walking bass une note par temps ligne conjointe et comping accords courts en contretemps (attaques hors pulsation, distinctes du plaque)",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.persistent_bass_support",
+        "pitch.support_attacks",
+        "voices.independence"
+      ],
+      "conditions_emploi": [
+        "walking : une attaque par temps sur la mesure, hauteurs conjointes publiees par mesure avec approche (note d'accord) vers la racine suivante, ecart publie ; comping : accords courts aux contretemps declares (croche deplacee), jamais une attaque sur chaque temps (plaque/pulsation)",
+        "hauteurs et dates relues dans le MIDI produit par le garde-fou r51 (ticks), jamais inferer un feel percu"
+      ],
+      "combinatoire_horizontale": [
+        "ligne de basse continue par temps (racine, tierce/quinte conjointes, approche) publiee mesure par mesure",
+        "comping : ponctuations courtes hors temps en couches independantes de la ligne de basse"
+      ],
+      "combinatoire_verticale": [
+        "couches synchronisees seulement aux attaques de comping declarees (accord court), pulsation independante conservee"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "appui de basse persistant en contexte contrapuntique",
+          "concept_id": "harmony.persistent_bass_support",
+          "evidence_ref": {
+            "path": "analysis/examples/contextual-continuation-execution.md",
+            "line": 3,
+            "concept_id": "harmony.persistent_bass_support"
+          }
+        },
+        {
+          "nom": "attaques support publiees par position",
+          "concept_id": "pitch.support_attacks",
+          "evidence_ref": {
+            "path": "analysis/examples/anchor-preserving-figuration.md",
+            "line": 3,
+            "concept_id": "pitch.support_attacks"
+          }
+        },
+        {
+          "nom": "independance des lignes en couches",
+          "concept_id": "voices.independence",
+          "evidence_ref": {
+            "path": "analysis/examples/contextual-continuation-execution.md",
+            "line": 3,
+            "concept_id": "voices.independence"
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.persistent_bass_support",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "pitch.support_attacks",
+          "detector": "pitch_collection_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "voices.independence",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "r51_swing_ecrit_ticks",
+      "niveau": "temps_pulsion_groupement",
+      "nom": "swing ecrit : subdivisions inegales declarees en rapports de ticks (320/160 ou 288/192), jamais le swing percu infere",
+      "status": "prouve",
+      "concept_ids": [
+        "rhythm.subdivision_alternatives",
+        "rhythm.encoded_grouping"
+      ],
+      "conditions_emploi": [
+        "rapport declare au plan (deux_to_un ou trois_deux), realise en ticks dans le MIDI (croches inegales a noire constante) et relu par swing_relations.pair_observation aux bornes declarees ; ratio median publie hors [0,9;1,1] exigé par le garde-fou r51",
+        "swing percu/groove/laid-back JAMAIS inferes du seul patron quantifie (limites CM-320 conservees dans l'unite r50_rythme_swing_subdivisions_ticks)"
+      ],
+      "combinatoire_horizontale": [
+        "paires de croches inegales sequentes : 320/160 ticks (2:1) ou 288/192 ticks (3:2) a PPQ 480, lectures swing_relations aux memes rapports que le temoin OPERC-160"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "subdivisions concurrentes lues en rapports de ticks (OPERC-160)",
+          "concept_id": "rhythm.subdivision_alternatives",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 56,
+            "concept_id": "rhythm.subdivision_alternatives"
+          }
+        },
+        {
+          "nom": "groupement encode lu en ticks",
+          "concept_id": "rhythm.encoded_grouping",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 59,
+            "concept_id": "rhythm.encoded_grouping"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Swing percu jamais infere du seul patron quantifie : CM-320 distingue subdivision nominale, rapport mesure, articulation et style/perception.",
+          "evidence_ref": {
+            "path": "docs/courses/berklee/CM-320.md",
+            "line": 242
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "rhythm.subdivision_alternatives",
+          "detector": "rhythmic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 56
+        },
+        {
+          "concept_id": "rhythm.encoded_grouping",
+          "detector": "rhythmic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 59
+        }
+      ]
     }
   ],
   "unites_hypotheses": [
@@ -6252,7 +6441,7 @@
     }
   ],
   "counts": {
-    "unites_prouvees": 55,
+    "unites_prouvees": 58,
     "unites_hypotheses": 5,
     "relations": 39,
     "relations_prouvees": 31,
@@ -6320,6 +6509,18 @@
         "r49_percussion_dispositions"
       ],
       "note": "batterie par defaut r50 : backbeat GM38 temps 2/4 + charleston GM42 croches + pedale GM44 temps 1, superposition bornee au slot (percussion_context v1, unite r50_batterie_canal9_dispersion)"
+    },
+    "walking_bass": {
+      "unites": [
+        "r51_walking_bass_comping"
+      ],
+      "note": "r51 : une note par temps, ligne conjointe avec approche vers la racine suivante, hauteurs publiees par mesure (unite r51_walking_bass_comping ; swing percu jamais infere)"
+    },
+    "comping": {
+      "unites": [
+        "r51_walking_bass_comping"
+      ],
+      "note": "r51 : accords courts en contretemps declares (croches deplacees de la mesure), attaques hors pulsation distinctes du plaque ; dates relues en ticks au garde-fou r51"
     }
   },
   "extension_r49": {
@@ -7036,5 +7237,14 @@
     },
     "schema": "anamu.composition-vocabulary/2 conserve (aucun bump /3 : extension additive promotion_r50, pas de rupture de contrat)",
     "catalogue_apres_r50_note": "catalogue 36->35 (metric_clock promu) ; invariant r48 etendu additivement : catalogue + promus_r48 + promus_r49 + promus_r50_nets = 164 (garde r48 prolonge)"
+  },
+  "extension_r51": {
+    "unites_r51": [
+      "r51_grille_blues_12_dominantes",
+      "r51_walking_bass_comping",
+      "r51_swing_ecrit_ticks"
+    ],
+    "perimetre_r51": "patterns composes branches au planificateur/generateur (grille blues 12 dominantes mesure par mesure, walking bass ligne conjointe publiee par mesure, comping contretemps, swing ecrit en rapports de ticks 320/160 ou 288/192) ; concepts cites deja prouves (aucune promotion nouvelle), preuve d'execution au garde-fou r51_jazz_patterns_guard (MIDI relu en ticks) ; swing percu jamais infere (CM-320 lignes 242+)",
+    "schema": "anamu.composition-vocabulary/2 conserve (extension additive r51, pas de rupture de contrat)"
   }
 }

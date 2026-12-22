@@ -142,6 +142,14 @@ PARAMETER_SPECS: dict[str, dict[str, Any]] = {
     "meter_at_slot": {"type": "meter_at_slot", "default": None},
     "silences_at_slot": {"type": "silences_at_slot", "default": None},
     "roles_by_section": {"type": "roles_by_section", "default": None},
+    # r51 jazz/blues : grille nommee (jamais de notes) et swing ecrit declare.
+    # ``jazz_blues_grid=blues12`` impose mesure par mesure I7-IV7-V7 (voir
+    # BLUES12_DEGREES) sur des sections de 12 mesures en 4/4, 1 accord/mesure ;
+    # ``swing_written`` declare le rapport de croches inegales realise en ticks
+    # par le generateur (320/160 ou 288/192 a PPQ 480, temoin OPERC-160) —
+    # jamais un swing percu infere du patron quantifie (CM-320).
+    "jazz_blues_grid": {"type": "enum", "values": ("none", "blues12"), "default": "none"},
+    "swing_written": {"type": "enum", "values": ("none", "two_to_one", "three_to_two"), "default": "none"},
 }
 
 FIGURATION_PARAMETER = "figuration_by_section"
@@ -150,7 +158,14 @@ FIGURATION_PARAMETER_ALIAS = "figuration"
 #: et piano (plusieurs lignes du même instrument). ``none`` = squelette
 #: homorythmique historique, conservé par défaut quand le paramètre absent.
 FIGURATION_PATTERNS_MELODIC = ("none", "arpege", "passage", "silence")
-FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation", "silence")
+FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation", "silence", "comping")
+#: Patrons r51 jazz/blues : ``walking_bass`` (basse : une note par temps,
+#: ligne conjointe publiee par mesure au generateur) reserve aux parties
+#: dont l'allocation primaire est la ligne de basse ; ``comping`` (piano/
+#: guitare : accords courts en contretemps declares, distincts du plaque).
+FIGURATION_PATTERNS_BASS = ("none", "walking_bass")
+BASS_PARTS = frozenset({"double_bass", "voice_bass", "cello", "violoncello",
+                        "bassoon", "trombone", "tuba"})
 #: Patrons de batterie par section (chantier 50) : touches nominales GM1
 #: canal 9 publiees par le generateur, gouvernees par l'unite prouvee
 #: ``r50_batterie_canal9_dispersion`` (percussion_context v1, temoins
@@ -173,8 +188,49 @@ FIGURATION_PATTERN_ALIASES = {
     "charleston_pedale": "charleston",
     "backbeat_charleston": "backbeat_charleston", "batterie": "backbeat_charleston",
     "drums": "backbeat_charleston",
+    "walking": "walking_bass", "walking_bass": "walking_bass", "marche": "walking_bass",
+    "comping": "comping", "comping_rythmique": "comping",
 }
 FIGURATION_PIANO_PARTS = frozenset({"piano", "organ", "guitar", "harp"})
+
+# --- r51 : grille blues 12 mesures et swing ecrit -------------------------- #
+#: Degres de la grille blues12 mesure par mesure (temoin du depot :
+#: analysis/examples/jazz-idioms-execution.md, grille C7/F7/G7 en 4/4 ;
+#: CM-373 : 12 mesures en trois plages A(1-4)/B(5-8)/C(9-12)). Chaque degre
+#: est realise en dominante septieme (I->X7, IV->X7, V->X7) par
+#: ``harmony.chords.realize`` via les etiquettes du plan — jamais le cycle
+#: generique I-ii-V du remplissage par defaut.
+BLUES12_DEGREES = ("I", "I", "I", "I", "IV", "IV", "I", "I", "V", "V", "I", "V")
+BLUES12_UNIT = "r51_grille_blues_12_dominantes"
+BLUES12_CONCEPTS = ("harmony.functional_unit_candidate", "harmony.dominant_continuation")
+WALKING_COMPING_UNIT = "r51_walking_bass_comping"
+SWING_WRITTEN_UNIT = "r51_swing_ecrit_ticks"
+SWING_WRITTEN_CONCEPTS = ("rhythm.subdivision_alternatives", "rhythm.encoded_grouping")
+#: Rapports de croches ecrits (temoins OPERC-160 a PPQ 480, noire constante) :
+#: cle -> (split = fraction de noire de la premiere croche, ratio, ticks).
+SWING_WRITTEN_RATIOS = {
+    "two_to_one": {"split": (2, 3), "ratio": (2, 1), "ticks_per_quarter_480": (320, 160)},
+    "three_to_two": {"split": (3, 5), "ratio": (3, 2), "ticks_per_quarter_480": (288, 192)},
+}
+
+
+def blues12_labels(roles: Mapping[str, str]) -> list[str]:
+    """Etiquettes dominantes-septiemes de la grille blues12, mesure par mesure."""
+    degree_labels = {
+        "I": f"{roles['tonic']}7",
+        "IV": f"{roles['plagal_predominant']}7",
+        "V": f"{roles['dominant']}7",
+    }
+    return [degree_labels[degree] for degree in BLUES12_DEGREES]
+
+
+def jazz_role_for_section(index: int, section_key: str, first_key: str) -> str:
+    """Role jazz nomme d'une section (r51) : theme, improvisation ecrite, retour."""
+    if index == 0:
+        return "theme"
+    if section_key == first_key:
+        return "retour_theme"
+    return "improvisation_ecrite"
 
 
 def canonical_figuration_pattern(value: Any) -> Optional[str]:
@@ -182,7 +238,7 @@ def canonical_figuration_pattern(value: Any) -> Optional[str]:
         return None
     key = value.strip().lower()
     if key in FIGURATION_PATTERNS_MELODIC or key in FIGURATION_PATTERNS_PIANO \
-            or key in FIGURATION_PATTERNS_PERCUSSION:
+            or key in FIGURATION_PATTERNS_PERCUSSION or key in FIGURATION_PATTERNS_BASS:
         return key
     return FIGURATION_PATTERN_ALIASES.get(key)
 
@@ -219,7 +275,7 @@ def _figuration_parameter_problem(value: Any) -> Optional[str]:
             pattern = pat.get("pattern") if isinstance(pat, Mapping) else pat
             if canonical_figuration_pattern(pattern) is None:
                 allowed = sorted(set(FIGURATION_PATTERNS_MELODIC) | set(FIGURATION_PATTERNS_PIANO)
-                                 | set(FIGURATION_PATTERNS_PERCUSSION))
+                                 | set(FIGURATION_PATTERNS_PERCUSSION) | set(FIGURATION_PATTERNS_BASS))
                 return (f"figuration_by_section.{section_key}.{part_key} : patron "
                         f"{pattern!r} hors vocabulaire de patrons {allowed} "
                         "ou sans unité prouvée associée ; refus nommé, jamais promu")
@@ -1887,12 +1943,16 @@ def _resolve_figuration_pattern(part_key: str, entry: Any,
     key = str(part_key).strip().lower()
     if key in PERCUSSION_PARTS:
         category = "percussion"
+    elif key in BASS_PARTS:
+        category = "basse"
     elif key in FIGURATION_PIANO_PARTS:
         category = "piano"
     else:
         category = "melodique"
     if category == "percussion":
         allowed = FIGURATION_PATTERNS_PERCUSSION
+    elif category == "basse":
+        allowed = FIGURATION_PATTERNS_BASS
     elif category == "piano":
         allowed = FIGURATION_PATTERNS_PIANO
     else:
@@ -2010,6 +2070,8 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
     params.update(accepted)
     if "bars_per_section" not in accepted:
         params["bars_per_section"] = int(default_bars_per_section)
+    blues_active = accepted.get("jazz_blues_grid") == "blues12"
+    swing_written_name = str(accepted.get("swing_written") or "none")
 
     def param_source(name: str) -> dict[str, Any]:
         kind = "llm_parameter" if name in accepted else "plan_default"
@@ -2132,6 +2194,14 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         final_cadence, cadence_sources, cadence_origin = desired_cadence, [_intent_source("desired_motifs_traits")], "trait désiré Intent"
     else:
         final_cadence, cadence_sources, cadence_origin = "authentic", [{"source_kind": "plan_default", "parameter": "final_cadence", "value": "authentic"}], "défaut déclaré du planificateur"
+    if blues_active and cadence_origin == "défaut déclaré du planificateur":
+        # r51 : la grille blues12 se termine sur le turnaround V7 (dominante
+        # de reprise de cycle), jamais sur une cadence authentique forcee ;
+        # une cadence verrouillee/contrainte/-desivee reste prioritaire et
+        # sera confrontee a l'evaluateur (conflit nomme si elle ne tient pas).
+        final_cadence = "half"
+        cadence_sources = [param_source("jazz_blues_grid")]
+        cadence_origin = "parametre jazz_blues_grid (turnaround V7 de la grille blues12)"
     add_decision("cadence_finale", f"cadence finale visée : {final_cadence} ({cadence_origin})",
                  cadence_sources, "declared", cadence_kind=final_cadence)
     if vocab_obj is not None:
@@ -2173,6 +2243,34 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                  [_intent_source("form"), total_source], "declared",
                  sections=[key for key, _, _ in form_template], total_bars=total_bars)
     _gabarit = _gabarit_for_form(str(intent.form), form_template)
+    if blues_active:
+        blues_problems: list[str] = []
+        if stack != "harmony.major_minor" or str(key_block.get("mode") or "") != "major":
+            blues_problems.append("grille blues12 I7-IV7-V7 : mode majeur requis (la grille "
+                                  "mineure n'est pas cette grille ; refus nomme, jamais etendue en silence)")
+        if bars_per_chord != 1:
+            blues_problems.append(f"grille blues12 : 1 accord par mesure exige (bars_per_chord=1), "
+                                  f"recu {bars_per_chord}")
+        if (int(params["meter_numerator"]), int(params["meter_denominator"])) != (4, 4):
+            blues_problems.append("grille blues12 : mesure 4/4 declaree requise (12 mesures de 4 temps)")
+        for _bi, _bb in enumerate(section_bars):
+            if _bb != 12:
+                blues_problems.append(f"grille blues12 : section S{_bi + 1} de {_bb} mesures "
+                                      "(12 mesures par section exigees, total divisible par le nombre de sections)")
+        for _bp in blues_problems:
+            conflicts.append({"kind": "jazz_blues_grid_incompatible", "detail": _bp,
+                              "sources": [param_source("jazz_blues_grid"), _intent_source("tonality"),
+                                          _intent_source("duration")]})
+        add_decision("grille_blues_12",
+                     "grille blues12 declaree (parametre jazz_blues_grid) : etiquettes "
+                     "dominantes-septiemes mesure par mesure I7x4 IV7x2 I7x2 V7x2 I7 V7 "
+                     "(BLUES12_DEGREES), realisees par harmony.chords.realize et relues par "
+                     "harmony.progression.analyze ; jamais le cycle generique I-ii ; sections "
+                     "nommees theme / improvisation_ecrite / retour_theme en forme jazz",
+                     [param_source("jazz_blues_grid"), _intent_source("form"), _intent_source("tonality")],
+                     "declared",
+                     grille_degrees=list(BLUES12_DEGREES),
+                     unit_id=BLUES12_UNIT)
     add_decision("gabarit_annonce",
                  f"gabarit {intent.form} : {_gabarit['equivalence']}"
                  + (f" ; ancrage {_gabarit['ancrage']}" if _gabarit.get("ancrage") else "")
@@ -2211,7 +2309,7 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
     chain_labels: list[str] = []
     chain_detail: dict[str, Any] = {}
     modulation_section_index = len(form_template) - 2 if len(form_template) >= 2 else 0
-    if modulation_requested and int(params["dominant_chain_depth"]) > 0:
+    if modulation_requested and int(params["dominant_chain_depth"]) > 0 and not blues_active:
         if stack != "harmony.major_minor":
             msg = "modulation demandée en mode modal : compose_dominant_chain exige une clé harmony majeure/mineure ; aucune chaîne inventée"
             if modulation_locked:
@@ -2281,7 +2379,10 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
             conflicts.append({"kind": _ferr.get("kind") or "figuration_pattern_refused",
                               "detail": _ferr.get("detail"),
                               "sources": [param_source(FIGURATION_PARAMETER)]})
-        if section_key in first_by_key and not is_final:
+        # r51 : en grille blues12, la reprise finale du theme est aussi une
+        # reprise exacte (reuse_of_section_key pose -> soprano fixee par le
+        # generateur, motif exact_recurrence relu dans le MIDI produit).
+        if section_key in first_by_key and (not is_final or blues_active):
             labels, reused = list(first_by_key[section_key][0]), first_by_key[section_key][1]
             prior = sections[next(i for i, s in enumerate(sections) if s.get("key") == section_key)]
             section_record: dict[str, Any] = {"section_id": f"S{index + 1}", "key": section_key, "role": role,
@@ -2304,7 +2405,13 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                                 "meter_at_slot": prior.get("meter_at_slot"),
                                                 "silences_dates": list(prior.get("silences_dates") or []),
                                                 "roles_by_section": prior.get("roles_by_section"),
-                                               "instanciation_hv": build_instanciation_hv(
+                                                **({"jazz_role": jazz_role_for_section(index, section_key, form_template[0][0]),
+                                                    "jazz_blues_grid": {"degrees": list(BLUES12_DEGREES),
+                                                                        "labels": list(labels),
+                                                                        "unit_id": BLUES12_UNIT,
+                                                                        "mesure_par_mesure": True}}
+                                                   if blues_active else {}),
+                                                "instanciation_hv": build_instanciation_hv(
                                                   vocabulary=vocab_obj,
                                                   vocabulary_unit_details=_vocab_block["vocabulary_units"],
                                                   label_origins=list(prior.get("label_origins") or []),
@@ -2464,6 +2571,42 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                        "_fill_labels integralement libelle generic_unproven, "
                        "aucun choix presente comme prouve")
                 for _pos in generic_slots}
+        if blues_active and bars == 12 and chord_count == 12 \
+                and stack == "harmony.major_minor" and str(key_block.get("mode") or "") == "major":
+            # r51 : la grille nommee remplace integralement le remplissage
+            # generique de cette section (jamais le squelette I-ii). Origines
+            # ``vocabulary`` citees mesure par mesure (unite r51), grille
+            # relue ensuite par _evaluate_section ci-dessous.
+            labels = blues12_labels(roles)
+            _blues_cits: list[dict[str, Any]] = []
+            if vocab_obj is not None:
+                for _cid in BLUES12_CONCEPTS:
+                    try:
+                        _blues_cits.append(vocab_obj.citation_for(BLUES12_UNIT, _cid))
+                    except Exception:
+                        pass
+            if _blues_cits:
+                _cit0 = _blues_cits[0]
+                label_origins = [{"origin": "vocabulary", "unit_id": _cit0["unit_id"],
+                                  "concept_id": _cit0["concept_id"],
+                                  "evidence_ref": _cit0["evidence_ref"],
+                                  "combinatoire_gouvernante": f"grille_blues_12_mesure_{_pos + 1}",
+                                  "degree": BLUES12_DEGREES[_pos]}
+                                 for _pos in range(len(labels))]
+                vocab_citations = _blues_cits
+                vocabulary_units = [BLUES12_UNIT]
+                generic_slots = []
+                generic_motifs = {}
+            else:
+                label_origins = [{"origin": "generic_unproven",
+                                  "combinatoire_gouvernante": f"grille_blues_12_mesure_{_pos + 1}",
+                                  "degree": BLUES12_DEGREES[_pos]}
+                                 for _pos in range(len(labels))]
+                generic_slots = list(range(len(labels)))
+                generic_motifs = {_pos: "grille blues12 declaree sans vocabulaire charge : "
+                                        "etiquettes dominantes-septiemes libellees "
+                                        "generic_unproven, jamais presentees prouvees"
+                                  for _pos in generic_slots}
         if index == modulation_section_index and chain_labels:
             keep = max(1, chord_count - len(chain_labels) - 1)
             tail = labels[-(1 if closing != "final" else 2):]
@@ -2551,8 +2694,14 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                                {str(_p): dict(_m) for _p, _m in sorted(_sec_meter_at_slot.items())}
                                                if _sec_meter_at_slot else None),
                                            "silences_dates": list(_sec_silences_dates),
-                                           "roles_by_section": (dict(_sec_roles) if _sec_roles else None),
-                                           "instanciation_hv": build_instanciation_hv(
+                                            "roles_by_section": (dict(_sec_roles) if _sec_roles else None),
+                                            **({"jazz_role": jazz_role_for_section(index, section_key, form_template[0][0]),
+                                                "jazz_blues_grid": {"degrees": list(BLUES12_DEGREES),
+                                                                    "labels": list(labels),
+                                                                    "unit_id": BLUES12_UNIT,
+                                                                    "mesure_par_mesure": True}}
+                                               if blues_active else {}),
+                                            "instanciation_hv": build_instanciation_hv(
                                              vocabulary=vocab_obj,
                                              vocabulary_unit_details=_vocab_block["vocabulary_units"],
                                              label_origins=label_origins,
@@ -2845,6 +2994,22 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                   for _s in sections if _s.get("meter_at_slot")},
               "gabarit": dict(_gabarit),
               "harmonic_rhythm_bars_per_chord": bars_per_chord,
+              "jazz_blues_grid": ({"grid": "blues12", "degrees": list(BLUES12_DEGREES),
+                                   "unit_id": BLUES12_UNIT,
+                                   "sections": {str(_s.get("section_id")): {
+                                       "key": _s.get("key"), "jazz_role": _s.get("jazz_role"),
+                                       "labels": list(_s.get("chord_labels") or [])}
+                                       for _s in sections}}
+                                  if blues_active else None),
+              "swing_written": ({"declared": swing_written_name,
+                                 "split_fraction": list(SWING_WRITTEN_RATIOS[swing_written_name]["split"]),
+                                 "ratio": list(SWING_WRITTEN_RATIOS[swing_written_name]["ratio"]),
+                                 "ticks_per_quarter_480": list(SWING_WRITTEN_RATIOS[swing_written_name]["ticks_per_quarter_480"]),
+                                 "unit_id": SWING_WRITTEN_UNIT,
+                                 "concepts": list(SWING_WRITTEN_CONCEPTS),
+                                 "limite": "swing ecrit en ticks seulement : le swing percu/groove "
+                                           "n'est jamais infere du patron quantifie (CM-320)"}
+                                if swing_written_name != "none" else None),
               "total_bars": total_bars,
               "tempo_bpm": tempo,
               "duration_estimate": duration_estimate}
@@ -2861,6 +3026,49 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                  + ([param_source("meter_by_section")] if "meter_by_section" in accepted else []),
                  "declared",
                  meters_by_section=rhythm["meters_by_section"] if "meter_by_section" in accepted else None)
+    if swing_written_name != "none":
+        _swing_sources = [param_source("swing_written")]
+        _swing_cits: list[dict[str, Any]] = []
+        if vocab_obj is not None:
+            for _cid in SWING_WRITTEN_CONCEPTS:
+                try:
+                    _swing_cits.append(vocab_obj.citation_for(SWING_WRITTEN_UNIT, _cid))
+                except Exception:
+                    pass
+            _swing_sources += [_vocabulary_source(_c) for _c in _swing_cits]
+        _ratio = SWING_WRITTEN_RATIOS[swing_written_name]
+        add_decision("swing_ecrit_declare",
+                     f"swing ecrit declare {swing_written_name} : croches inegales "
+                     f"{_ratio['ticks_per_quarter_480'][0]}/{_ratio['ticks_per_quarter_480'][1]} ticks "
+                     f"a PPQ 480 (ratio {_ratio['ratio'][0]}/{_ratio['ratio'][1]}), realise en ticks "
+                     "dans le MIDI produit et relu par section ; swing percu jamais infere",
+                     _swing_sources, "declared",
+                     swing_written=rhythm["swing_written"],
+                     vocabulary_citations=_swing_cits)
+        limits.append("swing ecrit (r51, parametre swing_written) : subdivisions inegales "
+                      "declarees en rapports de ticks et realisees aux contretemps ecrits ; "
+                      "aucun swing percu, groove ou laid-back n'est infere du patron quantifie "
+                      "(limites CM-320 conservees, unite r50_rythme_swing_subdivisions_ticks).")
+    if blues_active:
+        _motif_cits: list[dict[str, Any]] = []
+        _motif_sources = [param_source("jazz_blues_grid"), _intent_source("form")]
+        if vocab_obj is not None:
+            try:
+                _mc = vocab_obj.citation_for("motif_reprise_exacte", "motif.exact_recurrence")
+                _motif_cits = [_mc]
+                _motif_sources.append(_vocabulary_source(_mc))
+            except Exception:
+                pass
+        add_decision("forme_jazz_theme_improvisation_retour",
+                     "forme jazz nommee : section theme, improvisation ecrite (variation "
+                     "motivicienne de la section centrale, soprano distincte publiee par le "
+                     "generateur), retour du theme en reprise exacte (reuse_of_section_key, "
+                     "soprano fixee) ; motif cite par concept_id motif.exact_recurrence "
+                     "(unite motif_reprise_exacte), retrouve a la relecture du MIDI produit",
+                     _motif_sources, "declared",
+                     sections=[{"section_id": str(_s.get("section_id")), "key": _s.get("key"),
+                                "jazz_role": _s.get("jazz_role")} for _s in sections],
+                     vocabulary_citations=_motif_cits)
 
     # --- texture et rôles instrumentaux déclarés ------------------------------ #
     instruments = list(intent.instrumentation)
