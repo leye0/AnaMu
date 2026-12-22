@@ -22,10 +22,10 @@ Mis à jour : 22 décembre 2026 (vague 3 lancée).
 
 Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre : détail r57 par chanson (`couverture.json` : sources précises, désaccords conservés ; `sources.json` : suggestions d'inventaire MIDI, étiquettes source), métadonnées catalogue, projections v2 du lot100 quand la chanson y est, analyses LLM des 21 chansons de référence quand applicable, puis connaissance approfondie (discographie de l'artiste, album, époque, featuring). Sortie par chanson : résolu (genre+sous-genre, preuves citées) ou reste hésitant/inconnu avec motif — jamais de remplissage.
 
-- [ ] R2 tranche 1 (B/C = 172) — agent lancé
-- [ ] R2 tranche 2 (B/C = 149) — agent lancé
-- [ ] R2 tranche 3 (B/C = 152) — agent lancé
-- [ ] R2 tranches 4–6 (à lancer après intégration 1–3)
+- [x] R2 tranche 1 (B/C = 172) — **160 résolues**, 12 hésitantes, 0 inconnue (#1277)
+- [x] R2 tranche 2 (B/C = 149) — **134 résolues**, 13 hésitantes, 2 inconnues (#1278)
+- [x] R2 tranche 3 (B/C = 152) — **123 résolues**, 28 hésitantes, 1 inconnue (#1279)
+- [ ] R2 tranches 4–6 (122 + 169 + 207 = 498 B/C) — agents lancés
 - [ ] Consolidation R2 : transitions A/B/C, restes nommés, prochaine gradation (échantillon humain / traits MIDI du lot100)
 
 ## Restes connus
