@@ -1,0 +1,772 @@
+{
+ "analyse_midi": {
+  "accords_distincts": [
+   "I7",
+   "IV7",
+   "V7"
+  ],
+  "comping": {
+   "erreurs": [],
+   "offsets_ticks": [
+    320
+   ],
+   "onsets_distincts": 72,
+   "par_section": {
+    "S1": 24,
+    "S2": 24,
+    "S3": 24
+   }
+  },
+  "diversite": {
+   "hauteurs_distinctes_par_piste": {
+    "double_bass_1": 19,
+    "piano_1": 10,
+    "violin_1": 7
+   },
+   "notes_par_piste": {
+    "double_bass_1": 144,
+    "piano_1": 144,
+    "violin_1": 36
+   },
+   "onsets_distincts_total": 216
+  },
+  "generic_unproven_par_section": {
+   "S1": [],
+   "S2": [],
+   "S3": []
+  },
+  "generic_unproven_total": 0,
+  "grille_erreurs_midi_par_mesure": [],
+  "grille_erreurs_plan": [],
+  "grille_origines_vocabulary": true,
+  "labels_by_section": {
+   "S1": [
+    "I7",
+    "I7",
+    "I7",
+    "I7",
+    "IV7",
+    "IV7",
+    "I7",
+    "I7",
+    "V7",
+    "V7",
+    "I7",
+    "V7"
+   ],
+   "S2": [
+    "I7",
+    "I7",
+    "I7",
+    "I7",
+    "IV7",
+    "IV7",
+    "I7",
+    "I7",
+    "V7",
+    "V7",
+    "I7",
+    "V7"
+   ],
+   "S3": [
+    "I7",
+    "I7",
+    "I7",
+    "I7",
+    "IV7",
+    "IV7",
+    "I7",
+    "I7",
+    "V7",
+    "V7",
+    "I7",
+    "V7"
+   ]
+  },
+  "midi_sha256": "6f8521dce656001635129901491f15d7506d084e392c33e25c7e813de116808e",
+  "midi_type": 1,
+  "motif": {
+   "concept_id": "motif.exact_recurrence",
+   "decision_citee": true,
+   "exact_recurrence": true,
+   "improvisation_distincte": true,
+   "improvisation_soprano": [
+    70,
+    70,
+    70,
+    70,
+    69,
+    69,
+    70,
+    70,
+    71,
+    74,
+    70,
+    74
+   ],
+   "retour_soprano": [
+    64,
+    64,
+    64,
+    64,
+    63,
+    63,
+    64,
+    64,
+    65,
+    65,
+    64,
+    65
+   ],
+   "theme_soprano": [
+    64,
+    64,
+    64,
+    64,
+    63,
+    63,
+    64,
+    64,
+    65,
+    65,
+    64,
+    65
+   ]
+  },
+  "nb_accords_distincts": 3,
+  "nb_pistes": 3,
+  "programmes": {
+   "double_bass_1": [
+    [
+     0,
+     43
+    ]
+   ],
+   "piano_1": [
+    [
+     1,
+     0
+    ]
+   ],
+   "violin_1": [
+    [
+     2,
+     40
+    ]
+   ]
+  },
+  "programmes_erreurs": [],
+  "squelette_I_ii_detecte": false,
+  "suite_degrees": [
+   "I",
+   "I",
+   "I",
+   "I",
+   "IV",
+   "IV",
+   "I",
+   "I",
+   "V",
+   "V",
+   "I",
+   "V",
+   "I",
+   "I",
+   "I",
+   "I",
+   "IV",
+   "IV",
+   "I",
+   "I",
+   "V",
+   "V",
+   "I",
+   "V",
+   "I",
+   "I",
+   "I",
+   "I",
+   "IV",
+   "IV",
+   "I",
+   "I",
+   "V",
+   "V",
+   "I",
+   "V"
+  ],
+  "swing": {
+   "declared": "two_to_one",
+   "erreurs": [],
+   "medianes_par_section": {
+    "S1": "2/1",
+    "S2": "2/1",
+    "S3": "2/1"
+   },
+   "paires_par_section": {
+    "S1": 24,
+    "S2": 24,
+    "S3": 23
+   }
+  },
+  "walking": {
+   "couverture": 1.0,
+   "erreurs": [],
+   "hauteurs_publiees_egales_midi": true,
+   "notes": 144
+  },
+  "walking_publiees": [
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    53,
+    57,
+    60,
+    63
+   ],
+   [
+    65,
+    60,
+    57,
+    57
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    52
+   ],
+   [
+    55,
+    59,
+    62,
+    65
+   ],
+   [
+    67,
+    62,
+    59,
+    59
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    55,
+    59,
+    62,
+    59
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    52
+   ],
+   [
+    53,
+    48,
+    45,
+    39
+   ],
+   [
+    41,
+    45,
+    48,
+    45
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    55,
+    50,
+    47,
+    41
+   ],
+   [
+    43,
+    47,
+    50,
+    47
+   ],
+   [
+    48,
+    52,
+    55,
+    52
+   ],
+   [
+    55,
+    59,
+    62,
+    59
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    52
+   ],
+   [
+    53,
+    57,
+    60,
+    63
+   ],
+   [
+    65,
+    60,
+    57,
+    57
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    52
+   ],
+   [
+    55,
+    59,
+    62,
+    65
+   ],
+   [
+    67,
+    62,
+    59,
+    59
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    55,
+    59,
+    62,
+    65
+   ]
+  ]
+ },
+ "artefacts": {
+  "jazz-blues-mix.wav": {
+   "octets": 13053724,
+   "sha256": "608104705cb49fe43fec0ff8c25e7f2cd9772f0813d2e6ef4f4d483798375c57"
+  },
+  "jazz-blues.mid": {
+   "octets": 2895,
+   "sha256": "6f8521dce656001635129901491f15d7506d084e392c33e25c7e813de116808e"
+  },
+  "jazz-blues.musicxml": {
+   "octets": 21822,
+   "sha256": "e349eb40aa659e5b505318dd25a2f37ab6f0c5695d884a76613747853315fbf7"
+  },
+  "plan.json": {
+   "octets": 449328,
+   "sha256": "654744a12e4abe18ced7048646c8e70945ff553e0f6b26bd06a81fd004046bb8"
+  }
+ },
+ "commande": "timeout 600 python3 analysis/validation/r51_campaign_jazz_blues.py",
+ "compose": {
+  "error": null,
+  "status": "proposed",
+  "steps": {
+   "audio": {
+    "budget_seconds": 20.0,
+    "detail": "3 stem(s) solo + mix convertis (midi-reel-timidity ; mix = conversion du MIDI complet publie)",
+    "status": "ok",
+    "wall_seconds": 3.287,
+    "within_budget": true
+   },
+   "critique": {
+    "budget_seconds": 30.0,
+    "detail": "status=ok blocking=[] revision_bornee=none",
+    "status": "ok",
+    "wall_seconds": 0.126,
+    "within_budget": true
+   },
+   "facade": {
+    "budget_seconds": 60.0,
+    "detail": "reanalyse absente : facade non lancee",
+    "status": "skipped",
+    "wall_seconds": 0.01,
+    "within_budget": true
+   },
+   "intent": {
+    "budget_seconds": null,
+    "detail": "mode=structured llm_used=False",
+    "status": "ok",
+    "wall_seconds": 0.0,
+    "within_budget": null
+   },
+   "plan": {
+    "budget_seconds": 10.0,
+    "detail": "sections=3 executable=True vocabulaire=loaded",
+    "status": "ok",
+    "wall_seconds": 0.062,
+    "within_budget": true
+   },
+   "reanalyse": {
+    "budget_seconds": null,
+    "detail": "--skip-reanalyse explicite : aucun run lourd lance",
+    "status": "skipped",
+    "wall_seconds": 0.0,
+    "within_budget": null
+   },
+   "review": {
+    "budget_seconds": null,
+    "detail": "fiche en_attente (verdicts={})",
+    "status": "ok",
+    "wall_seconds": 0.099,
+    "within_budget": null
+   },
+   "symbolic": {
+    "budget_seconds": 5.0,
+    "detail": "status=proposed events=324",
+    "status": "ok",
+    "wall_seconds": 0.301,
+    "within_budget": true
+   },
+   "traits": {
+    "budget_seconds": null,
+    "detail": "aucun index ni rapport de traits fourni : traits skippes explicitement (plan sur le seul Intent, provenance limitee)",
+    "status": "skipped",
+    "wall_seconds": 0.004,
+    "within_budget": null
+   }
+  },
+  "worker_wall_seconds": 4.243
+ },
+ "depasseurs_budget_nommes": [],
+ "enveloppe": "worker sequentiel unique, threads bornes a 1, timeout explicite 300 s generation, seed 7, no_llm=True, backend audio midi (Timidity reel), sorties $TMPDIR puis copies uniques",
+ "intent": {
+  "acceptance_criteria": [
+   "grille blues12 relue mesure par mesure"
+  ],
+  "constraints": [],
+  "desired_motifs_traits": [],
+  "duration": {
+   "target_seconds": 120
+  },
+  "form": "aba",
+  "instrumentation": [
+   "violin",
+   "double_bass",
+   "piano"
+  ],
+  "schema_version": "1.0",
+  "style_frame": "r51 jazz blues grille 12 mesures, swing ecrit",
+  "tonality": {
+   "mode": "major",
+   "tonic": "C"
+  }
+ },
+ "machine": {
+  "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+  "python": "3.14.6"
+ },
+ "metrics_publiees": {
+  "distinct_onsets": 216,
+  "duration_partition": {
+   "checked_slot_part_voice_lines": 72,
+   "failures": [],
+   "ok": true,
+   "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes) ; les lignes au patron 'silence' (repos écrits publiés dans rests/silences_by_section) sont exclues du contrôle et leurs durées valent repos déclaré, jamais des événements inventés"
+  },
+  "events_by_part": {
+   "double_bass_1": 144,
+   "piano_1": 144,
+   "violin_1": 36
+  },
+  "events_by_pattern": {
+   "comping": 144,
+   "none": 36,
+   "walking_bass": 144
+  },
+  "figuration_patterns_by_section": {
+   "S1": {
+    "double_bass": "walking_bass",
+    "piano": "comping",
+    "violin": "none"
+   },
+   "S2": {
+    "double_bass": "walking_bass",
+    "piano": "comping",
+    "violin": "none"
+   },
+   "S3": {
+    "double_bass": "walking_bass",
+    "piano": "comping",
+    "violin": "none"
+   }
+  },
+  "figured_events": 252,
+  "skeleton_events": 72,
+  "slots": 36,
+  "total_events": 324
+ },
+ "plan_parameters": {
+  "bars_per_chord": 1,
+  "bars_per_section": 12,
+  "figuration_by_section": {
+   "S1": {
+    "double_bass": "walking_bass",
+    "piano": "comping",
+    "violin": "none"
+   },
+   "S2": {
+    "double_bass": "walking_bass",
+    "piano": "comping",
+    "violin": "none"
+   },
+   "S3": {
+    "double_bass": "walking_bass",
+    "piano": "comping",
+    "violin": "none"
+   }
+  },
+  "jazz_blues_grid": "blues12",
+  "swing_written": "two_to_one"
+ },
+ "promotion": {
+  "ecarts_nommes": [],
+  "promu": true,
+  "regle": "promu seulement si compose() propose, critique ok, backend midi-reel, sha mix == MIDI, et grille/walking/comping/swing/motif relus aux seuils dans le MIDI"
+ },
+ "rendu": {
+  "backend": "midi-reel",
+  "conversions": [
+   {
+    "budget_secondes": 20.0,
+    "duree_wav_secondes": 74.000454,
+    "ecart_duree_secondes": 2.000454,
+    "label": "stem:double_bass_1",
+    "statut": "converti",
+    "temps_mural_secondes": 0.72
+   },
+   {
+    "budget_secondes": 20.0,
+    "duree_wav_secondes": 73.16712,
+    "ecart_duree_secondes": 1.16712,
+    "label": "stem:piano_1",
+    "statut": "converti",
+    "temps_mural_secondes": 0.681
+   },
+   {
+    "budget_secondes": 20.0,
+    "duree_wav_secondes": 74.000454,
+    "ecart_duree_secondes": 2.000454,
+    "label": "stem:violin_1",
+    "statut": "converti",
+    "temps_mural_secondes": 0.653
+   },
+   {
+    "budget_secondes": 20.0,
+    "duree_wav_secondes": 74.000454,
+    "ecart_duree_secondes": 2.000454,
+    "label": "mix",
+    "statut": "converti",
+    "temps_mural_secondes": 0.947
+   }
+  ],
+  "midi_entree_sha256": "6f8521dce656001635129901491f15d7506d084e392c33e25c7e813de116808e",
+  "mix_sha256_entree_midi": "6f8521dce656001635129901491f15d7506d084e392c33e25c7e813de116808e",
+  "mix_sha256_sortie": "608104705cb49fe43fec0ff8c25e7f2cd9772f0813d2e6ef4f4d483798375c57",
+  "moteur": "midi-reel-timidity",
+  "pistes": [
+   {
+    "canal": 0,
+    "duree_wav_secondes": 74.000454,
+    "evenements_note_on": 144,
+    "nom_piste": "double_bass_1",
+    "octets": 13053724,
+    "part_id": "double_bass_1",
+    "programme_gm": 43,
+    "sha256": "29dbee44652cd8c07d53506ee2848689cd45e6cfe4f92322d7a93174e0712038",
+    "statut": "converti"
+   },
+   {
+    "canal": 1,
+    "duree_wav_secondes": 73.16712,
+    "evenements_note_on": 144,
+    "nom_piste": "piano_1",
+    "octets": 12906724,
+    "part_id": "piano_1",
+    "programme_gm": 0,
+    "sha256": "583957fca99f2b3186e1874bddd5d951148d4c897e580032f905e44cebcdb32b",
+    "statut": "converti"
+   },
+   {
+    "canal": 2,
+    "duree_wav_secondes": 74.000454,
+    "evenements_note_on": 36,
+    "nom_piste": "violin_1",
+    "octets": 13053724,
+    "part_id": "violin_1",
+    "programme_gm": 40,
+    "sha256": "2e42d6f9e2677794e66b4ad398f2319808592ba10c6e968bb26593a669ceb1d8",
+    "statut": "converti"
+   }
+  ],
+  "soundfont": {
+   "chemin": "/usr/share/sounds/sf2/FluidR3_GM.sf2",
+   "licence": "MIT",
+   "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+   "taille_octets": 148398306
+  },
+  "statut": "ok"
+ },
+ "seed": 7,
+ "task": "r51-piece-jazz-blues",
+ "temps_par_etape": {
+  "audio": {
+   "budget_seconds": 20.0,
+   "detail": "3 stem(s) solo + mix convertis (midi-reel-timidity ; mix = conversion du MIDI complet publie)",
+   "status": "ok",
+   "wall_seconds": 3.287,
+   "within_budget": true
+  },
+  "critique": {
+   "budget_seconds": 30.0,
+   "detail": "status=ok blocking=[] revision_bornee=none",
+   "status": "ok",
+   "wall_seconds": 0.126,
+   "within_budget": true
+  },
+  "facade": {
+   "budget_seconds": 60.0,
+   "detail": "reanalyse absente : facade non lancee",
+   "status": "skipped",
+   "wall_seconds": 0.01,
+   "within_budget": true
+  },
+  "intent": {
+   "budget_seconds": null,
+   "detail": "mode=structured llm_used=False",
+   "status": "ok",
+   "wall_seconds": 0.0,
+   "within_budget": null
+  },
+  "plan": {
+   "budget_seconds": 10.0,
+   "detail": "sections=3 executable=True vocabulaire=loaded",
+   "status": "ok",
+   "wall_seconds": 0.062,
+   "within_budget": true
+  },
+  "reanalyse": {
+   "budget_seconds": null,
+   "detail": "--skip-reanalyse explicite : aucun run lourd lance",
+   "status": "skipped",
+   "wall_seconds": 0.0,
+   "within_budget": null
+  },
+  "review": {
+   "budget_seconds": null,
+   "detail": "fiche en_attente (verdicts={})",
+   "status": "ok",
+   "wall_seconds": 0.099,
+   "within_budget": null
+  },
+  "symbolic": {
+   "budget_seconds": 5.0,
+   "detail": "status=proposed events=324",
+   "status": "ok",
+   "wall_seconds": 0.301,
+   "within_budget": true
+  },
+  "traits": {
+   "budget_seconds": null,
+   "detail": "aucun index ni rapport de traits fourni : traits skippes explicitement (plan sur le seul Intent, provenance limitee)",
+   "status": "skipped",
+   "wall_seconds": 0.004,
+   "within_budget": null
+  }
+ }
+}

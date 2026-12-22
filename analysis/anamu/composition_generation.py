@@ -2056,6 +2056,7 @@ def _figuration_critique(realisation: Realisation, events: list[Mapping[str, Any
     locked_index = {eid: i for i, eid in enumerate(locked_ids)}
     sums: dict[tuple[str, str, str], Fraction] = {}
     claims: dict[str, int] = {}
+    comping_keys: set[tuple[str, str, str]] = set()
     lines: dict[tuple[str, str], list[tuple[Any, Any, Any]]] = {}
     for event in events:
         eid = str(event.get("id") or "")
@@ -2078,6 +2079,12 @@ def _figuration_critique(realisation: Realisation, events: list[Mapping[str, Any
             if dur is not None:
                 key = (str(slot_id), part_id, voice)
                 sums[key] = sums.get(key, Fraction(0)) + dur
+                if str(event.get("figuration_pattern") or "") == "comping":
+                    # r51 : hits comping courts aux contretemps déclarés,
+                    # jamais une partition complete du creneau ; la
+                    # generation exclut deja ces lignes de sa partition
+                    # (_partition_expected.pop), la critique fait de meme.
+                    comping_keys.add(key)
             lines.setdefault((part_id, voice), []).append(
                 (_fraction_value(event.get("start")) or Fraction(0), event.get("pitch"),
                  str(slot_id)))
@@ -2089,6 +2096,8 @@ def _figuration_critique(realisation: Realisation, events: list[Mapping[str, Any
                 part_id=part.get("part_id"))
     failures: list[dict[str, Any]] = []
     for (slot_id, part_id, voice), total in sorted(sums.items()):
+        if (slot_id, part_id, voice) in comping_keys:
+            continue
         slot = slots_by_id.get(slot_id) or {}
         expected = _fraction_value(slot.get("duration"))
         if expected is not None and total != expected:
@@ -2278,6 +2287,48 @@ def critique_realisation(realisation: Realisation,
             "squelette sounding porte au moins 3 classes (les créneaux solo/tacet "
             "sont sautés par document_to_tonal_chords et publiés comme rests, "
             "jamais promus accords relus)")
+    _comping_slot_ids = {str(_ev.get("derived_from_slot"))
+                         for _ev in events
+                         if str(_ev.get("figuration_pattern") or "") == "comping"
+                         and _ev.get("derived_from_slot") is not None}
+    if _comping_slot_ids:
+        # r51 comping : les voix d'accord sont deplacees aux contretemps
+        # declares ; l'attaque de temps ne porte que soprano+basse (2 classes,
+        # sautee par document_to_tonal_chords). Les creneaux comping sont
+        # donc relus par union exacte de classes sur le creneau (hauteurs
+        # publiees des hits + squelette sounding), jamais forces : sans
+        # correspondance exacte unique au (racine, qualite) planifiee, ecart
+        # bloque nomme. Ils sortent du compte obtenu/attendu par attaques.
+        from anamu.integration.adaptateurs import _exact_chord_matches as _ecm
+        _pcs_by_comping_slot: dict[str, set[int]] = {}
+        for _ev in events:
+            _sid_ev = _ev.get("derived_from_slot")
+            if (_sid_ev is not None and str(_sid_ev) in _comping_slot_ids
+                    and isinstance(_ev.get("pitch"), int)):
+                _pcs_by_comping_slot.setdefault(str(_sid_ev), set()).add(
+                    int(_ev["pitch"]) % 12)
+        _comping_indices = [_i for _i, _s in enumerate(genesis_slots)
+                            if str(_s.get("slot_id")) in _comping_slot_ids]
+        for _i in _comping_indices:
+            _slot = genesis_slots[_i]
+            _want = (int(_slot["root_pc"]), str(_slot["quality"]))
+            _matches = _ecm(frozenset(_pcs_by_comping_slot.get(
+                str(_slot.get("slot_id")), set())))
+            if _want not in _matches:
+                gap("obtained_chord_mismatch",
+                    f"créneau {_i} ({_slot.get('slot_id')}) comping : classes "
+                    f"{sorted(_pcs_by_comping_slot.get(str(_slot.get('slot_id')), set()))} "
+                    f"sans correspondance exacte {_want} (obtenu {_matches})",
+                    slot_index=_i)
+        _expected_all2 = [{"root_pc": int(s["root_pc"]), "quality": str(s["quality"])}
+                          for s in genesis_slots]
+        _expected_indices = [i for i in _expected_indices
+                             if i not in set(_comping_indices)]
+        expected = [_expected_all2[i] for i in _expected_indices]
+        notes.append(
+            f"comping r51 declare sur {len(_comping_indices)} creneau(x) : "
+            "relecture des accords par union exacte de classes du creneau "
+            "(hits aux contretemps + squelette), hors compte par attaques")
     if len(obtained) != len(expected):
         gap("obtained_chord_count_mismatch",
             f"relecture document_to_tonal_chords : {len(obtained)} accords retenus pour "
