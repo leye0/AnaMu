@@ -1,10 +1,16 @@
 """Ordinal melodic transformations with independent pitch and attack-time maps."""
 from collections import Counter
 from fractions import Fraction
+from math import gcd
 
 
 def rational(x):
     return [x.numerator,x.denominator]
+
+
+def _rat2(num,den):
+    g=gcd(num,den);num//=g;den//=g
+    return [-num,-den] if den<0 else [num,den]
 
 
 def describe_pair(a,b,axis='midi_key'):
@@ -33,34 +39,35 @@ def describe_pair(a,b,axis='midi_key'):
         offset=y[start]-s*x[start]
         chrom=b[start]['midi_key']-s*a[start]['midi_key']
         pitch.append(dict(attack_offsets=[start,stop],sign=s,axis_offset=offset,
-            reflection_axis=rational(Fraction(offset,2)) if s==-1 else None,
+            reflection_axis=_rat2(offset,2) if s==-1 else None,
             nonzero_intervals=n,chromatic_residuals=[b[k]['midi_key']-s*a[k]['midi_key']-chrom for k in range(start,stop+1)]))
         if i:pivots.append([start,first])
-    ratios=[Fraction(v,u) for u,v in zip(ga,gb)]
+    ratios=[_rat2(v,u) for u,v in zip(ga,gb)]
     time=[];start=0
     for stop in range(1,len(ratios)+1):
         if stop<len(ratios) and ratios[stop]==ratios[start]:continue
-        scale=ratios[start]
-        time.append(dict(attack_offsets=[start,stop],scale=rational(scale),gap_count=stop-start,
-                         relative_offset_ticks=rational(Fraction(b[start]['onset_tick']-b[0]['onset_tick'])-scale*(a[start]['onset_tick']-a[0]['onset_tick'])),
+        _p,_q=ratios[start]
+        _num=(b[start]['onset_tick']-b[0]['onset_tick'])*_q-_p*(a[start]['onset_tick']-a[0]['onset_tick'])
+        time.append(dict(attack_offsets=[start,stop],scale=[_p,_q],gap_count=stop-start,
+                         relative_offset_ticks=_rat2(_num,_q),
                          supported_by_multiple_gaps=stop-start>=2))
         start=stop
     gates=[]
     for k,(u,v) in enumerate(zip(a,b)):
         da=u['release_tick']-u['onset_tick']; db=v['release_tick']-v['onset_tick']
         incoming=ratios[k-1] if k else None; outgoing=ratios[k] if k<len(ratios) else None
-        gates.append(dict(duration_ratio=rational(Fraction(db,da)) if da>0 else None,
-                          incoming_match=db==incoming*da if incoming is not None else None,
-                          outgoing_match=db==outgoing*da if outgoing is not None else None))
+        gates.append(dict(duration_ratio=_rat2(db,da) if da>0 else None,
+                          incoming_match=(db*incoming[1]==incoming[0]*da) if incoming is not None else None,
+                          outgoing_match=(db*outgoing[1]==outgoing[0]*da) if outgoing is not None else None))
     kind='inversion' if len(groups)==1 and groups[0][0]==-1 else 'direct' if len(groups)==1 else 'mixed_pivot'
     head=None
     if len(time)==2 and time[0]['gap_count']==1:
-        body=ratios[1]; delta=Fraction(gb[0])-body*ga[0]
-        head=dict(body_scale=rational(body),first_gap_residual_ticks=rational(delta),
+        body=ratios[1]; _dnum=gb[0]*body[1]-body[0]*ga[0]; delta=_rat2(_dnum,body[1])
+        head=dict(body_scale=[body[0],body[1]],first_gap_residual_ticks=delta,
                   contiguous_first_gate=a[0]['release_tick']==a[1]['onset_tick'] and b[0]['release_tick']==b[1]['onset_tick'],
-                  direction='lengthened' if delta>0 else 'shortened')
+                  direction='lengthened' if _dnum>0 else 'shortened')
     return dict(pitch_kind=kind,pitch_segments=pitch,pivot_ranges=pivots,time_segments=time,
-                uniform_time_scale=rational(ratios[0]) if len(time)==1 else None,
+                uniform_time_scale=list(ratios[0]) if len(time)==1 else None,
                 head_change=head,gate_comparisons=gates,
                 source_note_ids=[n['id'] for n in a],response_note_ids=[n['id'] for n in b],
                 source_span_ticks=[a[0]['onset_tick'],a[-1]['release_tick']],response_span_ticks=[b[0]['onset_tick'],b[-1]['release_tick']])
@@ -78,14 +85,17 @@ def piecewise_relations(runs,axis='midi_key',min_attacks=4,max_checks=2000000,ma
     runs=sorted([(line,list(ns)) for line,ns in runs if ns],key=lambda r:(r[0],r[1][0]['onset_tick'],r[1][0]['id']))
     n=sum(len(ns) for _,ns in runs); checks=n*(n-1)//2
     scope=dict(axis=axis,min_attacks=min_attacks,attack_count=n,pair_checks_required=checks,max_checks=max_checks,max_pairs=max_pairs,max_evidence=max_evidence)
-    def blocked(reason):return dict(scope,status='blocked',reason=reason)
+    rel=[];evidence=0;counts=Counter()
+    def blocked(reason):
+        partial=sorted(rel,key=lambda r:(-r['attack_count'],r['source_run'],r['source_start'],r['response_run'],r['response_start']))
+        return dict(scope,status='blocked',reason=reason,relations=partial,counts=dict(counts),evidence_attacks=evidence)
     ids=[n['id'] for _,ns in runs for n in ns]
     if len(ids)!=len(set(ids)):return blocked('reused_note_identifiers')
     if any(n.get(axis) is None or n.get('midi_key') is None for _,ns in runs for n in ns):return blocked('missing_pitch_coordinate')
     if any(n['release_tick']<=n['onset_tick'] for _,ns in runs for n in ns):return blocked('invalid_gate')
     if any(a['release_tick']>b['onset_tick'] for _,ns in runs for a,b in zip(ns,ns[1:])):return blocked('non_monophonic_run')
     if checks>max_checks:return blocked('pair_check_budget')
-    rel=[]; evidence=0; counts=Counter(); desc=[[abs(b[axis]-a[axis]) for a,b in zip(ns,ns[1:])] for _,ns in runs]
+    desc=[[abs(b[axis]-a[axis]) for a,b in zip(ns,ns[1:])] for _,ns in runs]
     for ri,(line,a) in enumerate(runs):
         for rj in range(ri,len(runs)):
             other,b=runs[rj]; ia,ib=desc[ri],desc[rj];na,nb=len(ia),len(ib)
@@ -119,4 +129,4 @@ def piecewise_relations(runs,axis='midi_key',min_attacks=4,max_checks=2000000,ma
 
 
 def summarize_piecewise(report):
-    return dict({k:v for k,v in report.items() if k!='relations'},relation_count=len(report['relations']) if report['status']=='observed' else None)
+    return dict({k:v for k,v in report.items() if k!='relations'},relation_count=len(report['relations']) if isinstance(report.get('relations'),list) else None)

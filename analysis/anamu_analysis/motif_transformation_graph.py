@@ -51,7 +51,7 @@ def transformation_network(report,bridges,sparse,runs,min_anchors=4,max_edges=10
     """
     if min_anchors<3 or min(max_edges,max_checks,max_paths)<=0:
         raise ValueError('invalid transformation network limits')
-    if report['status']!='observed':
+    if not report.get('families'):
         return {'status':'blocked','reason':'strict_families_blocked'}
     from .motif_lineage_paths import lineage_paths, chronological_lineage_witness, vertical_support_lookup
     runs=list(runs)

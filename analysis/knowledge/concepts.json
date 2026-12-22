@@ -9346,6 +9346,42 @@
         "rapport": "analysis/examples/r52-style-study/rapport.md",
         "classification_md": "analysis/examples/r52-style-study/classification.md"
       }
+    },
+    {
+      "id": "motif.contour_families",
+      "name": "Familles de contours mélodiques vérifiées aux appuis",
+      "definition": "Des fenêtres d'attaques récurrentes sous une même forme de contour signée et les mêmes proportions rythmiques réduites forment des familles descriptives, à condition qu'au moins deux occurrences disjointes partagent aussi l'intervalle d'extrémité signé ; les magnitudes d'intervalles internes ne sont pas exigées. Des paires en sous-séquence à insertions bornées, amorcées sur une graine intervallique exacte de cinq attaques et vérifiées par des ancres de dates exactes, complètent ces familles.",
+      "question": "Quels contours mélodiques réapparaissent avec le même rythme et les mêmes appuis d'extrémité, là où l'identité intervallique exacte échoue ?",
+      "requires": [
+        "midi"
+      ],
+      "sources": [
+        {
+          "path": "docs/courses/mcgill/MUTH-304.md",
+          "heading": "Q1 — Réponse réelle ou tonale : comparer les relations du sujet, pas seulement son contour",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        }
+      ],
+      "limits": [
+        "Piste/canal monophonique GM1 ou ligne récupérée gloutonne, découpage aux silences étendus ; fenêtres contiguës de 6 à 12 attaques, forme non triviale (au moins trois intervalles non nuls et trois hauteurs distinctes dans la première occurrence).",
+        "Le contour ne suffit pas : seules les familles dont au moins deux occurrences disjointes partagent l'intervalle d'extrémité signé sont émises ; aucune identité thématique, fonction formelle ou équivalence perceptive déduite.",
+        "Budgets explicites de fenêtres et de groupes ; en cas de dépassement, les groupes déjà retenus sont retournés avec statut bloqué (partiel)."
+      ],
+      "detectors": [
+        "motif_family_context"
+      ],
+      "prerequisites": [
+        "motif.autonomous_families"
+      ],
+      "distinguish_from": [
+        "motif.autonomous_families",
+        "motif.thematic_identity"
+      ]
     }
   ]
 }

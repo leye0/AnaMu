@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 import hashlib
 import json
+import sys
 import time
 from fractions import Fraction
 
@@ -35,6 +36,7 @@ from .rhythmic_process import process_observations, split_unknown_percussion_row
 from .motif_free_cycles import free_motif_cycles, summarize_free_cycles
 from .motif_alignment import alignment_observations, attach_context
 from .motif_discovery import discover_families, midi_family_runs
+from .motif_contour import discover_contour_families, summarize_contour_families, contour_variant_relations, summarize_contour_variants
 from .motif_family_variants import bridge_families, summarize_bridges, has_bridge_evidence
 from .motif_sparse_variants import discover_sparse_variants, summarize_sparse
 from .motif_rewrites import family_rewrite_scan, explicit_rewrite_scan, summarize_rewrites
@@ -841,6 +843,64 @@ def monophonic_source_lines(features):
     return lines, excluded
 
 
+def _greedy_melody_line(notes):
+    """Nearest-pitch greedy monophonic line from one polyphonic channel.
+
+    At each distinct onset, keep the starting note closest in pitch to the
+    previously kept note (highest pitch wins the first onset). Releases are
+    clipped to the next kept onset so the result satisfies the strict
+    monophonic contract. Returns (line, coverage) where coverage is the
+    fraction of valid notes kept (one per onset group).
+    """
+    valid=[n for n in notes if n["release_tick"] is not None and n["release_tick"]>n["onset_tick"]]
+    if not valid:
+        return [],0.0
+    valid.sort(key=lambda n:(n["onset_tick"],n["id"]))
+    groups=[]
+    for n in valid:
+        if groups and groups[-1][0]==n["onset_tick"]:
+            groups[-1][1].append(n)
+        else:
+            groups.append((n["onset_tick"],[n]))
+    line=[];last=None
+    for _onset,group in groups:
+        if last is None:
+            chosen=max(group,key=lambda n:(n["midi_key"],n["id"]))
+        else:
+            chosen=min(group,key=lambda n:(abs(n["midi_key"]-last),-n["midi_key"],n["id"]))
+        line.append(chosen);last=chosen["midi_key"]
+    out=[]
+    for i,n in enumerate(line):
+        rel=n["release_tick"] if i+1==len(line) else min(n["release_tick"],line[i+1]["onset_tick"])
+        if rel>n["onset_tick"]:
+            out.append(dict(n,release_tick=rel))
+    return out,len(out)/len(valid)
+
+
+def motif_family_lines(features):
+    """Strict monophonic lines plus greedy-recovered lines for excluded channels.
+
+    Strict lines are untouched (other detectors keep their contract); a
+    polyphonic channel contributes a recovered line only when greedy
+    extraction keeps at least 45% of its valid notes, which excludes pad
+    and accompaniment textures while recovering melodic channels whose
+    notes merely overlap.
+    """
+    lines, excluded = monophonic_source_lines(features)
+    grouped=defaultdict(list)
+    for note in features["notes"]:
+        if note["channel"]!=9:
+            grouped[f"track:{note['track']}:channel:{note['channel']}"].append(note)
+    for line_id,notes in sorted(grouped.items()):
+        if line_id in lines:
+            continue
+        extracted,coverage=_greedy_melody_line(notes)
+        if len(extracted)>=4 and coverage>=0.45:
+            lines[line_id]=extracted
+    excluded=[e for e in excluded if e["line"] not in lines]
+    return lines,excluded
+
+
 def relational_memory_context(features):
     lines, excluded = monophonic_source_lines(features)
     model = relational_memory(lines)
@@ -1208,27 +1268,27 @@ def motif_direct_transposition_context(features):
 
 
 def motif_family_context(features):
-    lines, excluded = monophonic_source_lines(features)
+    lines, excluded = motif_family_lines(features)
     runs = midi_family_runs(lines)
     report = discover_families(runs)
     summary = {k:v for k,v in report.items() if k not in ('families','containment_edges')}
     summary.update(excluded_source_lines=excluded, included_source_lines=sorted(lines),
-                   family_count=len(report['families']) if report['status']=='observed' else None,
-                   edge_count=len(report['containment_edges']) if report['status']=='observed' else None)
+                   family_count=len(report['families']) if isinstance(report.get('families'),list) else None,
+                   edge_count=len(report['containment_edges']) if isinstance(report.get('containment_edges'),list) else None)
     candidates = [report] if report.get('families') else []
     results = [finding("motif_family_context", "autonomous_motif_families" if candidates else "motif_family_scope",
         ["motif.autonomous_families"] if candidates else [], summary, [0,features["end_tick"]],
-        candidates=candidates, limits=["monophonic source partitions, extended rests split search runs",
+        candidates=candidates, limits=["strict monophonic lines plus greedy nearest-pitch recovered lines (coverage >= 0.45) from polyphonic channels; extended rests split search runs",
             "no inferred subject boundaries, formal function, causal descent or perceptual identity",
             "window, family, membership and edge budgets; blocked is not empty success"])]
-    bridges = bridge_families(report, runs)
+    bridges = bridge_families(report, runs, max_family_pairs=20000)
     evidence = [bridges] if has_bridge_evidence(bridges) else []
     results.append(finding("motif_family_context", "motif_family_variation_bridges" if evidence else "motif_family_bridge_scope",
         ["motif.family_variation_bridges"] if evidence else [], summarize_bridges(bridges), [0,features["end_tick"]],
         candidates=evidence, limits=["strict membership unchanged; first-anchored densification and isolated head-gap variation only",
             "closed-family representatives; gates evaluated separately; no inferred causality or motif identity",
             "independent search budgets for the two stages, blocked stages explicitly identified"]))
-    sparse = discover_sparse_variants(report, runs)
+    sparse = discover_sparse_variants(report, runs, max_checks=2600)
     evidence = [sparse] if sparse.get('relations') else []
     results.append(finding("motif_family_context", "motif_sparse_family_variants" if evidence else "motif_sparse_variant_scope",
         ["motif.sparse_family_variants"] if evidence else [], summarize_sparse(sparse), [0,features["end_tick"]],
@@ -1242,6 +1302,20 @@ def motif_family_context(features):
         candidates=evidence, limits=["maximal absolute interval matches, signed segments and independent temporal scales",
             "one-gap or one-interval segments are local evidence, not thematic units",
             "ordinal attack mapping, no inferred edits or thematic identity"]))
+    contour = discover_contour_families(runs, axis=report.get('axis','midi_key'), max_groups=400)
+    evidence = [contour] if contour.get('groups') else []
+    results.append(finding("motif_family_context", "motif_contour_families" if evidence else "motif_contour_scope",
+        ["motif.contour_families"] if evidence else [], summarize_contour_families(contour), [0,features["end_tick"]],
+        candidates=evidence, limits=["signed contour shape and reduced gap proportions only; exact interval magnitudes are not required for grouping",
+            "a group is emitted only when at least one other disjoint occurrence agrees on the signed endpoint interval",
+            "contour recurrence is not thematic identity, phrase function or perceptual equivalence"]))
+    variants = contour_variant_relations(runs, axis=report.get('axis','midi_key'))
+    evidence = [variants] if variants.get('relations') else []
+    results.append(finding("motif_family_context", "motif_contour_variants" if evidence else "motif_contour_variant_scope",
+        ["motif.contour_families"] if evidence else [], summarize_contour_variants(variants), [0,features["end_tick"]],
+        candidates=evidence, limits=["exact 5-attack interval seed required; at most 3 inserted attacks in total",
+            "every retained anchor matches pitch under the seed affine map and lies exactly on the seed-scaled date grid",
+            "zero-insertion pairs are excluded (exact families cover them); no thematic identity inferred"]))
     order_segments = list(pitched_segments(features))
     order_frames = [frame for segment in order_segments for frame in segment]
     order_arrivals = [segment[a['arrival_index']]['span'][0] for segment in order_segments for a in cadential_arrivals(segment)]
@@ -1265,7 +1339,8 @@ def motif_family_context(features):
     else:
         rewrites=family_rewrite_scan(report,runs,frames=order_frames,
                                       max_references=features.get('motif_rewrite_max_references'),
-                                      reference_slice=features.get('motif_rewrite_reference_slices',{}).get('midi_key'))
+                                      reference_slice=features.get('motif_rewrite_reference_slices',{}).get('midi_key'),
+                                      max_checks=80000, max_maps=30000)
     attach_reduction_support(rewrites, reduction)
     evidence=[rewrites] if rewrites.get('relations') else []
     results.append(finding("motif_family_context","motif_combined_rewrites",
@@ -1280,7 +1355,8 @@ def motif_family_context(features):
         segmented=family_rewrite_scan(report,runs,frames=order_frames,scanner=segmented_rewrites,
             max_references=features.get('motif_rewrite_max_references'),
             reference_slice=features.get('motif_segmented_rewrite_reference_slices',
-                features.get('motif_rewrite_reference_slices',{})).get('midi_key'))
+                features.get('motif_rewrite_reference_slices',{})).get('midi_key'),
+            max_work=18000)
     attach_reduction_support(segmented, reduction)
     evidence=[segmented] if segmented.get('relations') else []
     results.append(finding("motif_family_context","motif_segmented_rewrites",
@@ -1289,8 +1365,9 @@ def motif_family_context(features):
         limits=["two or more supported local rational scales; fixed pitch sign with independent offsets",
                 "local date grids and unresolved jointures; explicit bounds and no identity inferred"]))
     for axis, order, extents in (('midi_key',True,False),('pitch_class',True,False),('midi_key',False,True)):
+        _kw = dict(max_checks=6000,max_output=8000,max_evidence=250000,maximum=20) if order else dict(max_checks=1600,max_output=20000,max_evidence=400000)
         ordered = discover_order_extents(runs,axis,frames=order_frames,arrivals=order_arrivals,
-                                         include_order=order,include_extents=extents)
+                                         include_order=order,include_extents=extents,**_kw)
         evidence = [ordered] if any(ordered.get(k) for k in ('reversals','permutations','extent_relations')) else []
         results.append(finding("motif_family_context", "motif_order_rewriting" if order else "motif_extent_alternatives",
             ["motif.ordered_rewriting" if order else "motif.free_extent_alternatives"] if evidence else [],
@@ -1299,14 +1376,14 @@ def motif_family_context(features):
                     "multiset alternatives are not ordered identity; no phrase or cadence function inferred",
                     "bounded reversal/permutation search and separately bounded affine extent search"]))
     for axis in ('midi_key','pitch_class'):
-        retro = maximal_retrogrades(runs,axis)
+        retro = maximal_retrogrades(runs,axis,max_steps=120000)
         evidence = [retro] if retro.get('relations') else []
         results.append(finding("motif_family_context","motif_maximal_retrogrades",
             ["motif.ordered_rewriting"] if evidence else [],summarize_long_order(retro),
             [0,features["end_tick"]],candidates=evidence,
             limits=["maximal disjoint reverse windows by independent pitch, attack, and interval bases",
                     "no fixed attack ceiling; bounded work and evidence; no thematic identity"]))
-    rhythm = rhythmic_permutation_search(runs)
+    rhythm = rhythmic_permutation_search(runs,max_checks=30000,max_pairs=800,max_evidence=60000)
     evidence = [rhythm] if rhythm.get('relations') else []
     results.append(finding("motif_family_context","motif_rhythmic_permutations",
         ["motif.ordered_rewriting"] if evidence else [],summarize_long_order(rhythm),
@@ -1334,7 +1411,7 @@ def motif_family_context(features):
         limits=["independently supplied bounds, complete gates, no crossing run barrier",
                 "candidate arrivals and explicit roles do not establish phrase functions"]))
     network = transformation_network(report, bridges, sparse, runs,
-                                     frames=[frame for segment in pitched_segments(features) for frame in segment])
+                                     frames=order_frames)
     evidence = [network] if network.get('edges') else []
     results.append(finding("motif_family_context", "motif_transformation_network" if evidence else "motif_network_scope",
         ["motif.transformation_network"] if evidence else [], summarize_network(network), [0,features["end_tick"]],
@@ -1345,7 +1422,8 @@ def motif_family_context(features):
     for source,source_report in [('family',report),('combined',rewrites),('segmented',segmented)]:
         anchors=family_anchor_pairs(source_report) if source=='family' else rewrite_anchor_pairs(source_report,source)
         harmony=compare_motif_harmony(anchors,features['notes'],order_frames,harmony_lines,
-            arrivals=frame_arrivals(order_segments),episodes=episodes,destination_horizon_ticks=features['ticks_per_quarter'])
+            arrivals=frame_arrivals(order_segments),episodes=episodes,destination_horizon_ticks=features['ticks_per_quarter'],
+            max_pairs=8000,max_links=3500,max_slices=120000)
         results.append(finding("motif_family_context","motif_harmonic_context",
             ["harmony.reharmonized_invariant_line"] if harmony.get('pair_count') else [],
             dict(summarize_motif_harmony(harmony),source=source,source_status=source_report['status'],axis=source_report.get('axis')),
@@ -2417,7 +2495,21 @@ def _profile_finish(row, status, observations, error=None):
     return row
 
 
-def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None, profile=None):
+def _draw_progress(idx, total, name):
+    """TUI progress line on stderr: animated bar on a TTY, one line per
+    detector otherwise (log-friendly)."""
+    pct = idx / total if total else 1.0
+    if sys.stderr.isatty():
+        bar_len = 28
+        filled = int(bar_len * pct)
+        bar = "█" * filled + "░" * (bar_len - filled)
+        sys.stderr.write(f"\r[{bar}] {idx}/{total} {pct*100:5.1f}% {name}")
+        sys.stderr.flush()
+    else:
+        print(f"[{idx}/{total}] {name}", file=sys.stderr, flush=True)
+
+
+def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None, profile=None, progress=False):
     result, execution = [], []
     profile_rows = [] if profile is not None else None
     def _begin(name):
@@ -2432,8 +2524,10 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         row["seconds_wall"] = time.perf_counter() - tick
         _profile_finish(row, status, list(observations), error)
     cached_observations, jazz_ornament_episodes = {}, []
-    for name, fn in DETECTORS.items():
+    for _idx, (name, fn) in enumerate(DETECTORS.items(), 1):
         _row, _tick = _begin(name)
+        if progress:
+            _draw_progress(_idx, len(DETECTORS), name)
         if name == "score_motif_context":
             execution.append({"id": name, "status": "blocked", "reason": "Written pitch coordinates require the score-motifs command"})
             _end(_row, _tick, "blocked")
@@ -2561,6 +2655,11 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         execution.append({"id": name, "status": "executed", "observation_count": len(observations),
                           "empty_result_means": "no observation under this limited mechanism, not absence of the musical concept"})
         _end(_row, _tick, "executed", observations)
+    if progress:
+        _draw_progress(len(DETECTORS), len(DETECTORS), "terminé")
+        if sys.stderr.isatty():
+            sys.stderr.write("\n")
+            sys.stderr.flush()
     if profile_rows is not None:
         profile.clear()
         profile.update({"detectors": profile_rows,

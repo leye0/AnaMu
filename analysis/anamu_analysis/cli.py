@@ -32,6 +32,8 @@ def _add_heavy_run_options(subparser):
     """Serialisation/budget/envelope options for heavy full-piece runs."""
     subparser.add_argument("--allow-parallel-heavy", action="store_true",
                            help="Explicitly bypass heavy-run serialisation for this run only; the RAM/CPU envelope (<=50%% RAM, <=50%% CPU) and the estimated-memory budget still apply and are never lifted")
+    subparser.add_argument("--progress", action="store_true",
+                           help="Show a TUI progress bar on stderr: the file being processed, then each detector step as it runs (41 detectors); on a non-TTY it prints one line per detector")
     subparser.add_argument("--explicit-light-piece", action="store_true",
                            help="Explicitly declare a small pedagogical piece: the run is then light (no lock, no envelope) only while its inputs stay below --heavy-light-max-bytes; without this declaration analyse/analyse-piece are heavy by nature whatever their MIDI size")
     subparser.add_argument("--resource-ram-fraction", type=float,
@@ -918,9 +920,12 @@ def main(argv=None):
             heavy_lock = _heavy_guard(args, "analyse-piece",
                                       [args.midi, args.score, args.audio, args.context])
             try:
+                if getattr(args, "progress", False):
+                    print(f"[analyse-piece] fichier : {args.midi}", file=sys.stderr, flush=True)
                 v1_report = run_engine(args.midi, args.midi_profile, args.repo,
                                        {m: getattr(args, m) for m in ["audio", "score", "context"]},
-                                       profile_detectors=bool(getattr(args, "profile_detectors", False)))
+                                       profile_detectors=bool(getattr(args, "profile_detectors", False)),
+                                       progress=bool(getattr(args, "progress", False)))
             finally:
                 if heavy_lock is not None:
                     heavy_lock.release()
@@ -1046,9 +1051,12 @@ def main(argv=None):
                                        getattr(args, "lyrics", None),
                                        getattr(args, "context", None)])
             try:
+                if getattr(args, "progress", False):
+                    print(f"[analyse] fichier : {args.midi}", file=sys.stderr, flush=True)
                 report = run(args.midi, args.midi_profile, args.repo,
                              {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup, args.harmonic_intent,
-                             profile_detectors=bool(getattr(args, "profile_detectors", False)))
+                             profile_detectors=bool(getattr(args, "profile_detectors", False)),
+                             progress=bool(getattr(args, "progress", False)))
             finally:
                 if heavy_lock is not None:
                     heavy_lock.release()

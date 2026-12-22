@@ -83,7 +83,7 @@ def scan_reference_rewrites(references,runs,axis='midi_key',scales=((1,1),(1,2),
     origin_index=OriginIndex(max_cache_items,max_dense_bits)
     scope.update(origin_search='exact_date_vote',max_cache_items=max_cache_items,max_dense_bits=max_dense_bits)
     def index_stats():return dict(origin_index.stats,cache_items=origin_index.cache_items)
-    def blocked(reason):return dict(scope,status='blocked',reason=reason,map_count=maps,work_checks=checks,origin_index=index_stats())
+    def blocked(reason):return dict(scope,status='blocked',reason=reason,map_count=maps,work_checks=checks,evidence_count=evidence,origin_index=index_stats(),relations=rows)
     maps=checks=evidence=0;rows=[]
     def valid(ns):
         return all(axis in n and 'midi_key' in n and n['release_tick']>n['onset_tick'] for n in ns) and all(x['release_tick']<=y['onset_tick'] for x,y in zip(ns,ns[1:])) and len({n['id'] for n in ns})==len(ns)
@@ -165,7 +165,7 @@ def family_rewrite_scan(report,runs,frames=(),minimum_reference_attacks=8,max_re
     The ordered range addresses the list of eligible members in report order.
     A bounded result is complete only for that range, never the whole corpus.
     """
-    if report['status']!='observed':return dict(status='blocked',reason='strict_families_blocked',axis=report.get('axis'))
+    if not report.get('families'):return dict(status='blocked',reason='strict_families_blocked',axis=report.get('axis'))
     runs=list(runs);by_id={n['id']:n for _,ns in runs for n in ns}
     families=[f for f in report['families'] if f['closed_within_search_bounds'] and f['attack_count']>=minimum_reference_attacks]
     members=[(f['family_index'],i,m) for f in families for i,m in enumerate(f['occurrences'])]
@@ -203,4 +203,4 @@ def explicit_rewrite_scan(specifications,runs,axis='midi_key',frames=(),scanner=
 
 
 def summarize_rewrites(report):
-    return dict({k:v for k,v in report.items() if k!='relations'},relation_count=len(report['relations']) if report['status']=='observed' else None)
+    return dict({k:v for k,v in report.items() if k!='relations'},relation_count=len(report['relations']) if isinstance(report.get('relations'),list) else None)
