@@ -1,0 +1,4257 @@
+{
+  "titre": "Échantillon de contrôle — relecture humaine indépendante des étiquettes genre pop",
+  "tache": "r57-couverture-controle",
+  "statut": "en_attente_relecture_humaine_nommee",
+  "acceptation_humaine_revendiquee": false,
+  "mode": "couverture",
+  "portee": {
+    "entree": "corpus/pop/genre/couverture.json (fusion règles + assistant proposé, 1331)",
+    "note": "Tirage déterministe stratifié (genre × méthode), seed 20261222 publié : par strate max(ceil(10 % × n), 1) sans remise via random.Random(seed).sample sur identités triées, strates triées ; complément déterministe jusqu'à ≥130. Aucun verdict n'est rempli par la commande : taux d'accord null tant qu'un relecteur humain nommé indépendant de l'annotateur initial n'a pas consigné ses verdicts. Les désaccords classés sont ceux préexistants des annotations échantillonnées, catégories fermées de la spec."
+  },
+  "seed_tirage": 20261222,
+  "date_generation": "2026-12-22",
+  "relecteur_attendu": null,
+  "relecteur_independant_de_l_annotateur_initial": false,
+  "tirage": {
+    "description": "random.Random(20261222).sample(identites_triees, max(ceil(0.10*n),1)) par strate (genre, methode) triée, sans remise ; strates de taille ≤10 tirées en totalité ; complément rng.choice sur restants triés jusqu'à ≥130",
+    "seed": 20261222,
+    "part_cible_par_strate": 0.1,
+    "minimum_total": 130,
+    "complement_pour_minimum": 0
+  },
+  "taux_accord": {
+    "global": null,
+    "par_famille": {
+      "country": null,
+      "dance_electronique": null,
+      "inconnu_motive": null,
+      "pop": null,
+      "rap_hiphop": null,
+      "rb_soul": null,
+      "rock": null
+    },
+    "verdicts_humains_consignes": 0,
+    "note": "null : aucun relecteur humain nommé distinct de l'annotateur initial n'a consigné de verdict (annotations-assistant proposed, relecteur null). À calculer uniquement depuis des verdict_humain consignés."
+  },
+  "desaccords_classes": {
+    "categories_fermees": [
+      "erreur_annotateur",
+      "ambiguite_taxonomie",
+      "source_contradictoire"
+    ],
+    "comptes_echantillon": {
+      "erreur_annotateur": 118,
+      "ambiguite_taxonomie": 16,
+      "source_contradictoire": 8
+    },
+    "note": "classement déterministe des désaccords préexistants (voir classer_desaccord) ; pas un verdict humain : quand un relecteur consignera, sa categorie_desaccord par témoin prévaudra et ce comptage sera republié."
+  },
+  "resume_comptages": {
+    "total_chansons": 1331,
+    "echantillon": 142,
+    "par_famille": {
+      "country": {
+        "taille": 28,
+        "echantillon": 8,
+        "par_methode": {
+          "assistant_llm_relu_humain": {
+            "taille": 23,
+            "echantillon": 3
+          },
+          "regle_automatique": {
+            "taille": 5,
+            "echantillon": 5
+          }
+        }
+      },
+      "dance_electronique": {
+        "taille": 30,
+        "echantillon": 3,
+        "par_methode": {
+          "assistant_llm_relu_humain": {
+            "taille": 30,
+            "echantillon": 3
+          }
+        }
+      },
+      "inconnu_motive": {
+        "taille": 685,
+        "echantillon": 69,
+        "par_methode": {
+          "assistant_llm_relu_humain": {
+            "taille": 685,
+            "echantillon": 69
+          }
+        }
+      },
+      "pop": {
+        "taille": 282,
+        "echantillon": 29,
+        "par_methode": {
+          "assistant_llm_relu_humain": {
+            "taille": 146,
+            "echantillon": 15
+          },
+          "regle_automatique": {
+            "taille": 136,
+            "echantillon": 14
+          }
+        }
+      },
+      "rap_hiphop": {
+        "taille": 168,
+        "echantillon": 18,
+        "par_methode": {
+          "assistant_llm_relu_humain": {
+            "taille": 36,
+            "echantillon": 4
+          },
+          "regle_automatique": {
+            "taille": 132,
+            "echantillon": 14
+          }
+        }
+      },
+      "rb_soul": {
+        "taille": 17,
+        "echantillon": 2,
+        "par_methode": {
+          "assistant_llm_relu_humain": {
+            "taille": 17,
+            "echantillon": 2
+          }
+        }
+      },
+      "rock": {
+        "taille": 121,
+        "echantillon": 13,
+        "par_methode": {
+          "assistant_llm_relu_humain": {
+            "taille": 121,
+            "echantillon": 13
+          }
+        }
+      }
+    }
+  },
+  "temoins": [
+    {
+      "identite_chanson": "beginagain-71c89395d58e",
+      "titre": "Begin Again",
+      "artiste": "Taylor Swift",
+      "strate": {
+        "genre": "country",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 23,
+        "echantillons_strate": 3
+      },
+      "valeur_publiee": {
+        "genre": "country",
+        "sous_genre": "country_traditionnel",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.45,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "butterflies-0f74d55d0de5",
+      "titre": "Butterflies",
+      "artiste": "Kacey Musgraves",
+      "strate": {
+        "genre": "country",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 23,
+        "echantillons_strate": 3
+      },
+      "valeur_publiee": {
+        "genre": "country",
+        "sous_genre": "country_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.45,
+        "verification_independante": false
+      },
+      "desaccord_classe": "source_contradictoire",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "roundhere-a679d3cfa377",
+      "titre": "Round Here",
+      "artiste": "Florida Georgia Line",
+      "strate": {
+        "genre": "country",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 23,
+        "echantillons_strate": 3
+      },
+      "valeur_publiee": {
+        "genre": "country",
+        "sous_genre": "country_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.45,
+        "verification_independante": false
+      },
+      "desaccord_classe": "source_contradictoire",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "cleantaylorsversion-00ebe68b96ae",
+      "titre": "Clean (Taylor's Version)",
+      "artiste": "Taylor Swift",
+      "strate": {
+        "genre": "country",
+        "methode": "regle_automatique",
+        "taille_strate": 5,
+        "echantillons_strate": 5
+      },
+      "valeur_publiee": {
+        "genre": "country",
+        "sous_genre": "country_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-01_marqueur_country_fort_R6",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "getyourshineon-92b51c988c48",
+      "titre": "Get Your Shine On",
+      "artiste": "Florida Georgia Line",
+      "strate": {
+        "genre": "country",
+        "methode": "regle_automatique",
+        "taille_strate": 5,
+        "echantillons_strate": 5
+      },
+      "valeur_publiee": {
+        "genre": "country",
+        "sous_genre": "country_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-01_marqueur_country_fort_R6",
+        "confiance": 0.75,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "ilovemycountry-2b44889c4a13",
+      "titre": "I Love My Country",
+      "artiste": "Florida Georgia Line",
+      "strate": {
+        "genre": "country",
+        "methode": "regle_automatique",
+        "taille_strate": 5,
+        "echantillons_strate": 5
+      },
+      "valeur_publiee": {
+        "genre": "country",
+        "sous_genre": "country_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-01_marqueur_country_fort_R6",
+        "confiance": 0.75,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "picturetoburnoriginalversion-3754cce83282",
+      "titre": "Picture to Burn Original Version",
+      "artiste": "Taylor Swift",
+      "strate": {
+        "genre": "country",
+        "methode": "regle_automatique",
+        "taille_strate": 5,
+        "echantillons_strate": 5
+      },
+      "valeur_publiee": {
+        "genre": "country",
+        "sous_genre": "country_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-01_marqueur_country_fort_R6",
+        "confiance": 0.75,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "red-808cb24559b3",
+      "titre": "Red",
+      "artiste": "Taylor Swift",
+      "strate": {
+        "genre": "country",
+        "methode": "regle_automatique",
+        "taille_strate": 5,
+        "echantillons_strate": 5
+      },
+      "valeur_publiee": {
+        "genre": "country",
+        "sous_genre": "country_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-01_marqueur_country_fort_R6",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "chandelier-bc6b504e2fdb",
+      "titre": "Chandelier",
+      "artiste": "Sia",
+      "strate": {
+        "genre": "dance_electronique",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 30,
+        "echantillons_strate": 3
+      },
+      "valeur_publiee": {
+        "genre": "dance_electronique",
+        "sous_genre": "edm_festival",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.45,
+        "verification_independante": false
+      },
+      "desaccord_classe": "source_contradictoire",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "thearcher-94ad0dc7d26d",
+      "titre": "The Archer",
+      "artiste": "Taylor Swift",
+      "strate": {
+        "genre": "dance_electronique",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 30,
+        "echantillons_strate": 3
+      },
+      "valeur_publiee": {
+        "genre": "dance_electronique",
+        "sous_genre": "edm_festival",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.45,
+        "verification_independante": false
+      },
+      "desaccord_classe": "source_contradictoire",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "wherehaveyoubeen-7fb582730879",
+      "titre": "Where Have You Been",
+      "artiste": "Rihanna",
+      "strate": {
+        "genre": "dance_electronique",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 30,
+        "echantillons_strate": 3
+      },
+      "valeur_publiee": {
+        "genre": "dance_electronique",
+        "sous_genre": "edm_festival",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.45,
+        "verification_independante": false
+      },
+      "desaccord_classe": "source_contradictoire",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "1999demo-ec9e629a784e",
+      "titre": "1999 Demo",
+      "artiste": "Charli XCX",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "2u-403d3345f81b",
+      "titre": "2U",
+      "artiste": "David Guetta Featuring Justin Bieber",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "afterglow-1b94b0e84b77",
+      "titre": "Afterglow",
+      "artiste": "Ed Sheeran",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "alliam-15387c96e671",
+      "titre": "All I Am",
+      "artiste": "Jess Glynne",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "amidreaming-6223759fedda",
+      "titre": "Am I Dreaming",
+      "artiste": "Metro Boomin, A$AP Rocky & Roisee",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "aplacewithnoname-8386021e792b",
+      "titre": "A Place With No Name",
+      "artiste": "Michael Jackson",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "aslongasyouloveme-d62c6fb67441",
+      "titre": "As Long As You Love Me",
+      "artiste": "Justin Bieber Featuring Big Sean",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "backtodecembertaylorsversion-33032e733a4e",
+      "titre": "Back To December (Taylor's Version)",
+      "artiste": "Taylor Swift",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "cas_limite_non_tranche_par_les_regles_v1",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "badblood-5adcf26a8f14",
+      "titre": "Bad Blood",
+      "artiste": "Taylor Swift Featuring Kendrick Lamar",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "badliar-42dae4f5dcd5",
+      "titre": "Bad Liar",
+      "artiste": "Imagine Dragons",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "badtome-74dda3605bf5",
+      "titre": "Bad to Me",
+      "artiste": "The Beatles",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "bang-e9b804f2fb28",
+      "titre": "Bang!",
+      "artiste": "AJR",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "betterthanrevengetaylorsversion-c5b07a9cb5f4",
+      "titre": "Better Than Revenge (Taylor's Version)",
+      "artiste": "Taylor Swift",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "cas_limite_non_tranche_par_les_regles_v1",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "source_contradictoire",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "birthday-1d5bedff1984",
+      "titre": "Birthday",
+      "artiste": "Katy Perry",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "bloodymary-fdeceadaa0c7",
+      "titre": "Bloody Mary",
+      "artiste": "Lady Gaga",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "boyfriend-b22e0d679721",
+      "titre": "Boyfriend",
+      "artiste": "Justin Bieber",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "burnthehousedown-6bda3fb0fe31",
+      "titre": "Burn The House Down",
+      "artiste": "AJR",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "californiagurlsdemo-201d3b8999a5",
+      "titre": "California Gurls Demo",
+      "artiste": "Katy Perry",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "cardigan-04ca8ca26fb0",
+      "titre": "Cardigan",
+      "artiste": "Taylor Swift",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "chantaje-4f79414bf708",
+      "titre": "Chantaje",
+      "artiste": "Shakira Featuring Maluma",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "cherry-2f3d2f547bb1",
+      "titre": "Cherry",
+      "artiste": "Harry Styles",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "cas_limite_non_tranche_par_les_regles_v1",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "coolforthesummer-d235ebdaf6e0",
+      "titre": "Cool For The Summer",
+      "artiste": "Demi Lovato",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "countingstars-b53583bfe0fb",
+      "titre": "Counting Stars",
+      "artiste": "OneRepublic",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "cas_limite_non_tranche_par_les_regles_v1",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "dontletmedown-4d08b9ac7c6b",
+      "titre": "Don't Let Me Down",
+      "artiste": "The Chainsmokers Featuring Daya",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "easier-8dd509fbd76e",
+      "titre": "Easier",
+      "artiste": "5 Seconds Of Summer",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "esskeetit-fbeb16080319",
+      "titre": "Esskeetit",
+      "artiste": "Lil Pump",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "everybodywantstoruletheworld-4011c5b2035d",
+      "titre": "Everybody Wants To Rule The World",
+      "artiste": "Lorde",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "everydaylife-17a3f443688b",
+      "titre": "Everyday Life",
+      "artiste": "Coldplay",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "fashion-0d422bfcf524",
+      "titre": "Fashion",
+      "artiste": "Lady Gaga",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "followyou-4a27a9e59193",
+      "titre": "Follow You",
+      "artiste": "Imagine Dragons",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "ghosttown-bcd0ad26582c",
+      "titre": "Ghost Town",
+      "artiste": "Kanye West Featuring PARTYNEXTDOOR",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "happier-9cfb869f9928",
+      "titre": "Happier",
+      "artiste": "Marshmello & Bastille",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "happynow-6642f93f6535",
+      "titre": "Happy Now",
+      "artiste": "Zedd & Elley Duhe",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "hardouthere-4692ea654c49",
+      "titre": "Hard Out Here",
+      "artiste": "Lily Allen",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "ificouldfly-0252faac6571",
+      "titre": "If I Could Fly",
+      "artiste": "One Direction",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "iwontgiveup-bd7ae9e56b20",
+      "titre": "I Won't Give Up",
+      "artiste": "Jason Mraz",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "cas_limite_non_tranche_par_les_regles_v1",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "laislabonitalive-138111a401b2",
+      "titre": "La Isla Bonita Live",
+      "artiste": "Madonna",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "livingforlove-c7376cd23f43",
+      "titre": "Living For Love",
+      "artiste": "Madonna",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "movebitchradioedit-01aecfdcf109",
+      "titre": "Move Bitch radio edit",
+      "artiste": "Ludacris",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "neverreallyover-7256e07e7f29",
+      "titre": "Never Really Over",
+      "artiste": "Katy Perry",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "ongod-285a9ac5d55d",
+      "titre": "On God",
+      "artiste": "Kanye West",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "oui-8ad071090dae",
+      "titre": "Oui",
+      "artiste": "Jeremih",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "outside-d7abf073ff9e",
+      "titre": "Outside",
+      "artiste": "Calvin Harris Featuring Ellie Goulding",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "pride-37f107c9d652",
+      "titre": "Pride.",
+      "artiste": "Kendrick Lamar",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "cas_limite_non_tranche_par_les_regles_v1",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "source_contradictoire",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "reminder-3ba36fbd8402",
+      "titre": "Reminder",
+      "artiste": "The Weeknd",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "rise-521f03bac49a",
+      "titre": "Rise",
+      "artiste": "Katy Perry",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "roses-58c14138a3b3",
+      "titre": "Roses",
+      "artiste": "The Chainsmokers Featuring Rozes",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "sacrifice-08ea4bd03261",
+      "titre": "Sacrifice",
+      "artiste": "The Weeknd",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "sad-0a6736ff575c",
+      "titre": "Sad!",
+      "artiste": "XXXTENTACION",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "sandinmyboots-9fef56736b4a",
+      "titre": "Sand In My Boots",
+      "artiste": "Morgan Wallen",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "cas_limite_non_tranche_par_les_regles_v1",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "sheskindahot-d2482fb8211a",
+      "titre": "She's Kinda Hot",
+      "artiste": "5 Seconds Of Summer",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "cas_limite_non_tranche_par_les_regles_v1",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "skin-bf58869f0e81",
+      "titre": "Skin",
+      "artiste": "Sabrina Carpenter",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "skyscraper-097b2698f5d0",
+      "titre": "Skyscraper",
+      "artiste": "Demi Lovato",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "somethingincommon-b3e44d354d64",
+      "titre": "Something in Common",
+      "artiste": "Whitney Houston",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "sometypeoflove-56fc561d54b6",
+      "titre": "Some Type of Love",
+      "artiste": "Charlie Puth",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "starships-f1c141434c3e",
+      "titre": "Starships",
+      "artiste": "Nicki Minaj",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "talk-94133925e4fd",
+      "titre": "Talk",
+      "artiste": "Khalid",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "thatpower-b5364f103271",
+      "titre": "#thatPOWER",
+      "artiste": "will.i.am Featuring Justin Bieber",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "thefox-a6a2d22d70b3",
+      "titre": "The Fox",
+      "artiste": "Ylvis",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "cas_limite_non_tranche_par_les_regles_v1",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "thegreatest-7e7e14749550",
+      "titre": "The Greatest",
+      "artiste": "Sia Featuring Kendrick Lamar",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "thejokerandthequeen-26016bd8b40f",
+      "titre": "The Joker And The Queen",
+      "artiste": "Ed Sheeran Featuring Taylor Swift",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "undertheinfluence-5f5e6e759632",
+      "titre": "Under The Influence",
+      "artiste": "Chris Brown",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "usedtobeyoung-c2102704c1f3",
+      "titre": "Used To Be Young",
+      "artiste": "Miley Cyrus",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "waylesssad-3a37b372ff60",
+      "titre": "Way Less Sad",
+      "artiste": "AJR",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "whiskeyglasses-071f057ba858",
+      "titre": "Whiskey Glasses",
+      "artiste": "Morgan Wallen",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "wow-d87629e19df6",
+      "titre": "Wow.",
+      "artiste": "Post Malone",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "wreckingball-a2b002cdbcea",
+      "titre": "Wrecking Ball",
+      "artiste": "Miley Cyrus",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "youknowmyname-25e36afcfaaa",
+      "titre": "You Know My Name",
+      "artiste": "The Beatles",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "youllneverknow-23e11e79df2c",
+      "titre": "Youll Never Know",
+      "artiste": "Nat \"King\" Cole",
+      "strate": {
+        "genre": "inconnu_motive",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 685,
+        "echantillons_strate": 69
+      },
+      "valeur_publiee": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.3,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "7years-97b9a0657aee",
+      "titre": "7 Years",
+      "artiste": "Lukas Graham",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "aintgotfartogo-3bc979ca20df",
+      "titre": "Aint Got Far to Go",
+      "artiste": "Jess Glynne",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "dangerouswoman-26c6d7529319",
+      "titre": "Dangerous Woman",
+      "artiste": "Ariana Grande",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.45,
+        "verification_independante": false
+      },
+      "desaccord_classe": "source_contradictoire",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "extraordinary-9e5e19683d6a",
+      "titre": "Extraordinary",
+      "artiste": "Clean Bandit",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "heartsdontbreakaroundhere-96d92b906020",
+      "titre": "Hearts Don't Break Around Here",
+      "artiste": "Ed Sheeran",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "helium-5a56dc1747e2",
+      "titre": "Helium",
+      "artiste": "Sia",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "hewontgo-9054d6ce8f5c",
+      "titre": "He Wont Go",
+      "artiste": "Adele",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "home-df9dba09f08c",
+      "titre": "Home",
+      "artiste": "One Direction",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "loserlikeme-d544fafb689e",
+      "titre": "Loser Like Me",
+      "artiste": "Glee Cast",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "myfuture-3e1ae61d1756",
+      "titre": "My Future",
+      "artiste": "Billie Eilish",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "pompeii-5d9044835b98",
+      "titre": "Pompeii",
+      "artiste": "Bastille",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "realfriends-26d0c2b9f33a",
+      "titre": "Real Friends",
+      "artiste": "Camila Cabello",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "shameless-590312ffae57",
+      "titre": "Shameless",
+      "artiste": "Camila Cabello",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "summer-5d0e1af5865f",
+      "titre": "Summer",
+      "artiste": "Calvin Harris",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "truebluelive-08936148c721",
+      "titre": "True Blue Live",
+      "artiste": "Madonna",
+      "strate": {
+        "genre": "pop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 146,
+        "echantillons_strate": 15
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "cool-3d4179096bc5",
+      "titre": "Cool",
+      "artiste": "Jonas Brothers",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-03_pop_rock_etiquette_pop",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "feels-b4e7787cdedd",
+      "titre": "Feels",
+      "artiste": "Calvin Harris Featuring Pharrell Williams, Katy Perry & Big Sean",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-03_pop_rock_etiquette_pop",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "houdini-199b6d248deb",
+      "titre": "Houdini",
+      "artiste": "Dua Lipa",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-04_pop_rock_inventaire_seul",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "illbewaiting-49a87ad5cbfe",
+      "titre": "Ill Be Waiting",
+      "artiste": "Adele",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-03_pop_rock_etiquette_pop",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "irresistible-0481d4934b60",
+      "titre": "Irresistible",
+      "artiste": "Fall Out Boy",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-04_pop_rock_inventaire_seul",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "iseefire-04641a7de09d",
+      "titre": "I See Fire",
+      "artiste": "Ed Sheeran",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-03_pop_rock_etiquette_pop",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "lightuptheworld-f7272fffcf97",
+      "titre": "Light Up The World",
+      "artiste": "Glee Cast",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-03_pop_rock_etiquette_pop",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "monterocallmebyyourname-5e934c463122",
+      "titre": "Montero (Call Me By Your Name)",
+      "artiste": "Lil Nas X",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-04_pop_rock_inventaire_seul",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "myvalentine-68f6a5fcc0bc",
+      "titre": "My Valentine",
+      "artiste": "Paul McCartney",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-03_pop_rock_etiquette_pop",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "perfect-7daa46623c74",
+      "titre": "Perfect",
+      "artiste": "One Direction",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-03_pop_rock_etiquette_pop",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "sangriawine-b335ab049797",
+      "titre": "Sangria Wine",
+      "artiste": "Pharrell Williams x Camila Cabello",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-04_pop_rock_inventaire_seul",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "thinkingaboutyou-bb3d7124d169",
+      "titre": "Thinking About You",
+      "artiste": "Calvin Harris Featuring Ayah Marar",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-03_pop_rock_etiquette_pop",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "title-7004964bc679",
+      "titre": "Title",
+      "artiste": "Meghan Trainor",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-03_pop_rock_etiquette_pop",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "wiggle-e07a974a4d10",
+      "titre": "Wiggle",
+      "artiste": "Jason Derulo Featuring Snoop Dogg",
+      "strate": {
+        "genre": "pop",
+        "methode": "regle_automatique",
+        "taille_strate": 136,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-03_pop_rock_etiquette_pop",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "changes-19ee2190b5fd",
+      "titre": "Changes",
+      "artiste": "XXXTENTACION",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 36,
+        "echantillons_strate": 4
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.6,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "howtolove-4233dfab8c41",
+      "titre": "How To Love",
+      "artiste": "Lil Wayne",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 36,
+        "echantillons_strate": 4
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.6,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "stereohearts-377570784c74",
+      "titre": "Stereo Hearts",
+      "artiste": "Gym Class Heroes Featuring Adam Levine",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 36,
+        "echantillons_strate": 4
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "rap_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "stressedout-52af890a21f0",
+      "titre": "Stressed Out",
+      "artiste": "twenty one pilots",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 36,
+        "echantillons_strate": 4
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "rap_melodique",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.45,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "bad-0df701c9b8e8",
+      "titre": "BAD!",
+      "artiste": "XXXTENTACION",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "callingmyphone-868515c04d10",
+      "titre": "Calling My Phone",
+      "artiste": "Lil Tjay Featuring 6LACK",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "callitwhatyouwant-10735f1ba83a",
+      "titre": "Call It What You Want",
+      "artiste": "Taylor Swift",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "creepin-e2a0fef720fd",
+      "titre": "Creepin'",
+      "artiste": "Metro Boomin, The Weeknd & 21 Savage",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "firstclass-b34c12325eaa",
+      "titre": "First Class",
+      "artiste": "Jack Harlow",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "greenlight-62d187a1b598",
+      "titre": "Green Light",
+      "artiste": "Lorde",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "lookatme-5bb02c4b43a8",
+      "titre": "Look At Me!",
+      "artiste": "XXXTENTACION",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "meh-ad8334f0acdc",
+      "titre": "@ MEH",
+      "artiste": "Playboi Carti",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "neverleft-144a26e5dc31",
+      "titre": "Never Left",
+      "artiste": "Lil Tecca",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "praisegod-f845846b2fd4",
+      "titre": "Praise God",
+      "artiste": "Kanye West",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "publicitystunt-acea57012f92",
+      "titre": "Publicity Stunt",
+      "artiste": "Gucci Mane",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "sameoldlove-e7e82bc1a823",
+      "titre": "Same Old Love",
+      "artiste": "Selena Gomez",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "splashin-3f187479405f",
+      "titre": "Splashin",
+      "artiste": "Rich The Kid",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "thereforeiam-6cb10947dd1e",
+      "titre": "Therefore I Am",
+      "artiste": "Billie Eilish",
+      "strate": {
+        "genre": "rap_hiphop",
+        "methode": "regle_automatique",
+        "taille_strate": 132,
+        "echantillons_strate": 14
+      },
+      "valeur_publiee": {
+        "genre": "rap_hiphop",
+        "sous_genre": "trap",
+        "motif_inconnu_motive": null,
+        "methode": "regle_automatique",
+        "annotateur": "regle:REGLE-02_trap_808_nommes",
+        "confiance": 0.65,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "ifeelforyouacousticdemo-81c3bc23f643",
+      "titre": "I Feel For You Acoustic Demo",
+      "artiste": "Prince",
+      "strate": {
+        "genre": "rb_soul",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 17,
+        "echantillons_strate": 2
+      },
+      "valeur_publiee": {
+        "genre": "rb_soul",
+        "sous_genre": "rb_contemporain",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.45,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "thegreatestloveofall-aa00e0520cf3",
+      "titre": "The greatest love of all",
+      "artiste": "Whitney Houston",
+      "strate": {
+        "genre": "rb_soul",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 17,
+        "echantillons_strate": 2
+      },
+      "valeur_publiee": {
+        "genre": "rb_soul",
+        "sous_genre": "rb_ballade",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "bluejeans-62cd2a2ebdd6",
+      "titre": "Blue Jeans",
+      "artiste": "Lana Del Rey",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "circles-9987bff74bc3",
+      "titre": "Circles",
+      "artiste": "Post Malone",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "cryingwaitinghoping-1786f2c7122f",
+      "titre": "Crying Waiting Hoping",
+      "artiste": "The Beatles",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "diaryofamadmanremastered-18b069405071",
+      "titre": "Diary of a madman - remastered",
+      "artiste": "Ozzy Osbourne",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "holes-7cd3d71279eb",
+      "titre": "Holes",
+      "artiste": "Passenger",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "nancymulligan-ca593f2606e7",
+      "titre": "Nancy Mulligan",
+      "artiste": "Ed Sheeran",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "obladiobladatake3-97cce272af79",
+      "titre": "Ob-La-Di Ob-La-Da Take 3",
+      "artiste": "The Beatles",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_doux",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.45,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "paperrings-4075246b950a",
+      "titre": "Paper Rings",
+      "artiste": "Taylor Swift",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "perfect-39406821f2d1",
+      "titre": "Perfect",
+      "artiste": "Ed Sheeran",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "stitches-5fd8547b88b8",
+      "titre": "Stitches",
+      "artiste": "Shawn Mendes",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "thenights-fd411fc60b7b",
+      "titre": "The Nights",
+      "artiste": "Avicii",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "watermelonsugar-805f17cbb6bb",
+      "titre": "Watermelon Sugar",
+      "artiste": "Harry Styles",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.5,
+        "verification_independante": false
+      },
+      "desaccord_classe": "ambiguite_taxonomie",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "whilemyguitargentlyweepsacousticversiontake2-d8c5097b5be7",
+      "titre": "While My Guitar Gently Weeps Acoustic Version / Take 2",
+      "artiste": "The Beatles",
+      "strate": {
+        "genre": "rock",
+        "methode": "assistant_llm_relu_humain",
+        "taille_strate": 121,
+        "echantillons_strate": 13
+      },
+      "valeur_publiee": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "methode": "assistant_llm_relu_humain",
+        "annotateur": "assistant:meta/muse-ember-1.1",
+        "confiance": 0.55,
+        "verification_independante": false
+      },
+      "desaccord_classe": "erreur_annotateur",
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "categorie_desaccord": null,
+        "note": "à remplir uniquement par un relecteur humain nommé, indépendant de l'annotateur initial, après relecture ; jamais par la commande"
+      }
+    }
+  ]
+}
