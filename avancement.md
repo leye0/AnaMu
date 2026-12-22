@@ -39,3 +39,11 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
 - Pilote MusicBrainz lot100 : 90/100 en cache privé (124 réponses), abandonné sans fichier de sortie — assumé, voir décision ci-dessus.
 - 928 B : beaucoup d'hésitations sont des frontières de taxonomie (pop/dance, pop_rb/rb_contemporain, pop_rock/rock_pop) autant que des chansons non reconnues ; R2 sert à les trier.
 - Aucune écoute humaine consignée pour les promotions 102 antérieures ; rien n'est promu « à l'écoute » ici non plus.
+
+## Zip source possédé + durées MIDI (peek) — 22 décembre, suite
+
+- Le zip distant du dataset (7,28 Gio, 803 939 membres, 21,58 Gio décompressé) a été **téléchargé et conservé** dans `~/projects/anamu-data/pop/Lyrics-MIDI-Dataset-CC-BY-NC-SA.zip` (hors dépôt). Décision : garder le zip.
+- Extraits pour notre catalogue uniquement : **1292/1331** MIDI dans `~/projects/anamu-data/pop/catalogue-1331/midi/` (901 par chemin catalogue + 390 retrouvés par taille+sha256 dans le répertoire central ; 39 introuvables, liste dans le rapport de session). Que les fichiers de notre catalogue sont conservés localement, rien d'autre n'est dézippé.
+- **Durées MIDI calculées par peek rapide** (balayage deltas+tempos, validé identique à mido sur échantillon) : `corpus/pop/genre/durees-midi-peek.json`. Distribution sur 1292 : médiane **51,1 s** — le dataset source contient massivement des **extraits d'environ une minute** (30-90 s : 620 fichiers ; <30 s : 184). Candidats complets plausibles : ≥150 s = **413**, ≥180 s = 327.
+- Démos/versions au titre dans le catalogue : 26 « Demo », 5 « Take N », 12 « Live » (dont faux positifs nominaux), 8 « Acoustic », 5 « Instrumental », 1 « Remix » — toutes `artist_top10_catalogue` (jamais chartées Billboard, vérifié sur entrées).
+- **Objectif nouveau (décision du propriétaire)** : une banque de **1000 MIDI complets uniquement** — éliminer les extraits tronqués, compléter le pool au-delà des 1331 du catalogue (mêmes artistes dans le zip, ~800k membres) avec des fichiers vérifiés complets (durée MIDI peek ≈ vraie durée). Étapes : vraies durées Wikipédia des 1331 (batch API, en cours, checkpoints), ratios de complétude, expansion du pool, sélection finale 1000.
