@@ -605,6 +605,9 @@ def assistant_annotation(ch, taxonomy_by_sub, fam_subs, jour, relecteur):
     if decision == "rejetee":
         motif = motif_refus or "sources_imprecises_sans_criteres_observables"
         genre, sous, conf, criteres = "inconnu_motive", None, 0.30, []
+        prop_token = f"refus:{motif}"
+        rev_entry = (f"relecture_humaine: relecteur={relecteur}; date={jour}; "
+                     f"decision=rejetee; proposition_assistant={prop_token}")
         extra = (f"relecture {relecteur} ({jour}) : proposition assistant rejetée — "
                  f"{prop_txt} ; refus nommé motivé : aucun critère écrit de la "
                  f"taxonomie n'est observable dans l'entrée du lot pour trancher ; "
@@ -620,11 +623,15 @@ def assistant_annotation(ch, taxonomy_by_sub, fam_subs, jour, relecteur):
             "date_annotation": jour,
             "confiance": conf,
             "verification_independante": False,
-            "desaccords_conserves": sorted(set(base_desaccords + [prop_txt, extra])),
+            "desaccords_conserves": sorted(set(base_desaccords + [prop_txt, extra, rev_entry])),
         }
         return ann, decision, motif
     if decision == "corrigee":
         genre, sous, conf = fix
+        prop_token = f"{genre_p}/{sous_p}"
+        rev_entry = (f"relecture_humaine: relecteur={relecteur}; date={jour}; "
+                     f"decision=corrigee; proposition_assistant={prop_token}; "
+                     f"valeur_retenue={genre}/{sous}")
         criteres = taxonomy_by_sub[sous]["criteres"] + [motif_corr]
         extra = (f"relecture {relecteur} ({jour}) : proposition corrigée — {motif_corr} "
                  f"{prop_txt} conservée telle quelle.")
@@ -639,11 +646,15 @@ def assistant_annotation(ch, taxonomy_by_sub, fam_subs, jour, relecteur):
             "date_annotation": jour,
             "confiance": conf,
             "verification_independante": False,
-            "desaccords_conserves": sorted(set(base_desaccords + [prop_txt, extra])),
+            "desaccords_conserves": sorted(set(base_desaccords + [prop_txt, extra, rev_entry])),
         }
         return ann, decision, motif_corr
     # acceptee
     genre, sous, conf = genre_p, sous_p, conf_p
+    prop_token = f"{genre_p}/{sous_p}"
+    rev_entry = (f"relecture_humaine: relecteur={relecteur}; date={jour}; "
+                 f"decision=acceptee; proposition_assistant={prop_token}; "
+                 f"valeur_retenue={genre}/{sous}")
     extra = (f"relecture {relecteur} ({jour}) : proposition assistant acceptée — "
              f"{prop_txt} ; justification par les critères écrits de la taxonomie "
              f"citée ci-dessus, relecteur distinct de l'assistant {ASSISTANT_ID}.")
@@ -658,7 +669,7 @@ def assistant_annotation(ch, taxonomy_by_sub, fam_subs, jour, relecteur):
         "date_annotation": jour,
         "confiance": conf,
         "verification_independante": False,
-        "desaccords_conserves": sorted(set(base_desaccords + [prop_txt, extra])),
+        "desaccords_conserves": sorted(set(base_desaccords + [prop_txt, extra, rev_entry])),
     }
     return ann, decision, None
 
@@ -762,7 +773,65 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
         txt = " ".join(a["sources_precises"]) + " " + " ".join(a["desaccords_conserves"])
         if ".mid" in txt or "MIDI/" in txt:
             err(f"{ident} : MIDI source référencé dans le fichier")
+    # --- Relecture structurée par chanson : exactement une ligne
+    # relecture_humaine: par annotation, cohérente avec genre/valeur,
+    # et compteurs de lots/rejeu recalculés depuis ces lignes. ---
+    import re as _re
+    pat = _re.compile(r"^relecture_humaine: relecteur=([^;]+); date=([^;]+); "
+                      r"decision=(acceptee|corrigee|rejetee); proposition_assistant=([^;]+)"
+                      r"(?:; valeur_retenue=([^;]+))?$")
+    decisions_par_id = {}
+    for a in annotations:
+        ident = a["identite_chanson"]
+        lignes = [x for x in a["desaccords_conserves"] if x.startswith("relecture_humaine:")]
+        if len(lignes) != 1:
+            err(f"{ident} : {len(lignes)} ligne(s) relecture_humaine (1 attendue)")
+            continue
+        m = pat.match(lignes[0])
+        if not m:
+            err(f"{ident} : ligne relecture_humaine illisible : {lignes[0][:120]}")
+            continue
+        rl, dt, dec, prop_tok, val_ret = m.groups()
+        decisions_par_id[ident] = dec
+        if rl != relecteur or rl.startswith("assistant") or rl.startswith("regle"):
+            err(f"{ident} : relecteur de la ligne != relecteur racine ({rl!r})")
+        if dt != a["date_annotation"] or dt != payload.get("date_annotation"):
+            err(f"{ident} : date de relecture incohérente ({dt})")
+        base = f"proposition assistant ({ASSISTANT_ID}) : "
+        if dec == "acceptee":
+            if val_ret != f"{a['genre']}/{a['sous_genre']}" or prop_tok != val_ret:
+                err(f"{ident} : acceptee incohérente (prop={prop_tok}, retenue={val_ret})")
+            if not any(x.startswith(base + prop_tok) for x in a["desaccords_conserves"]):
+                err(f"{ident} : proposition acceptée non conservée dans desaccords_conserves")
+        elif dec == "corrigee":
+            if val_ret != f"{a['genre']}/{a['sous_genre']}" or prop_tok == val_ret:
+                err(f"{ident} : corrigee incohérente (prop={prop_tok}, retenue={val_ret})")
+            if not any(x.startswith(base + prop_tok) for x in a["desaccords_conserves"]):
+                err(f"{ident} : proposition corrigée non conservée dans desaccords_conserves")
+        else:
+            if val_ret is not None or a["genre"] != "inconnu_motive" \
+               or prop_tok != f"refus:{a['motif_inconnu_motive']}":
+                err(f"{ident} : rejetee incohérente (prop={prop_tok}, genre={a['genre']})")
+            if not any(x.startswith(base + f"refus ({a['motif_inconnu_motive']})")
+                       for x in a["desaccords_conserves"]):
+                err(f"{ident} : refus assistant non conservé dans desaccords_conserves")
+    if len(decisions_par_id) == len(annotations):
+        for idx, lot in enumerate(lots):
+            got = lot.get("identites") or []
+            rec = {"acceptee": 0, "corrigee": 0, "rejetee": 0}
+            for i in got:
+                if i in decisions_par_id:
+                    rec[decisions_par_id[i]] += 1
+            if (rec["acceptee"], rec["corrigee"], rec["rejetee"]) != (
+                    lot.get("acceptees"), lot.get("corrigees"), lot.get("rejetees")):
+                err(f"lot {idx} : compteurs != relecture_humaine recalculée {rec}")
     resume = payload.get("resume_comptages") or {}
+    if resume.get("propositions_acceptees") is not None and len(decisions_par_id) == len(annotations):
+        rec_tot = Counter(decisions_par_id.values())
+        if (resume.get("propositions_acceptees") != rec_tot.get("acceptee", 0)
+                or resume.get("propositions_corrigees") != rec_tot.get("corrigee", 0)
+                or resume.get("propositions_rejetees") != rec_tot.get("rejetee", 0)):
+            err(f"resume_comptages != relecture_humaine recalculée {dict(rec_tot)}")
     if resume.get("total_residu") != len(residu):
         err("resume_comptages.total_residu incohérent")
     if resume.get("annotations_assistant") != len(annotations):
