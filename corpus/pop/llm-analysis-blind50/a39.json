@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Adele",
+  "Title": "All I Ask"
+ },
  "code": "a39",
  "midi_sha256": "3ea1bec47e81c482f0fb0a29ed4f90c6f8b34551ef6a8bd1290d002fa96d3f63",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Adele",
-  "Title": "All I Ask"
  }
 }

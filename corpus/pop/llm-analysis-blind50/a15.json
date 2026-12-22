@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Jay-Z",
+  "Title": "Big Pimpin'"
+ },
  "code": "a15",
  "midi_sha256": "16b1700a4a7ae72ffd2f66bc6a51585b7ca96f6dfa086104d810187299e685d4",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Jay-Z",
-  "Title": "Big Pimpin'"
  }
 }

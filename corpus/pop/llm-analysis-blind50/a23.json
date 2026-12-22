@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "GAYLE",
+  "Title": "abcdefu"
+ },
  "code": "a23",
  "midi_sha256": "5cf1ae44f3bc0f8b4a4bae6c8ef2810c9434f65b2272ed33c9574f5895060b97",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "GAYLE",
-  "Title": "abcdefu"
  }
 }

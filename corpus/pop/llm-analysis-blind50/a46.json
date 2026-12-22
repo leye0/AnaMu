@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Adele",
+  "Title": "Hello"
+ },
  "code": "a46",
  "midi_sha256": "481e398a3c4b5794578b675694bf42a284fdaa57cf7230ebdbb0108f8f947ac9",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Adele",
-  "Title": "Hello"
  }
 }

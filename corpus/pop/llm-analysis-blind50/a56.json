@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Logic Featuring Damian Lemar Hudson",
+  "Title": "Black SpiderMan"
+ },
  "code": "a56",
  "midi_sha256": "1c041d42766a1a1159c6fca2e9d9f7be7e28fdb0ff19d52f62e029e31ac9544a",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Logic Featuring Damian Lemar Hudson",
-  "Title": "Black SpiderMan"
  }
 }

@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Nat \"King\" Cole",
+  "Title": "Youll Never Know"
+ },
  "code": "a26",
  "midi_sha256": "bb3ad142df317899a9daeecd0adf9cbc534ed81dd80e0d21da158a6465161e06",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Nat \"King\" Cole",
-  "Title": "Youll Never Know"
  }
 }

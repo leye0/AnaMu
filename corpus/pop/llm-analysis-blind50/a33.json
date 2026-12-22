@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Kanye West",
+  "Title": "Yikes"
+ },
  "code": "a33",
  "midi_sha256": "d67f937557732727d748a03f07e774a0373ab15a8376bf506bd2b9925f602941",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Kanye West",
-  "Title": "Yikes"
  }
 }

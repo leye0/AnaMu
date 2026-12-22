@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Pharrell Williams",
+  "Title": "Happy"
+ },
  "code": "a44",
  "midi_sha256": "c05a71e98f58b3696d8e5352fb00ac4223dab032f6b699f5a1c47c4bc9058da5",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Pharrell Williams",
-  "Title": "Happy"
  }
 }

@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Elton John",
+  "Title": "Philadelphia Freedom"
+ },
  "code": "a11",
  "midi_sha256": "130c6cc4d32d8cafaf031b1af701cdbd59d24c34857418ab21c8c83329e56aaa",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Elton John",
-  "Title": "Philadelphia Freedom"
  }
 }

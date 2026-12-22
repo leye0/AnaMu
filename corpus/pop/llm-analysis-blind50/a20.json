@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Lil Mosey",
+  "Title": "Noticed"
+ },
  "code": "a20",
  "midi_sha256": "55e8d0557bbabf1051b0c689087386898d02008d730dd9cb9937eeb80975ce8e",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Lil Mosey",
-  "Title": "Noticed"
  }
 }

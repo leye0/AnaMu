@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Foster The People",
+  "Title": "Pumped Up Kicks"
+ },
  "code": "a48",
  "midi_sha256": "59a7b84eb526b04ca64b6adeb6d81746df773c2b7e8aab1488c943dc7c2cec44",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Foster The People",
-  "Title": "Pumped Up Kicks"
  }
 }

@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Olivia Rodrigo",
+  "Title": "Bad Idea Right?"
+ },
  "code": "a52",
  "midi_sha256": "ac949a5582ce0be64dce5de057adc5737ef69c9c9bf1e11cd89a99007d9e752c",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Olivia Rodrigo",
-  "Title": "Bad Idea Right?"
  }
 }

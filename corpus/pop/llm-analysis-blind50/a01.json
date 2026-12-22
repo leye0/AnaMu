@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "6ix9ine",
+  "Title": "Gotti"
+ },
  "code": "a01",
  "midi_sha256": "9ab5dc4a3d32cfd6aa8085ac96ff8aeb00939628cf6c3af59b4ad39b22ba3af8",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "6ix9ine",
-  "Title": "Gotti"
  }
 }

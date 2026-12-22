@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Lady Gaga",
+  "Title": "Alejandro"
+ },
  "code": "a19",
  "midi_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Lady Gaga",
-  "Title": "Alejandro"
  }
 }

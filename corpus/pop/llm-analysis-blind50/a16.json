@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Juice WRLD",
+  "Title": "All Girls Are The Same"
+ },
  "code": "a16",
  "midi_sha256": "9801c1ba581a1f57c4cce66a2b1a0deb9686fe09629f394ccf9b65aa787a4ad2",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Juice WRLD",
-  "Title": "All Girls Are The Same"
  }
 }

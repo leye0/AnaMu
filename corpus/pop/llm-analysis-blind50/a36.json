@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Sia",
+  "Title": "Alive"
+ },
  "code": "a36",
  "midi_sha256": "09e7ffd41b32140dd3054096ac93462beb1e6a7cdab84cf9ef8eda6b21c06886",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Sia",
-  "Title": "Alive"
  }
 }

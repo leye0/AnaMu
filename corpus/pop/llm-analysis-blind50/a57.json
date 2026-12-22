@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Robin Thicke Featuring T.I. + Pharrell",
+  "Title": "Blurred Lines"
+ },
  "code": "a57",
  "midi_sha256": "056a2bee7188ae9254438541796b9cb01d034a5188bccba447c10a92badeac7f",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Robin Thicke Featuring T.I. + Pharrell",
-  "Title": "Blurred Lines"
  }
 }

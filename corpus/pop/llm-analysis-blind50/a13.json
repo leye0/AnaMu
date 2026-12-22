@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Flo Rida",
+  "Title": "Whistle"
+ },
  "code": "a13",
  "midi_sha256": "da6c00ea1abfbeaaf58067da1d5af7c72ea19131ba37690ad3ecb225fbf9e04e",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Flo Rida",
-  "Title": "Whistle"
  }
 }

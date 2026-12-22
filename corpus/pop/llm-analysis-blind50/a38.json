@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Meghan Trainor",
+  "Title": "All About That Bass"
+ },
  "code": "a38",
  "midi_sha256": "db651f9a04a0795b0b79a0ce4e961aa6d2c728fb3d55801e779e8a8ee0d55c81",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Meghan Trainor",
-  "Title": "All About That Bass"
  }
 }

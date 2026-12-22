@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Katy Perry",
+  "Title": "California Gurls"
+ },
  "code": "a18",
  "midi_sha256": "4d717f5ed299d094777009f3324d872ef017d29a1a387a0f19471abbd480593f",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Katy Perry",
-  "Title": "California Gurls"
  }
 }

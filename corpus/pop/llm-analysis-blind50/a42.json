@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Coldplay",
+  "Title": "Army of One"
+ },
  "code": "a42",
  "midi_sha256": "c448544b618a06963f86659a9c0db634a918e9f7ce7e67d61f1797731aa0dc39",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Coldplay",
-  "Title": "Army of One"
  }
 }

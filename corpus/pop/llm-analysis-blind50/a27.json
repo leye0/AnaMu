@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "One Direction",
+  "Title": "History"
+ },
  "code": "a27",
  "midi_sha256": "b65ca9c2c001927dd513776a53f9b9708a452dbe286aed4752dca7df7cd5d2c8",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "One Direction",
-  "Title": "History"
  }
 }

@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "John Legend",
+  "Title": "All Of Me"
+ },
  "code": "a40",
  "midi_sha256": "127ab112839eb9bd4c28f880d1b6a1847e8e222c6d635434cc4d0e3753f8bfcf",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "John Legend",
-  "Title": "All Of Me"
  }
 }

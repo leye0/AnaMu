@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Maroon 5",
+  "Title": "Animals"
+ },
  "code": "a41",
  "midi_sha256": "233b0c1eaa54579a9d93f45207e183862c43d8514b17ec096026172c973ef50c",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Maroon 5",
-  "Title": "Animals"
  }
 }

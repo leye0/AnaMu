@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Andy Williams",
+  "Title": "A Time for Us"
+ },
  "code": "a51",
  "midi_sha256": "1f5a77060348983153d482402f02b7469c6ac14503f7d3de197c144707ad6a14",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Andy Williams",
-  "Title": "A Time for Us"
  }
 }

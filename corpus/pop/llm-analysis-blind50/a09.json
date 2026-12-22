@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Demi Lovato",
+  "Title": "Sorry Not Sorry"
+ },
  "code": "a09",
  "midi_sha256": "093eba0232553e4ae129507bab299335fa32ea07029ca20368982ae6e3e70a12",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Demi Lovato",
-  "Title": "Sorry Not Sorry"
  }
 }

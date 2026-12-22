@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Coldplay",
+  "Title": "A Sky Full Of Stars"
+ },
  "code": "a43",
  "midi_sha256": "675007dcd40457b35c5798b17ee216866fa1f330051c85de5b325ae413ecce95",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Coldplay",
-  "Title": "A Sky Full Of Stars"
  }
 }

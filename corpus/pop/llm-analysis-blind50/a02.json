@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Andy Williams",
+  "Title": "Days Of Wine And Roses"
+ },
  "code": "a02",
  "midi_sha256": "da9a5b26ce05ac921dae48c2e7b30348aba5458fbb20447569285bb87d8b1ed5",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Andy Williams",
-  "Title": "Days Of Wine And Roses"
  }
 }

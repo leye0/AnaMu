@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Dua Lipa",
+  "Title": "Levitating"
+ },
  "code": "a47",
  "midi_sha256": "ae5610ba4cb8c9636db11e185e4afc2058de59e7448f90eeed3ad4a00af50b1b",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Dua Lipa",
-  "Title": "Levitating"
  }
 }

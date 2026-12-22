@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Camila Cabello Featuring Young Thug",
+  "Title": "Havana"
+ },
  "code": "a45",
  "midi_sha256": "aba893a7dfdd1cd945984957e6daba806bfc7a1d4db087ae2ed07f9ba749bbb1",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Camila Cabello Featuring Young Thug",
-  "Title": "Havana"
  }
 }

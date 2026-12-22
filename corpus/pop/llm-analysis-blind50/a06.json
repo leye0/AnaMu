@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "Coldplay",
+  "Title": "Daylight"
+ },
  "code": "a06",
  "midi_sha256": "5ea073435d321ffaf021c2009442d1b3829877e4aacb29c551ab048560631558",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "Coldplay",
-  "Title": "Daylight"
  }
 }

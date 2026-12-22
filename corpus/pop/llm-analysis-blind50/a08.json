@@ -1,4 +1,8 @@
 {
+ "info": {
+  "Artist": "DaBaby",
+  "Title": "Red Light Green Light"
+ },
  "code": "a08",
  "midi_sha256": "f6735688300ad6e19251f6a3a362bc45b85810df2a7994db5b5e1c16f79ee23b",
  "model": "google/gemini-4-carbon",
@@ -27,9 +31,5 @@
    "image_tokens": 0,
    "audio_tokens": 0
   }
- },
- "info": {
-  "Artist": "DaBaby",
-  "Title": "Red Light Green Light"
  }
 }
