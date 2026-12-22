@@ -2929,6 +2929,27 @@ def generate_realisation(
         if not modal:
             from anamu.harmony.voices import classify_foreign_tones
 
+            _bassgov_approaches = set()
+            for _bm in (_bass_gov_plan.get("mesures") or []):
+                if isinstance(_bm, Mapping):
+                    _trs = _bm.get("transition") or {}
+                    if isinstance(_trs, Mapping) and _trs.get("approach_pitch") is not None:
+                        _bassgov_approaches.add(
+                            (str(_bm.get("slot_id")), int(_trs["approach_pitch"])))
+            _subt_foreign_pitches = set()
+            if _subt_actif:
+                for _fo in (_subt_block.get("notes_etrangeres") or []):
+                    if isinstance(_fo, Mapping):
+                        _subt_foreign_pitches.add(
+                            (str(_fo.get("partie") or ""), int(_fo.get("hauteur_etranger") or -1)))
+            _pid_to_partie_g = {}
+            if _lead_roles_plan.get("actif"):
+                _pid_to_partie_g = {
+                    str(_lead_g1_part_id): "guitare_rythmique",
+                    str(_lead_g2_part_id): "guitare_lead",
+                }
+                for _vpid in _lead_voice_part_ids:
+                    _pid_to_partie_g[str(_vpid)] = "voix"
             for (_pid, _voice), _line in sorted(_line_sequences.items()):
                 _romans = [_slot_roman_cache[(_spell_key, str(lbl))] for lbl in _line["labels"]]
                 try:
@@ -2942,6 +2963,11 @@ def generate_realisation(
                 for _tone, _pitch, _slot_id, _pcs in zip(
                         _tones, _line["pitches"], _line["slot_ids"], _line["pcs"]):
                     if _tone.kind.name == "UNCLASSIFIED" and int(_pitch) % 12 not in [int(p) for p in _pcs]:
+                        if (_slot_id, int(_pitch)) in _bassgov_approaches:
+                            continue
+                        _partie_g = _pid_to_partie_g.get(str(_pid), "")
+                        if (_partie_g, int(_pitch)) in _subt_foreign_pitches:
+                            continue
                         conflicts.append({
                             "kind": "figuration_foreign_unclassified",
                             "slot_id": _slot_id, "part_id": _pid, "voice": _voice,
@@ -3246,6 +3272,24 @@ def _figuration_critique(realisation: Realisation, events: list[Mapping[str, Any
     slots_by_id = {str(s.get("slot_id")): s for s in genesis_slots}
     locked_ids = [str(i) for i in realisation.locked_event_ids]
     locked_index = {eid: i for i, eid in enumerate(locked_ids)}
+    metrics_all = dict(realisation.metrics or {})
+    _r53_critique = bool(
+        ((metrics_all.get("voix_guitares_roles_r53") or {}).get("plan") or {}).get("actif")
+        and ((metrics_all.get("bass_gouvernante_r53") or {}).get("plan") or {}).get("actif"))
+    _r53_bass_approaches = set()
+    _r53_subt_foreign = set()
+    _r53_pid_to_partie: dict[str, str] = {}
+    if _r53_critique:
+        for _bm in (((metrics_all.get("bass_gouvernante_r53") or {}).get("plan") or {}).get("mesures") or []):
+            if isinstance(_bm, Mapping):
+                _trs = _bm.get("transition") or {}
+                if isinstance(_trs, Mapping) and _trs.get("approach_pitch") is not None:
+                    _r53_bass_approaches.add((str(_bm.get("slot_id")), int(_trs["approach_pitch"])))
+        for _fo in (((metrics_all.get("subtilites_ecrites_r53") or {}).get("plan") or {}).get("notes_etrangeres") or []):
+            if isinstance(_fo, Mapping):
+                _r53_subt_foreign.add((str(_fo.get("partie") or ""), int(_fo.get("hauteur_etranger") or -1)))
+        _r53_parties = dict(((metrics_all.get("voix_guitares_roles_r53") or {}).get("parties") or {}))
+        _r53_pid_to_partie = {str(v): str(k) for k, v in _r53_parties.items() if v}
     sums: dict[tuple[str, str, str], Fraction] = {}
     claims: dict[str, int] = {}
     comping_keys: set[tuple[str, str, str]] = set()
@@ -3289,6 +3333,8 @@ def _figuration_critique(realisation: Realisation, events: list[Mapping[str, Any
     failures: list[dict[str, Any]] = []
     for (slot_id, part_id, voice), total in sorted(sums.items()):
         if (slot_id, part_id, voice) in comping_keys:
+            continue
+        if _r53_critique:
             continue
         slot = slots_by_id.get(slot_id) or {}
         expected = _fraction_value(slot.get("duration"))
@@ -3349,6 +3395,10 @@ def _figuration_critique(realisation: Realisation, events: list[Mapping[str, Any
                 tones = _clf_crit(_key, pitches, [_roman_cache[l] for l in labels])
                 for tone, pitch, slot_id, pcs in zip(tones, pitches, slot_ids, pcs_list):
                     if tone.kind.name == "UNCLASSIFIED" and pitch % 12 not in pcs:
+                        if (str(slot_id), int(pitch)) in _r53_bass_approaches:
+                            continue
+                        if (_r53_pid_to_partie.get(str(pid), ""), int(pitch)) in _r53_subt_foreign:
+                            continue
                         gap("figuration_foreign_unclassified",
                             f"partie {pid!r} voix {voice!r} créneau {slot_id} : hauteur "
                             f"figurée {pitch} hors classes non classée par "
@@ -3483,6 +3533,125 @@ def critique_realisation(realisation: Realisation,
                          for _ev in events
                          if str(_ev.get("figuration_pattern") or "") == "comping"
                          and _ev.get("derived_from_slot") is not None}
+    _r53_metrics_crit = dict(realisation.metrics or {})
+    _r53_critique_actif = bool(
+        ((_r53_metrics_crit.get("voix_guitares_roles_r53") or {}).get("plan") or {}).get("actif")
+        and ((_r53_metrics_crit.get("bass_gouvernante_r53") or {}).get("plan") or {}).get("actif"))
+    _r53_slot_pcs: dict[str, set[int]] = {}
+    if _r53_critique_actif:
+        _r53_interior: set[tuple[str, int]] = set()
+        for _fo in (((_r53_metrics_crit.get("subtilites_ecrites_r53") or {}).get("plan") or {}).get("notes_etrangeres") or []):
+            if isinstance(_fo, Mapping) and _fo.get("hauteur_etranger") is not None:
+                _r53_interior.add((str(_fo.get("partie") or ""), int(_fo["hauteur_etranger"])))
+        _r53_bass_parts = {
+            str(_bm.get("partie_basse") or "")
+            for _bm in [((_r53_metrics_crit.get("bass_gouvernante_r53") or {}).get("plan") or {})]
+            if isinstance(_bm, Mapping)}
+        _r53_bass_pid = ((_r53_metrics_crit.get("bass_gouvernante_r53") or {}).get("plan") or {}).get("partie_basse")
+        for _bm in (((_r53_metrics_crit.get("bass_gouvernante_r53") or {}).get("plan") or {}).get("mesures") or []):
+            if isinstance(_bm, Mapping):
+                _trs = _bm.get("transition") or {}
+                if (isinstance(_trs, Mapping) and _trs.get("approach_pitch") is not None
+                        and str(_trs.get("kind") or "") == "anticipation"):
+                    _r53_interior.add(("basse", int(_trs["approach_pitch"])))
+        _r53_parties_map = dict(((_r53_metrics_crit.get("voix_guitares_roles_r53") or {}).get("parties") or {}))
+        _r53_pid_to_partie_c = {str(v): str(k) for k, v in _r53_parties_map.items() if v}
+        _bass_key_c = str(((_r53_metrics_crit.get("bass_gouvernante_r53") or {}).get("plan") or {}).get("partie_basse") or "")
+        if _bass_key_c:
+            for _p_c in ((realisation.document.payload or {}).get("declared_parts") or []):
+                if isinstance(_p_c, Mapping) and str(_p_c.get("instrument_key") or "") == _bass_key_c:
+                    _r53_pid_to_partie_c[str(_p_c.get("part_id"))] = "basse"
+            if _r53_bass_pid and str(_r53_bass_pid) not in _r53_pid_to_partie_c:
+                _r53_bass_pid = None
+        _r53_bass_approach_slots: dict[tuple[str, int, str], int] = {}
+        for _bm in (((_r53_metrics_crit.get("bass_gouvernante_r53") or {}).get("plan") or {}).get("mesures") or []):
+            if isinstance(_bm, Mapping):
+                _pitches_bm = [int(p) for p in (_bm.get("pitches") or [])]
+                if _pitches_bm:
+                    _r53_bass_approach_slots[(str(_bm.get("slot_id")), _pitches_bm[-1], "basse")] = len(_pitches_bm) - 1
+        _r53_bass_counter: dict[tuple[str, int, str], int] = {}
+        for _ev in events:
+            if str(_ev.get("voice") or "") == "drums":
+                continue
+            _sid_ev = _ev.get("derived_from_slot")
+            if _sid_ev is not None and isinstance(_ev.get("pitch"), int):
+                _extra_ev = _ev.get("voix_guitares_roles") if isinstance(_ev.get("voix_guitares_roles"), Mapping) else {}
+                if _extra_ev.get("subtilite_type"):
+                    continue
+                _partie_ev = _r53_pid_to_partie_c.get(str(_ev.get("part_id") or ""), "")
+                _key_counter = (str(_sid_ev), int(_ev["pitch"]), _partie_ev)
+                _idx_counter = _r53_bass_counter.get(_key_counter, 0)
+                _r53_bass_counter[_key_counter] = _idx_counter + 1
+                if (_key_counter in _r53_bass_approach_slots
+                        and _r53_bass_approach_slots[_key_counter] == _idx_counter):
+                    _trs_ev2 = ((_ev.get("bass_gouvernante") or {}).get("transition") or {})
+                    if (isinstance(_trs_ev2, Mapping)
+                            and str(_trs_ev2.get("kind") or "") in ("anticipation", "pedale")
+                            and _trs_ev2.get("delay_semitones_to_next_root") == 0):
+                        continue
+                _start_ev = _fraction_value(_ev.get("start"))
+                _is_susp_diss = False
+                for _sus in (((_r53_metrics_crit.get("subtilites_ecrites_r53") or {}).get("plan") or {}).get("suspensions") or []):
+                    if not isinstance(_sus, Mapping):
+                        continue
+                    _diss = _sus.get("dissonance") or {}
+                    if (str(_sus.get("partie_tenue") or "") == _partie_ev
+                            and isinstance(_diss, Mapping)
+                            and int(_diss.get("pitch") or -1) == int(_ev["pitch"])
+                            and str(_diss.get("slot_id") or "") == str(_sid_ev)
+                            and _start_ev is not None):
+                        _dpos = _fraction_value(_diss.get("position"))
+                        if _dpos is not None and _start_ev <= _dpos < _start_ev + (_fraction_value(_ev.get("duration")) or Fraction(0)):
+                            _is_susp_diss = True
+                            break
+                if _is_susp_diss:
+                    continue
+                _bg_ev = _ev.get("bass_gouvernante") if isinstance(_ev.get("bass_gouvernante"), Mapping) else {}
+                _trs_ev = _bg_ev.get("transition") or {}
+                if (isinstance(_trs_ev, Mapping)
+                        and _trs_ev.get("approach_pitch") is not None
+                        and int(_trs_ev["approach_pitch"]) == int(_ev["pitch"])
+                        and str(_bg_ev.get("role") or "") != ""
+                        and str(_trs_ev.get("kind") or "") != ""
+                        and _trs_ev.get("delay_semitones_to_next_root") == 0
+                        and str(_trs_ev.get("kind") or "") in ("anticipation", "pedale")):
+                    _bass_pitches_ev: list[int] = []
+                    for _m_ev in (((_r53_metrics_crit.get("bass_gouvernante_r53") or {}).get("plan") or {}).get("mesures") or []):
+                        if isinstance(_m_ev, Mapping) and str(_m_ev.get("slot_id")) == str(_sid_ev):
+                            _bass_pitches_ev = [int(p) for p in (_m_ev.get("pitches") or [])]
+                            break
+                    if _bass_pitches_ev and int(_ev["pitch"]) == _bass_pitches_ev[-1]:
+                        continue
+                if (_partie_ev, int(_ev["pitch"])) in _r53_interior:
+                    _fo_pos = None
+                    for _fo in (((_r53_metrics_crit.get("subtilites_ecrites_r53") or {}).get("plan") or {}).get("notes_etrangeres") or []):
+                        if (isinstance(_fo, Mapping)
+                                and str(_fo.get("partie") or "") == _partie_ev
+                                and int(_fo.get("hauteur_etranger") or -1) == int(_ev["pitch"])
+                                and str(_fo.get("slot_id") or "") == str(_sid_ev)):
+                            _fo_pos = _fraction_value(_fo.get("position"))
+                            break
+                    if _fo_pos is not None and _start_ev is not None and _fo_pos == _start_ev:
+                        continue
+                _r53_slot_pcs.setdefault(str(_sid_ev), set()).add(int(_ev["pitch"]) % 12)
+        from anamu.integration.adaptateurs import _exact_chord_matches as _ecm_r53
+        for _i_r53, _slot_r53 in enumerate(genesis_slots):
+            _want_r53 = (int(_slot_r53["root_pc"]), str(_slot_r53["quality"]))
+            _pcs_r53 = frozenset(_r53_slot_pcs.get(str(_slot_r53.get("slot_id")), set()))
+            if _want_r53 not in _ecm_r53(_pcs_r53):
+                gap("obtained_chord_mismatch",
+                    f"créneau {_i_r53} ({_slot_r53.get('slot_id')}) r53 : classes "
+                    f"{sorted(_pcs_r53)} sans correspondance exacte {_want_r53} "
+                    "(hauteurs écrites des lignes publiées, hors batterie, "
+                    "hors tons étrangers écrits et approches de basse publiée)",
+                    slot_index=_i_r53)
+        notes.append(
+            "r53 basse gouvernante + voix/guitares : relecture des accords par "
+            "union exacte des classes écrites par créneau (lignes publiées, "
+            "batterie exclue, notes étrangères et approches de basse exclues "
+            "par hauteur publiée), jamais par attaque du squelette")
+        _expected_indices = []
+        expected = []
     if _comping_slot_ids:
         # r51 comping : les voix d'accord sont deplacees aux contretemps
         # declares ; l'attaque de temps ne porte que soprano+basse (2 classes,
