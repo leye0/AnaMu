@@ -2407,6 +2407,14 @@ def critique_realisation(realisation: Realisation,
         _pcs_by_comping_slot: dict[str, set[int]] = {}
         for _ev in events:
             _sid_ev = _ev.get("derived_from_slot")
+            # r52 : les coups de batterie (voix ``drums``, canal 9) du meme
+            # creneau ne portent aucune classe harmonique : leurs touches
+            # GM (38/42/44) pollueraient l'union exacte de classes comme des
+            # hauteurs. Ils sont relus par leurs couches nommées, jamais
+            # dans l'union d'accords comping (meme exclusion que la grille
+            # par mesure de la campagne r52, qui ne lit que bass/piano/violon).
+            if str(_ev.get("voice") or "") == "drums":
+                continue
             if (_sid_ev is not None and str(_sid_ev) in _comping_slot_ids
                     and isinstance(_ev.get("pitch"), int)):
                 _pcs_by_comping_slot.setdefault(str(_sid_ev), set()).add(

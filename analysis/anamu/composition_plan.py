@@ -129,6 +129,7 @@ PLAN_SCHEMA_VERSION = "anamu.composition-plan/1"
 # section est relue par le même évaluateur.
 FORM_SECTIONS: dict[str, tuple[tuple[str, str, str], ...]] = {
     "aba": (("A", "exposition", "open"), ("B", "developpement", "middle"), ("A", "reprise", "final")),
+    "aaba": (("A", "theme", "open"), ("A2", "improvisation", "middle"), ("B", "pont", "middle"), ("A", "reprise", "final")),
     "binary": (("A", "exposition", "open"), ("B", "developpement", "final")),
     "free": (("A", "sequence_libre", "final"),),
     "fugue": (("exposition", "sujet", "open"), ("episode", "divertissement", "middle"), ("reexposition", "retour", "final")),
@@ -700,11 +701,19 @@ def blues12_labels(roles: Mapping[str, str]) -> list[str]:
 
 
 def jazz_role_for_section(index: int, section_key: str, first_key: str) -> str:
-    """Role jazz nomme d'une section (r51) : theme, improvisation ecrite, retour."""
+    """Role jazz nomme d'une section (r51) : theme, improvisation ecrite, retour.
+
+    Forme AABA (r52, CM-371) : S1 theme (A), S2 improvisation ecrite (A2,
+    transformation citee du theme), S3 pont (B, jazz_role pont — jamais
+    improvisation, jamais retour), S4 retour_theme (A reprise exacte).
+    Hors AABA, les sections centrales restent improvisation_ecrite (ABA r51).
+    """
     if index == 0:
         return "theme"
-    if section_key == first_key:
+    if section_key == first_key and index > 0:
         return "retour_theme"
+    if section_key in ("B", "pont") and index > 1:
+        return "pont"
     return "improvisation_ecrite"
 
 
@@ -801,6 +810,10 @@ _GABARIT_EQUIVALENCES = {
                "développement/réexposition : gabarit classique déclaré par l'Intent"),
     "theme_and_variations": ("thème/variations", "équivalence nommée thème/variations : "
                              "gabarit classique déclaré par l'Intent"),
+    "aaba": ("AABA", "équivalence nommée AABA (A/A2/B/A, CM-371 forme standard de "
+             "chanson jazz en phrases de huit mesures relue par comparaison, "
+             "pas par étiquetage) : gabarit déclaré par l'Intent, jamais une "
+             "forme détectée"),
 }
 
 
@@ -3395,8 +3408,18 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                                 "corps_par_position": list(prior.get("corps_par_position") or []),
                                                 "figuration": _figuration_block,
                                                 "meter_at_slot": prior.get("meter_at_slot"),
-                                                "silences_dates": list(prior.get("silences_dates") or []),
-                                                "roles_by_section": prior.get("roles_by_section"),
+                                                 "silences_dates": list(prior.get("silences_dates") or []),
+                                                 "roles_by_section": prior.get("roles_by_section"),
+                                                 # r52 : la reprise exacte herite des roles
+                                                 # ecrits, de l'objectif et du genre routes
+                                                 # de sa section d'origine — jamais une
+                                                 # section muette au plan alors que le MIDI
+                                                 # la joue a l'identique (S4 AABA relue).
+                                                 "roles_ecrits": dict(prior.get("roles_ecrits") or {}),
+                                                 "objectif_melodique": dict(prior.get("objectif_melodique") or {}),
+                                                 "harmony_rotation": dict(prior.get("harmony_rotation") or {}),
+                                                 "genre_r52": (dict(prior.get("genre_r52") or {})
+                                                               if prior.get("genre_r52") else None),
                                                 **({"jazz_role": jazz_role_for_section(index, section_key, form_template[0][0]),
                                                     "jazz_blues_grid": {"degrees": list(BLUES12_DEGREES),
                                                                         "labels": list(labels),
