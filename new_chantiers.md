@@ -125,36 +125,40 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
 - **Aucun identifiant personnel dans les requêtes réseau** : User-Agent générique
   au nom du projet uniquement.
 - **Rien n'est promu sans relecture humaine** : annotations et analyses portent
-  `verification_independante=false` tant que les verdicts humains ne sont pas
-  consignés (échantillon §4).
+  `verification_independante=false` tant qu'aucune relecture humaine n'est
+  consignée.
 - Budgets machine inchangés (un run lourd à la fois pour le moteur d'analyse ;
   les peeks et appels API parallèles sont bornés par leurs compteurs).
 
 ## 4. Ce qui reste à faire
 
-1. **Genres : tranché par décision, contrôle en attente.** Les 46 restes après
-   R3 sont tagués `pop/pop_principale` par défaut (décision du propriétaire,
-   22 décembre) : `corpus/pop/genre/tag-pop-46.json`, alternatives R3 conservées
-   pour provenance, aucune écoute faite. Reste optionnel : consigner les
-   verdicts humains sur l'échantillon de 30
-   (`echantillon-controle-connaissance.json`, cases `verdict_humain` vides) pour
-   mesurer la qualité des 1285 annotations résolues avant toute promotion.
-2. **Génération L2 depuis les 24 traits** (suite de la phase A du 102) :
-   brancher les définitions de `language/traits/` au moteur, produire des
-   analyses humaines depuis les traits seuls, et les confronter aux 50 analyses
-   aveugles (référence propre, faites sur MIDI complets sans fuite de titre).
-   Le triage d'affirmations utilisé en vague 1 (sur les anciennes analyses
-   dumpées, historique git) est réutilisable comme protocole.
-3. **Contrôle qualité de la banque** (optionnel mais recommandé avant usage
-   comme référence) : échantillon des entrées « pool » de la banque (632,
-   dont 171 de recomplétion post-purge) confronté à de
-   vraies durées externes pour mesurer le taux réel de complets (le classifieur
-   interne vise ~95 % de précision d'après sa calibration).
-4. **39 identités du catalogue absentes du zip** (aucune taille+empreinte
-   correspondante dans le répertoire central) : accepter le trou ou retrouver
-   leurs fichiers sous d'autres noms — sans urgence, elles sont hors banque.
-5. **Promotion éventuelle** des annotations genre en annotations signées après
-   le contrôle humain du point 1 (chantier 57, étape verdicts).
+Objectif initial (rappel) : un langage qui fait le pont connaissances
+académiques → éléments détectables → description humaine, sans hardcoder un
+module par concept. Les genres sont clos (1285 résolues + 46 taguées `pop` par
+décision, §1) et la banque de 1000 MIDI complets est constituée. Il reste :
+
+1. **Génération de l'analyse humaine depuis les traits (L2).** Brancher les
+   24 définitions de `analysis/knowledge/language/traits/` au moteur
+   d'analyse, produire pour des chansons de la banque une analyse en langage
+   humain **depuis les traits seuls**, puis la confronter aux 50 analyses
+   aveugles du dépôt (référence propre : MIDI complets, aucun titre fourni au
+   modèle). Protocole de confrontation : triage des affirmations en
+   soutenues/non soutenues par les traits, precision avant rappel — le même
+   protocole que celui appliqué en vague 1 aux anciennes analyses (historique
+   git avant `66bc381e`).
+2. **Extension fermée aux 238 concepts.** Pour chaque concept de
+   `analysis/knowledge/concepts.json` au-delà des 24 déjà encodés : soit une
+   définition L1 dans le même format (donnée, pas de nouveau module ; nouvel
+   opérateur seulement s'il sert ≥3 traits), soit une décision nommée
+   (déclaré sans opérateur / audio-requis / contextuel / fusionné avec un
+   identifiant explicite). Les 17 concepts sans détecteur connus partent en
+   décision par défaut sauf promotion justifiée par une preuve d'exécution.
+3. **Requêtes genre ↔ traits sur la banque.** Détecter les traits encodés
+   (points 1–2) sur les 1000 MIDI de la banque, puis répondre aux questions de
+   mémoire empirique par genre/sous-genre (annotations v3 + tag pop) :
+   distributions et cooccurrences avec effectifs et dénominateurs, chansons
+   les plus proches d'un faisceau de traits, citations complètes. Le genre
+   reste une métadonnée sourcée : jamais un trait détecté par le moteur.
 
 ## 5. Données locales privées (hors dépôt, inventaire)
 
