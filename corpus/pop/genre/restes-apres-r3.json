@@ -1,0 +1,1213 @@
+{
+ "schema": "anamu-pop-restes-apres-r3/v1",
+ "date": "2026-12-22",
+ "total": 46,
+ "items": [
+  {
+   "chanson_id": "turnmeon-3f6384b1987e",
+   "titre": "Turn Me On",
+   "artiste": "David Guetta Featuring Nicki Minaj",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "production electro-house de Guetta, synthés dominants à l'inventaire (part 0,5748)"
+    }
+   ],
+   "midi_present": true,
+   "observables_midi": "present: tempo ecrit 128.0 BPM, 4/4, 1 piste fusionnee prog50 ch0 1335 notes tessiture 28-94 vel 40/89/127, ~29 mesures densite mediane 48/mesure; creux mesures 9-12 (6,1,6,6 notes) mais piste unique sans piste voix separable",
+   "preuves_r3": [
+    "MIDI present mais non separable: 1 piste fusionnee prog50 1335 notes (128 BPM, 4/4); la voix de Nicki Minaj n'a pas de piste identifiable, donc la duree vocale vs synthese/drop n'est pas mesurable (creux mesures 9-12 seulement)",
+    "sources.json part_synthes_lead_pad=0.5748 et couverture r57 dance_electronique/edm_festival conf0.45 contre etiquette pop:['pop']"
+   ],
+   "prochaine_etape": "Mesure tempo/danse non nouvelle: il manque la duree vocale structurelle.",
+   "note_r3": "Ecoute humaine chronometree des sections chantees (Nicki, couplet+refrain) vs sections synthes/instrumentales, en secondes, pour appliquer R4; ou extraction d'une piste voix identifiee du MIDI source.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "withoutyou-3ac9a4117639",
+   "titre": "Without You",
+   "artiste": "David Guetta Featuring Usher",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "drop EDM instrumental après refrain chanté, synthés 0,6149 à l'inventaire"
+    }
+   ],
+   "midi_present": true,
+   "observables_midi": "present: tempo ecrit 127.9 BPM, 4/4, 14 pistes, synth lead prog87 2546 notes tess 55-88 vel 53/78/127, autres prog 25/39/75/49/48/5/90, batterie ch9 602 notes seulement 54/111 mesures, densite mediane 46/mesure",
+   "preuves_r3": [
+    "MIDI present: synth lead prog87 2546 notes (50% des notes) des la mesure 2 et batterie ch9 seulement 54/111 mesures; la piste synth fusionne vraisemblablement ligne vocale transcrite et lead de drop, donc le partage chant/drop n'est pas separable par piste",
+    "sources.json part_synthes_lead_pad=0.6149, couverture r57 edm_festival conf0.45 contre etiquette pop"
+   ],
+   "prochaine_etape": "R4 reste en egalite: Usher chante couplet/refrain, le drop Guetta est la signature, aucun observable ne mesure leur duree relative.",
+   "note_r3": "Ecoute humaine chronometree chant (Usher) vs drop instrumental en secondes sur les cycles refrain/drop; a defaut, MIDI avec piste voix identifiee separee du lead synth.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "itookapillinibiza-d770e5b3c96b",
+   "titre": "I Took A Pill In Ibiza",
+   "artiste": "Mike Posner",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "version Seeb remixée house, ambiguïté de version entre acoustique et remix"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/itookapillinibiza-d770e5b3c96b/)",
+   "preuves_r3": [
+    "Aucun MIDI present pour identifier la version; couverture r57 inconnu_motive motif=catalogue_muet, aucun candidat inventaire",
+    "Deux versions discographiques coexistent pour la meme identite Billboard: originale acoustique folk-pop (Mike Posner, 2015) et remix Seeb house (2016) qui a domine les charts; le depot ne precise pas laquelle est cataloguee"
+   ],
+   "prochaine_etape": "Ambiguite de versions multiples non resolvable sans observable d'instrumentation.",
+   "note_r3": "Identifier la version cataloguee: ecoute/MIDI des 30 premieres secondes (guitare acoustique folk-pop vs four-on-the-floor house du remix Seeb) et tempo ecrit consequent.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "cheerleader-29f831f81aa7",
+   "titre": "Cheerleader",
+   "artiste": "OMI",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "remix EDM house 2014 de Cheerleader, ambiguïté de version originale/remix"
+    }
+   ],
+   "midi_present": true,
+   "observables_midi": "present: tempo ecrit 118.0 BPM, 4/4 (lot100), 1 piste unique canal9 (batterie GM seule) 478 notes tess30-76 vel5/75/115, ~26 mesures densite mediane 17/mesure; aucune piste pitchee",
+   "preuves_r3": [
+    "MIDI present mais degrade pour cette frontiere: 1 piste canal9 seule (batterie GM, 478 notes, 118 BPM) - aucune piste pitchee/instrumentale pour distinguer ukulele/reggae-pop originale (OMI, 2012) du remix house piano (Felix Jaehn/Edmond, 2014)",
+    "sources.json etiquette pop, couverture r57 inconnu_motive motif=sources_imprecises_sans_criteres_observables; lot100 118 BPM ne distingue pas les versions"
+   ],
+   "prochaine_etape": "Ambiguite de versions aggravee par un MIDI batterie-seul.",
+   "note_r3": "Ecoute humaine des 30 premieres secondes de la version cataloguee (guitare/ukulele acoustique reggae-pop vs piano house/drop du remix), ou recuperation d'une piste pitchee du score source.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "boysaliarpt2-24e2d1e35415",
+   "titre": "Boy's A Liar, Pt. 2",
+   "artiste": "PinkPantheress & Ice Spice",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "drill",
+     "raison": "beat drill et couplet rappé d'Ice Spice en seconde moitié, phrasé parlé-rythme"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/boysaliarpt2-24e2d1e35415/)",
+   "preuves_r3": [
+    "Aucun MIDI present; couverture r57 inconnu_motive motif=catalogue_muet, aucun candidat",
+    "Fait structurel connu (PinkPantheress ft Ice Spice, 2023): premiere moitie chantee pop alternative (PinkPantheress), seconde moitie rappee drill (verset Ice Spice), sur une production aux deux couleurs; aucune moitie ne domine evidemment en duree dans les preuves du depot"
+   ],
+   "prochaine_etape": "Frontiere R3/R1 a moities e.gales: ni R1 (trait dominant unique) ni R3 (phrase majoritairement une) ne s'applique sans durees mesurees.",
+   "note_r3": "Ecoute chronometree section par section (chantee vs rappee, en secondes) de la version Pt. 2 cataloguee, pour determiner si une section depasse nettement l'autre (R1/R3).",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "wildestdreams-2b73e320c2b3",
+   "titre": "Wildest Dreams",
+   "artiste": "Taylor Swift",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "tempo midtempo et beat synthé plus présents qu'une ballade"
+    }
+   ],
+   "midi_present": true,
+   "observables_midi": "present: tempo ecrit 140.0 BPM, 4/4, 1 piste unique canal9 (batterie GM seule) 425 notes tess25-84 vel1/75/97, ~30 mesures densite mediane 15.5/mesure, batterie 29/30 mesures; aucune piste melodique/pitchee",
+   "preuves_r3": [
+    "MIDI present mais batterie-seul: 1 piste canal9 425 notes, tempo ecrit 140 BPM, aucune piste melodique pour observer le refrain chantant/crescendo ni la production synth sparse vs pleine",
+    "sources.json etiquette pop, aucun candidat (group_shares quasi vides piano/basse 0.0221); couverture r57 inconnu_motive motif=sources_imprecises"
+   ],
+   "prochaine_etape": "Frontiere tempo ressenti (140 ecrit vs ressenti ~70) + production pleine non observable dans ce MIDI.",
+   "note_r3": "Mesure du tempo ressenti et de la densite du refrain sur une piste melody-complete (ou ecoute chronometree couplet sparse vs refrain plein) pour appliquer les criteres pop_ballade.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "heathens-f861cdc29d5b",
+   "titre": "Heathens",
+   "artiste": "twenty one pilots",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_alternatif",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_rock",
+     "raison": "couplets rapés sur batterie rock"
+    }
+   ],
+   "midi_present": true,
+   "observables_midi": "present: tempos ecrits 150.0 puis 90.0 BPM, 4/4, 1 piste fusionnee prog81 1276 notes tess24-88 vel1/76/113, ~17 mesures densite mediane 88/mesure croissante des mesures 8+ (104-127 notes); aucune piste voce/guitare/batterie separable",
+   "preuves_r3": [
+    "MIDI present fusionne: 1 piste prog81 1276 notes (90 BPM apres 150 ecrit), densite croissante mesures 8+; aucune separation voix/guitares/batterie pour mesurer couplets rapes vs refrain chante",
+    "sources.json: etiquette pop, group_shares guitares=0.0273 + distorsion 0.0273 quasi nulles (contredit rock_alternatif ET rap_rock qui exigent guitares/batterie rock porteuses)"
+   ],
+   "prochaine_etape": "Les deux candidates R2 (rock_alternatif, rap_rock) sont contredites par l'inventaire guitares quasi nul, mais une troisieme famille ne peut etre adoptee sans mesure du phrasé.",
+   "note_r3": "Ecoute chronometree couplets (rapes par Tyler Joseph) vs refrain chante, plus identification d'une batterie/guitare porteuse eventuelle dans les mesures 8+ denses du MIDI.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "thotiana-1b8408dd70a6",
+   "titre": "Thotiana",
+   "artiste": "Blueface",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "piste écartée faute d'observable du beat"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/thotiana-1b8408dd70a6/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json: etiquettes=[], group_shares piano=0.6364/basse=0.3636 seuls, aucun candidat; couverture r57 inconnu_motive motif=catalogue_muet",
+    "Connaissance R2 limitee au flow decale generique de Blueface (2018): aucun observable commis du beat precis (boucle piano trap a 808/hats roulants vs grille boom bap)"
+   ],
+   "prochaine_etape": "Inconnu confirme: le souvenir d'artiste ne fournit aucun observable de batterie de ce titre.",
+   "note_r3": "Ecoute des mesures 1-16 de la version cataloguee: identifier 808 glissantes + hi-hats roulants demi-tempo (trap) vs boucle echantillonnee en grille carree 85-100 BPM (boom bap).",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "rapgod-095ce6d378a1",
+   "titre": "Rap God",
+   "artiste": "Eminem",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "beat électro-hiphop ni boom bap échantillonné ni trap 808 franc"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/rapgod-095ce6d378a1/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json etiquette rap, group_shares piano=0.6003/synthe_lead=0.313, aucun candidat; couverture r57 rap_hiphop/rap_melodique conf0.45",
+    "Fait R2: beat electro/synthe de 2013 (The Marshall Mathers LP 2) qui n'est ni la boucle echantillonnee soul/funk boom bap (85-100 BPM) ni un trap 808/hats francs; les deux candidates nommees sont donc mal ajustees et aucun observable de batterie n'est commis"
+   ],
+   "prochaine_etape": "Frontiere trap vs boom bap non tranchable: il manque le pattern de batterie du beat electro.",
+   "note_r3": "Mesure MIDI/audio de la batterie des couplets (tempo ressenti, presence 808/hats roulants vs break echantillonne en grille carree) pour choisir entre trap, boom bap, ou une troisieme designation hip-hop a documenter.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "theringer-7d05334a7d55",
+   "titre": "The Ringer",
+   "artiste": "Eminem",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "batterie dure échantillonnée possible"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/theringer-7d05334a7d55/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json candidat trompeur edm_festival part_synthes_lead_pad=1.0 (synthe_lead seul en inventaire), etiquettes=[]; couverture r57 inconnu_motive motif=cas_limite_non_tranche",
+    "Connaissance R2: opener de Kamikaze (2018), rap rapide sur beat dur a synthes; aucun observable 808/hats commis pour departager trap et boom bap"
+   ],
+   "prochaine_etape": "L'inventaire mono-synthe ne mesure ni la batterie ni le phrasé.",
+   "note_r3": "Ecoute/MIDI de la batterie du couplet principal: 808 legeres glissantes + hats en double (trap) vs boucle dure en grille reguliere (boom bap).",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "blueberryfaygo-03ee5a354174",
+   "titre": "Blueberry Faygo",
+   "artiste": "Lil Mosey",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "beat trap sous voix mélodique"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/blueberryfaygo-03ee5a354174/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json group_shares piano=1.0 seul, aucun candidat, etiquettes=[]; couverture r57 inconnu_motive motif=catalogue_muet",
+    "Connaissance R2: rap melodique sur boucle guitare surf/trap au refrain chante (Lil Mosey, 2020), mais memoire du beat precis limitee au registre d'artiste, sans observable commis de batterie ni de phrasé couplet"
+   ],
+   "prochaine_etape": "Frontiere trap (beat) vs rap_melodique (voix) non tranchable sur le seul souvenir generique.",
+   "note_r3": "Ecoute des couplets: phrasé parle-rythme autotune (trap/rap melodique au sens R3 limite) vs chant melodique continu, avec identification de la batterie 808/hats sous la boucle de guitare.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "watchout-d395b6ac365a",
+   "titre": "Watch Out",
+   "artiste": "2 Chainz",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "piste générique-artiste écartée faute d'observable du titre"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/watchout-d395b6ac365a/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json piano=1.0 seul, aucun candidat, etiquettes=[]; couverture r57 inconnu_motive motif=catalogue_muet",
+    "Connaissance R2 limitee au registre trap sudiste general de 2 Chainz: aucun observable du titre precis (batterie 808/hats vs boucle)"
+   ],
+   "prochaine_etape": "Inconnu confirme, motif ferme: sources imprecision sans criteres observables pour cette chanson.",
+   "note_r3": "Ecoute du beat des mesures d'ouverture (pattern 808/hats trap vs grille boom bap) et du phrasé rapé/chante du refrain.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "maybach-179315684b00",
+   "titre": "Maybach",
+   "artiste": "42 Dugg Featuring Future",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "42 Dugg/Future trap melodique"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/maybach-179315684b00/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json candidats contradictoires rock_pop/pop_rock part_guitares=1.0 (artefact mono-piste) contre etiquettes=[]; couverture r57 inconnu_motive motif=cas_limite_non_tranche",
+    "Connaissance R2: 42 Dugg ft Future, trap d'artiste a hook melodique possible; le poids phrase rappe vs chante (R3) n'est observable ni au depot ni dans un souvenir de titre assez precis"
+   ],
+   "prochaine_etape": "Frontiere trap vs rap_melodique ouverte faute de mesure du phrasé.",
+   "note_r3": "Ecoute chronometree couplets 42 Dugg (rappes) vs hook Future (chante autotune) et identification de la batterie trap (808/hats) pour appliquer la limite trap vs rap_melodique.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "backhome-dc2a0aa5b4c3",
+   "titre": "Back Home",
+   "artiste": "Andy Grammer",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rock",
+     "sous_genre": "rock_pop",
+     "raison": "Andy Grammer pop-folk/rock doux, tag rock"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/backhome-dc2a0aa5b4c3/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json etiquette rock + candidat pop_rock guitares=0.4273 contre couverture r57 rock/rock_pop conf0.5; tranche-03 hypothese pop_folk",
+    "Connaissance R2 limitee au style general d'Andy Grammer (pop-folk guitare): titre non identifiable au-dela de l'artiste dans le depot ni en memoire precise"
+   ],
+   "prochaine_etape": "Frontiere R7 pop_folk vs rock_pop/pop_principale non tranchable sur le style d'artiste seul.",
+   "note_r3": "Ecoute du refrain: guitare acoustique porteuse a hook pop repete sous production mainstream (pop_folk, R7) vs riff/batterie electrique rock porteurs (rock_pop, R2).",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "fadeintodarkness-e63f80c2223a",
+   "titre": "Fade Into Darkness",
+   "artiste": "Avicii",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "house vocal Avicii, chanson moins emblematique"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/fadeintodarkness-e63f80c2223a/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json etiquette pop (2011, 2019), aucun candidat; couverture r57 inconnu_motive motif=sources_imprecises",
+    "Connaissance R2: Avicii (2011), couplets chantes puis refrain porte par un drop progressive-house instrumental; durees chant vs drop non mesurees au depot"
+   ],
+   "prochaine_etape": "Frontiere R4 edm_festival vs pop_dance depend de durees non mesurees.",
+   "note_r3": "Ecoute chronometree (secondes) sections chantees vs drop instrumental sur la version 2011 cataloguee, pour appliquer R4 (drop plus long que le chante -> edm_festival).",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "silhouettes-0e691b43e413",
+   "titre": "Silhouettes",
+   "artiste": "Avicii",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "house vocal Avicii moins emblematique"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/silhouettes-0e691b43e413/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json etiquettes contradictoires ['pop','rock'], aucun candidat; couverture r57 inconnu_motive motif=sources_contradictoires_sans_departage_humain",
+    "Connaissance R2: Avicii (2012), couplets chantes (Salem Al Fakir) puis refrain-drop progressive house largement instrumental; durees non mesurees"
+   ],
+   "prochaine_etape": "Frontiere R4 ouverte faute de durees chant/drop mesurees.",
+   "note_r3": "Ecoute chronometree chant vs drop instrumental (secondes, cycles complets) de la version cataloguee pour R4.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "flashbackinstrumentalmix-faf6057e2ca2",
+   "titre": "Flashback instrumental mix",
+   "artiste": "Calvin Harris",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "version instrumentale: R4 sans chant"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/flashbackinstrumentalmix-faf6057e2ca2/)",
+   "preuves_r3": [
+    "Aucun MIDI; titre de version 'instrumental mix' explicite: criteres vocaux R4 absents par construction; sources.json part_synthes_lead_pad=0.5763 candidat edm_festival (critere tempo/drop non observable, suggestion faible), annee_release 2015",
+    "Connaissance R2: version sans chant d'un titre dance 2009 de Calvin Harris; aucun observable tempo/drop commis pour house (kick continu, pas de drop) vs edm_festival (build/drop massif)"
+   ],
+   "prochaine_etape": "Frontiere house vs edm_festival aggrave par la version instrumentale.",
+   "note_r3": "Identifier la structure de la version instrumentale cataloguee par ecoute/MIDI: kick four-on-the-floor continu sans drop (house) vs build-up/drop synthe large (edm_festival), et confirmer l'annee/version exacte du mix.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "easy-8a9772e2a9b6",
+   "titre": "Easy",
+   "artiste": "Camila Cabello",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Camila Cabello pop, chanson moins precise"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/easy-8a9772e2a9b6/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json etiquette pop (2019), aucun candidat; couverture r57 inconnu_motive motif=sources_imprecises",
+    "Connaissance R2: Camila Cabello, Romance (2019), chanson d'amour pop dont la teinte R&B au sens R5 n'est observable ni au depot ni en souvenir de titre precis"
+   ],
+   "prochaine_etape": "Frontiere R5 pop_principale vs pop_rb non mesurable sans groove observable.",
+   "note_r3": "Ecoute du couplet/refrain: groove/basse R&B et melismes (pop_rb) vs ligne pop piano/guitare mainstream sans groove R&B (pop_principale).",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "realfriends-26d0c2b9f33a",
+   "titre": "Real Friends",
+   "artiste": "Camila Cabello",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop lo-fi/R&B de Camila"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/realfriends-26d0c2b9f33a/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json etiquette pop + candidat guitares=0.6145 rock_pop/pop_rock (non tranché hook vs riff); couverture r57 pop/pop_rock conf0.55 contre hypothese R2 pop_rb",
+    "Connaissance R2: pop legere a guitare tropicale chez Camila Cabello, teinte R&B/tropicale possible non mesurable au depot"
+   ],
+   "prochaine_etape": "Frontiere R5 pop_rb vs pop_principale (et le candidat guitares) non tranchables sans phrasé observable.",
+   "note_r3": "Ecoute du phrase vocal et du groove: melismes/groove R&B (pop_rb) vs chant pop clair sur guitare tropicale sans groove R&B (pop_principale).",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "fuckyouacousticlive-95ff2a6b7ea5",
+   "titre": "Fuck You Acoustic Live",
+   "artiste": "CeeLo Green",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "soul_classique",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "version acoustique live differant de l'originale funk-pop"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/fuckyouacousticlive-95ff2a6b7ea5/)",
+   "preuves_r3": [
+    "Aucun MIDI; titre de version 'Acoustic Live' explicite: la performance cataloguee est une version depsouillee live, differente de la version studio d'origine (soul/pop a cuivres)",
+    "sources.json etiquette pop (2016) seule; couverture r57 inconnu_motive motif=sources_imprecises; les criteres soul_classique (cuivres/choeurs) et pop_principale (production mainstream) sont tous deux alters par le format acoustique live"
+   ],
+   "prochaine_etape": "On annote la performance: sans observable de son instrumentation live, R1 ne peut trancher entre soul_classique et pop_principale.",
+   "note_r3": "Identifier l'instrumentation de la performance live cataloguee (guitare acoustique/piano seuls vs section soul conservee) par ecoute, puis appliquer R1 a cette performance precise.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "iwarnedmyself-78b99d881932",
+   "titre": "I Warned Myself",
+   "artiste": "Charlie Puth",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Charlie Puth pop, chanson moins precise"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/iwarnedmyself-78b99d881932/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json etiquette pop (2019) seule, aucun candidat; couverture r57 inconnu_motive motif=sources_imprecises",
+    "Connaissance R2: Charlie Puth (2019), pop a possible teinte funk/R&B; la teinte R&B au sens R5 n'est mesurable ni au depot ni en souvenir de titre precis"
+   ],
+   "prochaine_etape": "Frontiere R5 pop_principale vs pop_rb ouverte.",
+   "note_r3": "Ecoute du groove (basse funk/R&B porteuse + melismes) vs production pop synth mainstream sans groove R&B, section refrain en priorite (R5).",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "sometypeoflove-56fc561d54b6",
+   "titre": "Some Type of Love",
+   "artiste": "Charlie Puth",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Charlie Puth ballade album, precise inconnue"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/sometypeoflove-56fc561d54b6/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json etiquette pop (2015) seule, aucun candidat; couverture r57 inconnu_motive motif=sources_imprecises",
+    "Connaissance R2: Charlie Puth, EP Some Type of Love (2015), ballade piano lente au phrase R&B possible, non observable au depot"
+   ],
+   "prochaine_etape": "Frontiere R5 etendue pop_ballade vs pop_rb depend du melisme/groove, non observables.",
+   "note_r3": "Ecoute de la ballade: melisme/groove R&B dominants (pop_rb/rb_ballade au sens R5 etendue) vs ligne pop piano mainstream a refrain pop clair (pop_ballade).",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "tempo-1a3e13336675",
+   "titre": "Tempo",
+   "artiste": "Chris Brown",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "Chris Brown R&B album, chanson precise inconnue"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/tempo-1a3e13336675/)",
+   "preuves_r3": [
+    "Aucun MIDI; signaux contradictoires au depot: couverture r57 rap_hiphop/trap conf0.6 contre candidat inventaire hard_rock guitares=0.7321/distorsion=0.4107 (sources.json), etiquettes=[]",
+    "Connaissance R2: Chris Brown, Tempo (2017), slow jam R&B a possible teinte afro/dance, non mesurable au depot; les deux signaux r57/inventaire sont des artefacts de criteres non observes"
+   ],
+   "prochaine_etape": "Frontiere R5/R4 rb_contemporain vs pop_dance indécidable avec des signaux depot contradictoires et aucun MIDI.",
+   "note_r3": "Ecoute du groove et du phrase: slow jam R&B melismatique (rb_contemporain) vs beat dance programme sous hook pop (pop_dance), avec tempo ressenti mesure.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "x-011a8143fe34",
+   "titre": "X",
+   "artiste": "Chris Brown",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "Chris Brown R&B/pop d'album X"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/x-011a8143fe34/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json aucun candidat, etiquettes=[]; couverture r57 inconnu_motive motif=catalogue_muet",
+    "Connaissance R2: Chris Brown, X (2014), R&B uptempo sur beat trap/R&B; hook pop eventuel non observable au depot"
+   ],
+   "prochaine_etape": "Frontiere R5 rb_contemporain vs pop_principale ouverte faute d'observable de refrain.",
+   "note_r3": "Ecoute du refrain: hook pop chante clair dominant (pop_principale) vs groove/phrase R&B dominants sans rupture pop generique (rb_contemporain).",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "aliens-468b72e07264",
+   "titre": "A L I E N S",
+   "artiste": "Coldplay",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_alternatif",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "Coldplay Everyday Life, chanson precise vague"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/aliens-468b72e07264/)",
+   "preuves_r3": [
+    "Aucun MIDI; sources.json etiquette rock + candidat part_guitares=0.6682 rock_pop/pop_rock (inventaire seul); couverture r57 rock/rock_pop conf0.55",
+    "Connaissance R2: Coldplay, Everyday Life (2019), livraison mi-parlee sur beat hip-hop puis guitares: production hybride; precedents R3 (parle) et R7 (pop_alternative) tous deux invoques sans observable commis au depot"
+   ],
+   "prochaine_etape": "Frontiere rock_alternatif vs pop_alternative (et R3 parle) non tranch qui contradictoires: oeuvre hybride, preuves depot limitees a une part de guitares d'inventaire.",
+   "note_r3": "Ecoute chronometree: parts parlees sur beat hip-hop vs sections chantees guitares, pour appliquer R3 puis R1/R7 a la section dominante.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "bandit-0a66fb10d6b1",
+   "titre": "Bandit",
+   "artiste": "Don Toliver",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "Don Toliver trap-soul homogene"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/bandit-0a66fb10d6b1/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=16, group_shares={synthe_lead=1.0}, programs=[87], track_keywords=aucun track_keyword, canaux={'source_track_count': 5, 'sounding_channel_count': 2, 'pitched_channel_count': 1, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[bandit-0a66fb10d6b1] etat=reste_hesitant_R3 R2=rap_hiphop/trap conf_r2=0.55 note_r2=frontière R3 trap vs rap_melodique; reste_hesitant",
+    "couverture.json annotations[bandit-0a66fb10d6b1] r57=inconnu_motive/None motif=cas_limite_non_tranche_par_les_regles_v1 confiance=0.3",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/bandit-0a66fb10d6b1/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=16, group_shares={synthe_lead=1.0}, programs=[87], track_keywords=aucun track_keyword, canaux={'source_track_count': 5, 'sounding_channel_count': 2, 'pitched_channel_count': 1, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (frontière R3 trap vs rap_melodique; reste_hesitant) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écoute humaine des couplets/refrain de Bandit (Don Toliver) : proportion chant continu autotuné vs parlé-rythmé pour appliquer R3 trap/rap_melodique, et identification du featuring/version exacte.",
+   "note_r3": "Aucun 808 nommé (16 notes synthé seul) : le phrasé Don Toliver ne peut être pesé au dépôt.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "murderinkinstrumentalversion-0b054ace8d64",
+   "titre": "Murder ink - instrumental version",
+   "artiste": "Dr. Dre",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/murderinkinstrumentalversion-0b054ace8d64/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=884, group_shares={piano=0.9977}, programs=[0, 119], track_keywords=aucun track_keyword, canaux={'source_track_count': 4, 'sounding_channel_count': 3, 'pitched_channel_count': 2, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[murderinkinstrumentalversion-0b054ace8d64] etat=reste_inconnu_R3 R2=None/None conf_r2=0.35 note_r2=reste_inconnu — motif fermé catalogue_muet_criteres_non_observables appliqué à la version instrumentale : prochaine piste concrète = retrouver et écouter la version chantée de Murder Ink (identification d'album et de crédits) puis appliquer R1/R3 ; ne pas forcer depuis le tag pop",
+    "couverture.json annotations[murderinkinstrumentalversion-0b054ace8d64] r57=pop/pop_ballade motif=None confiance=0.5",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/murderinkinstrumentalversion-0b054ace8d64/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=884, group_shares={piano=0.9977}, programs=[0, 119], track_keywords=aucun track_keyword, canaux={'source_track_count': 4, 'sounding_channel_count': 3, 'pitched_channel_count': 2, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (reste_inconnu — motif fermé catalogue_muet_criteres_non_observables appliqué à la version instrumentale : prochaine piste concrète = retrouver et écouter la version chantée de Murder Ink (identification d'album et de crédits) puis appliquer R1/R3 ; ne pas forcer depuis le tag pop) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Retrouver et écouter la version chantée de Murder Ink (identification d'album/crédits Dr. Dre) puis appliquer R1/R3 ; ne pas forcer depuis le tag pop.",
+   "note_r3": "Version instrumentale déclarée : critères vocaux R1/R3 inobservables sur ce matériau.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "7969santa-2afcea3e47ef",
+   "titre": "7969 Santa",
+   "artiste": "Drake",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "autre versant R3, phrasé non observable au dépôt"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/7969santa-2afcea3e47ef/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=24, group_shares={synthe_lead=0.3333,cordes=0.6667}, programs=[43, 87], track_keywords=808:['808 Drum Kit'], canaux={'source_track_count': 3, 'sounding_channel_count': 3, 'pitched_channel_count': 2, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[7969santa-2afcea3e47ef] etat=reste_hesitant_R3 R2=rap_hiphop/trap conf_r2=0.55 note_r2=frontière R3 trap vs rap_melodique malgré l'identification d'album; reste_hesitant",
+    "couverture.json annotations[7969santa-2afcea3e47ef] r57=rap_hiphop/trap motif=None confiance=0.65",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/7969santa-2afcea3e47ef/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=24, group_shares={synthe_lead=0.3333,cordes=0.6667}, programs=[43, 87], track_keywords=808:['808 Drum Kit'], canaux={'source_track_count': 3, 'sounding_channel_count': 3, 'pitched_channel_count': 2, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (frontière R3 trap vs rap_melodique malgré l'identification d'album; reste_hesitant) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écoute du phrasé de 7969 Santa (For All the Dogs, 2023) : part rappée vs chantée mélodique, pour R3 trap/rap_melodique.",
+   "note_r3": "808 Drum Kit nommé mais 24 notes seulement : production trap plausible, phrasé non observable.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "teenagefever-df9f7789c215",
+   "titre": "Teenage Fever",
+   "artiste": "Drake",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "Drake More Life R&B-rap"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/teenagefever-df9f7789c215/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=68, group_shares={piano=0.1765,guitares=0.7059,guitares_distorsion=0.7059,cuivres=0.1176}, programs=[0, 29, 60], track_keywords=aucun track_keyword, canaux={'source_track_count': 4, 'sounding_channel_count': 4, 'pitched_channel_count': 3, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[teenagefever-df9f7789c215] etat=reste_hesitant_R3 R2=rap_hiphop/rap_melodique conf_r2=0.55 note_r2=frontière R3/R5 rap_melodique vs rb_contemporain non tranchée au dépôt; reste_hesitant",
+    "couverture.json annotations[teenagefever-df9f7789c215] r57=inconnu_motive/None motif=cas_limite_non_tranche_par_les_regles_v1 confiance=0.3",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/teenagefever-df9f7789c215/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=68, group_shares={piano=0.1765,guitares=0.7059,guitares_distorsion=0.7059,cuivres=0.1176}, programs=[0, 29, 60], track_keywords=aucun track_keyword, canaux={'source_track_count': 4, 'sounding_channel_count': 4, 'pitched_channel_count': 3, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (frontière R3/R5 rap_melodique vs rb_contemporain non tranchée au dépôt; reste_hesitant) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écoute de Teenage Fever (More Life, 2017) : proportion chant-rap parlé vs chant mélodique continu sur le sample soul, pour R3/R5.",
+   "note_r3": "Sample soul continu et chant-rap mélodique : la bascule rb_contemporain/rap_melodique exige l'écoute du phrasé.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "kmt-100ca2865d77",
+   "titre": "KMT",
+   "artiste": "Drake Featuring Giggs",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "Drake ft Giggs More Life, grime/drill UK"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/kmt-100ca2865d77/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1300, group_shares={cordes=1.0}, programs=[40, 42], track_keywords=aucun track_keyword, canaux={'source_track_count': 3, 'sounding_channel_count': 3, 'pitched_channel_count': 2, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[kmt-100ca2865d77] etat=reste_hesitant_R3 R2=rap_hiphop/drill conf_r2=0.55 note_r2=frontière drill vs trap : les critères observables drill (glissandos 808, hi-hats) ne sont pas au dépôt et KMT précède la codification UK drill; reste_hesitant",
+    "couverture.json annotations[kmt-100ca2865d77] r57=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/kmt-100ca2865d77/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1300, group_shares={cordes=1.0}, programs=[40, 42], track_keywords=aucun track_keyword, canaux={'source_track_count': 3, 'sounding_channel_count': 3, 'pitched_channel_count': 2, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (frontière drill vs trap : les critères observables drill (glissandos 808, hi-hats) ne sont pas au dépôt et KMT précède la codification UK drill; reste_hesitant) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Mesure MIDI nommée future des glissandos 808 et swing des hi-hats de KMT, ou écoute de la batterie, pour appliquer les critères drill vs trap.",
+   "note_r3": "More Life (2017) à influence UK/grime (Giggs invité) : critères drill (808 glissantes, swing) non observables au dépôt, antériorité à la codification drill non décisive seule.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "rolemodeldemo-823d2b091720",
+   "titre": "Role Model Demo",
+   "artiste": "Eminem",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/rolemodeldemo-823d2b091720/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1262, group_shares={guitares=0.6022,basse=0.3883,synthe_pad=0.0095}, programs=[27, 33, 95], track_keywords=aucun track_keyword, canaux={'source_track_count': 7, 'sounding_channel_count': 5, 'pitched_channel_count': 4, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[rolemodeldemo-823d2b091720] etat=reste_inconnu_R3 R2=None/None conf_r2=0.35 note_r2=Reste inconnu (bucket C) : motif fermé cas_limite_non_tranche_par_les_regles_v1 — les règles v1 ne tranchent pas démo vs version album ; prochaine piste concrète : écoute humaine de cette démo ou comparaison MIDI à la version album du catalogue, puis annotation de la performance exacte.",
+    "couverture.json annotations[rolemodeldemo-823d2b091720] r57=rap_hiphop/rap_rock motif=None confiance=0.5",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/rolemodeldemo-823d2b091720/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1262, group_shares={guitares=0.6022,basse=0.3883,synthe_pad=0.0095}, programs=[27, 33, 95], track_keywords=aucun track_keyword, canaux={'source_track_count': 7, 'sounding_channel_count': 5, 'pitched_channel_count': 4, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste inconnu (bucket C) : motif fermé cas_limite_non_tranche_par_les_regles_v1 — les règles v1 ne tranchent pas démo vs version album ; prochaine piste concrète : écoute humaine de cette démo ou comparaison MIDI à la version album du catalogue, puis annotation de la performance exacte.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écoute de cette démo Role Model et comparaison à la version album (The Slim Shady LP, 1999) : identifier si la production démo est un sketch guitare/piano ou le beat Dre/Mel-Man, puis trancher le sous-genre.",
+   "note_r3": "Démo précoce d'arrangement distinct de l'album : annoter la composition comme l'album confondrait composition et performance cataloguée.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "electricchapel-2ebe8eb8c1ec",
+   "titre": "Electric Chapel",
+   "artiste": "Lady Gaga",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "guitare rock tag source vs base dance"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/electricchapel-2ebe8eb8c1ec/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=831, group_shares={piano=0.1155,guitares=0.2262,guitares_distorsion=0.2262,basse=0.2792,synthe_lead=0.0878}, programs=[2, 6, 9, 19, 30, 38, 49, 52, 75, 87], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 12, 'pitched_channel_count': 11, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[electricchapel-2ebe8eb8c1ec] etat=reste_hesitant_R3 R2=pop/pop_rock conf_r2=0.58 note_r2=Reste_hesitant — frontière R2/R4 pop_rock vs pop_dance non tranchée sans écoute du refrain ; prochaine piste : écoute humaine du refrain (riff porteur vs beat dance) et mesure batterie du lot100/moteur.",
+    "couverture.json annotations[electricchapel-2ebe8eb8c1ec] r57=rock/rock_pop motif=None confiance=0.5",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/electricchapel-2ebe8eb8c1ec/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=831, group_shares={piano=0.1155,guitares=0.2262,guitares_distorsion=0.2262,basse=0.2792,synthe_lead=0.0878}, programs=[2, 6, 9, 19, 30, 38, 49, 52, 75, 87], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 12, 'pitched_channel_count': 11, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste_hesitant — frontière R2/R4 pop_rock vs pop_dance non tranchée sans écoute du refrain ; prochaine piste : écoute humaine du refrain (riff porteur vs beat dance) et mesure batterie du lot100/moteur.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écoute humaine du refrain d'Electric Chapel (Born This Way, 2011) : riff/solo guitare porteur vs beat dance synthétique dominant, et mesure de batterie du moteur.",
+   "note_r3": "Base dance et guitares rock très présents se succèdent : R2/R4 non départageables sans peser le refrain.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "staydown-ca8a24ebee6f",
+   "titre": "Stay Down",
+   "artiste": "Lil Durk, 6LACK & Young Thug",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "trap posse vs melodique"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/staydown-ca8a24ebee6f/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=85, group_shares={piano=0.2353,synthe_lead=0.5882}, programs=[0, 73, 87], track_keywords=808:['808 Drum Kit'], canaux={'source_track_count': 4, 'sounding_channel_count': 4, 'pitched_channel_count': 3, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[staydown-ca8a24ebee6f] etat=reste_hesitant_R3 R2=rap_hiphop/trap conf_r2=0.55 note_r2=Reste_hesitant — frontière R3 trap vs rap_melodique non tranchée sans écoute du phrasé ; prochaine piste : écoute humaine des refrains (chant continu vs parlé-rythmé) et mesure du phrasé par le moteur.",
+    "couverture.json annotations[staydown-ca8a24ebee6f] r57=rap_hiphop/trap motif=None confiance=0.65",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/staydown-ca8a24ebee6f/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=85, group_shares={piano=0.2353,synthe_lead=0.5882}, programs=[0, 73, 87], track_keywords=808:['808 Drum Kit'], canaux={'source_track_count': 4, 'sounding_channel_count': 4, 'pitched_channel_count': 3, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste_hesitant — frontière R3 trap vs rap_melodique non tranchée sans écoute du phrasé ; prochaine piste : écoute humaine des refrains (chant continu vs parlé-rythmé) et mesure du phrasé par le moteur.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écoute des refrains de Stay Down (Lil Durk, 6LACK & Young Thug) : chant continu autotuné vs parlé-rythmé par intervenant, pour R3 trap/rap_melodique.",
+   "note_r3": "Posse trap à 808 Drum Kit nommé, mais 6LACK/Young Thug mêlent chant et débit : proportion non observable (85 notes).",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "promqueeninstrumental-345bab3c5032",
+   "titre": "Prom Queen instrumental",
+   "artiste": "Lil Wayne",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/promqueeninstrumental-345bab3c5032/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=3438, group_shares={guitares=0.8005,guitares_distorsion=0.8005,basse=0.1995}, programs=[29, 30, 33], track_keywords=aucun track_keyword, canaux={'source_track_count': 4, 'sounding_channel_count': 4, 'pitched_channel_count': 4, 'canal_9_drum_present': False}",
+   "preuves_r3": [
+    "restes-apres-r2.json[promqueeninstrumental-345bab3c5032] etat=reste_inconnu_R3 R2=None/None conf_r2=0.3 note_r2=Reste_inconnu — motif fermé catalogue_muet_criteres_non_observables (version instrumentale sans critères vocaux) ; prochaine piste concrète : retrouver et écouter la version chantée de Prom Queen (Rebirth) puis appliquer R1/R3, ne pas forcer depuis le tag pop ni l'inventaire guitare.",
+    "couverture.json annotations[promqueeninstrumental-345bab3c5032] r57=rock/rock_pop motif=None confiance=0.45",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/promqueeninstrumental-345bab3c5032/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=3438, group_shares={guitares=0.8005,guitares_distorsion=0.8005,basse=0.1995}, programs=[29, 30, 33], track_keywords=aucun track_keyword, canaux={'source_track_count': 4, 'sounding_channel_count': 4, 'pitched_channel_count': 4, 'canal_9_drum_present': False}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste_inconnu — motif fermé catalogue_muet_criteres_non_observables (version instrumentale sans critères vocaux) ; prochaine piste concrète : retrouver et écouter la version chantée de Prom Queen (Rebirth) puis appliquer R1/R3, ne pas forcer depuis le tag pop ni l'inventaire guitare.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Retrouver et écouter la version chantée de Prom Queen (Rebirth, 2010) puis appliquer R1/R3 ; ne pas forcer depuis le tag pop ni les guitares distorsion de l'instrumental.",
+   "note_r3": "Version instrumentale : chant parlé-rythmé vs chanté inobservable ; guitares=0.8005 de l'accompagnement seul.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "jesusbornonthisdaydemo-81acc63b8573",
+   "titre": "Jesus Born On This Day Demo",
+   "artiste": "Mariah Carey",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/jesusbornonthisdaydemo-81acc63b8573/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1577, group_shares={basse=0.0919,synthe_pad=0.5263,cuivres=0.168}, programs=[35, 48, 56, 88], track_keywords=aucun track_keyword, canaux={'source_track_count': 5, 'sounding_channel_count': 4, 'pitched_channel_count': 4, 'canal_9_drum_present': False}",
+   "preuves_r3": [
+    "restes-apres-r2.json[jesusbornonthisdaydemo-81acc63b8573] etat=reste_inconnu_R3 R2=None/None conf_r2=0.32 note_r2=Reste_inconnu — motif fermé sources_imprecises_sans_criteres_observables ; prochaine piste concrète : identifier la version studio/album de Jesus Born on This Day (contexte Noël/gospel de Mariah Carey), comparer la démo et écouter les chœurs pour appliquer R1/R5.",
+    "couverture.json annotations[jesusbornonthisdaydemo-81acc63b8573] r57=inconnu_motive/None motif=cas_limite_non_tranche_par_les_regles_v1 confiance=0.3",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/jesusbornonthisdaydemo-81acc63b8573/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1577, group_shares={basse=0.0919,synthe_pad=0.5263,cuivres=0.168}, programs=[35, 48, 56, 88], track_keywords=aucun track_keyword, canaux={'source_track_count': 5, 'sounding_channel_count': 4, 'pitched_channel_count': 4, 'canal_9_drum_present': False}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste_inconnu — motif fermé sources_imprecises_sans_criteres_observables ; prochaine piste concrète : identifier la version studio/album de Jesus Born on This Day (contexte Noël/gospel de Mariah Carey), comparer la démo et écouter les chœurs pour appliquer R1/R5.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Identifier la version studio/album de Jesus Born on This Day (contexte Noël/gospel Mariah Carey), comparer la démo et écouter les chœurs pour appliquer R1/R5.",
+   "note_r3": "Démo dont ni l'album ni les critères gospel/vocaux ne sont établis ; candidat edm_festival (pad=0.5263) absurde, tag rb seul insuffisant.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "justradioedit-d8b98c22e6c3",
+   "titre": "Just - radio edit",
+   "artiste": "Mark Ronson",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/justradioedit-d8b98c22e6c3/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=529, group_shares={guitares=0.5028,guitares_distorsion=0.0454,basse=0.1682,cuivres=0.0378}, programs=[26, 29, 33, 52, 53, 56, 66, 67], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 12, 'pitched_channel_count': 11, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[justradioedit-d8b98c22e6c3] etat=reste_inconnu_R3 R2=None/None conf_r2=0.32 note_r2=Reste_inconnu — motif fermé sources_imprecises_sans_criteres_observables ; prochaine piste concrète : identifier l'album et les intervenants de Just (radio edit, Mark Ronson) via les crédits d'entries, puis écoute pour appliquer R1/R2.",
+    "couverture.json annotations[justradioedit-d8b98c22e6c3] r57=pop/pop_rock motif=None confiance=0.55",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/justradioedit-d8b98c22e6c3/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=529, group_shares={guitares=0.5028,guitares_distorsion=0.0454,basse=0.1682,cuivres=0.0378}, programs=[26, 29, 33, 52, 53, 56, 66, 67], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 12, 'pitched_channel_count': 11, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste_inconnu — motif fermé sources_imprecises_sans_criteres_observables ; prochaine piste concrète : identifier l'album et les intervenants de Just (radio edit, Mark Ronson) via les crédits d'entries, puis écoute pour appliquer R1/R2.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Identifier l'album, les intervenants et la version chantée de Just (radio edit, Mark Ronson) via les crédits d'entries, puis écoute pour R1/R2.",
+   "note_r3": "Titre générique sans intervenants identifiés : l'identité même de la chanson n'est pas établie.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "tickets-7628f9b8481a",
+   "titre": "Tickets",
+   "artiste": "Maroon 5",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/tickets-7628f9b8481a/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1291, group_shares={guitares=0.8017,basse=0.0356,synthe_lead=0.0387,synthe_pad=0.0023,cuivres=0.1146}, programs=[25, 27, 38, 53, 62, 81, 94, 124], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 12, 'pitched_channel_count': 11, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[tickets-7628f9b8481a] etat=reste_inconnu_R3 R2=None/None conf_r2=0.32 note_r2=Reste_inconnu — motif fermé sources_imprecises_sans_criteres_observables ; prochaine piste concrète : identifier l'album/single ou la démo inédite Tickets de Maroon 5 (crédits d'entries) puis écoute pour appliquer R1/R2.",
+    "couverture.json annotations[tickets-7628f9b8481a] r57=rock/rock_pop motif=None confiance=0.5",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/tickets-7628f9b8481a/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1291, group_shares={guitares=0.8017,basse=0.0356,synthe_lead=0.0387,synthe_pad=0.0023,cuivres=0.1146}, programs=[25, 27, 38, 53, 62, 81, 94, 124], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 12, 'pitched_channel_count': 11, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste_inconnu — motif fermé sources_imprecises_sans_criteres_observables ; prochaine piste concrète : identifier l'album/single ou la démo inédite Tickets de Maroon 5 (crédits d'entries) puis écoute pour appliquer R1/R2.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Identifier l'album/single ou la démo inédite Tickets de Maroon 5 (crédits d'entries), puis écoute pour R1/R2.",
+   "note_r3": "Aucun titre standard 'Tickets' dans la discographie d'albums du groupe ; guitares=0.8017 + tag pop générique seuls.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "why-7c34aeeb01a1",
+   "titre": "Why?",
+   "artiste": "Michael Jackson",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/why-7c34aeeb01a1/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=415, group_shares={piano=0.1301,basse=0.0892,synthe_lead=0.1783}, programs=[5, 9, 35, 49, 50, 53, 75, 82, 118], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 10, 'pitched_channel_count': 9, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[why-7c34aeeb01a1] etat=reste_inconnu_R3 R2=None/None conf_r2=0.3 note_r2=Reste_inconnu — motif fermé sources_imprecises_sans_criteres_observables ; prochaine piste concrète : identifier l'album/single et les crédits de Why? (homonymes Jackson 5 vs solo) via les métadonnées d'entries, puis écoute pour appliquer R1.",
+    "couverture.json annotations[why-7c34aeeb01a1] r57=inconnu_motive/None motif=sources_imprecises_sans_criteres_observables confiance=0.3",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/why-7c34aeeb01a1/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=415, group_shares={piano=0.1301,basse=0.0892,synthe_lead=0.1783}, programs=[5, 9, 35, 49, 50, 53, 75, 82, 118], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 10, 'pitched_channel_count': 9, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste_inconnu — motif fermé sources_imprecises_sans_criteres_observables ; prochaine piste concrète : identifier l'album/single et les crédits de Why? (homonymes Jackson 5 vs solo) via les métadonnées d'entries, puis écoute pour appliquer R1.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Identifier l'album/single et les crédits de Why? (homonymes Jackson 5 vs solo Michael Jackson) via les métadonnées d'entries, puis écoute pour R1.",
+   "note_r3": "Titre générique partagé par des homonymes sans identification d'album : aucun critère de famille observable.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "iminlove-57669c2429ce",
+   "titre": "Im In Love",
+   "artiste": "Ne-Yo",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/iminlove-57669c2429ce/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=334, group_shares={piano=0.5419,basse=0.1317,cordes=0.1018}, programs=[0, 35, 41, 69], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 5, 'pitched_channel_count': 4, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[iminlove-57669c2429ce] etat=reste_inconnu_R3 R2=None/None conf_r2=0.32 note_r2=Reste_inconnu — motif fermé sources_contradictoires_sans_departage_humain ; prochaine piste concrète : identifier l'album/single d'I'm In Love (Ne-Yo) et écouter le phrasé pour arbitrer R3 (R&B chanté vs rap mélodique), ne pas forcer depuis le tag rap.",
+    "couverture.json annotations[iminlove-57669c2429ce] r57=rap_hiphop/rap_melodique motif=None confiance=0.45",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/iminlove-57669c2429ce/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=334, group_shares={piano=0.5419,basse=0.1317,cordes=0.1018}, programs=[0, 35, 41, 69], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 5, 'pitched_channel_count': 4, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste_inconnu — motif fermé sources_contradictoires_sans_departage_humain ; prochaine piste concrète : identifier l'album/single d'I'm In Love (Ne-Yo) et écouter le phrasé pour arbitrer R3 (R&B chanté vs rap mélodique), ne pas forcer depuis le tag rap.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Identifier l'album/single d'I'm In Love (Ne-Yo) et écouter le phrasé pour arbitrer R3 (R&B chanté vs rap mélodique) ; ne pas forcer depuis le tag rap.",
+   "note_r3": "Tag source rap contradictoire avec le registre R&B habituel, aucun album/single identifié.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "ifyouwannademo-d910d3bef650",
+   "titre": "If You Wanna Demo",
+   "artiste": "Paul McCartney",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/ifyouwannademo-d910d3bef650/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=4417, group_shares={guitares=0.8087,guitares_distorsion=0.0729,basse=0.1159}, programs=[25, 27, 30, 33, 53], track_keywords=aucun track_keyword, canaux={'source_track_count': 7, 'sounding_channel_count': 6, 'pitched_channel_count': 5, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[ifyouwannademo-d910d3bef650] etat=reste_inconnu_R3 R2=None/None conf_r2=0.3 note_r2=Reste_inconnu — motif fermé sources_imprecises_sans_criteres_observables ; prochaine piste concrète : retrouver la version studio de If You Wanna et ses crédits, puis écoute de la démo pour appliquer R1/R2.",
+    "couverture.json annotations[ifyouwannademo-d910d3bef650] r57=rock/rock_pop motif=None confiance=0.55",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/ifyouwannademo-d910d3bef650/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=4417, group_shares={guitares=0.8087,guitares_distorsion=0.0729,basse=0.1159}, programs=[25, 27, 30, 33, 53], track_keywords=aucun track_keyword, canaux={'source_track_count': 7, 'sounding_channel_count': 6, 'pitched_channel_count': 5, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste_inconnu — motif fermé sources_imprecises_sans_criteres_observables ; prochaine piste concrète : retrouver la version studio de If You Wanna et ses crédits, puis écoute de la démo pour appliquer R1/R2.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Retrouver la version studio de If You Wanna et ses crédits, puis écoute de la démo pour R1/R2.",
+   "note_r3": "Titre générique sans version studio identifiable ; ni album ni critères vocaux de la démo établis.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "theressomethingspecial-5ee5b9377b22",
+   "titre": "Theres Something Special",
+   "artiste": "Pharrell Williams",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_ballade",
+     "raison": "slow jam possible sur G I R L"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/theressomethingspecial-5ee5b9377b22/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=526, group_shares={piano=0.5437,guitares=0.1236,basse=0.0494,synthe_lead=0.0323}, programs=[0, 4, 26, 39, 53, 73, 80, 85], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 9, 'pitched_channel_count': 8, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[theressomethingspecial-5ee5b9377b22] etat=reste_hesitant_R3 R2=pop/pop_ballade conf_r2=0.52 note_r2=Reste hésitant : frontière R5 étendue pop ballade/R&B ballade non observable sur inventaire piano pauvre ; prochaine piste : traits MIDI du moteur (mélisme/phrasé) ou écoute humaine du phrasé. Choix provisoire pop/pop_ballade à confiance 0.52.",
+    "couverture.json annotations[theressomethingspecial-5ee5b9377b22] r57=pop/pop_ballade motif=None confiance=0.5",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/theressomethingspecial-5ee5b9377b22/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=526, group_shares={piano=0.5437,guitares=0.1236,basse=0.0494,synthe_lead=0.0323}, programs=[0, 4, 26, 39, 53, 73, 80, 85], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 9, 'pitched_channel_count': 8, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste hésitant : frontière R5 étendue pop ballade/R&B ballade non observable sur inventaire piano pauvre ; prochaine piste : traits MIDI du moteur (mélisme/phrasé) ou écoute humaine du phrasé. Choix provisoire pop/pop_ballade à confiance 0.52.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écoute humaine du phrasé de There's Something Special (Pharrell Williams) ou traits MIDI du moteur sur le mélisme, pour R5 étendue pop_ballade/rb_ballade.",
+   "note_r3": "Inventaire piano pauvre (piano=0.5437) : mélisme/phrasé soul non observables.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "ifeelforyouacousticdemo-81c3bc23f643",
+   "titre": "I Feel For You Acoustic Demo",
+   "artiste": "Prince",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "groove funk/R&B de la version d'origine de Chaka Khan"
+    },
+    {
+     "genre": "rb_soul",
+     "sous_genre": "disco_funk",
+     "raison": "I Feel for You funk d'origine, absent si démo acoustique dépouillée"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/ifeelforyouacousticdemo-81c3bc23f643/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=5375, group_shares={piano=0.1942,guitares=0.072,guitares_distorsion=0.0179,basse=0.2378,synthe_lead=0.0902}, programs=[5, 7, 22, 28, 30, 33, 37, 38, 62, 87, 100, 122], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 14, 'pitched_channel_count': 13, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[ifeelforyouacousticdemo-81c3bc23f643] etat=reste_hesitant_R3 R2=rb_soul/rb_ballade conf_r2=0.5 note_r2=Reste hésitant : versions multiples : chanson funk/R&B d'origine (Prince pour Chaka Khan) mais démo acoustique sans groove funk lisible ; prochaine piste : écoute de la prise démo elle-même. Choix provisoire rb_soul/rb_ballade à confiance 0.5.",
+    "couverture.json annotations[ifeelforyouacousticdemo-81c3bc23f643] r57=rb_soul/rb_contemporain motif=None confiance=0.45",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/ifeelforyouacousticdemo-81c3bc23f643/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=5375, group_shares={piano=0.1942,guitares=0.072,guitares_distorsion=0.0179,basse=0.2378,synthe_lead=0.0902}, programs=[5, 7, 22, 28, 30, 33, 37, 38, 62, 87, 100, 122], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 14, 'pitched_channel_count': 13, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste hésitant : versions multiples : chanson funk/R&B d'origine (Prince pour Chaka Khan) mais démo acoustique sans groove funk lisible ; prochaine piste : écoute de la prise démo elle-même. Choix provisoire rb_soul/rb_ballade à confiance 0.5.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écoute de la prise démo acoustique elle-même : basse slap/funk ou pulsation quatre-sur-le-plancher disco ou ballade dépouillée, pour choisir disco_funk/rb_contemporain/rb_ballade.",
+   "note_r3": "Chanson funk/R&B d'origine (Prince pour Chaka Khan, 1978) mais démo acoustique : le groove porteur ne peut être présumé de la version d'origine.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "becausetake1instrumental-bc2e5e5528e8",
+   "titre": "Because Take 1 / Instrumental",
+   "artiste": "The Beatles",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/becausetake1instrumental-bc2e5e5528e8/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1382, group_shares={piano=0.1288,guitares=0.3278,basse=0.1715,cuivres=0.2931}, programs=[1, 28, 35, 53, 60, 61], track_keywords=aucun track_keyword, canaux={'source_track_count': 8, 'sounding_channel_count': 7, 'pitched_channel_count': 6, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[becausetake1instrumental-bc2e5e5528e8] etat=reste_inconnu_R3 R2=None/None conf_r2=0.35 note_r2=Reste inconnu (genre null) : prise instrumentale sans chant, critères vocaux R1 inobservables sur ce matériau ; motif fermé sources_imprecises/materiau_insuffisant_ou_inaccessible. Prochaine piste concrète : écoute humaine de la prise Take 1 et traits MIDI du moteur (harmonies de la version chantée Abbey Road) avant toute résolution.",
+    "couverture.json annotations[becausetake1instrumental-bc2e5e5528e8] r57=pop/pop_rock motif=None confiance=0.65",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/becausetake1instrumental-bc2e5e5528e8/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1382, group_shares={piano=0.1288,guitares=0.3278,basse=0.1715,cuivres=0.2931}, programs=[1, 28, 35, 53, 60, 61], track_keywords=aucun track_keyword, canaux={'source_track_count': 8, 'sounding_channel_count': 7, 'pitched_channel_count': 6, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste inconnu (genre null) : prise instrumentale sans chant, critères vocaux R1 inobservables sur ce matériau ; motif fermé sources_imprecises/materiau_insuffisant_ou_inaccessible. Prochaine piste concrète : écoute humaine de la prise Take 1 et traits MIDI du moteur (harmonies de la version chantée Abbey Road) avant toute résolution.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écoute humaine de la prise Take 1 instrumentale et traits MIDI du moteur, comparée aux harmonies vocales de la version chantée Abbey Road (1969), avant toute résolution.",
+   "note_r3": "Prise 1 instrumentale sans chant : les critères vocaux R1 sont inobservables sur ce matériau, malgré l'identité de la composition.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "fixingaholetake1-a5019dc15278",
+   "titre": "Fixing a Hole Take 1",
+   "artiste": "The Beatles",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "psych-pop de Fixing a Hole"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/fixingaholetake1-a5019dc15278/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1485, group_shares={piano=0.5987,guitares=0.099,guitares_distorsion=0.099,basse=0.1414}, programs=[7, 30, 35, 71, 78], track_keywords=aucun track_keyword, canaux={'source_track_count': 21, 'sounding_channel_count': 9, 'pitched_channel_count': 8, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[fixingaholetake1-a5019dc15278] etat=reste_hesitant_R3 R2=rock/rock_pop conf_r2=0.55 note_r2=Reste hésitant : frontière rock_pop/R2 vs pop_alternative sur prise 1 de Sgt. Pepper (clavecin, psych-pop) ; prochaine piste : écoute de la prise Take 1. Choix provisoire rock/rock_pop à confiance 0.55.",
+    "couverture.json annotations[fixingaholetake1-a5019dc15278] r57=rock/rock_doux motif=None confiance=0.45",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/fixingaholetake1-a5019dc15278/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1485, group_shares={piano=0.5987,guitares=0.099,guitares_distorsion=0.099,basse=0.1414}, programs=[7, 30, 35, 71, 78], track_keywords=aucun track_keyword, canaux={'source_track_count': 21, 'sounding_channel_count': 9, 'pitched_channel_count': 8, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste hésitant : frontière rock_pop/R2 vs pop_alternative sur prise 1 de Sgt. Pepper (clavecin, psych-pop) ; prochaine piste : écoute de la prise Take 1. Choix provisoire rock/rock_pop à confiance 0.55.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écoute de la prise Take 1 de Fixing a Hole (Sgt. Pepper) : poids du clavecin/timbre psychédélique vs riff et hook de la version finale, pour R2/R7.",
+   "note_r3": "Frontière rock_pop/pop_alternative propre à cette prise, non tranchée par l'appartenance à Sgt. Pepper seule.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "yeahinstrumentalversion-14a389061621",
+   "titre": "Yeah Instrumental Version",
+   "artiste": "Usher",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "Yeah! chanté est un tube dance-pop/R&B à hook, R4"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/yeahinstrumentalversion-14a389061621/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1564, group_shares={basse=0.0595,synthe_lead=0.4111,synthe_pad=0.2532}, programs=[39, 48, 72, 80, 90], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 8, 'pitched_channel_count': 7, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[yeahinstrumentalversion-14a389061621] etat=reste_hesitant_R3 R2=rb_soul/rb_contemporain conf_r2=0.55 note_r2=Reste hésitant : version instrumentale de Yeah! : critères vocaux (chant Usher/phrasé rap invités) absents de cette prise, frontière R3/R4 indécidable sur l'instrumental ; prochaine piste : version chantée Confessions. Choix provisoire rb_soul/rb_contemporain à confiance 0.55.",
+    "couverture.json annotations[yeahinstrumentalversion-14a389061621] r57=dance_electronique/edm_festival motif=None confiance=0.45",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/yeahinstrumentalversion-14a389061621/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=1564, group_shares={basse=0.0595,synthe_lead=0.4111,synthe_pad=0.2532}, programs=[39, 48, 72, 80, 90], track_keywords=aucun track_keyword, canaux={'source_track_count': 1, 'sounding_channel_count': 8, 'pitched_channel_count': 7, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste hésitant : version instrumentale de Yeah! : critères vocaux (chant Usher/phrasé rap invités) absents de cette prise, frontière R3/R4 indécidable sur l'instrumental ; prochaine piste : version chantée Confessions. Choix provisoire rb_soul/rb_contemporain à confiance 0.55.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écouter la version chantée Confessions (2004) et appliquer R3/R4 à cette performance ; annoter l'instrumental séparément seulement si des critères instrumentaux suffisants sont publiés.",
+   "note_r3": "Version instrumentale de Yeah! : chant Usher et phrasés rap invités absents, frontière R3/R4 indécidable sur cette prise.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  },
+  {
+   "chanson_id": "hope-6ca244f63b48",
+   "titre": "Hope",
+   "artiste": "XXXTENTACION",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "genre_connaissance_r3": null,
+   "sous_genre_connaissance_r3": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "trap court possible, hypothèse B initiale"
+    }
+   ],
+   "midi_present": false,
+   "observables_midi": "absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/hope-6ca244f63b48/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=475, group_shares={piano=0.0021}, programs=[0, 11], track_keywords=aucun track_keyword, canaux={'source_track_count': 3, 'sounding_channel_count': 3, 'pitched_channel_count': 2, 'canal_9_drum_present': True}",
+   "preuves_r3": [
+    "restes-apres-r2.json[hope-6ca244f63b48] etat=reste_hesitant_R3 R2=rap_hiphop/rap_melodique conf_r2=0.55 note_r2=Reste hésitant : frontière trap vs rap_melodique sur titre court, inventaire quasi vide (piano 0.00) ; prochaine piste : traits moteur/écoute. Choix provisoire rap_hiphop/rap_melodique à confiance 0.55.",
+    "couverture.json annotations[hope-6ca244f63b48] r57=inconnu_motive/None motif=catalogue_muet_criteres_non_observables confiance=0.3",
+    "MIDI lot privé: absent du lot privé (/home/leon/projects/anamu-data/pop/lot-01/items/hope-6ca244f63b48/score.mid introuvable, vérifié par script) ; inventaire MIDI déclaré sources.json seul disponible: pitched_note_total=475, group_shares={piano=0.0021}, programs=[0, 11], track_keywords=aucun track_keyword, canaux={'source_track_count': 3, 'sounding_channel_count': 3, 'pitched_channel_count': 2, 'canal_9_drum_present': True}",
+    "Dossier focalisé insuffisant pour trancher la frontière nommée en R2 (Reste hésitant : frontière trap vs rap_melodique sur titre court, inventaire quasi vide (piano 0.00) ; prochaine piste : traits moteur/écoute. Choix provisoire rap_hiphop/rap_melodique à confiance 0.55.) ; aucune preuve nouvelle décisive au dossier R3 (pas d'écoute, MIDI absent)."
+   ],
+   "prochaine_etape": "Écoute de Hope (XXXTENTACION) : proportion chant mélodique continu vs parlé-rythmé et présence d'un beat trap structurant, pour R3 trap/rap_melodique.",
+   "note_r3": "Titre court à inventaire quasi vide (piano=0.0021) : aucun 808 nommé ni observable de phrasé au dossier.",
+   "gradation_suivante": "ecoute_humaine_ciblee_ou_analyse_midi_complete_si_fichier_prive_disponible"
+  }
+ ]
+}
