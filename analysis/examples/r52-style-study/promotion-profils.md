@@ -1,0 +1,37 @@
+# R52 — Concepts de style promus depuis les profils validés : concept → preuve → unité
+
+Source des preuves : `analysis/examples/r52-style-study/profils.json` (profils mesurés, détecteurs v1, témoins nommés), `rapport.md` et `classification.md` (spans path+line cités ci-dessous). Classifieur borné : `analysis/validation/r52_style_classifier.py` (seuils publiés avant mesure, score [0,1], refus nommé « style non identifiable »). Taux publiés (re-reconnaissance des témoins des profils ; seuls les 11 opéra sont disjoints) : samba 1/1 (n=1), jazz 4/7 (3 refus), rock 6/6, moderne 1/4 (2 refus, 1 confondu), classique 6/12 (4 refus, 2 confondus) ; confusions classique→moderne (n=2), moderne→rock (n=1).
+
+Registre : `analysis/knowledge/concepts.json` (18 concepts `style.*` ajoutés, champ `preuve_r52` : statut prouvé/déclaré/sans preuve, détecteur+version, témoins, spans). Vocabulaire : `analysis/knowledge/composition_vocabulary.json` (`extension_r52`). **0 promotion nette en unité prouvée pour un concept nouveau** : l'inventaire r47 est fermé à 220 concepts et les gardes r47/r49/r50 exigent un statut prouvé d'inventaire (`CONCEPT_HORS_INVENTAIRE` sinon). Les unités prouvées r52 relisent donc des concepts déjà prouvés sur les mesures r52 ; les concepts `style.*` nouveaux sont en unités hypothèses / décisions nommées, jamais citables comme prouvés au vocabulaire. L'extension d'inventaire est une tâche dédiée ultérieure, pas un contournement ici.
+
+| Concept (concepts.json) | Statut r52 | Détecteur+version | Témoins / preuve (span) | Unité vocabulaire / décision |
+|---|---|---|---|---|
+| `style.swing_nominal_inegal` | prouvé (trait) | `rhythmic_context` v1 | OPERC-160 swing=1.5 (48 paires), shuffle=2 (48), GMD-drummer5=2.472, drummer7=2.692 — `rapport.md:21`, `classification.md:23` | `r52_swing_nominal_mesure` (prouvée, via `rhythm.subdivision_alternatives`+`rhythm.encoded_grouping`) ; concept nouveau en `hyp_r52_profils_bornes` |
+| `style.backbeat_rock` | prouvé (trait) | `rhythmic_context` v1 | rock/funk backbeat 0.5–1 (5 témoins), GM38 médiane 2 — `rapport.md:60`, `rapport.md:73`, `classification.md:34` | `r52_backbeat_kit_rock_mesure` (prouvée, via `percussion.attack_layout`) ; nouveau en `hyp_r52_profils_bornes` |
+| `style.kit_canal9_rock` | prouvé (trait) | `percussion_context` v1 | 6 témoins rock touches [36,38,42] (+[46] r51) — `rapport.md:66`, `classification.md:36` | `r52_backbeat_kit_rock_mesure` (prouvée, via `percussion.nominal_key_contrast`) ; nouveau en `hyp_r52_profils_bornes` |
+| `style.clave_touche_gm76_comptee` | prouvé (trait compté) | `percussion_context` v1 | r51-samba-non-promue touches [42,70,76], GM76=1 — `rapport.md:10`, `classification.md:15` | `hyp_r52_profils_bornes` ; authenticité samba : décision `profil_borne_n1_sans_preuve_authenticite` |
+| `style.horloge_changements_moderne` | prouvé (trait) | `clock_context` v1 | CM-320/quatre-temps=4, r51-moderne=2 — `rapport.md:91`, `classification.md:45` ; opéra présent 4/11 `rapport.md:139` | `r52_horloge_moderne_mesuree` (prouvée, via `rhythm.metric_clock_relation`) ; nouveau en `hyp_r52_profils_bornes` |
+| `style.pivot_tonal_compte` | prouvé (trait transversal) | `tonal_context` v1 | jazz CM-371=1, r51-jazz=1 ; moderne 2/4/1 ; classique=1 ; opéra absent 0/11 — `rapport.md:40`, `:101`, `:140` | `hyp_r52_profils_bornes` (transversal, jamais discriminant seul) |
+| `style.pulse_relations_comptees` | prouvé (trait transversal) | `pulse_context` v1 | moderne 5/60/25 ; classique=16 ; opéra 7/11 (32–139) — `rapport.md:97`, `:141` | `hyp_r52_profils_bornes` |
+| `style.grille_blues_12_mesures` | déclaré | `tonal_context` v1 (non mesuré) | aucun témoin grille mesuré — `rapport.md:49` | `hyp_r52_grille_walking_comping_riff` ; décision `declare_sans_preuve_r52` |
+| `style.walking_bass_ligne` | déclaré | — (pas de trait profil) | gabarit r51 seulement | `hyp_r52_grille_walking_comping_riff` ; décision `declare_sans_preuve_r52` |
+| `style.compings_accords_courts` | déclaré | — | `jazz.blues_comping_coordination` sans_preuve r50 | `hyp_r52_grille_walking_comping_riff` ; décision `declare_sans_preuve_r52` |
+| `style.riff_rock_basse_pontee` | déclaré | — | `groove_rock_stylistique` sans preuve — `rapport.md:87` | `hyp_r52_grille_walking_comping_riff` ; décision `declare_sans_preuve_r52` |
+| `style.samba_bossa_profil` | déclaré borné (n=1) | `percussion_context`+`rhythmic_context` v1 | r51-samba-non-promue score=1, confidence 0.49 — `classification.md:84` ; clave authentique/montuno sans preuve `rapport.md:17-18` | `hyp_r52_profils_bornes` ; décision `profil_borne_n1_sans_preuve_authenticite` |
+| `style.profil_jazz_blues` | déclaré borné | `rhythmic_context` v1 | 4/7 reconnus, 3 refus nommés — `classification.md:70` | `hyp_r52_profils_bornes` |
+| `style.profil_rock_funk` | déclaré borné | `rhythmic_context`+`percussion_context` v1 | 6/6 reconnus ; confusion entrante moderne→rock n=1 — `classification.md:71`, `:188` | `hyp_r52_profils_bornes` |
+| `style.profil_moderne_film_voix` | déclaré borné | `clock_context` v1 | 1/4 reconnu ; voix/film sans preuve — `rapport.md:115-116`, `classification.md:72` | `hyp_r52_profils_bornes` ; décision `profil_borne_voix_film_sans_preuve` |
+| `style.profil_classique_opera` | déclaré borné | `pulse_context` v1 | 6/12, classique→moderne n=2 (opéra disjoints) — `classification.md:73`, `:77` ; style stylistique sans preuve `rapport.md:129` | `hyp_r52_profils_bornes` ; décision `profil_borne_style_stylistique_sans_preuve` |
+| `style.swing_percu` | sans preuve | — (`perceived_swing=null`) | `rapport.md:50` | `hyp_r52_swing_percu_pop` ; décision `sans_preuve_jamais_promu` |
+| `style.pop_sans_temoin` | sans preuve | — | aucun MIDI pop au dépôt — `rapport.md:128`, garde-fou proxy OK `classification.md:258` | `hyp_r52_swing_percu_pop` ; décision `sans_preuve_hors_verdict` |
+
+## Points de contact horizontaux / verticaux (hiérarchie événement → œuvre)
+
+- `r52_swing_nominal_mesure` (niveau `temps_pulsion_groupement`) : contact horizontal = paires de croches inégales séquentes aux rapports publiés ; contact vertical = subdivisions inégales en superposition à la pulsation — `rapport.md:21`.
+- `r52_backbeat_kit_rock_mesure` (niveau `texture_couches`) : contact horizontal = frappes canal 9 répétées par mesure ; contact vertical = couches synchronisées aux attaques du kit déclaré — `rapport.md:60`, `rapport.md:66`.
+- `r52_horloge_moderne_mesuree` (niveau `temps_pulsion_groupement`) : contact horizontal = changements d'horloge publiés par témoin ; contact vertical = couche pulse indépendante conservée — `rapport.md:91`.
+- Relation prouvée `rel_r52_superposition_swing_backbeat` : swing nominal ↔ backbeat/kit (preuve `rapport.md:21`). Relations hypothèses nommées : horloge↔swing (`rel_r52_contenance_horloge_swing`), kit↔profil samba (`rel_r52_hyp_profils_samba`).
+
+## Trou corrigé
+
+Avant : 220 concepts, 0 nommé blues/rock/swing/walking/comping/riff/samba (vérifié id+nom). Après : 238 concepts, 18 `style.*` nommés ci-dessus, dont les 5 genres instanciés depuis le corpus (samba/bossa, jazz/blues, rock/funk, moderne/film/voix, classique/opéra) sans recyclage d'un témoin d'un autre genre. Les traits sans preuve de profil (grille blues mesurée, walking/comping/riff mesurés, swing perçu, pop, voix/film, style classique stylistique, clave authentique, montuno) restent déclarés/sans preuve nommés — jamais promus par analogie.

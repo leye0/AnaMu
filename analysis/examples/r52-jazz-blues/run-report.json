@@ -1,0 +1,2017 @@
+{
+ "analyse_midi": {
+  "aaba": {
+   "definition": "theme A = tete de huit mesures du chorus S1 en grille blues12 (CM-371 phrase de huit mesures) ; A2 = improvisation ecrite transformee ; B = pont ; A final = retour exact",
+   "jazz_roles": {
+    "S1": "theme",
+    "S2": "improvisation_ecrite",
+    "S3": "pont",
+    "S4": "retour_theme"
+   },
+   "ok": true,
+   "retour_8_mesures": [
+    70,
+    70,
+    70,
+    70,
+    69,
+    69,
+    67,
+    67
+   ],
+   "reuse_s4_de_a": true,
+   "section_keys": {
+    "S1": "A",
+    "S2": "A2",
+    "S3": "B",
+    "S4": "A"
+   },
+   "theme_8_mesures": [
+    70,
+    70,
+    70,
+    70,
+    69,
+    69,
+    67,
+    67
+   ]
+  },
+  "accords_distincts": [
+   "I7",
+   "IV7",
+   "V7"
+  ],
+  "approches": {
+   "nb": 48,
+   "publiees": [
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 58,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      48,
+      52,
+      55,
+      58
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 46,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 48,
+     "pitches": [
+      60,
+      55,
+      52,
+      46
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 58,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      48,
+      52,
+      55,
+      58
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 1,
+     "next_root_pc": 5,
+     "next_root_pitch": 53,
+     "pitches": [
+      60,
+      55,
+      52,
+      52
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 39,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 5,
+     "next_root_pitch": 41,
+     "pitches": [
+      53,
+      48,
+      45,
+      39
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 45,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 0,
+     "next_root_pitch": 48,
+     "pitches": [
+      41,
+      45,
+      48,
+      45
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 58,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      48,
+      52,
+      55,
+      58
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 7,
+     "next_root_pitch": 55,
+     "pitches": [
+      60,
+      55,
+      52,
+      52
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 65,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 7,
+     "next_root_pitch": 67,
+     "pitches": [
+      55,
+      59,
+      62,
+      65
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 59,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 1,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      67,
+      62,
+      59,
+      59
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 7,
+     "next_root_pitch": 55,
+     "pitches": [
+      60,
+      55,
+      52,
+      52
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 47,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 1,
+     "next_root_pc": 0,
+     "next_root_pitch": 48,
+     "pitches": [
+      55,
+      50,
+      47,
+      47
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 58,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      48,
+      52,
+      55,
+      58
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 46,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 48,
+     "pitches": [
+      60,
+      55,
+      52,
+      46
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 58,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      48,
+      52,
+      55,
+      58
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 1,
+     "next_root_pc": 5,
+     "next_root_pitch": 53,
+     "pitches": [
+      60,
+      55,
+      52,
+      52
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 63,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 5,
+     "next_root_pitch": 65,
+     "pitches": [
+      53,
+      57,
+      60,
+      63
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 57,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      65,
+      60,
+      57,
+      57
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 46,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 48,
+     "pitches": [
+      60,
+      55,
+      52,
+      46
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 7,
+     "next_root_pitch": 55,
+     "pitches": [
+      48,
+      52,
+      55,
+      52
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 65,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 7,
+     "next_root_pitch": 67,
+     "pitches": [
+      55,
+      59,
+      62,
+      65
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 59,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 1,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      67,
+      62,
+      59,
+      59
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 7,
+     "next_root_pitch": 55,
+     "pitches": [
+      60,
+      55,
+      52,
+      52
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 59,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 1,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      55,
+      59,
+      62,
+      59
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 46,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 48,
+     "pitches": [
+      60,
+      55,
+      52,
+      46
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 58,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      48,
+      52,
+      55,
+      58
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 46,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 48,
+     "pitches": [
+      60,
+      55,
+      52,
+      46
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 1,
+     "next_root_pc": 5,
+     "next_root_pitch": 53,
+     "pitches": [
+      48,
+      52,
+      55,
+      52
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 63,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 5,
+     "next_root_pitch": 65,
+     "pitches": [
+      53,
+      57,
+      60,
+      63
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 57,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      65,
+      60,
+      57,
+      57
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 46,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 48,
+     "pitches": [
+      60,
+      55,
+      52,
+      46
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 7,
+     "next_root_pitch": 55,
+     "pitches": [
+      48,
+      52,
+      55,
+      52
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 65,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 7,
+     "next_root_pitch": 67,
+     "pitches": [
+      55,
+      59,
+      62,
+      65
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 59,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 1,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      67,
+      62,
+      59,
+      59
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 7,
+     "next_root_pitch": 55,
+     "pitches": [
+      60,
+      55,
+      52,
+      52
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 59,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 1,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      55,
+      59,
+      62,
+      59
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 46,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 48,
+     "pitches": [
+      60,
+      55,
+      52,
+      46
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 58,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      48,
+      52,
+      55,
+      58
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 46,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 48,
+     "pitches": [
+      60,
+      55,
+      52,
+      46
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 1,
+     "next_root_pc": 5,
+     "next_root_pitch": 53,
+     "pitches": [
+      48,
+      52,
+      55,
+      52
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 39,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 5,
+     "next_root_pitch": 41,
+     "pitches": [
+      53,
+      48,
+      45,
+      39
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 45,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 0,
+     "next_root_pitch": 48,
+     "pitches": [
+      41,
+      45,
+      48,
+      45
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 58,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      48,
+      52,
+      55,
+      58
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 7,
+     "next_root_pitch": 55,
+     "pitches": [
+      60,
+      55,
+      52,
+      52
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 65,
+     "contour": "ascendant",
+     "delay_semitones_to_next_root": 2,
+     "next_root_pc": 7,
+     "next_root_pitch": 67,
+     "pitches": [
+      55,
+      59,
+      62,
+      65
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 59,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 1,
+     "next_root_pc": 0,
+     "next_root_pitch": 60,
+     "pitches": [
+      67,
+      62,
+      59,
+      59
+     ]
+    },
+    {
+     "approach_kind": "note_daccord_vers_racine_suivante",
+     "approach_pitch": 52,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": 3,
+     "next_root_pc": 7,
+     "next_root_pitch": 55,
+     "pitches": [
+      60,
+      55,
+      52,
+      52
+     ]
+    },
+    {
+     "approach_kind": "septieme_sans_creneau_suivant",
+     "approach_pitch": 41,
+     "contour": "descendant",
+     "delay_semitones_to_next_root": null,
+     "next_root_pc": null,
+     "next_root_pitch": null,
+     "pitches": [
+      55,
+      50,
+      47,
+      41
+     ]
+    }
+   ]
+  },
+  "comping": {
+   "erreurs": [],
+   "offsets_ticks": [
+    320
+   ],
+   "onsets_distincts": 96,
+   "par_section": {
+    "S1": 24,
+    "S2": 24,
+    "S3": 24,
+    "S4": 24
+   },
+   "pct_hors_temps": 100.0
+  },
+  "diversite": {
+   "hauteurs_distinctes_par_piste": {
+    "double_bass_1": 18,
+    "drums_1": 2,
+    "piano_1": 14,
+    "violin_1": 10
+   },
+   "notes_par_piste": {
+    "double_bass_1": 192,
+    "drums_1": 432,
+    "piano_1": 192,
+    "violin_1": 48
+   },
+   "onsets_distincts_total": 288
+  },
+  "generic_unproven_par_section": {
+   "S1": [],
+   "S2": [],
+   "S3": [],
+   "S4": []
+  },
+  "generic_unproven_ratio_corps": 0.0,
+  "generic_unproven_slots_total": 48,
+  "generic_unproven_total": 0,
+  "genre_route": {
+   "concept_id": "style.profil_jazz_blues",
+   "erreurs": [],
+   "genre": "jazz_blues",
+   "profil_reconnu": true,
+   "swing_written": "two_to_one",
+   "unite_prouvee": "r52_swing_nominal_mesure"
+  },
+  "grille_blues_par_section": true,
+  "grille_erreurs_midi_par_mesure": [],
+  "grille_erreurs_plan": [],
+  "grille_origines_vocabulary": true,
+  "jazz_blues_motifs": [
+   {
+    "concept_id": "motif.exact_recurrence",
+    "improvisation_sections": [
+     {
+      "jazz_role": "improvisation_ecrite",
+      "section_id": "S2",
+      "soprano_pitches": [
+       76,
+       76,
+       76,
+       76,
+       75,
+       75,
+       76,
+       76,
+       74,
+       74,
+       70,
+       65
+      ]
+     }
+    ],
+    "nom": "variation_motivique_improvisation_ecrite_et_retour_theme",
+    "return_sections": [
+     {
+      "exact_recurrence_of_theme": true,
+      "section_id": "S4",
+      "soprano_pitches": [
+       70,
+       70,
+       70,
+       70,
+       69,
+       69,
+       67,
+       67,
+       65,
+       65,
+       64,
+       62
+      ]
+     }
+    ],
+    "theme_section_id": "S1",
+    "theme_soprano_pitches": [
+     70,
+     70,
+     70,
+     70,
+     69,
+     69,
+     67,
+     67,
+     65,
+     65,
+     64,
+     62
+    ],
+    "unit_id": "motif_reprise_exacte"
+   }
+  ],
+  "labels_by_section": {
+   "S1": [
+    "I7",
+    "I7",
+    "I7",
+    "I7",
+    "IV7",
+    "IV7",
+    "I7",
+    "I7",
+    "V7",
+    "V7",
+    "I7",
+    "V7"
+   ],
+   "S2": [
+    "I7",
+    "I7",
+    "I7",
+    "I7",
+    "IV7",
+    "IV7",
+    "I7",
+    "I7",
+    "V7",
+    "V7",
+    "I7",
+    "V7"
+   ],
+   "S3": [
+    "I7",
+    "I7",
+    "I7",
+    "I7",
+    "IV7",
+    "IV7",
+    "I7",
+    "I7",
+    "V7",
+    "V7",
+    "I7",
+    "V7"
+   ],
+   "S4": [
+    "I7",
+    "I7",
+    "I7",
+    "I7",
+    "IV7",
+    "IV7",
+    "I7",
+    "I7",
+    "V7",
+    "V7",
+    "I7",
+    "V7"
+   ]
+  },
+  "midi_sha256": "708cd71a36b62591ed2416ee9a48d5863b1e57734bf9a7e1af6ea83bcb6705e4",
+  "midi_type": 1,
+  "motif": {
+   "concept_id": "motif.exact_recurrence",
+   "decision_citee": true,
+   "exact_recurrence": true,
+   "improvisation_distincte": true,
+   "improvisation_soprano": [
+    76,
+    76,
+    76,
+    76,
+    75,
+    75,
+    76,
+    76,
+    74,
+    74,
+    70,
+    65
+   ],
+   "metrics_coherent": true,
+   "pont_soprano": [
+    64,
+    64,
+    64,
+    64,
+    63,
+    63,
+    64,
+    64,
+    65,
+    65,
+    64,
+    65
+   ],
+   "retour_soprano": [
+    70,
+    70,
+    70,
+    70,
+    69,
+    69,
+    67,
+    67,
+    65,
+    65,
+    64,
+    62
+   ],
+   "theme_soprano": [
+    70,
+    70,
+    70,
+    70,
+    69,
+    69,
+    67,
+    67,
+    65,
+    65,
+    64,
+    62
+   ]
+  },
+  "nb_accords_distincts": 3,
+  "nb_pistes": 4,
+  "programmes": {
+   "double_bass_1": [
+    [
+     0,
+     43
+    ]
+   ],
+   "drums_1": [],
+   "piano_1": [
+    [
+     1,
+     0
+    ]
+   ],
+   "violin_1": [
+    [
+     2,
+     40
+    ]
+   ]
+  },
+  "programmes_erreurs": [],
+  "section_rythmique": {
+   "densites": {
+    "S1": {
+     "densite_totale_notes_par_mesure": 18.0,
+     "notes_basse": 48,
+     "notes_batterie_canal9": 108,
+     "objectif_melodique_statut": "gouverne",
+     "onsets_comping": 24,
+     "pattern_attendu": "charleston",
+     "pattern_percussion_profil": "charleston",
+     "roles_ecrits": {
+      "double_bass": {
+       "entree_position": 0,
+       "partie": "double_bass",
+       "role_ecrit": "entree",
+       "sortie_position": 11,
+       "tacet_positions": []
+      },
+      "drums": {
+       "entree_position": null,
+       "partie": "drums",
+       "role_ecrit": "accompagnement",
+       "sortie_position": null,
+       "tacet_positions": []
+      },
+      "piano": {
+       "entree_position": null,
+       "partie": "piano",
+       "role_ecrit": "accompagnement",
+       "sortie_position": null,
+       "tacet_positions": []
+      },
+      "violin": {
+       "entree_position": null,
+       "partie": "violin",
+       "role_ecrit": "accompagnement",
+       "sortie_position": null,
+       "tacet_positions": []
+      }
+     },
+     "touches_batterie": [
+      42,
+      44
+     ]
+    },
+    "S2": {
+     "densite_totale_notes_par_mesure": 18.0,
+     "notes_basse": 48,
+     "notes_batterie_canal9": 108,
+     "objectif_melodique_statut": "gouverne",
+     "onsets_comping": 24,
+     "pattern_attendu": "backbeat_charleston",
+     "pattern_percussion_profil": "backbeat_charleston",
+     "roles_ecrits": {
+      "double_bass": {
+       "entree_position": 0,
+       "partie": "double_bass",
+       "role_ecrit": "entree",
+       "sortie_position": 11,
+       "tacet_positions": []
+      },
+      "drums": {
+       "entree_position": null,
+       "partie": "drums",
+       "role_ecrit": "accompagnement",
+       "sortie_position": null,
+       "tacet_positions": []
+      },
+      "piano": {
+       "entree_position": null,
+       "partie": "piano",
+       "role_ecrit": "accompagnement",
+       "sortie_position": null,
+       "tacet_positions": []
+      },
+      "violin": {
+       "entree_position": null,
+       "partie": "violin",
+       "role_ecrit": "solo",
+       "sortie_position": 11,
+       "tacet_positions": []
+      }
+     },
+     "touches_batterie": [
+      42,
+      44
+     ]
+    },
+    "S3": {
+     "densite_totale_notes_par_mesure": 18.0,
+     "notes_basse": 48,
+     "notes_batterie_canal9": 108,
+     "objectif_melodique_statut": "gouverne",
+     "onsets_comping": 24,
+     "pattern_attendu": "backbeat_charleston",
+     "pattern_percussion_profil": "backbeat_charleston",
+     "roles_ecrits": {
+      "double_bass": {
+       "entree_position": 0,
+       "partie": "double_bass",
+       "role_ecrit": "entree",
+       "sortie_position": 11,
+       "tacet_positions": []
+      },
+      "drums": {
+       "entree_position": null,
+       "partie": "drums",
+       "role_ecrit": "accompagnement",
+       "sortie_position": null,
+       "tacet_positions": []
+      },
+      "piano": {
+       "entree_position": null,
+       "partie": "piano",
+       "role_ecrit": "accompagnement",
+       "sortie_position": null,
+       "tacet_positions": []
+      },
+      "violin": {
+       "entree_position": null,
+       "partie": "violin",
+       "role_ecrit": "accompagnement",
+       "sortie_position": null,
+       "tacet_positions": []
+      }
+     },
+     "touches_batterie": [
+      42,
+      44
+     ]
+    },
+    "S4": {
+     "densite_totale_notes_par_mesure": 18.0,
+     "notes_basse": 48,
+     "notes_batterie_canal9": 108,
+     "objectif_melodique_statut": "gouverne",
+     "onsets_comping": 24,
+     "pattern_attendu": "charleston",
+     "pattern_percussion_profil": "charleston",
+     "roles_ecrits": {
+      "double_bass": {
+       "entree_position": 0,
+       "partie": "double_bass",
+       "role_ecrit": "entree",
+       "sortie_position": 11,
+       "tacet_positions": []
+      },
+      "drums": {
+       "entree_position": null,
+       "partie": "drums",
+       "role_ecrit": "accompagnement",
+       "sortie_position": null,
+       "tacet_positions": []
+      },
+      "piano": {
+       "entree_position": null,
+       "partie": "piano",
+       "role_ecrit": "accompagnement",
+       "sortie_position": null,
+       "tacet_positions": []
+      },
+      "violin": {
+       "entree_position": null,
+       "partie": "violin",
+       "role_ecrit": "accompagnement",
+       "sortie_position": null,
+       "tacet_positions": []
+      }
+     },
+     "touches_batterie": [
+      42,
+      44
+     ]
+    }
+   },
+   "erreurs": [],
+   "touches_canal9": [
+    42,
+    44
+   ]
+  },
+  "squelette_I_ii_detecte": false,
+  "suite_degrees": [
+   "I",
+   "I",
+   "I",
+   "I",
+   "IV",
+   "IV",
+   "I",
+   "I",
+   "V",
+   "V",
+   "I",
+   "V",
+   "I",
+   "I",
+   "I",
+   "I",
+   "IV",
+   "IV",
+   "I",
+   "I",
+   "V",
+   "V",
+   "I",
+   "V",
+   "I",
+   "I",
+   "I",
+   "I",
+   "IV",
+   "IV",
+   "I",
+   "I",
+   "V",
+   "V",
+   "I",
+   "V",
+   "I",
+   "I",
+   "I",
+   "I",
+   "IV",
+   "IV",
+   "I",
+   "I",
+   "V",
+   "V",
+   "I",
+   "V"
+  ],
+  "swing": {
+   "declared": "two_to_one",
+   "erreurs": [],
+   "medianes_par_section": {
+    "S1": "2/1",
+    "S2": "2/1",
+    "S3": "2/1",
+    "S4": "2/1"
+   },
+   "paires_par_section": {
+    "S1": 24,
+    "S2": 24,
+    "S3": 24,
+    "S4": 23
+   },
+   "publie_coherent": true
+  },
+  "swing_publie": {
+   "declared": "two_to_one",
+   "median_ratio": [
+    2,
+    1
+   ],
+   "pair_count": 191
+  },
+  "transformation_improvisation": {
+   "contour_conserve": false,
+   "deltas": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    9,
+    9
+   ],
+   "distincte": true,
+   "hauteurs_theme_evites": true,
+   "improvisation": [
+    76,
+    76,
+    76,
+    76,
+    75,
+    75,
+    76,
+    76
+   ],
+   "nom_transformation": [
+    "evitement_hauteur_theme_par_position",
+    "variation_motivique_s2_objectif_conjoint_arc",
+    "geste_attaque_contretemps_objectif_s2",
+    "contour_global_conserve_tete_de_phrase"
+   ],
+   "octave_transpose": false,
+   "theme": [
+    70,
+    70,
+    70,
+    70,
+    69,
+    69,
+    67,
+    67
+   ]
+  },
+  "walking": {
+   "couverture": 1.0,
+   "erreurs": [],
+   "erreurs_paralleles": [],
+   "hauteurs_publiees_egales_midi": true,
+   "notes": 192
+  },
+  "walking_publiees": [
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    53,
+    48,
+    45,
+    39
+   ],
+   [
+    41,
+    45,
+    48,
+    45
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    55,
+    59,
+    62,
+    65
+   ],
+   [
+    67,
+    62,
+    59,
+    59
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    55,
+    50,
+    47,
+    47
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    53,
+    57,
+    60,
+    63
+   ],
+   [
+    65,
+    60,
+    57,
+    57
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    52
+   ],
+   [
+    55,
+    59,
+    62,
+    65
+   ],
+   [
+    67,
+    62,
+    59,
+    59
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    55,
+    59,
+    62,
+    59
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    52
+   ],
+   [
+    53,
+    57,
+    60,
+    63
+   ],
+   [
+    65,
+    60,
+    57,
+    57
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    52
+   ],
+   [
+    55,
+    59,
+    62,
+    65
+   ],
+   [
+    67,
+    62,
+    59,
+    59
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    55,
+    59,
+    62,
+    59
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    46
+   ],
+   [
+    48,
+    52,
+    55,
+    52
+   ],
+   [
+    53,
+    48,
+    45,
+    39
+   ],
+   [
+    41,
+    45,
+    48,
+    45
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    55,
+    59,
+    62,
+    65
+   ],
+   [
+    67,
+    62,
+    59,
+    59
+   ],
+   [
+    60,
+    55,
+    52,
+    52
+   ],
+   [
+    55,
+    50,
+    47,
+    41
+   ]
+  ]
+ },
+ "artefacts": {
+  "jazz-blues-mix.wav": {
+   "octets": 17287324,
+   "sha256": "8bd8e531a974ad686ee51837722aadd3171f2b63a01d66f633998845014c3524"
+  },
+  "jazz-blues.mid": {
+   "octets": 7594,
+   "sha256": "708cd71a36b62591ed2416ee9a48d5863b1e57734bf9a7e1af6ea83bcb6705e4"
+  },
+  "jazz-blues.musicxml": {
+   "octets": 28913,
+   "sha256": "faa108bbdbab195ddac505cd89ed54ac822a72350e6172d485c96640707ba1ca"
+  },
+  "plan.json": {
+   "octets": 715291,
+   "sha256": "0cf0e84bce51715a050fa4b5d814289ee2206bf51e8df0f4a30487f30391d906"
+  }
+ },
+ "commande": "timeout 600 python3 analysis/validation/r52_campaign_jazz_blues.py",
+ "compose": {
+  "error": null,
+  "status": "proposed",
+  "steps": {
+   "audio": {
+    "budget_seconds": 20.0,
+    "detail": "4 stem(s) solo + mix convertis (midi-reel-timidity ; mix = conversion du MIDI complet publie)",
+    "status": "ok",
+    "wall_seconds": 5.337,
+    "within_budget": true
+   },
+   "critique": {
+    "budget_seconds": 30.0,
+    "detail": "status=ok blocking=[] revision_bornee=none",
+    "status": "ok",
+    "wall_seconds": 0.193,
+    "within_budget": true
+   },
+   "facade": {
+    "budget_seconds": 60.0,
+    "detail": "reanalyse absente : facade non lancee",
+    "status": "skipped",
+    "wall_seconds": 0.01,
+    "within_budget": true
+   },
+   "intent": {
+    "budget_seconds": null,
+    "detail": "mode=structured llm_used=False",
+    "status": "ok",
+    "wall_seconds": 0.0,
+    "within_budget": null
+   },
+   "plan": {
+    "budget_seconds": 10.0,
+    "detail": "sections=4 executable=True vocabulaire=loaded",
+    "status": "ok",
+    "wall_seconds": 0.113,
+    "within_budget": true
+   },
+   "reanalyse": {
+    "budget_seconds": null,
+    "detail": "--skip-reanalyse explicite : aucun run lourd lance",
+    "status": "skipped",
+    "wall_seconds": 0.0,
+    "within_budget": null
+   },
+   "review": {
+    "budget_seconds": null,
+    "detail": "fiche en_attente (verdicts={})",
+    "status": "ok",
+    "wall_seconds": 0.159,
+    "within_budget": null
+   },
+   "symbolic": {
+    "budget_seconds": 5.0,
+    "detail": "status=proposed events=864",
+    "status": "ok",
+    "wall_seconds": 0.618,
+    "within_budget": true
+   },
+   "traits": {
+    "budget_seconds": null,
+    "detail": "aucun index ni rapport de traits fourni : traits skippes explicitement (plan sur le seul Intent, provenance limitee)",
+    "status": "skipped",
+    "wall_seconds": 0.007,
+    "within_budget": null
+   }
+  },
+  "worker_wall_seconds": 6.806
+ },
+ "depasseurs_budget_nommes": [],
+ "enveloppe": "worker sequentiel unique, threads bornes a 1, timeout explicite 300 s generation, seed 52, no_llm=True, backend audio midi (Timidity reel), sorties $TMPDIR puis copies uniques",
+ "intent": {
+  "acceptance_criteria": [
+   "grille blues12 relue mesure par mesure",
+   "forme AABA : theme 8 mesures, improvisation ecrite, pont, retour exact",
+   "walking bass publie, comping contretemps, swing ecrit 2:1",
+   "entrees/sorties de section rythmique nommees par section"
+  ],
+  "constraints": [],
+  "desired_motifs_traits": [],
+  "duration": {
+   "target_seconds": 180
+  },
+  "form": "aaba",
+  "instrumentation": [
+   "violin",
+   "double_bass",
+   "piano",
+   "drums"
+  ],
+  "schema_version": "1.0",
+  "style_frame": "r52 jazz blues AABA grille 12 mesures, swing ecrit, profil valide style.profil_jazz_blues",
+  "tonality": {
+   "mode": "major",
+   "tonic": "C"
+  }
+ },
+ "machine": {
+  "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+  "python": "3.14.6"
+ },
+ "metrics_publiees": {
+  "distinct_onsets": 384,
+  "duration_partition": {
+   "checked_slot_part_voice_lines": 96,
+   "failures": [],
+   "ok": true,
+   "scope": "somme exacte des durées figurées par créneau, partie et voix du squelette = durée du créneau (fractions exactes) ; les lignes au patron 'silence' (repos écrits publiés dans rests/silences_by_section) sont exclues du contrôle et leurs durées valent repos déclaré, jamais des événements inventés"
+  },
+  "events_by_part": {
+   "double_bass_1": 192,
+   "drums_1": 432,
+   "piano_1": 192,
+   "violin_1": 48
+  },
+  "events_by_pattern": {
+   "charleston": 432,
+   "comping": 192,
+   "none": 48,
+   "walking_bass": 192
+  },
+  "figuration_patterns_by_section": {
+   "S1": {
+    "double_bass": "walking_bass",
+    "drums": "charleston",
+    "piano": "comping",
+    "violin": "none"
+   },
+   "S2": {
+    "double_bass": "walking_bass",
+    "drums": "charleston",
+    "piano": "comping",
+    "violin": "none"
+   },
+   "S3": {
+    "double_bass": "walking_bass",
+    "drums": "charleston",
+    "piano": "comping",
+    "violin": "none"
+   },
+   "S4": {
+    "double_bass": "walking_bass",
+    "drums": "charleston",
+    "piano": "comping",
+    "violin": "none"
+   }
+  },
+  "figured_events": 768,
+  "skeleton_events": 96,
+  "slots": 48,
+  "total_events": 864
+ },
+ "plan_parameters": {
+  "bars_per_chord": 1,
+  "bars_per_section": 12,
+  "figuration_by_section": {
+   "S1": {
+    "double_bass": "walking_bass",
+    "drums": "charleston",
+    "piano": "comping",
+    "violin": "none"
+   },
+   "S2": {
+    "double_bass": "walking_bass",
+    "drums": "charleston",
+    "piano": "comping",
+    "violin": "none"
+   },
+   "S3": {
+    "double_bass": "walking_bass",
+    "drums": "charleston",
+    "piano": "comping",
+    "violin": "none"
+   },
+   "S4": {
+    "double_bass": "walking_bass",
+    "drums": "charleston",
+    "piano": "comping",
+    "violin": "none"
+   }
+  },
+  "genre_r52": "jazz_blues",
+  "jazz_blues_grid": "blues12",
+  "melodic_objectives": {
+   "S1": {
+    "contour": "arc",
+    "geste_attaque": "attaque_temps_fort",
+    "geste_resolution": "retour_motif",
+    "motif_cible": "motif_theme_aaba"
+   },
+   "S2": {
+    "contour": "arc",
+    "geste_attaque": "attaque_contretemps",
+    "geste_resolution": "evitement_resolution",
+    "motif_cible": "improvisation_ecrite_a2"
+   },
+   "S3": {
+    "contour": "ondulant",
+    "geste_attaque": "attaque_temps_fort",
+    "geste_resolution": "resolution_dominante",
+    "motif_cible": "motif_pont_b"
+   },
+   "S4": {
+    "contour": "arc",
+    "geste_attaque": "attaque_temps_fort",
+    "geste_resolution": "retour_motif",
+    "motif_cible": "motif_theme_aaba"
+   }
+  },
+  "roles_by_section": {
+   "S1": {
+    "double_bass": "accompagnement",
+    "drums": "batterie",
+    "piano": "accompagnement",
+    "violin": "melodie_principale"
+   },
+   "S2": {
+    "double_bass": "accompagnement",
+    "drums": "batterie",
+    "piano": "accompagnement",
+    "violin": "solo"
+   },
+   "S3": {
+    "double_bass": "accompagnement",
+    "drums": "batterie",
+    "piano": "accompagnement",
+    "violin": "melodie_principale"
+   },
+   "S4": {
+    "double_bass": "accompagnement",
+    "drums": "batterie",
+    "piano": "accompagnement",
+    "violin": "melodie_principale"
+   }
+  },
+  "swing_written": "two_to_one"
+ },
+ "promotion": {
+  "ecarts_nommes": [],
+  "promu": true,
+  "regle": "promu seulement si compose() propose, critique ok, backend midi-reel, sha mix == MIDI, genre_r52 route, et grille/walking+approches/comping/swing/AABA/densites relus aux seuils dans le MIDI ; generic_unproven corps <= 0,25"
+ },
+ "rendu": {
+  "backend": "midi-reel",
+  "conversions": [
+   {
+    "budget_secondes": 20.0,
+    "duree_wav_secondes": 98.000454,
+    "ecart_duree_secondes": 2.000454,
+    "label": "stem:double_bass_1",
+    "statut": "converti",
+    "temps_mural_secondes": 0.897
+   },
+   {
+    "budget_secondes": 20.0,
+    "duree_wav_secondes": 98.000454,
+    "ecart_duree_secondes": 2.000454,
+    "label": "stem:drums_1",
+    "statut": "converti",
+    "temps_mural_secondes": 0.746
+   },
+   {
+    "budget_secondes": 20.0,
+    "duree_wav_secondes": 97.16712,
+    "ecart_duree_secondes": 1.16712,
+    "label": "stem:piano_1",
+    "statut": "converti",
+    "temps_mural_secondes": 0.868
+   },
+   {
+    "budget_secondes": 20.0,
+    "duree_wav_secondes": 98.000454,
+    "ecart_duree_secondes": 2.000454,
+    "label": "stem:violin_1",
+    "statut": "converti",
+    "temps_mural_secondes": 0.982
+   },
+   {
+    "budget_secondes": 20.0,
+    "duree_wav_secondes": 98.000454,
+    "ecart_duree_secondes": 2.000454,
+    "label": "mix",
+    "statut": "converti",
+    "temps_mural_secondes": 1.502
+   }
+  ],
+  "midi_entree_sha256": "708cd71a36b62591ed2416ee9a48d5863b1e57734bf9a7e1af6ea83bcb6705e4",
+  "mix_sha256_entree_midi": "708cd71a36b62591ed2416ee9a48d5863b1e57734bf9a7e1af6ea83bcb6705e4",
+  "mix_sha256_sortie": "8bd8e531a974ad686ee51837722aadd3171f2b63a01d66f633998845014c3524",
+  "moteur": "midi-reel-timidity",
+  "pistes": [
+   {
+    "canal": 0,
+    "duree_wav_secondes": 98.000454,
+    "evenements_note_on": 192,
+    "nom_piste": "double_bass_1",
+    "octets": 17287324,
+    "part_id": "double_bass_1",
+    "programme_gm": 43,
+    "sha256": "9207b768d593704bcd373a2c61fc41ec03eea1e44bb00fb8c6134b5ba6052cc1",
+    "statut": "converti"
+   },
+   {
+    "canal": null,
+    "duree_wav_secondes": 98.000454,
+    "evenements_note_on": 432,
+    "nom_piste": "drums_1",
+    "octets": 17287324,
+    "part_id": "drums_1",
+    "programme_gm": null,
+    "sha256": "4f172307b7308949845fc367c363f10e3e2a74dd9378e89fe319ee375800bdae",
+    "statut": "converti"
+   },
+   {
+    "canal": 1,
+    "duree_wav_secondes": 97.16712,
+    "evenements_note_on": 192,
+    "nom_piste": "piano_1",
+    "octets": 17140324,
+    "part_id": "piano_1",
+    "programme_gm": 0,
+    "sha256": "0dabbfcfddbfd3087c38e785f4fa2d0121d733b1b944703a7682354ee7a4c6c3",
+    "statut": "converti"
+   },
+   {
+    "canal": 2,
+    "duree_wav_secondes": 98.000454,
+    "evenements_note_on": 48,
+    "nom_piste": "violin_1",
+    "octets": 17287324,
+    "part_id": "violin_1",
+    "programme_gm": 40,
+    "sha256": "c683f7b53464266b33ee47a84f35329d1dbc03c47c736850c916611bd7fc4b1a",
+    "statut": "converti"
+   }
+  ],
+  "soundfont": {
+   "chemin": "/usr/share/sounds/sf2/FluidR3_GM.sf2",
+   "licence": "MIT",
+   "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+   "taille_octets": 148398306
+  },
+  "statut": "ok"
+ },
+ "seed": 52,
+ "sources_cours": [
+  "docs/courses/berklee/CM-371.md",
+  "docs/courses/berklee/CM-373.md",
+  "docs/courses/berklee/CM-375.md",
+  "docs/courses/berklee/CM-320.md",
+  "docs/courses/berklee/AR-340.md",
+  "docs/courses/berklee/AR-228.md"
+ ],
+ "task": "r52-piece-jazz-blues",
+ "temps_par_etape": {
+  "audio": {
+   "budget_seconds": 20.0,
+   "detail": "4 stem(s) solo + mix convertis (midi-reel-timidity ; mix = conversion du MIDI complet publie)",
+   "status": "ok",
+   "wall_seconds": 5.337,
+   "within_budget": true
+  },
+  "critique": {
+   "budget_seconds": 30.0,
+   "detail": "status=ok blocking=[] revision_bornee=none",
+   "status": "ok",
+   "wall_seconds": 0.193,
+   "within_budget": true
+  },
+  "facade": {
+   "budget_seconds": 60.0,
+   "detail": "reanalyse absente : facade non lancee",
+   "status": "skipped",
+   "wall_seconds": 0.01,
+   "within_budget": true
+  },
+  "intent": {
+   "budget_seconds": null,
+   "detail": "mode=structured llm_used=False",
+   "status": "ok",
+   "wall_seconds": 0.0,
+   "within_budget": null
+  },
+  "plan": {
+   "budget_seconds": 10.0,
+   "detail": "sections=4 executable=True vocabulaire=loaded",
+   "status": "ok",
+   "wall_seconds": 0.113,
+   "within_budget": true
+  },
+  "reanalyse": {
+   "budget_seconds": null,
+   "detail": "--skip-reanalyse explicite : aucun run lourd lance",
+   "status": "skipped",
+   "wall_seconds": 0.0,
+   "within_budget": null
+  },
+  "review": {
+   "budget_seconds": null,
+   "detail": "fiche en_attente (verdicts={})",
+   "status": "ok",
+   "wall_seconds": 0.159,
+   "within_budget": null
+  },
+  "symbolic": {
+   "budget_seconds": 5.0,
+   "detail": "status=proposed events=864",
+   "status": "ok",
+   "wall_seconds": 0.618,
+   "within_budget": true
+  },
+  "traits": {
+   "budget_seconds": null,
+   "detail": "aucun index ni rapport de traits fourni : traits skippes explicitement (plan sur le seul Intent, provenance limitee)",
+   "status": "skipped",
+   "wall_seconds": 0.007,
+   "within_budget": null
+  }
+ }
+}

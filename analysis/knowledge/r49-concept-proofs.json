@@ -26,16 +26,16 @@
   "reference_generation": "analysis/examples/r49-benchmark-avant-promotion.json (within_published_budgets_r44_r46=true)"
  },
  "counts": {
-  "total": 236,
+  "total": 254,
   "par_classe": {
-   "declare_seul": 29,
+   "declare_seul": 45,
    "prouve": 180,
-   "sans_preuve": 27
+   "sans_preuve": 29
   },
   "par_decision": {
-   "b_declare_seul_detecteur_sans_span_localise": 10,
+   "b_declare_seul_detecteur_sans_span_localise": 26,
    "a_prouve_localise": 180,
-   "c_sans_preuve_aucun_detecteur": 6,
+   "c_sans_preuve_aucun_detecteur": 8,
    "d_moderne_sans_span_localise_detecteur_declare": 3,
    "d_moderne_sans_observable_midi_detecteur_nouveau_requis_gel_r43": 5,
    "d_moderne_sans_observable_midi_audio_hors_perimetre": 16,
@@ -48,7 +48,7 @@
    "d_doigte_non_encode_midi": 1
   },
   "par_source": {
-   "concepts_json": 220,
+   "concepts_json": 238,
    "nouveau_r49_couverture": 16
   },
   "modernes": 62,
@@ -11006,6 +11006,516 @@
    "statut_inventaire_r47": null,
    "decision_r48": null,
    "rationale": "Attesté par fragment(s) de cours de la couverture r49 (ci-dessus), mais aucun détecteur existant ne l'émet et aucune preuve MIDI localisée témoin+span n'est établie à ce stade. La fonction d'arrangement d'un même accord vertical n'est émise par aucun détecteur existant ; les hauteurs seules ne la prouvent pas."
+  },
+  {
+   "concept_id": "style.swing_nominal_inegal",
+   "nom": "Swing nominal inégal mesuré (ratio de paires ancrées ≥1,5)",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+    },
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=prouve dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.backbeat_rock",
+   "nom": "Backbeat rock mesuré (caisse claire GM38 sur temps 2 et 4)",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+    },
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=prouve dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.kit_canal9_rock",
+   "nom": "Kit canal 9 rock {36,38,42} et variantes comptées",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "percussion_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+    },
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=prouve dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.clave_touche_gm76_comptee",
+   "nom": "Touche canal 9 GM76 comptée (sans preuve de clave traditionnelle)",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "percussion_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+    },
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=prouve dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.horloge_changements_moderne",
+   "nom": "Changements d'horloge métrique fréquents (discriminant moderne/film/voix)",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "clock_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Q3 — Modulation métrique : vérifier l'égalité des durées de battue"
+    },
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Quatre temps deux horloges"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=prouve dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.grille_blues_12_mesures",
+   "nom": "Grille blues 12 mesures (I7–IV7–V7) — déclarée, sans preuve de profil",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "tonal_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/HR-211.md",
+     "heading": "Le triton commun n'est pas le même accord — 17 novembre 2026"
+    },
+    {
+     "path": "docs/courses/berklee/HR-211.md",
+     "heading": "Substituer la dominante, conserver deux notes-guides"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=declare dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.walking_bass_ligne",
+   "nom": "Walking bass : une attaque par temps, ligne conjointe — déclarée sans preuve de profil r52",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "contrapuntal_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OLART-234.md",
+     "heading": "Le bourdon ne fixe pas l’harmonie — Brahms sur un thème de Haendel"
+    },
+    {
+     "path": "docs/courses/udem/MTE-1110.md",
+     "heading": "Apprentissage attesté : Deuxième espèce et indépendance des voix"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=declare dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.compings_accords_courts",
+   "nom": "Comping : accords courts en contretemps — déclaré sans preuve de profil r52",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "contrapuntal_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OLART-234.md",
+     "heading": "Le bourdon ne fixe pas l’harmonie — Brahms sur un thème de Haendel"
+    },
+    {
+     "path": "docs/courses/udem/MTE-1110.md",
+     "heading": "Apprentissage attesté : Deuxième espèce et indépendance des voix"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=declare dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.riff_rock_basse_pontee",
+   "nom": "Riff rock : basse ponctuée répétée — déclaré (pattern r51 relu, trait non mesuré r52)",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+    },
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=declare dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.samba_bossa_profil",
+   "nom": "Profil samba/bossa mesuré borné (n=1) — clave comptée, samba authentique sans preuve",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "percussion_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+    },
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=declare dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.profil_jazz_blues",
+   "nom": "Profil jazz/blues mesuré borné (swing inégal discriminant, refus nommés)",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+    },
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=declare dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.profil_rock_funk",
+   "nom": "Profil rock/funk mesuré borné (backbeat discriminant, 6/6)",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "rhythmic_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+    },
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=declare dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.profil_moderne_film_voix",
+   "nom": "Profil moderne/film/voix mesuré borné (horloge discriminant, voix/film sans preuve)",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "clock_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Q3 — Modulation métrique : vérifier l'égalité des durées de battue"
+    },
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Quatre temps deux horloges"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=declare dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.profil_classique_opera",
+   "nom": "Profil classique/opéra mesuré borné (absence canal 9/backbeat + pulse, confusions nommées)",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "pulse_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Q3 — Modulation métrique : vérifier l'égalité des durées de battue"
+    },
+    {
+     "path": "docs/courses/berklee/CM-320.md",
+     "heading": "Quatre temps deux horloges"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=declare dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.swing_percu",
+   "nom": "Swing perçu — sans preuve (jamais promu)",
+   "source": "concepts_json",
+   "classe": "sans_preuve",
+   "decision_code": "c_sans_preuve_aucun_detecteur",
+   "moderne": false,
+   "detecteurs": [],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "Témoin OP-3 — trois rapports de croches, sans imposer un « ratio de swing correct »"
+    },
+    {
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    }
+   ],
+   "statut_inventaire_r47": "sans_preuve",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 (preuve_r52 dans concepts.json) : sans preuve nommee, jamais promu ; voir analysis/examples/r52-style-study/promotion-profils.md."
+  },
+  {
+   "concept_id": "style.pop_sans_temoin",
+   "nom": "Pop — sans preuve (aucun MIDI pop au dépôt, jamais un verdict)",
+   "source": "concepts_json",
+   "classe": "sans_preuve",
+   "decision_code": "c_sans_preuve_aucun_detecteur",
+   "moderne": false,
+   "detecteurs": [],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+    },
+    {
+     "path": "docs/courses/berklee/CM-343.md",
+     "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+    }
+   ],
+   "statut_inventaire_r47": "sans_preuve",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 (preuve_r52 dans concepts.json) : sans preuve nommee, jamais promu ; voir analysis/examples/r52-style-study/promotion-profils.md."
+  },
+  {
+   "concept_id": "style.pivot_tonal_compte",
+   "nom": "Pivot tonal compté (bass_free_modal_compatibility, trait transversal non discriminant seul)",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "tonal_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee/CM-212.md",
+     "heading": "Une dominante appliquée n'est pas encore un changement de tonalité — 17 novembre 2026"
+    },
+    {
+     "path": "docs/courses/berklee/CM-212.md",
+     "heading": "Même D7–G, deux continuations"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=prouve dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
+  },
+  {
+   "concept_id": "style.pulse_relations_comptees",
+   "nom": "Relations de pulse comptées (pulse_context, trait transversal moderne/classique)",
+   "source": "concepts_json",
+   "classe": "declare_seul",
+   "decision_code": "b_declare_seul_detecteur_sans_span_localise",
+   "moderne": false,
+   "detecteurs": [
+    {
+     "name": "pulse_context",
+     "version": 1,
+     "in_DETECTORS_41": true
+    }
+   ],
+   "preuve_localisee": null,
+   "fragments_cours": [
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-2 — cinq notes, quatre instants : 3:2 simultané puis linéarisé"
+    },
+    {
+     "path": "docs/courses/berklee-online/OCMUS-105.md",
+     "heading": "Contrôle C-3 — trois phases du même 3:2 : coïncidence au début, au milieu, aucune"
+    }
+   ],
+   "statut_inventaire_r47": "declare_seul",
+   "decision_r48": null,
+   "rationale": "Ajoute en r52 : statut_r52=prouve dans concepts.json avec preuve_r52 citee (profils r52), mais classe declare_seul au registre r49 ferme (aucune promotion en unite prouvee, inventaire r47 ferme a 220) ; voir promotion-profils.md."
   }
  ]
 }
