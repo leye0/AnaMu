@@ -110,7 +110,7 @@ _SCALE_INTERVALS = {
 }
 
 
-def declared_part_allocation(instrumentation: Sequence[str]) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], list[dict[str, Any]]]:
+def declared_part_allocation(instrumentation: Sequence[str], *, lead_roles_actif: bool = False) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], list[dict[str, Any]]]:
     """Table partie déclarée -> lignes SATB, refus nommés, aucun remplissage.
 
     Retourne (parties, voix->partie, conflits). Une partie déclarée sans
@@ -145,8 +145,14 @@ def declared_part_allocation(instrumentation: Sequence[str]) -> tuple[list[dict[
         voices = [v for v in primary if v not in claimed]
         for voice in voices:
             claimed[voice] = part_id
+        # r53 voix/guitares : la seconde guitare déclarée (guitar x2) reçoit
+        # sa ligne lead/texture libre publiée au plan (pas une ligne SATB) ;
+        # la première garde alto+ténor comme ancres de la rythmique. Sans
+        # lead_roles actif, le refus historique reste inchangé.
+        _lead_free = bool(lead_roles_actif and instrument == "guitar" and counts[instrument] >= 2)
         parts.append({"part_id": part_id, "instrument_key": instrument,
-                      "voices": voices, "primary_voices": list(primary)})
+                      "voices": voices, "primary_voices": list(primary),
+                      **({"lead_line": True} if _lead_free else {})})
     unclaimed = [v for v in SATB_VOICES if v not in claimed]
     if unclaimed and parts:
         fallback = next((p for key in MULTI_LINE_FALLBACK_PRIORITY
@@ -157,7 +163,7 @@ def declared_part_allocation(instrumentation: Sequence[str]) -> tuple[list[dict[
                 claimed[voice] = fallback["part_id"]
             unclaimed = []
     for part in parts:
-        if not part["voices"] and not part.get("drum_line"):
+        if not part["voices"] and not part.get("drum_line") and not part.get("lead_line"):
             conflicts.append({
                 "kind": "declared_part_without_line",
                 "part_id": part["part_id"], "instrument_key": part["instrument_key"],
@@ -175,7 +181,8 @@ def declared_part_allocation(instrumentation: Sequence[str]) -> tuple[list[dict[
                      for voice, pid in claimed.items()}
     public_parts = [{"part_id": p["part_id"], "instrument_key": p["instrument_key"],
                      "voices": list(p["voices"]),
-                     **({"drum_line": True, "canal": p["canal"]} if p.get("drum_line") else {})}
+                     **({"drum_line": True, "canal": p["canal"]} if p.get("drum_line") else {}),
+                     **({"lead_line": True} if p.get("lead_line") else {})}
                     for p in parts]
     return public_parts, voice_to_part, conflicts
 
@@ -1223,11 +1230,29 @@ def generate_realisation(
             slots = used_slots
 
     _instrumentation = [str(i) for i in (plan.intent_dict.get("instrumentation") or ())]
+    _lead_roles_plan: dict[str, Any] = {}
+    if isinstance(plan.harmonic_trajectory, Mapping):
+        _lr = plan.harmonic_trajectory.get("voix_guitares_roles")
+        if isinstance(_lr, Mapping) and _lr.get("actif"):
+            _lead_roles_plan = json.loads(json.dumps(dict(_lr), ensure_ascii=False, default=str))
     if _instrumentation:
-        declared_parts, voice_to_part, allocation_conflicts = declared_part_allocation(_instrumentation)
+        declared_parts, voice_to_part, allocation_conflicts = declared_part_allocation(
+            _instrumentation, lead_roles_actif=bool(_lead_roles_plan))
     else:
         declared_parts, voice_to_part, allocation_conflicts = declared_part_allocation(
             [f"voice_{v}" for v in SATB_VOICES])
+    if _lead_roles_plan.get("actif"):
+        # L'Intent dédoublonne l'instrumentation : le paramètre de rôles
+        # déclare la seconde guitare ; la génération l'instancie comme
+        # partie lead_line distincte (guitar_2) portant la ligne publiée.
+        _guitar_ids_existing = [str(_p.get("part_id")) for _p in declared_parts
+                                if isinstance(_p, Mapping)
+                                and str(_p.get("instrument_key") or "") == "guitar"]
+        if len(_guitar_ids_existing) == 1:
+            declared_parts = list(declared_parts) + [{
+                "part_id": "guitar_2", "instrument_key": "guitar", "voices": [],
+                "primary_voices": [], "lead_line": True,
+                "declared_by": "lead_roles_by_section"}]
     conflicts.extend(allocation_conflicts)
     _fig_by_section: dict[str, Any] = {}
     for _section in plan.sections:
@@ -1380,6 +1405,9 @@ def generate_realisation(
     if modal:
         limits.append("mode modal : voicing direct depuis tonal Chord.stack, non relu par "
                       "check_voice_leading (opérateur harmony majeure/mineure)")
+    if _lead_roles_plan.get("actif"):
+        limits.append("voix lead chantable guide GM (programme de la partie voix "
+                      "déclarée) : synthèse vocale chantée réelle non livrée, limite nommée")
     status = "proposed" if (voicings_by_slot and not conflicts) else "infeasible"
     if status == "infeasible" and not conflicts:
         conflicts.append({"kind": "infeasible_unexplained",
@@ -1447,6 +1475,23 @@ def generate_realisation(
             str(_m.get("slot_id")): _m for _m in (_bass_gov_plan.get("mesures") or [])
             if isinstance(_m, Mapping)}
         _bass_gov_realised: list[dict[str, Any]] = []
+        # r53 voix/guitares : parties remplacées par les lignes publiées au plan
+        # (voix lead déclarée, première guitare rythmique) ; la seconde guitare
+        # (lead_line) n'a aucune ligne squelette et est émise ci-dessous.
+        _lead_voice_part_ids = {str(_p.get("part_id")) for _p in declared_parts
+                                if isinstance(_p, Mapping)
+                                and str(_p.get("instrument_key") or "").startswith("voice_")}
+        _lead_guitar_parts = [str(_p.get("part_id")) for _p in declared_parts
+                              if isinstance(_p, Mapping)
+                              and str(_p.get("instrument_key") or "") == "guitar"]
+        _lead_g1_part_id = _lead_guitar_parts[0] if _lead_guitar_parts else None
+        _lead_g2_part_id = _lead_guitar_parts[1] if len(_lead_guitar_parts) > 1 else None
+        if _lead_roles_plan.get("actif") and (not _lead_voice_part_ids or len(_lead_guitar_parts) < 2):
+            conflicts.append({
+                "kind": "voix_guitares_roles_parties_manquantes",
+                "detail": "lignes voix/guitares publiées au plan mais parties "
+                          f"{_instrumentation} sans voix déclarée et/ou deux "
+                          "guitares ; refus nommé, jamais une ligne sans partie"})
         if _bass_gov_plan.get("actif"):
             _bass_part_keys = [str(_p.get("instrument_key") or "") for _p in declared_parts
                                if isinstance(_p, Mapping)]
@@ -1475,6 +1520,13 @@ def generate_realisation(
                     continue
                 _pkey = (_part["part_id"], str(_part["instrument_key"]), voice_name)
                 _partition_expected[(str(slot["slot_id"]), _part["part_id"], voice_name)] = _slot_duration
+                if _lead_roles_plan.get("actif") and (
+                        str(_part["part_id"]) in _lead_voice_part_ids
+                        or str(_part["part_id"]) == _lead_g1_part_id):
+                    # ligne publiée au plan émise plus bas, jamais le squelette
+                    _partition_expected.pop(
+                        (str(slot["slot_id"]), _part["part_id"], voice_name), None)
+                    continue
                 if voice_name == "soprano" and locked_pitches:
                     _locked_dur = _fraction_value(
                         locked_events[index].get("duration")) if index < len(locked_events) else _slot_duration
@@ -1815,6 +1867,99 @@ def generate_realisation(
                     _line["slot_ids"].append(slot["slot_id"])
                     _line["pcs"].append(list(slot.get("pcs") or []))
 
+        # r53 voix/guitares : réalisation des trois lignes publiées au plan
+        # (hauteurs, dates et articulations exactes) ; le tacet publié ne
+        # produit aucun événement (relu par absence au garde-fou).
+        _lead_roles_realised: list[dict[str, Any]] = []
+        if _lead_roles_plan.get("actif"):
+            _slot_by_id_lead = {str(_s.get("slot_id")): _s for _s in slots}
+            _lead_part_map = {"voix": (next(iter(sorted(_lead_voice_part_ids)), None),
+                                       "voice_lead", 88),
+                              "guitare_rythmique": (_lead_g1_part_id, "guitar_rhythm", 74),
+                              "guitare_lead": (_lead_g2_part_id, "guitar_lead", 94)}
+            _lead_instr = {"voice_soprano": "voice_soprano"}
+            for _partie, _blk_key in (("voix", "voix"), ("guitare_rythmique", "guitare_rythmique"),
+                                      ("guitare_lead", "guitare_lead")):
+                _pid, _voice_name_lead, _vel = _lead_part_map[_partie]
+                _pk = next((str(_p.get("instrument_key") or "") for _p in declared_parts
+                            if isinstance(_p, Mapping) and str(_p.get("part_id")) == _pid), _partie)
+                for _mi, _meas in enumerate(((_lead_roles_plan.get(_blk_key) or {}).get("mesures") or [])):
+                    _slot_lead = _slot_by_id_lead.get(str(_meas.get("slot_id")))
+                    if _slot_lead is None or _pid is None:
+                        conflicts.append({
+                            "kind": "voix_guitares_roles_slot_introuvable",
+                            "detail": f"ligne {_partie} mesure {_meas.get('slot_id')!r} "
+                                      "sans créneau/partie ; refus nommé"})
+                        continue
+                    _sstart_lead = _fraction_value(_slot_lead.get("start")) or Fraction(0)
+                    _sdur_lead = _fraction_value(_slot_lead.get("duration")) or Fraction(4)
+                    _label_lead = str(_slot_lead.get("chord_label") or _meas.get("chord_label") or "")
+                    _notes_lead: list[tuple[Fraction, Fraction, int, dict[str, Any]]] = []
+                    if _partie == "voix":
+                        for _j, _pitch in enumerate(_meas.get("pitches") or []):
+                            _off = _fraction_value(_meas.get("onsets_fraction", [])[_j]) \
+                                if _j < len(_meas.get("onsets_fraction") or []) else Fraction(_j, 8)
+                            _dur = _fraction_value(_meas.get("durees_fraction", [])[_j]) \
+                                if _j < len(_meas.get("durees_fraction") or []) else Fraction(1, 8)
+                            _syl = (_meas.get("syllabes") or [])[_j] if _j < len(_meas.get("syllabes") or []) else None
+                            _notes_lead.append((_off or Fraction(0), _dur or Fraction(1, 8), int(_pitch),
+                                                {"syllabe": _syl, "etat": _meas.get("etat"),
+                                                 "tessiture": list(_meas.get("registre") or []),
+                                                 "respiration": _meas.get("silence_phrase"),
+                                                 "contour": _meas.get("contour")}))
+                    elif _partie == "guitare_rythmique":
+                        for _atk in _meas.get("attacks") or []:
+                            _off = _fraction_value(_atk.get("offset_fraction")) or Fraction(0)
+                            _dur = _fraction_value(_atk.get("duree_fraction")) or Fraction(1, 8)
+                            for _pitch in _atk.get("pitches") or []:
+                                _notes_lead.append((_off, _dur, int(_pitch),
+                                                    {"articulation": _atk.get("articulation"),
+                                                     "etat": _meas.get("etat")}))
+                    else:
+                        for _nt in _meas.get("notes") or []:
+                            _off = _fraction_value(_nt.get("offset_fraction")) or Fraction(0)
+                            _dur = _fraction_value(_nt.get("duree_fraction")) or Fraction(1, 8)
+                            _notes_lead.append((_off, _dur, int(_nt.get("pitch") or 0),
+                                                {"transformation": _meas.get("transformation"),
+                                                 "etat": _meas.get("etat")}))
+                    _real_pitches: list[int] = []
+                    for _k, (_off, _dur, _pitch, _extra) in enumerate(_notes_lead):
+                        _start_lead = _sstart_lead + _sdur_lead * _off
+                        _dur_lead = _sdur_lead * _dur
+                        _spell_lead = "unknown"
+                        if not modal:
+                            try:
+                                _spell_lead = _produced_spelling(
+                                    _spell_key, _slot_roman_cache[(_spell_key, _label_lead)], int(_pitch))
+                            except Exception:
+                                _spell_lead = "unknown"
+                        events.append({
+                            "id": f"gen-r{revision}-lead-{_partie}-{_mi}-{_k}",
+                            "pitch": int(_pitch),
+                            "start": [_start_lead.numerator, _start_lead.denominator],
+                            "duration": [_dur_lead.numerator, _dur_lead.denominator],
+                            "voice": _voice_name_lead,
+                            "spelling": _spell_lead,
+                            "clock_id": DEFAULT_CLOCK,
+                            "source": "composition_generation",
+                            "derived_from_slot": str(_meas.get("slot_id")),
+                            "roman": _label_lead,
+                            "generation_revision": revision,
+                            "part_id": str(_pid),
+                            "instrument_key": _pk,
+                            "figuration_pattern": f"{_partie}_r53",
+                            "figuration_role": "lead_role_line",
+                            "velocity": _vel,
+                            "voix_guitares_roles": {"partie": _partie, **_extra,
+                                                    "porte": _meas.get("porte"),
+                                                    "slot_id": _meas.get("slot_id")},
+                            **({"spelling_unknown": True} if _spell_lead == "unknown" else {}),
+                        })
+                        _real_pitches.append(int(_pitch))
+                    _lead_roles_realised.append({
+                        "partie": _partie, "part_id": str(_pid),
+                        "slot_id": str(_meas.get("slot_id")), "etat": _meas.get("etat"),
+                        "pitches": _real_pitches})
         _drum_parts = [p for p in declared_parts if isinstance(p, Mapping) and p.get("drum_line")]
         _drum_patterns_published: dict[str, Any] = {}
         for _dpart in _drum_parts:
@@ -1964,6 +2109,47 @@ def generate_realisation(
                 "kind": "bass_gouvernante_non_conforme",
                 "detail": "hauteurs de basse réellement émises != ligne publiée au plan "
                           "(par mesure) ; refus nommé, la ligne publiée gouverne"})
+        # r53 voix/guitares : run-report confronté au bloc publié (par mesure).
+        _lead_parties_map = {
+            "voix": next(iter(sorted(_lead_voice_part_ids)), None),
+            "guitare_rythmique": _lead_g1_part_id,
+            "guitare_lead": _lead_g2_part_id}
+        def _lead_plan_pitches(_partie: str) -> list[dict[str, Any]]:
+            _out: list[dict[str, Any]] = []
+            for _m in ((_lead_roles_plan.get(_partie) or {}).get("mesures") or []):
+                if _partie == "voix":
+                    _ps = [int(p) for p in (_m.get("pitches") or [])]
+                elif _partie == "guitare_rythmique":
+                    _ps = [int(p) for _a in (_m.get("attacks") or []) for p in (_a.get("pitches") or [])]
+                else:
+                    _ps = [int(n.get("pitch") or 0) for n in (_m.get("notes") or [])]
+                _out.append({"partie": _partie, "slot_id": str(_m.get("slot_id")),
+                             "etat": _m.get("etat"), "pitches": _ps})
+            return _out
+        _lead_plan_all: list[dict[str, Any]] = []
+        for _pp in ("voix", "guitare_rythmique", "guitare_lead"):
+            _lead_plan_all.extend(_lead_plan_pitches(_pp))
+        _lead_real_cmp = [{"partie": r.get("partie"), "slot_id": r.get("slot_id"),
+                           "etat": r.get("etat"), "pitches": r.get("pitches")}
+                          for r in _lead_roles_realised]
+        _lead_concordant = (_lead_real_cmp == _lead_plan_all) if _lead_roles_plan.get("actif") else True
+        generation_metrics["voix_guitares_roles_r53"] = {
+            "plan": json.loads(json.dumps(_lead_roles_plan, ensure_ascii=False, default=str)),
+            "mesures_realisees": _lead_roles_realised,
+            "concordant_plan": bool(_lead_concordant),
+            "parties": {k: v for k, v in _lead_parties_map.items()},
+            "politique": ("run-report : les trois lignes publiées au plan sont "
+                          "reprises intégralement (plan) et confrontées aux "
+                          "hauteurs réellement émises par mesure et par partie ; "
+                          "le tacet publié ne produit aucun événement"),
+            "limite_voix": ("ligne chantable guide GM : synthèse vocale chantée "
+                            "réelle non livrée, limite nommée"),
+        }
+        if _lead_roles_plan.get("actif") and not _lead_concordant:
+            conflicts.append({
+                "kind": "voix_guitares_roles_non_conforme",
+                "detail": "hauteurs voix/guitares réellement émises != lignes "
+                          "publiées au plan (par mesure/partie) ; refus nommé"})
         _slot_section = {str(_s.get("slot_id")): str(_s.get("section_id")) for _s in slots}
         _onsets_by_section: dict[str, set[Fraction]] = {}
         _soprano_by_section: dict[str, list[int]] = {}
