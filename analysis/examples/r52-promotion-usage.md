@@ -187,6 +187,73 @@ manquant »). Le résultat observé est consigné au bilan de la tâche avec la
 sortie de la porte `--countercase` (contre-cas pattern absent et samba
 promue par erreur, rouges nommés exigés).
 
+## 5. Escalade créative — blocage exact, trois approches, passe audio bornée
+
+**Blocage exact.** La spec exige « après verdicts d'écoute enregistrés »
+et « aucune promotion avant verdict », or le panneau
+`r52-validation-ecoute-genres.md` (commit `9da11eda`, inchangé depuis)
+porte 7 cases vides aux lignes 39, 46, 53, 61, 67, 74, 80. La promotion
+« composé/prouvé à l'écoute » est donc impossible à prononcer par
+l'agent, quelle que soit la qualité des mesures MIDI.
+
+**Trois approches énumérées.**
+1. *Signer le verdict soi-même* après analyse spectrale des WAV —
+   rejetée : le panneau l'interdit (« l'agent n'écoute pas pour
+   valider ») et ce serait inventer une preuve humaine.
+2. *Rejouer indéfiniment les mêmes portes* en répétant le bilan partiel —
+   rejetée : aucun progrès, quatre reprises identiques.
+3. *Choisie* : (a) formaliser deux niveaux de promotion distincts —
+   **promotion machine** (fragment + mesure + unité + porte verte,
+   acquise) et **preuve à l'écoute** (verdict humain signé, lacune
+   nommée) — et (b) réduire la friction du verdict par une passe de
+   mesures audio réelles sur les WAV committés, qui dit à l'auditeur
+   humain où écouter et ce qui est déjà objectivement audible
+   (attaques), sans jamais tenir lieu de verdict.
+
+**Passe audio exécutée** (script temporaire sous l'espace imposé, purgé
+après usage ; enveloppe d'énergie 30 ms / pas 10 ms, tempo MIDI 120 BPM
+vérifié pièce par pièce, onsets MIDI committés échantillonnés sans
+réduction sauf plafond 400) — force d'onset moyenne aux temps MIDI
+publiés vs contrôle décalé de +0,37 s :
+
+| Pièce | WAV (s) | RMS | Fenêtres silencieuses | Onsets MIDI | Force aux onsets | Contrôle +0,37 s | Ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| samba | 40,0 | 0,0165 | 0,1544 | 128 | 0,00553 | 0,00005 | 118,1 |
+| jazz-blues | 98,0 | 0,0208 | 0,0136 | 384 | 0,00184 | 0,00140 | 1,32 |
+| rock | 43,5 | 0,0358 | 0,0612 | 176 | 0,01829 | 0,00050 | 36,7 |
+| moderne | 81,5 | 0,0291 | 0,0134 | 272 | 0,00534 | 0,00069 | 7,7 |
+| film | 66,0 | 0,0205 | 0,0215 | 176 | 0,00095 | 0,00134 | 0,71 |
+| voix | 67,0 | 0,0213 | 0,0326 | 32 | 0,00098 | 0,00290 | 0,34 |
+| classique | 98,0 | 0,0221 | 0,0125 | 224 | 0,00389 | 0,00113 | 3,46 |
+
+Lecture honnête : les attaques MIDI sont massivement audibles aux
+positions publiées sur les pièces à moteur percussif/rythmique
+(samba, rock, moderne, classique) ; sur jazz-blues dense le ratio ne
+vaut que 1,32. Sur film et voix (legato soutenu, pupitres denses) le
+ratio passe sous 1 — un balayage de décalage (−0,15 s…+0,2 s) ne
+produit aucun maximum cohérent (film max à −0,15 s : 0,00137 ; voix max
+à −0,15 s : 0,00304, valeurs du même ordre que le contrôle) : la sonde
+d'onsets est **inconclusive pour le legato**, et c'est précisément là
+que l'écoute humaine est irremplaçable. Cette passe prouve la présence
+audible des attaques publiées quand elle est positive ; elle ne juge
+ni le timbre, ni le groove perçu, ni l'identifiabilité du genre.
+
+**Deux niveaux, par genre.**
+
+| Genre | Promotion machine (fragment+mesure+unité, porte verte) | Preuve à l'écoute (verdict humain signé) |
+|---|---|---|
+| samba/bossa | acquise pour P-7/maracas/rôles (pièce tentative non promue) | **lacune nommée D12** — case vide, sha WAV `a11b07d0…` |
+| jazz-blues | acquise | **lacune nommée D12** — case vide, sha WAV `8bd8e531…` |
+| rock | acquise | **lacune nommée D12** — case vide, sha WAV `8d70e789…` |
+| moderne | acquise | **lacune nommée D12** — case vide, sha WAV `77112c23…` |
+| film | acquise (viola en D9) | **lacune nommée D12** — case vide, sha WAV `2c420d30…` |
+| voix | acquise (chant en D8) | **lacune nommée D12** — case vide, sha WAV `a5ed8363…` |
+| classique | acquise | **lacune nommée D12** — case vide, sha WAV `d4d147ae…` |
+
+La signature humaine d'une ligne « identifiable » dans le panneau,
+rattachée au sha WAV publié, clôt seule le second niveau ; aucun
+seuil machine, y compris les ratios ci-dessus, ne la remplace.
+
 ## Limites de cette clôture
 
 - Aucune écoute humaine n'est revendiquée ni enregistrée ici ; aucun genre
