@@ -1,0 +1,31 @@
+{
+ "code": "a29",
+ "midi_sha256": "d89bcd3d65af6baca95e5106d6aed761aebb667a9d4e66383884277562520c30",
+ "model": "google/gemini-4-carbon",
+ "prompt": "aveugle_sans_titre_ni_artiste_ni_metadonnees",
+ "elapsed_s": 61.2,
+ "chars": 9422,
+ "usage": {
+  "prompt_tokens": 6472,
+  "completion_tokens": 2923,
+  "total_tokens": 9395,
+  "cost": 0.084348,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 5580,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.084348,
+   "upstream_inference_prompt_cost": 0.025888,
+   "upstream_inference_completions_cost": 0.05846
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 0,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ }
+}
