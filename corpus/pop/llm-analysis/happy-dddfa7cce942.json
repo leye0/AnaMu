@@ -1,0 +1,39 @@
+{
+  "slug": "happy-dddfa7cce942",
+  "title": "Happy",
+  "artist": "Pharrell Williams",
+  "source_midi": "/home/leon/projects/anamu-data/pop/lot-01/items/happy-dddfa7cce942/score.mid",
+  "midi_sha256": "c05a71e98f58b3696d8e5352fb00ac4223dab032f6b699f5a1c47c4bc9058da5",
+  "midi_duration_s": 184.5,
+  "tracks": 1,
+  "notes": 728,
+  "wav": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/wav/happy-dddfa7cce942.wav",
+  "wav_sha256": "4c0d4b493e9fee9de26301be66ea67acce3cb90cd79e71a127749eef66320d74",
+  "model": "google/gemini-4-carbon",
+  "elapsed_s": 79.0,
+  "chars": 8594,
+  "usage": {
+    "prompt_tokens": 6056,
+    "completion_tokens": 2745,
+    "total_tokens": 8801,
+    "cost": 0.079124,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 5185,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.079124,
+      "upstream_inference_prompt_cost": 0.024224,
+      "upstream_inference_completions_cost": 0.0549
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "md": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/happy-dddfa7cce942.md"
+}

@@ -1,0 +1,39 @@
+{
+  "slug": "levitating-f9e5cc57a380",
+  "title": "Levitating",
+  "artist": "Dua Lipa",
+  "source_midi": "/home/leon/projects/anamu-data/pop/lot-01/items/levitating-f9e5cc57a380/score.mid",
+  "midi_sha256": "ae5610ba4cb8c9636db11e185e4afc2058de59e7448f90eeed3ad4a00af50b1b",
+  "midi_duration_s": 165.49,
+  "tracks": 1,
+  "notes": 1977,
+  "wav": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/wav/levitating-f9e5cc57a380.wav",
+  "wav_sha256": "29e3c453cab5ed6b5c33141485cda78eeae542e8efa2a80a0c6f05f54979889e",
+  "model": "google/gemini-4-carbon",
+  "elapsed_s": 54.1,
+  "chars": 6573,
+  "usage": {
+    "prompt_tokens": 5253,
+    "completion_tokens": 2046,
+    "total_tokens": 7299,
+    "cost": 0.061932,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 4430,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.061932,
+      "upstream_inference_prompt_cost": 0.021012,
+      "upstream_inference_completions_cost": 0.04092
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "md": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/levitating-f9e5cc57a380.md"
+}

@@ -1,0 +1,39 @@
+{
+  "slug": "havana-38561f0b5959",
+  "title": "Havana",
+  "artist": "Camila Cabello Featuring Young Thug",
+  "source_midi": "/home/leon/projects/anamu-data/pop/lot-01/items/havana-38561f0b5959/score.mid",
+  "midi_sha256": "aba893a7dfdd1cd945984957e6daba806bfc7a1d4db087ae2ed07f9ba749bbb1",
+  "midi_duration_s": 212.87,
+  "tracks": 14,
+  "notes": 2652,
+  "wav": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/wav/havana-38561f0b5959.wav",
+  "wav_sha256": "b6a5d205f1b7393862557751a0e5b66de8ad923ddc182ab41c7738bf382694b1",
+  "model": "google/gemini-4-carbon",
+  "elapsed_s": 64.5,
+  "chars": 9562,
+  "usage": {
+    "prompt_tokens": 7408,
+    "completion_tokens": 3105,
+    "total_tokens": 10513,
+    "cost": 0.091732,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 6447,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.091732,
+      "upstream_inference_prompt_cost": 0.029632,
+      "upstream_inference_completions_cost": 0.0621
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "md": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/havana-38561f0b5959.md"
+}

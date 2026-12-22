@@ -1,0 +1,39 @@
+{
+  "slug": "badguy-f3b86f48cc7b",
+  "title": "Bad Guy",
+  "artist": "Billie Eilish",
+  "source_midi": "/home/leon/projects/anamu-data/pop/lot-01/items/badguy-f3b86f48cc7b/score.mid",
+  "midi_sha256": "6126947e08aa4a3a59e9afa612b549c309011d4517dc4a01d7039e6f6057c163",
+  "midi_duration_s": 51.12,
+  "tracks": 1,
+  "notes": 539,
+  "wav": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/wav/badguy-f3b86f48cc7b.wav",
+  "wav_sha256": "574d6c471d248e818bb630628ebda6594a6571e9929cd7104c9853d5de17c23f",
+  "model": "google/gemini-4-carbon",
+  "elapsed_s": 58.0,
+  "chars": 7910,
+  "usage": {
+    "prompt_tokens": 2124,
+    "completion_tokens": 2595,
+    "total_tokens": 4719,
+    "cost": 0.060396,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 1500,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.060396,
+      "upstream_inference_prompt_cost": 0.008496,
+      "upstream_inference_completions_cost": 0.0519
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "md": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/badguy-f3b86f48cc7b.md"
+}

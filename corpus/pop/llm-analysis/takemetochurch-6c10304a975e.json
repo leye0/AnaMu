@@ -1,0 +1,39 @@
+{
+  "slug": "takemetochurch-6c10304a975e",
+  "title": "Take Me To Church",
+  "artist": "Hozier",
+  "source_midi": "/home/leon/projects/anamu-data/pop/lot-01/items/takemetochurch-6c10304a975e/score.mid",
+  "midi_sha256": "dab58e05c15cea72ccb73f6e5cf16dab035adbba992c933be9af8ecca4fd5fd0",
+  "midi_duration_s": 46.09,
+  "tracks": 1,
+  "notes": 750,
+  "wav": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/wav/takemetochurch-6c10304a975e.wav",
+  "wav_sha256": "d9f682e3b78bd8a8bc17439f2fcdd6fd438db104da5820e40315eba05d3d999f",
+  "model": "google/gemini-4-carbon",
+  "elapsed_s": 53.1,
+  "chars": 7337,
+  "usage": {
+    "prompt_tokens": 1918,
+    "completion_tokens": 2373,
+    "total_tokens": 4291,
+    "cost": 0.055132,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 1304,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.055132,
+      "upstream_inference_prompt_cost": 0.007672,
+      "upstream_inference_completions_cost": 0.04746
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "md": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/takemetochurch-6c10304a975e.md"
+}
