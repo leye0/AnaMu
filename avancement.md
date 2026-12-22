@@ -1,6 +1,6 @@
 # Avancement — chantiers 101/102 (fichier vivant, tenu par l'orchestrateur)
 
-Mis à jour : 22 décembre 2026 (vague 3 lancée).
+Mis à jour : 22 décembre 2026 (R3 terminée, 1285/1331 résolues — reste la relecture humaine).
 
 ## Décisions
 
@@ -27,8 +27,11 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
 - [x] R2 tranche 3 (B/C = 152) — **123 résolues**, 28 hésitantes, 1 inconnue (#1279)
 - [x] R2 tranches 4–6 (122 + 169 + 207 B/C) — **116 + 155 + 192 résolues** (#1280–#1282)
 - [x] Consolidation R2 (#1283) : **1240/1331 résolues** (A 360 + R2 880), 79 hésitantes, 12 inconnues — détail dans `corpus/pop/genre/restes-apres-r2.json`
-- [ ] R3 sur les 91 restes : dossier par chanson (observables MIDI privés lot-01 quand présents + preuves R2 + connaissance focalisée sur la frontière nommée) — 2 agents lancés (46 + 45)
-- [ ] Consolidation R3 + échantillon de contrôle humain (à planifier)
+- [x] R3 sur les 91 restes — **45 résolues de plus** (dossiers focalisés, MIDI calculés pour 8/91 présents dans le lot privé) (#1284–#1285)
+- [x] Consolidation R3 (#1286) : **1285/1331 résolues** (A 360 + R2 880 + R3 45), **46 restantes** nommées dans `corpus/pop/genre/restes-apres-r3.json` avec la prochaine étape qui trancherait par chanson
+- [x] Échantillon de contrôle humain préparé : 30 chansons (10 par état A/R2/R3, tirage reproductible) dans `corpus/pop/genre/echantillon-controle-connaissance.json` — verdicts humains à consigner dans le fichier
+- [ ] **Relecture humaine** : échantillon de 30 + écoute ciblée des 46 restes (bloqueurs : durées chant/drop non mesurées, versions démo/remix non départageables sans écoute, phrasé chanté/rappé) — c'est le prochain pas, il requiert des oreilles humaines
+- [ ] Promotion éventuelle en annotations signées après contrôle (chantier 57, étape verdicts)
 
 ## Restes connus
 
