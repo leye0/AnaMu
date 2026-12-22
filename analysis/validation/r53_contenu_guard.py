@@ -33,7 +33,11 @@ sans relancer la génération, et exige, relus au MIDI committé (§2-§6, §8) 
   ``generic_unproven`` >25 % du corps = ``GENERIC_EXCESSIF``) ;
 - la promotion seulement avec un WAV committé sha-vérifié contre le MIDI
   committé (``PROMOTION_SANS_WAV_COMMITE`` /
-  ``PROMOTION_SANS_WAV_SHA_VERIFIE`` sinon), critique ok et gates vertes.
+  ``PROMOTION_SANS_WAV_SHA_VERIFIE`` sinon), critique ok et gates vertes ;
+- la promotion par l'usage seulement avec preuve complète par ligne du §1 de
+  ``analysis/examples/r53-promotion-usage.md`` : fragment exact (chemin ``.md``
+  existant + heading « … » retrouvé), mesure relue publiée, unité d'accueil
+  non vide (``PROMOTION_SANS_PREUVE`` sinon, par ligne fautive).
 
 Mode normal : rejoue ensuite, sans desserrement, les portes r51 et r52
 complètes (``--skip-prior`` pour s'en dispenser). ``--countercase`` :
@@ -439,6 +443,72 @@ def check_generic(generic_part: Any) -> list[str]:
     return []
 
 
+PROMOTION_USAGE_PATH = ANALYSIS / "examples" / "r53-promotion-usage.md"
+
+
+def _promotion_usage_rows(text: str) -> list[list[str]]:
+    """Lignes-tableau du §1 du document de clôture (fragment + mesure + unité)."""
+    rows, in_s1 = [], False
+    for line in text.splitlines():
+        if line.startswith("## 1."):
+            in_s1 = True
+        elif line.startswith("## 2."):
+            in_s1 = False
+        if in_s1 and line.startswith("|") and ".md" in line:
+            rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+    return rows
+
+
+def promotion_usage_errors(text: str) -> list[str]:
+    """Rouge PROMOTION_SANS_PREUVE si une ligne §1 cite sans preuve complète.
+
+    Exige par ligne : ≥4 cellules, fragment = chemin `.md` existant au
+    dépôt + au moins un heading « … » retrouvé (espaces normalisés) dans
+    un fichier cité, mesure publiée non vide, unité d'accueil non vide
+    et distincte d'un renvoi (« idem »/« — »).
+    """
+    errs: list[str] = []
+    if "## 1." not in text:
+        return ["PROMOTION_SANS_PREUVE: section §1 absente de "
+                "r53-promotion-usage.md relu par la porte"]
+    rows = _promotion_usage_rows(text)
+    if not rows:
+        errs.append("PROMOTION_SANS_PREUVE: aucune ligne §1 avec fragment "
+                    "dans r53-promotion-usage.md relu")
+    cache: dict[str, str] = {}
+    for i, r in enumerate(rows, 1):
+        label = r[0][:60] if r else f"ligne {i}"
+        if len(r) < 4:
+            errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) {len(r)} cellules < 4 (fragment/mesure/unité manquants)")
+            continue
+        frag, mesure, unite = r[1], r[2], r[3]
+        paths = re.findall(r"`([^`]+\.md)`", frag)
+        heads = re.findall(r"«([^»]+)»", frag)
+        if not paths:
+            errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) fragment sans chemin .md exact")
+        if not heads:
+            errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) fragment sans heading « … »")
+        for p in paths:
+            if not (REPO / p).is_file():
+                errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) fragment absent au dépôt : {p}")
+        for h in heads:
+            hn = " ".join(h.split())
+            found = False
+            for p in paths:
+                if p not in cache and (REPO / p).is_file():
+                    cache[p] = " ".join((REPO / p).read_text(encoding="utf-8", errors="ignore").split())
+                if hn in cache.get(p, ""):
+                    found = True
+                    break
+            if not found:
+                errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) heading introuvable dans le fragment cité : {h[:60]!r}")
+        if not mesure or mesure in ("—", "-"):
+            errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) mesure relue manquante")
+        if not unite or unite in ("—", "-", "idem"):
+            errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) unité d'accueil manquante")
+    return errs
+
+
 # --------------------------------------------------------------- lecture réelle
 def _charge_reel() -> dict:
     midi_bytes = (EX / "piece-alternative.mid").read_bytes()
@@ -571,6 +641,20 @@ def evaluate() -> tuple[list[str], dict]:
     if rendu.get("mix_sha256_sortie") and rendu["mix_sha256_sortie"] != wav_sha:
         errs.append("MIX_SHA_RENDU_DIVERGENT: rendu.mix_sha256_sortie != mix.wav committé")
     errs += check_promotion(report.get("promotion") or {}, wav_path.is_file(), sha_ok)
+    # Promotion par l'usage : preuve §1 relue dans le document de clôture
+    if PROMOTION_USAGE_PATH.is_file():
+        promo_text = PROMOTION_USAGE_PATH.read_text(encoding="utf-8")
+        promo_errs = promotion_usage_errors(promo_text)
+        errs += promo_errs
+        detail["promotion_usage"] = {
+            "document": "analysis/examples/r53-promotion-usage.md",
+            "lignes_section1": len(_promotion_usage_rows(promo_text)),
+            "erreurs_relues": promo_errs,
+        }
+    else:
+        errs.append("PROMOTION_SANS_PREUVE: r53-promotion-usage.md absent au dépôt")
+        detail["promotion_usage"] = {"document": "analysis/examples/r53-promotion-usage.md",
+                                     "lignes_section1": 0, "erreurs_relues": errs[-1:]}
     for stem in STEMS:
         p = EX / "stems" / stem
         if p.is_file():
@@ -654,6 +738,20 @@ def _countercase() -> tuple[bool, dict]:
                         ["CONTRE_CAS_VIDE: aucune pièce antérieure reluë"]))
     # générique excessif
     cas_mut.append(("generique_excessif", "GENERIC_EXCESSIF", check_generic(0.5)))
+    # promotion sans preuve : ligne §1 synthétique sans unité (fragment fantôme),
+    # injectée en mémoire dans le texte de clôture relu — mêmes contrôles
+    if PROMOTION_USAGE_PATH.is_file():
+        txt = PROMOTION_USAGE_PATH.read_text(encoding="utf-8")
+        lignes = txt.splitlines()
+        for i, l in enumerate(lignes):
+            if l.startswith("## 1.") and i + 1 < len(lignes):
+                lignes.insert(i + 2, "| `pattern_fantome_sans_unite` | `docs/courses/inexistant.md` — « Heading fantôme » | mesure publiée |  |")
+                break
+        cas_mut.append(("promotion_sans_preuve", "PROMOTION_SANS_PREUVE",
+                        promotion_usage_errors("\n".join(lignes) + "\n")))
+    else:
+        cas_mut.append(("promotion_sans_preuve", "PROMOTION_SANS_PREUVE",
+                        ["PROMOTION_SANS_PREUVE: r53-promotion-usage.md absent"]))
 
     contre_cas = [{"cas": nom, "rouge_attendu": marque,
                    "detecte": any(marque in e for e in liste),
