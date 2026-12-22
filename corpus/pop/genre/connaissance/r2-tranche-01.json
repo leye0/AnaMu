@@ -1,0 +1,3565 @@
+{
+  "schema": "anamu-pop-connaissance-r2/v1",
+  "tranche": 1,
+  "date": "2026-12-22",
+  "methode": "recherche_interne_plus_connaissance_non_relu",
+  "verification_independante": false,
+  "items": [
+    {
+      "chanson_id": "ohmygod-97865aa899a0",
+      "titre": "Oh My God",
+      "artiste": "Adele",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_principale",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Adele, album 30 (2021), prod. Greg Kurstin : groove funk/dance chanté dominant, choeur gospel au refrain, pas de drop EDM."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R4 : chant dominant sur pulsation dance programmee -> pop_dance plutot que pop_principale."
+    },
+    {
+      "chanson_id": "here-d257e93df750",
+      "titre": "Here",
+      "artiste": "Alessia Cara",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 60.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 170 attaques/4 touches",
+        "Connaissance explicite: Alessia Cara, Here (2015) : refrain pop chanté clair, phrasé légerement parlé au couplet sur groove R&B minimaliste."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R5 tranche : refrain pop dominant, teinte R&B en accompagnement -> pop_rb."
+    },
+    {
+      "chanson_id": "7rings-08c99fb76cb0",
+      "titre": "7 Rings",
+      "artiste": "Ariana Grande",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "reste_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_pop",
+          "raison": "versets cadencés parlé-rythme sur beat trap, balancing R3"
+        }
+      ],
+      "confiance": 0.55,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Ariana Grande, thank u next (2019) : hooks chantés mais couplets à cadence rap/trap."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R3 non tranché : part chantée vs parlé-rythme trop équilibrée pour départager pop_rb / rap_pop sans écoute métrique du phrasé."
+    },
+    {
+      "chanson_id": "thankunext-fddd63cec4a0",
+      "titre": "Thank U, Next",
+      "artiste": "Ariana Grande",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_principale",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Bass', '808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Ariana Grande (2018) : chant mélodique continu, refrain pop répété dominant ; le beat trap en dessous ne fait pas un phrasé rap."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 : la regle 808-seule (pistes 808 Bass/Drum Kit) est infirmée par R1/R3, le chant domine."
+    },
+    {
+      "chanson_id": "3435-7d518e599b44",
+      "titre": "34+35",
+      "artiste": "Ariana Grande Feat. Doja Cat & Megan Thee Stallion",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=assistant_llm_relu_humain confiance=0.6",
+        "Connaissance explicite: Ariana Grande, Positions (2020) : refrain chanté R&B-pop dominant ; couplets chantés, Doja Cat et Megan Thee Stallion en invitées rap."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "R1 : les invitées rap ne changent pas la famille ; départage r57 trap (regle 808) par le chant dominant."
+    },
+    {
+      "chanson_id": "problem-0f027fca7b3c",
+      "titre": "Problem",
+      "artiste": "Ariana Grande Featuring Iggy Azalea",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 103.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 155 attaques/7 touches",
+        "Connaissance explicite: Ariana Grande ft Iggy Azalea (2014) : refrain chanté dominant sur beat dance-pop cuivres ; Iggy en couplet invité."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1 appliqué; etiquette catalogue pop concordante."
+    },
+    {
+      "chanson_id": "sidetoside-a30f80aee24b",
+      "titre": "Side To Side",
+      "artiste": "Ariana Grande Featuring Nicki Minaj",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Ariana Grande ft Nicki Minaj (2016) : refrain chanté dominant, beat dance/reggae-pop ; Nicki en couplet invité."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1 : couplet invité ne change pas la famille pop_dance."
+    },
+    {
+      "chanson_id": "breakfree-9e6d10fd0686",
+      "titre": "Break Free",
+      "artiste": "Ariana Grande Featuring Zedd",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "dance_electronique",
+      "sous_genre": "edm_festival",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=dance_electronique/sous_genre=edm_festival methode=assistant_llm_relu_humain confiance=0.45",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=edm_festival ({'part_synthes_lead_pad': 0.5494}; critere: edm_festival : synthés dominants (critère tempo/drop non observable, suggestion faible publiée comme telle))",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 130.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 445 attaques/8 touches",
+        "Connaissance explicite: Ariana Grande ft Zedd (2014) : drop instrumental EDM de Zedd en section structurelle après le refrain chanté."
+      ],
+      "confrontation_r57": "accord",
+      "note": "R4 : drop électronique dominant -> edm_festival ; accord avec r57 via l'alternative B."
+    },
+    {
+      "chanson_id": "roxanne-05dd62d214ef",
+      "titre": "Roxanne",
+      "artiste": "Arizona Zervas",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Arizona Zervas, Roxanne (2019) : flow chanté-autotuné parlé-rythme mélodique dominant sur beat trap."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R3 : phrasé majoritairement parlé-rythme mélodique -> rap_melodique."
+    },
+    {
+      "chanson_id": "lighters-b2475e448944",
+      "titre": "Lighters",
+      "artiste": "Bad Meets Evil Featuring Bruno Mars",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Bad Meets Evil (Eminem & Royce) ft Bruno Mars (2011) : deux couplets rap dominants, Bruno en hook chanté d'invité."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1 inverse : rap dominant malgré refrain chanté invité -> rap_pop."
+    },
+    {
+      "chanson_id": "pompeii-5d9044835b98",
+      "titre": "Pompeii",
+      "artiste": "Bastille",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_ballade methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 127.5 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 184 attaques/9 touches",
+        "Connaissance explicite: Bastille, Bad Blood (2012) : chant pop dominant, piano et pulsation rapide, production indie-pop non mainstream."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 pop_ballade : lot100 indique 127,5 BPM mesurés, incompatible avec la ballade lente ; R7 pop_alternative."
+    },
+    {
+      "chanson_id": "beautifulthings-bb65fd3e0443",
+      "titre": "Beautiful Things",
+      "artiste": "Benson Boone",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Benson Boone (2024) : hook chanté pop dominant, piano puis guitares rock au refrain en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R2 : refrain hook pop + guitares en accompagnement -> pop_rock."
+    },
+    {
+      "chanson_id": "badguy-f3b86f48cc7b",
+      "titre": "Bad Guy",
+      "artiste": "Billie Eilish",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 147.893 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 151 attaques/4 touches",
+        "corpus/pop/llm-analysis/badguy-f3b86f48cc7b.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Billie Eilish (2017/2019) : chant murmuré continu dominant, production minimaliste non-mainstream, pas de drop structurel."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R7/R4 : voix chantée dominante en durée; l'électro reste subordonnée. Analyse llm-analysis concordante."
+    },
+    {
+      "chanson_id": "lunch-942c6fd48e22",
+      "titre": "Lunch",
+      "artiste": "Billie Eilish",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Billie Eilish, Hit Me Hard and Soft (2024) : groove funk chanté par Billie, production alternative-pop, pas de beat club dominant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_alternative plutôt que pop_dance : le chant et la production alt dominent la pulsation."
+    },
+    {
+      "chanson_id": "thereforeiam-6cb10947dd1e",
+      "titre": "Therefore I Am",
+      "artiste": "Billie Eilish",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Billie Eilish (2020) : couplets chantés cadencés mais mélodie chantée continue au hook, production électro-pop alternative."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 trap (808 Drum Kit seul) : R3 penche chant mélodique continu, pas rap."
+    },
+    {
+      "chanson_id": "holditagainstme-facd309a3161",
+      "titre": "Hold It Against Me",
+      "artiste": "Britney Spears",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Britney Spears, Femme Fatale (2011) : electro-pop entièrement chantée couplet-refrain, breakdown bref non structurel."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R4 : chant dominant d'un bout à l'autre -> pop_dance, pas electro/EDM."
+    },
+    {
+      "chanson_id": "itwillrain-7a811931c4ed",
+      "titre": "It Will Rain",
+      "artiste": "Bruno Mars",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rb_soul",
+      "sous_genre_avant": "rb_ballade",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 120.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 0 attaques/0 touches",
+        "Connaissance explicite: Bruno Mars (2011, bande Twilight) : ballade piano chantée, refrain pop clair montant ; phrasé soul léger en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R5 étendue : refrain pop clair dominant -> pop_ballade plutôt que rb_ballade."
+    },
+    {
+      "chanson_id": "lockedoutofheaven-5013c8747334",
+      "titre": "Locked Out Of Heaven",
+      "artiste": "Bruno Mars",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1 — pas de genre r57 à contredire",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.6361}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "Connaissance explicite: Bruno Mars, Unorthodox Jukebox (2012) : groove reggae-rock type Police, hook chanté pop dominant, guitares en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R2 : pop_rock ; les candidats d'inventaire rock_pop/pop_rock sont départagés par le refrain chanté."
+    },
+    {
+      "chanson_id": "finesse-a32f25f6f4ca",
+      "titre": "Finesse",
+      "artiste": "Bruno Mars & Cardi B",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rb_soul",
+      "sous_genre_avant": "disco_funk",
+      "decision": "resolu",
+      "genre": "rb_soul",
+      "sous_genre": "disco_funk",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Bruno Mars & Cardi B (2018, remix) : groove funk/new-jack dominant d'un bout à l'autre, refrain chanté funk ; Cardi en couplet invité."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Le groove funk porteur l'emporte sur pop_rb (R1)."
+    },
+    {
+      "chanson_id": "butter-360e9ac9655d",
+      "titre": "Butter",
+      "artiste": "BTS",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "kpop_pop",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "kpop_pop",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: BTS, Butter (2021) : disco-pop chantée anglaise du groupe coréen BTS, refrain chanté dominant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "kpop_pop conservé : identité BTS et production K-pop, pulsation disco subordonnée au hook."
+    },
+    {
+      "chanson_id": "dynamite-a474eeed265f",
+      "titre": "Dynamite",
+      "artiste": "BTS",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "kpop_pop",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "kpop_pop",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/llm-analysis/dynamite-a474eeed265f.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: BTS, Dynamite (2020) : disco-pop chantée, refrain dominant ; analyse llm-analysis concordante."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "kpop_pop ; la pulsation dance ne suffit pas à basculer en pop_dance générique."
+    },
+    {
+      "chanson_id": "thisiswhatyoucamefor-9ebc394c8505",
+      "titre": "This Is What You Came For",
+      "artiste": "Calvin Harris Featuring Rihanna",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "dance_electronique",
+      "sous_genre": "house",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 124.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 247 attaques/6 touches",
+        "Connaissance explicite: Calvin Harris ft Rihanna (2016) : production tropical-house du producteur, drop instrumental en hook après le refrain chanté."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R4 : section instrumentale électronique structurelle -> house plutôt que pop_dance."
+    },
+    {
+      "chanson_id": "havana-38561f0b5959",
+      "titre": "Havana",
+      "artiste": "Camila Cabello Featuring Young Thug",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "latin",
+      "sous_genre_avant": "latin_pop",
+      "decision": "resolu",
+      "genre": "latin",
+      "sous_genre": "latin_pop",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 105.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 788 attaques/7 touches",
+        "corpus/pop/llm-analysis/havana-38561f0b5959.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Camila Cabello ft Young Thug (2018) : piano et groove latin porteurs, chant espagnol/anglais ; pas de dembow reggaeton dominant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R8 : marqueur latin structurel (piano/groove) -> latin ; latin_pop plutôt que reggaeton. Analyse llm concordante."
+    },
+    {
+      "chanson_id": "attention-56f0dd89532b",
+      "titre": "Attention",
+      "artiste": "Charlie Puth",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_principale",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_folk methode=assistant_llm_relu_humain confiance=0.45",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 100.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 239 attaques/4 touches",
+        "Connaissance explicite: Charlie Puth, Nine Track Mind (2016) : funk-pop de guitare, refrain chanté pop dominant, production mainstream."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 pop_folk : aucune dominante folk acoustique ; lot100 100 BPM, pulsation pop."
+    },
+    {
+      "chanson_id": "thisisamerica-a587db930a70",
+      "titre": "This Is America",
+      "artiste": "Childish Gambino",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Childish Gambino (2018) : couplets rappés/chantés de Donald Glover dominants sur beat trap entrecoupé de choeur gospel."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R3 : phrasé rappé dominant -> trap ; hiphop_alternatif rejeté, la structure 808 est trap."
+    },
+    {
+      "chanson_id": "gocrazy-7512375eca19",
+      "titre": "Go Crazy",
+      "artiste": "Chris Brown & Young Thug",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rb_soul",
+      "sous_genre_avant": "rb_contemporain",
+      "decision": "resolu",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Chris Brown & Young Thug (2020) : Chris Brown chante en R&B contemporain dominant ; Young Thug en couplet rappé invité."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1/R5 : groove et chant R&B dominants -> rb_contemporain."
+    },
+    {
+      "chanson_id": "myuniverse-5b4ce44f6cd1",
+      "titre": "My Universe",
+      "artiste": "Coldplay x BTS",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Coldplay x BTS (2021) : chanson pop-rock chantée en anglais de Coldplay, segment BTS invité subordonné."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R2 : hook pop-rock dominant -> pop_rock, pas kpop_pop."
+    },
+    {
+      "chanson_id": "getlucky-6a6c8760bf60",
+      "titre": "Get Lucky",
+      "artiste": "Daft Punk Featuring Pharrell Williams",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rb_soul",
+      "sous_genre_avant": "disco_funk",
+      "decision": "resolu",
+      "genre": "rb_soul",
+      "sous_genre": "disco_funk",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.351}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 125.982 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 386 attaques/5 touches",
+        "corpus/pop/llm-analysis/getlucky-6a6c8760bf60.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Daft Punk ft Pharrell Williams (2013) : groove funk/disco à la double-croche, basse et guitare funk, chant Pharrell dominant."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 pop_rock (règle part de guitares 0,351) : l'analyse llm décrit un groove disco/funk, pas un riff rock ; electro rejetée, le groove live funk porte la structure."
+    },
+    {
+      "chanson_id": "imgoodblue-04507f39eacd",
+      "titre": "I'm Good (Blue)",
+      "artiste": "David Guetta & Bebe Rexha",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "dance_electronique",
+      "sous_genre_avant": "house",
+      "decision": "resolu",
+      "genre": "dance_electronique",
+      "sous_genre": "house",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: David Guetta & Bebe Rexha (2022) : four-on-the-floor house, hook I'm Blue chanté sur drop EDM instrumental dominant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R4 : production house du producteur structurelle -> house."
+    },
+    {
+      "chanson_id": "turnmeon-3f6384b1987e",
+      "titre": "Turn Me On",
+      "artiste": "David Guetta Featuring Nicki Minaj",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "reste_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "house",
+          "raison": "production electro-house de Guetta, synthés dominants à l'inventaire (part 0,5748)"
+        }
+      ],
+      "confiance": 0.6,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=dance_electronique/sous_genre=edm_festival methode=assistant_llm_relu_humain confiance=0.45",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=edm_festival ({'part_synthes_lead_pad': 0.5748}; critere: edm_festival : synthés dominants (critère tempo/drop non observable, suggestion faible publiée comme telle))",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 128.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 276 attaques/12 touches",
+        "Connaissance explicite: David Guetta ft Nicki Minaj (2012) : Nicki chante couplet-refrain entiers sur beat electro-house."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Frontière R4 réelle : chant dominant en durée mais production house ; lot100 128 BPM ne tranche pas la place du drop."
+    },
+    {
+      "chanson_id": "withoutyou-3ac9a4117639",
+      "titre": "Without You",
+      "artiste": "David Guetta Featuring Usher",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "reste_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "edm_festival",
+          "raison": "drop EDM instrumental après refrain chanté, synthés 0,6149 à l'inventaire"
+        }
+      ],
+      "confiance": 0.6,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=dance_electronique/sous_genre=edm_festival methode=assistant_llm_relu_humain confiance=0.45",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=edm_festival ({'part_synthes_lead_pad': 0.6149}; critere: edm_festival : synthés dominants (critère tempo/drop non observable, suggestion faible publiée comme telle))",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 127.9 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 602 attaques/5 touches",
+        "Connaissance explicite: David Guetta ft Usher (2011) : Usher chante sur production EDM festival de Guetta."
+      ],
+      "confrontation_r57": "accord_via_alternative",
+      "note": "Frontière R4 : refrain chanté dominant vs drop instrumental ; aucun des deux ne domine clairement la durée."
+    },
+    {
+      "chanson_id": "letmeloveyou-edd69b1c98ad",
+      "titre": "Let Me Love You",
+      "artiste": "DJ Snake Featuring Justin Bieber",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "dance_electronique",
+      "sous_genre_avant": "house",
+      "decision": "resolu",
+      "genre": "dance_electronique",
+      "sous_genre": "house",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: DJ Snake ft Justin Bieber (2016) : production EDM/future-bounce de DJ Snake, drop tropical-house instrumental en hook."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R4 : le drop produit structurellement -> house plutôt que pop_dance."
+    },
+    {
+      "chanson_id": "sayso-a747bec7e486",
+      "titre": "Say So",
+      "artiste": "Doja Cat Featuring Nicki Minaj",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.413}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "Connaissance explicite: Doja Cat ft Nicki Minaj (2019) : groove disco-funk chanté par Doja, refrain chanté dominant ; Nicki en couplet invité."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 pop_rock (règle guitares 0,413) : pas de riff/batterie rock porteurs ; R1 pour le couplet invité."
+    },
+    {
+      "chanson_id": "kissmemore-e1e1ddf5d712",
+      "titre": "Kiss Me More",
+      "artiste": "Doja Cat Featuring SZA",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Doja Cat ft SZA (2021) : refrains chantés des deux artistes dominants sur groove disco/R&B léger."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R5 : refrain pop chanté clair dominant -> pop_rb plutôt que neo_soul."
+    },
+    {
+      "chanson_id": "ineedadoctor-c0580f49ca16",
+      "titre": "I Need A Doctor",
+      "artiste": "Dr. Dre Featuring Eminem & Skylar Grey",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1 — pas de genre r57 à contredire",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.625}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "Connaissance explicite: Dr. Dre ft Eminem & Skylar Grey (2011) : couplets rap de Dre/Eminem dominants, Skylar Grey en hook chanté d'invitée, ballade piano-rock en dessous."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1/R3 : phrasé rap dominant malgré production piano/guitares ; départage du cas limite R2 r57 par le chant."
+    },
+    {
+      "chanson_id": "hotlinebling-f70a61ee9833",
+      "titre": "Hotline Bling",
+      "artiste": "Drake",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rb_soul",
+      "sous_genre_avant": "rb_contemporain",
+      "decision": "resolu",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Drake, Views (2016) : Drake chante en mélodie continue sur groove R&B/dancehall léger, pas de couplets rappés dominants."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R3 inverse : chant mélodique continu -> famille rb_soul, rb_contemporain."
+    },
+    {
+      "chanson_id": "inmyfeelings-42be766f2f73",
+      "titre": "In My Feelings",
+      "artiste": "Drake",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Drake, Scorpion (2018) : couplets rappés de Drake dominants sur beat trap, samples chantés en hook."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R3 : le phrasé rappé domine -> trap plutôt que pop_rb."
+    },
+    {
+      "chanson_id": "niceforwhat-8dd1f51196bf",
+      "titre": "Nice For What",
+      "artiste": "Drake",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Drake, Scorpion (2018) : couplets rappés dominants, hook chanté construit sur un sample soul/R&B."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1/R3 : rap mélodique dominant, le sample chanté invité ne change pas la famille."
+    },
+    {
+      "chanson_id": "nonstop-bd66b0b903f6",
+      "titre": "Nonstop",
+      "artiste": "Drake",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Drake, Scorpion (2018) : rap continu en couplets sur beat trap 808."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "trap plutôt que rap_mélodique : phrasé rappé continu, pas de chant mélodique dominant."
+    },
+    {
+      "chanson_id": "whatsnext-6d3b62cf77d9",
+      "titre": "What's Next",
+      "artiste": "Drake",
+      "bucket_avant": "C_recherche",
+      "genre_avant": null,
+      "sous_genre_avant": null,
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Drake, Certified Lover Boy (2021), titre d'ouverture : couplets rappés sur beat trap 808."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Adoption de r57 trap (règle 808 + connaissance de l'album) ; résolution du C_recherche."
+    },
+    {
+      "chanson_id": "richflex-cd5cc9240a47",
+      "titre": "Rich Flex",
+      "artiste": "Drake & 21 Savage",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Drake & 21 Savage, Her Loss (2022) : couplets rappés des deux artistes sur beat trap."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Accord r57 trap ; rap_mélodique rejeté, phrasé rappé dominant."
+    },
+    {
+      "chanson_id": "holdonweregoinghome-d19acaa28457",
+      "titre": "Hold On, We're Going Home",
+      "artiste": "Drake Featuring Majid Jordan",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rb_soul",
+      "sous_genre_avant": "rb_contemporain",
+      "decision": "resolu",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rb'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rb_soul/sous_genre=rb_contemporain methode=assistant_llm_relu_humain confiance=0.45",
+        "Connaissance explicite: Drake ft Majid Jordan (2013) : chant R&B contemporain dominant (Majid Jordan au hook), Drake chanté-cadencé."
+      ],
+      "confrontation_r57": "accord",
+      "note": "R5 : groove/phrasé R&B dominants -> rb_contemporain ; etiquette catalogue rb concordante. Accord r57."
+    },
+    {
+      "chanson_id": "onedance-81f3d45ed7b0",
+      "titre": "One Dance",
+      "artiste": "Drake Featuring WizKid & Kyla",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Drake ft WizKid & Kyla (2016) : chant mélodique continu de Drake sur groove dancehall/R&B, refrain pop clair."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R5 : refrain pop chanté dominant, teinte R&B en accompagnement -> pop_rb."
+    },
+    {
+      "chanson_id": "idgaf-8faf34a4b886",
+      "titre": "IDGAF",
+      "artiste": "Drake Featuring Yeat",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=dance_electronique/sous_genre=edm_festival methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=edm_festival ({'part_synthes_lead_pad': 1.0}; critere: edm_festival : synthés dominants (critère tempo/drop non observable, suggestion faible publiée comme telle))",
+        "Connaissance explicite: Drake & Yeat, Her Loss (2022) : couplets rappés de Drake et Yeat (flow rage/trap) dominants sur beat synthé lourd."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 edm_festival (règle synthés à 1,0) : les synthés sont le timbre du beat trap, le phrasé rappé domine (R3)."
+    },
+    {
+      "chanson_id": "shapeofyou-ba2f050b1206",
+      "titre": "Shape Of You",
+      "artiste": "Ed Sheeran",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_principale",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 96.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 383 attaques/7 touches",
+        "corpus/pop/llm-analysis/shapeofyou-ba2f050b1206.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Ed Sheeran, ÷ (2017) : exemple-type taxonomie pop_principale ; chant pop refrain dominant, motif tresillo à 96 BPM subordonné."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Lot100 96 BPM + analyse llm concordantes ; la pulsation dancehall ne fait pas un pop_dance (R4)."
+    },
+    {
+      "chanson_id": "shivers-d959bb7dad22",
+      "titre": "Shivers",
+      "artiste": "Ed Sheeran",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Ed Sheeran, = (2021) : dance-pop funk chantée, guitare rythmique et groove dansant sous chant dominant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_dance plutôt que pop_rock : la pulsation programmée domine, pas de batterie rock porteuse."
+    },
+    {
+      "chanson_id": "thinkingoutloud-abb363377159",
+      "titre": "Thinking Out Loud",
+      "artiste": "Ed Sheeran",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_ballade",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_folk",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=assistant_llm_relu_humain confiance=0.55",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.6402}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 79.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 94 attaques/3 touches",
+        "Connaissance explicite: Ed Sheeran, x (2014) : guitare en fingerpicking porteuse, refrain-hook pop répété sous production mainstream."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Exemple-type pop_folk de la taxonomie v1.0.0 ; départage r57 pop_rock (règle guitares 0,6402 infirmée par lot100 : 79 BPM, batterie clairsemée 94 attaques)."
+    },
+    {
+      "chanson_id": "lights-3a42d5d1ac3a",
+      "titre": "Lights",
+      "artiste": "Ellie Goulding",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Ellie Goulding, Halcyon (2012) : électropop entièrement chantée couplet-refrain, synthés en accompagnement du chant dominant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R4 : chant dominant d'un bout à l'autre -> pop_dance ; part synthé_lead 0,4868 insuffisante pour EDM."
+    },
+    {
+      "chanson_id": "lovemelikeyoudo-37b45121d619",
+      "titre": "Love Me Like You Do",
+      "artiste": "Ellie Goulding",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_principale",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 95.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 1017 attaques/10 touches",
+        "Connaissance explicite: Ellie Goulding (2015, Fifty Shades) : ballade électro-pop chantée au refrain montant, pulsation douce."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_ballade plutôt que pop_principale : tempo/pulsation de ballade et dramatisation du refrain."
+    },
+    {
+      "chanson_id": "berzerk-0a85e7b56668",
+      "titre": "Berzerk",
+      "artiste": "Eminem",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "hiphop_boombap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "hiphop_boombap",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rap'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=rap_rock methode=assistant_llm_relu_humain confiance=0.45",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.4184}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "Connaissance explicite: Eminem, The Marshall Mathers LP2 (2013) : hommage old-school/Beastie Boys, beat boom-bap à échantillons guitare-rock en accompagnement, couplets rappés."
+      ],
+      "confrontation_r57": "accord_via_alternative",
+      "note": "Départage r57 rap_rock : le riff échantillonné accompagne, il ne porte pas un chant rock ; etiquette catalogue rap concordante."
+    },
+    {
+      "chanson_id": "killshot-a737679f2809",
+      "titre": "Killshot",
+      "artiste": "Eminem",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Eminem, Killshot (2018) : diss rappé en couplets continus sur beat trap sombre."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "trap : flow rappé dominant sur production trap, aucun marqueur rock porteur."
+    },
+    {
+      "chanson_id": "themonster-8ad25eeb8824",
+      "titre": "The Monster",
+      "artiste": "Eminem Featuring Rihanna",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.8,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rap'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=rap_pop methode=assistant_llm_relu_humain confiance=0.5",
+        "Connaissance explicite: Eminem ft Rihanna (2013) : couplets rap d'Eminem dominants en durée, Rihanna en hook chanté d'invitée."
+      ],
+      "confrontation_r57": "accord",
+      "note": "R1 inverse + etiquette rap : rap_pop. Accord r57 via l'hypothèse B."
+    },
+    {
+      "chanson_id": "trapqueen-7072248ee4ce",
+      "titre": "Trap Queen",
+      "artiste": "Fetty Wap",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Fetty Wap (2014) : flow chanté-autotuné mélodique continu, hook chanté dominant, beat trap en dessous."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 trap (808 seul) : R3, phrasé parlé-rythme devenu mélodique continu -> rap_melodique."
+    },
+    {
+      "chanson_id": "workfromhome-488289fbffd0",
+      "titre": "Work From Home",
+      "artiste": "Fifth Harmony Featuring Ty Dolla $ign",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Fifth Harmony ft Ty Dolla $ign (2016) : refrain chanté pop du quintette dominant, Ty Dolla $ign en couplet invité, groove R&B léger."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1+R5 : pop_rb."
+    },
+    {
+      "chanson_id": "goodfeeling-2a5e4ed58ebc",
+      "titre": "Good Feeling",
+      "artiste": "Flo Rida",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rap'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=rap_rock methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.7455}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "Connaissance explicite: Flo Rida (2011) : couplets rappés de Flo Rida dominants, hook chanté sur sample, beat house d'Avicii en accompagnement."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 rap_rock (règle guitares 0,7455) : aucun riff rock porteur ; etiquette rap. R1 : le rap domine."
+    },
+    {
+      "chanson_id": "myhouse-3ae80465af55",
+      "titre": "My House",
+      "artiste": "Flo Rida",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Flo Rida, My House (2015) : couplets rappés dominants, hooks chantés, beat dance en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1/R3 : rap_pop plutôt que pop_dance."
+    },
+    {
+      "chanson_id": "whistle-6ade3587df0c",
+      "titre": "Whistle",
+      "artiste": "Flo Rida",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rap'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=rap_rock methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.8194}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "Connaissance explicite: Flo Rida (2012) : couplets rappés dominants, hook sifflé/chanté répété."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 rap_rock (règle guitares 0,8194) : guitare d'accompagnement, chant rap porteur ; etiquette rap."
+    },
+    {
+      "chanson_id": "wildones-83d731f28d48",
+      "titre": "Wild Ones",
+      "artiste": "Flo Rida Featuring Sia",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rap'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=rap_pop methode=assistant_llm_relu_humain confiance=0.5",
+        "Connaissance explicite: Flo Rida ft Sia (2012) : couplets rap de Flo Rida dominants, Sia en hook chanté d'invitée."
+      ],
+      "confrontation_r57": "accord",
+      "note": "R1 inverse ; accord r57 rap_pop. Etiquette catalogue rap."
+    },
+    {
+      "chanson_id": "pumpedupkicks-3bbc3682723f",
+      "titre": "Pumped Up Kicks",
+      "artiste": "Foster The People",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rock",
+      "sous_genre_avant": "indie_rock",
+      "decision": "resolu",
+      "genre": "rock",
+      "sous_genre": "indie_rock",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 125.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 1485 attaques/8 touches",
+        "corpus/pop/llm-analysis/pumpedupkicks-3bbc3682723f.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Foster The People (2010) : guitare/basse/batterie indie-rock porteurs, chant rock en ligne mélodique, étiquette catalogue pop contredite par l'instrumentation live."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1/R2 : la structure est portée par le groupe rock ; etiquette pop departagée par lot100 (batterie dense 1485 attaques, 125 BPM) et analyse llm. Accord sur l'hypothèse B, desaccord avec l'etiquette."
+    },
+    {
+      "chanson_id": "somenights-34b787281a45",
+      "titre": "Some Nights",
+      "artiste": "fun.",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rock'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rock/sous_genre=rock_pop methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.3362}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "Connaissance explicite: fun., Some Nights (2012) : chant pop dominant (Nate Ruess), piano et pulsation théâtrale ; guitares en accompagnement, batterie pop."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 rock_pop : R2, hook chanté pop dominant + production indie non-rock. Etiquette catalogue rock conservée comme desaccord."
+    },
+    {
+      "chanson_id": "weareyoung-5e787616048e",
+      "titre": "We Are Young",
+      "artiste": "fun. Featuring Janelle Monae",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_ballade methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 92.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 307 attaques/11 touches",
+        "Connaissance explicite: fun. ft Janelle Monae (2011) : refrain chanté pop-rock dominant, piano et batterie rock en accompagnement."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Lot100 92 BPM ; R2 -> pop_rock plutôt que ballade (r57) ou rock_pop."
+    },
+    {
+      "chanson_id": "puffinonzootiez-f5f1dd13687f",
+      "titre": "Puffin On Zootiez",
+      "artiste": "Future",
+      "bucket_avant": "C_recherche",
+      "genre_avant": null,
+      "sous_genre_avant": null,
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=regle_automatique confiance=0.55",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.4979}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "Connaissance explicite: Future, I Never Liked You (2022) : flow autotuné parlé-rythme de Future dominant sur beat trap 808."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 pop_rock (règle guitares seule) : catalogue muet mais connaissance de l'artiste/album ; résolution du C_recherche."
+    },
+    {
+      "chanson_id": "abcdefu-f31d3dcd78b8",
+      "titre": "abcdefu",
+      "artiste": "GAYLE",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: GAYLE (2021) : chant pop parlé-chanté dominant sur piano/pop-punk léger en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_alternative : production indie-pop minimaliste, énergie punk subordonnée au chant pop."
+    },
+    {
+      "chanson_id": "heatwaves-bdf80770c5f9",
+      "titre": "Heat Waves",
+      "artiste": "Glass Animals",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "reste_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [
+        {
+          "genre": "rock",
+          "sous_genre": "indie_rock",
+          "raison": "guitares/batterie indie-rock en accompagnement à l'inventaire (candidat hard_rock r57)"
+        }
+      ],
+      "confiance": 0.58,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1 — pas de genre r57 à contredire",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=hard_rock ({'part_guitares': 1.0, 'part_guitares_distorsion': 0.504}; critere: hard_rock : « Guitares saturées dominantes, riffs puissants »)",
+        "Connaissance explicite: Glass Animals, Dreamland (2020) : chant pop feutré dominant sur production indie électronique."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Frontière R2/R7 : production indie-pop chantée vs groupe indie-rock ; les deux lectures restent défendables."
+    },
+    {
+      "chanson_id": "somebodythatiusedtoknow-ef687df3ee24",
+      "titre": "Somebody That I Used To Know",
+      "artiste": "Gotye Featuring Kimbra",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 129.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 713 attaques/7 touches",
+        "corpus/pop/llm-analysis/somebodythatiusedtoknow-ef687df3ee24.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Gotye ft Kimbra (2011) : chant pop dominant sur production alternative (xylophone, samples), Kimbra en couplet invité chanté."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R7 : pop_alternative ; analyse llm concordante ; etiquette pop."
+    },
+    {
+      "chanson_id": "fukumean-1f8222b7a4f8",
+      "titre": "Fukumean",
+      "artiste": "Gunna",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Gunna (2023) : flow rappé mélodique continu sur beat trap."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Accord r57 trap via l'hypothèse B ; rap_mélodique rejeté car phrasé rappé dominant."
+    },
+    {
+      "chanson_id": "stereohearts-377570784c74",
+      "titre": "Stereo Hearts",
+      "artiste": "Gym Class Heroes Featuring Adam Levine",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rap'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=rap_pop methode=assistant_llm_relu_humain confiance=0.5",
+        "Connaissance explicite: Gym Class Heroes ft Adam Levine (2011) : couplets rap de McCoy dominants en durée, Adam Levine en hook chanté d'invité."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Départage B pop_rock : R1 inverse ; etiquette catalogue rap concordante, accord r57."
+    },
+    {
+      "chanson_id": "withoutme-0965021130f0",
+      "titre": "Without Me",
+      "artiste": "Halsey",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_ballade",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 68.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 118 attaques/6 touches",
+        "Connaissance explicite: Halsey, hopeless fountain kingdom (2017) : ballade chantée piano, refrain pop montant ; teinte pop-R&B légère subordonnée."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Lot100 68 BPM (ballade) ; pop_ballade plutôt que pop_rb."
+    },
+    {
+      "chanson_id": "latenighttalking-dc548d5d2450",
+      "titre": "Late Night Talking",
+      "artiste": "Harry Styles",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_principale",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Harry Styles, Harry's House (2022) : pop chantée refrains hooks, groove doux en accompagnement, pas de guitare rock porteuse."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_principale plutôt que pop_rock : la guitare accompagne le hook pop."
+    },
+    {
+      "chanson_id": "signofthetimes-8f3442cefb0a",
+      "titre": "Sign Of The Times",
+      "artiste": "Harry Styles",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rock",
+      "sous_genre_avant": "rock_doux",
+      "decision": "resolu",
+      "genre": "rock",
+      "sous_genre": "rock_doux",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rock'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Harry Styles (2017) : ballade rock épique, piano puis guitares rock au refrain, chant ligne rock dramatique."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Départage de l'alternative pop_ballade : R2, la batterie/guitares rock portent le climax ; etiquette catalogue rock concordante."
+    },
+    {
+      "chanson_id": "watermelonsugar-805f17cbb6bb",
+      "titre": "Watermelon Sugar",
+      "artiste": "Harry Styles",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rock/sous_genre=rock_pop methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.7436}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "Connaissance explicite: Harry Styles, Fine Line (2019) : funk-pop chantée dominant, guitares funk-rock en accompagnement du hook."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 rock_pop (règle guitares) : R2 hook chanté pop dominant ; disco_funk rejeté, la production reste pop-rock."
+    },
+    {
+      "chanson_id": "takemetochurch-6c10304a975e",
+      "titre": "Take Me To Church",
+      "artiste": "Hozier",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rock",
+      "sous_genre_avant": "folk_rock",
+      "decision": "resolu",
+      "genre": "rock",
+      "sous_genre": "folk_rock",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 62.5 BPM, métrique [{'numerator': 3, 'denominator': 4}, {'numerator': 4, 'denominator': 4}], batterie canal 9 149 attaques/7 touches",
+        "corpus/pop/llm-analysis/takemetochurch-6c10304a975e.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Hozier (2013/2014) : chant folk-soul dominant sur guitare acoustique amplifiée et chœur gospel-rock au refrain."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R2/R7 : folk_rock, production qui dépasse la pop_folk mainstream ; lot100 62,5 BPM et analyse llm concordantes."
+    },
+    {
+      "chanson_id": "toosweet-fe1b7f8c12c5",
+      "titre": "Too Sweet",
+      "artiste": "Hozier",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "reste_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [
+        {
+          "genre": "blues",
+          "sous_genre": "blues_electrique",
+          "raison": "guitare blues et phrasé soul à la guitare, influence blues électrique marquée"
+        }
+      ],
+      "confiance": 0.58,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Hozier, Unreal Unearth (2024) : chant pop alternatif dominant sur groove bluesy et guitare électrique."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Frontière R7/pop_alternative vs blues : la forme chantée pop alternative domine, l'influence blues reste en accompagnement ; égalité réelle."
+    },
+    {
+      "chanson_id": "fancy-64ba38bcab75",
+      "titre": "Fancy",
+      "artiste": "Iggy Azalea Featuring Charli XCX",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rap'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=rap_pop methode=assistant_llm_relu_humain confiance=0.5",
+        "Connaissance explicite: Iggy Azalea ft Charli XCX (2014) : couplets rappés d'Iggy dominants, Charli XCX en hook chanté d'invitée."
+      ],
+      "confrontation_r57": "accord",
+      "note": "R1 inverse ; etiquette rap ; accord r57 rap_pop."
+    },
+    {
+      "chanson_id": "believer-ad0affd54f29",
+      "titre": "Believer",
+      "artiste": "Imagine Dragons",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rock",
+      "sous_genre_avant": "rock_alternatif",
+      "decision": "resolu",
+      "genre": "rock",
+      "sous_genre": "rock_alternatif",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rock'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rock/sous_genre=rock_pop methode=assistant_llm_relu_humain confiance=0.55",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.584}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "Connaissance explicite: Imagine Dragons (2012 era, Smoke + Mirrors 2015) : batterie tribale et guitares rock porteuses, chant rock en refrain répété."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Accord avec etiquette catalogue rock ; rock_alternatif plutôt que pop_rock (riff/batterie porteurs, R2)."
+    },
+    {
+      "chanson_id": "radioactive-e58461833a61",
+      "titre": "Radioactive",
+      "artiste": "Imagine Dragons",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rock",
+      "sous_genre_avant": "rock_alternatif",
+      "decision": "resolu",
+      "genre": "rock",
+      "sous_genre": "rock_alternatif",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rock'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rock/sous_genre=rock_doux methode=assistant_llm_relu_humain confiance=0.45",
+        "Connaissance explicite: Imagine Dragons, Night Visions (2012) : dubstep/basse électronique en accompagnement, structure rock portée par guitares et chant rock."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 rock_doux et alternative bass_music : R1, le rock alternatif domine ; etiquette rock."
+    },
+    {
+      "chanson_id": "thunder-85aebd86e1d8",
+      "titre": "Thunder",
+      "artiste": "Imagine Dragons",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop', 'rock'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=assistant_llm_relu_humain confiance=0.45",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.3626}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 168.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 1963 attaques/8 touches",
+        "Connaissance explicite: Imagine Dragons, Evolve (2017) : hook chanté pop dominant, stomp-clap et guitare en accompagnement ; double étiquette catalogue pop+rock."
+      ],
+      "confrontation_r57": "accord",
+      "note": "R2 : pop_rock. Accord r57 pop_rock ; le désaccord d'étiquettes est départagé par le refrain."
+    },
+    {
+      "chanson_id": "middlechild-ab15a4df9fab",
+      "titre": "Middle Child",
+      "artiste": "J. Cole",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "hiphop_boombap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "hiphop_boombap",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Bass', '808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: J. Cole (2019) : couplets rappés sur beat boom-bap old-school à échantillon soul."
+      ],
+      "confrontation_r57": "accord_via_alternative",
+      "note": "Départage r57 trap (808 seul) : le beat est boom-bap, phrasé rap continu."
+    },
+    {
+      "chanson_id": "firstclass-b34c12325eaa",
+      "titre": "First Class",
+      "artiste": "Jack Harlow",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Jack Harlow (2022) : couplets rappés dominants sur sample pop, refrain rappé-chanté."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 trap (808 seul) : production pop mainstream à hooks -> rap_pop (R3)."
+    },
+    {
+      "chanson_id": "lovinonme-cf55a2966ab5",
+      "titre": "Lovin On Me",
+      "artiste": "Jack Harlow",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Jack Harlow (2023) : flow mélodique parlé-rythme dominant sur groove pop/R&B léger."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R3 : rap_melodique plutôt que pop_rb, le phrasé reste parlé-rythme."
+    },
+    {
+      "chanson_id": "whatspoppin-e932287f05fe",
+      "titre": "Whats Poppin",
+      "artiste": "Jack Harlow Featuring DaBaby, Tory Lanez & Lil Wayne",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Bass', '808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Jack Harlow ft DaBaby, Tory Lanez & Lil Wayne (2020) : couplets rappés dominants sur beat trap."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Accord r57 trap via l'hypothèse B."
+    },
+    {
+      "chanson_id": "talkdirty-36591352089f",
+      "titre": "Talk Dirty",
+      "artiste": "Jason Derulo Featuring 2 Chainz",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Jason Derulo ft 2 Chainz (2013) : chant dance-pop de Derulo dominant, 2 Chainz en couplet invité."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1 : pop_dance."
+    },
+    {
+      "chanson_id": "wiggle-e07a974a4d10",
+      "titre": "Wiggle",
+      "artiste": "Jason Derulo Featuring Snoop Dogg",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.3641}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 82.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 156 attaques/10 touches",
+        "Connaissance explicite: Jason Derulo ft Snoop Dogg (2014) : chant dance-pop dominant, Snoop en couplet invité."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 pop_rock (règle guitares) : production dance-pop, pas de riff rock porteur."
+    },
+    {
+      "chanson_id": "holygrail-92b443cf55df",
+      "titre": "Holy Grail",
+      "artiste": "Jay Z Featuring Justin Timberlake",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Jay-Z ft Justin Timberlake (2013) : couplets rap de Jay-Z dominants, Timberlake en hook chanté rock-pop d'invité."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1 inverse : rap_pop plutôt que pop_rock."
+    },
+    {
+      "chanson_id": "onthefloor-337c184aa238",
+      "titre": "On The Floor",
+      "artiste": "Jennifer Lopez Featuring Pitbull",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 130.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 115 attaques/4 touches",
+        "Connaissance explicite: Jennifer Lopez ft Pitbull (2011) : chant pop-dance dominant sur four-on-the-floor, sample Lambada en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R8 : marqueur latin seulement échantillonné ; la production dance-pop domine -> pop_dance, etiquette pop concordante."
+    },
+    {
+      "chanson_id": "bangbang-ec35d7c38f2d",
+      "titre": "Bang Bang",
+      "artiste": "Jessie J, Ariana Grande & Nicki Minaj",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Jessie J, Ariana Grande & Nicki Minaj (2014) : chant dance-pop dominant de Jessie J et Ariana, Nicki en couplet."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_dance plutôt que pop_principale : pulsation dance programmée sous chant."
+    },
+    {
+      "chanson_id": "allofme-e5a6a581bbd9",
+      "titre": "All Of Me",
+      "artiste": "John Legend",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rb_soul",
+      "sous_genre_avant": "rb_ballade",
+      "decision": "resolu",
+      "genre": "rb_soul",
+      "sous_genre": "rb_ballade",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rb'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rb_soul/sous_genre=rb_ballade methode=assistant_llm_relu_humain confiance=0.5",
+        "Connaissance explicite: John Legend, Love in the Future (2013) : ballade piano chantée au phrasé soul/mélisme dominant."
+      ],
+      "confrontation_r57": "accord",
+      "note": "R5 étendue : groove et phrasé R&B dominants -> rb_ballade ; etiquette catalogue rb et accord r57."
+    },
+    {
+      "chanson_id": "wishingwell-8f1bc37d4d2d",
+      "titre": "Wishing Well",
+      "artiste": "Juice WRLD",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Juice WRLD, Legends Never Die (2020) : flow chanté-autotuné mélodique dominant sur beat trap."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "rap_mélodique plutôt que trap : le chanté parlé-rythme mélodique prime."
+    },
+    {
+      "chanson_id": "boyfriend-b22e0d679721",
+      "titre": "Boyfriend",
+      "artiste": "Justin Bieber",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Justin Bieber, Believe (2012) : refrain pop chanté clair dominant, beat R&B/acoustique en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R5 : pop_rb."
+    },
+    {
+      "chanson_id": "ghost-48bb9cb4c141",
+      "titre": "Ghost",
+      "artiste": "Justin Bieber",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_ballade",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Justin Bieber, Justice (2021) : ballade chantée douce au refrain pop montant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_ballade plutôt que pop_principale : tempo et dramatisation de ballade."
+    },
+    {
+      "chanson_id": "loveyourself-8facd4cb0d1e",
+      "titre": "Love Yourself",
+      "artiste": "Justin Bieber",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_folk",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_folk",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.4398}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 100.03 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 0 attaques/0 touches",
+        "Connaissance explicite: Justin Bieber, Purpose (2015) : guitare acoustique en fingerpicking porteuse, refrain-hook pop répété mainstream."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Exemple-type pop_folk ; départage r57 pop_rock (règle guitares) et de l'alternative pop_ballade par R7. Lot100 100 BPM."
+    },
+    {
+      "chanson_id": "whatdoyoumean-e3ef45784ea2",
+      "titre": "What Do You Mean?",
+      "artiste": "Justin Bieber",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 125.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 277 attaques/10 touches",
+        "Connaissance explicite: Justin Bieber (2015) : chant pop dominant sur pulsation tropical-house en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_dance plutôt que house : le chant domine la durée, pas de drop structurel (R4)."
+    },
+    {
+      "chanson_id": "yummy-2cebf35aa0d1",
+      "titre": "Yummy",
+      "artiste": "Justin Bieber",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rb'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1 — pas de genre r57 à contredire",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=edm_festival ({'part_synthes_lead_pad': 0.6956}; critere: edm_festival : synthés dominants (critère tempo/drop non observable, suggestion faible publiée comme telle))",
+        "Connaissance explicite: Justin Bieber, Changes (2020) : chant pop-R&B mélodique continu, refrain pop clair, production R&B contemporaine en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R5 : pop_rb ; etiquette catalogue rb conservée mais le refrain pop tranche."
+    },
+    {
+      "chanson_id": "beautyandabeat-7a0bc934af96",
+      "titre": "Beauty And A Beat",
+      "artiste": "Justin Bieber Featuring Nicki Minaj",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Justin Bieber ft Nicki Minaj (2012) : chant dance-pop dominant de Bieber, Nicki en couplet invité."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1 : pop_dance."
+    },
+    {
+      "chanson_id": "cantstopthefeeling-a677c2358475",
+      "titre": "Can't Stop The Feeling!",
+      "artiste": "Justin Timberlake",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "ecran_musical",
+      "sous_genre_avant": "bande_originale_chantee",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 113.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 401 attaques/13 touches",
+        "Connaissance explicite: Justin Timberlake, Trolls (2016) : chanson pop funk entièrement chantée par Timberlake, composée pour le film mais autonome en single."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Départage ecran_musical : la production pop funk mainstream domine ; la fonction BO ne fait pas le genre musical (R1). Lot100 113 BPM."
+    },
+    {
+      "chanson_id": "mirrors-013d139d0ac3",
+      "titre": "Mirrors",
+      "artiste": "Justin Timberlake",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rb_soul",
+      "sous_genre_avant": "rb_contemporain",
+      "decision": "resolu",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rb'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=assistant_llm_relu_humain confiance=0.4",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.3769}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "Connaissance explicite: Justin Timberlake, The 20/20 Experience (2013) : chant R&B contemporain au phrasé mélismatique dominant sur groove R&B."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 pop_rock (règle guitares) : aucun riff porteur ; etiquette catalogue rb concordante avec rb_contemporain."
+    },
+    {
+      "chanson_id": "suittie-1411a28a01fb",
+      "titre": "Suit & Tie",
+      "artiste": "Justin Timberlake Featuring JAY Z",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rb_soul",
+      "sous_genre_avant": "neo_soul",
+      "decision": "resolu",
+      "genre": "rb_soul",
+      "sous_genre": "neo_soul",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 102.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 645 attaques/9 touches",
+        "Connaissance explicite: Justin Timberlake ft Jay-Z (2013) : neo-soul/funk chanté dominant de Timberlake, Jay-Z en couplet invité."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1 : swing neo-soul porteur -> neo_soul plutôt que pop_rb."
+    },
+    {
+      "chanson_id": "partofme-1c8cbe6ae86d",
+      "titre": "Part Of Me",
+      "artiste": "Katy Perry",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=assistant_llm_relu_humain confiance=0.55",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.6011}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 130.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 289 attaques/6 touches",
+        "Connaissance explicite: Katy Perry, Teenage Dream (2012) : refrain chanté pop-rock dominant, guitares en accompagnement."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Accord r57 pop_rock via l'hypothèse B ; lot100 130 BPM."
+    },
+    {
+      "chanson_id": "roar-6276ae2f085e",
+      "titre": "Roar",
+      "artiste": "Katy Perry",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_ballade methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 90.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 142 attaques/6 touches",
+        "corpus/pop/llm-analysis/roar-6276ae2f085e.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Katy Perry, Prism (2013) : hook chanté pop dominant sur marche militaire/guitares rock en accompagnement."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 pop_ballade : lot100 90 BPM et analyse llm décrivent une pulsation pop énergique, pas une ballade ; R2 pop_rock."
+    },
+    {
+      "chanson_id": "theonethatgotaway-48310731226e",
+      "titre": "The One That Got Away",
+      "artiste": "Katy Perry",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_ballade",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Katy Perry, Teenage Dream (2010) : ballade pop chantée au refrain montant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_ballade plutôt que pop_rock : pulsation et dramatisation de ballade."
+    },
+    {
+      "chanson_id": "wideawake-e6c29fc08166",
+      "titre": "Wide Awake",
+      "artiste": "Katy Perry",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_ballade",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 155.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 257 attaques/6 touches",
+        "Connaissance explicite: Katy Perry, Teenage Dream (2011) : ballade pop chantée, refrain montant sur synthés."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_ballade malgré le tempo MIDI déclaré (155 BPM en doubles) : la pulsation perçue est celle d'une ballade."
+    },
+    {
+      "chanson_id": "darkhorse-952bd2449b6f",
+      "titre": "Dark Horse",
+      "artiste": "Katy Perry Featuring Juicy J",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_principale",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 66.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 124 attaques/7 touches",
+        "Connaissance explicite: Katy Perry ft Juicy J (2013) : refrain chanté pop dominant de Katy Perry, trap en accompagnement ; Juicy J en couplet invité."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1 : pop_principale plutôt que trap ; etiquette pop."
+    },
+    {
+      "chanson_id": "dna-31772aae4616",
+      "titre": "DNA.",
+      "artiste": "Kendrick Lamar",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "hiphop_boombap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Kendrick Lamar, DAMN. (2017) : couplets rappés denses sur beat trap/minimaliste à 808."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Départage B boombap : accord r57 trap via l'alternative ; le beat est trap, pas boom-bap."
+    },
+    {
+      "chanson_id": "humble-985858e8ba29",
+      "titre": "Humble.",
+      "artiste": "Kendrick Lamar",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Kendrick Lamar, DAMN. (2017) : rap parlé-rythme dominant sur beat trap à piano sombre."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Accord avec l'hypothèse B trap ; lot100 absent mais connaissance de l'album."
+    },
+    {
+      "chanson_id": "n95-2ca55be39fea",
+      "titre": "N95",
+      "artiste": "Kendrick Lamar",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "hiphop_alternatif",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Bass', '808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Kendrick Lamar, Mr. Morale & The Big Steppers (2022), N95 : couplets rappés dominants sur beat trap/funk sombre."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Départage B hiphop_alternatif et alternative funk : le phrasé rappé et le beat trap dominent (R3), accord r57 trap."
+    },
+    {
+      "chanson_id": "talk-94133925e4fd",
+      "titre": "Talk",
+      "artiste": "Khalid",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 74.494 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 195 attaques/6 touches",
+        "Connaissance explicite: Khalid, Free Spirit (2019) : refrain pop chanté clair dominant sur groove R&B léger."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R5 : pop_rb ; lot100 74,5 BPM cohérent avec la pulsation R&B-pop."
+    },
+    {
+      "chanson_id": "millionreasons-42ab8ffef36e",
+      "titre": "Million Reasons",
+      "artiste": "Lady Gaga",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_country_crossover",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_country_crossover",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 65.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 4 attaques/1 touches",
+        "Connaissance explicite: Lady Gaga, Joanne (2016) : ballade acoustique country-pop, guitare et harmonies douces sous production pop, sans marqueur country fort dominant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Exemple-type pop_country_crossover vs pop_ballade : R6, l'acoustique country douce + production pop tranchent. Lot100 65 BPM."
+    },
+    {
+      "chanson_id": "stupidlove-ff8f0953a20c",
+      "titre": "Stupid Love",
+      "artiste": "Lady Gaga",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Lady Gaga, Chromatica (2020) : dance-pop entièrement chantée couplet-refrain sur beat house en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R4 : chant dominant -> pop_dance plutôt que house."
+    },
+    {
+      "chanson_id": "theedgeofglory-c3ab87006dbc",
+      "titre": "The Edge Of Glory",
+      "artiste": "Lady Gaga",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 128.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 380 attaques/8 touches",
+        "Connaissance explicite: Lady Gaga, Born This Way (2011) : refrain chanté pop-rock dominant, saxophone et guitares rock en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R2 : pop_rock ; lot100 128 BPM."
+    },
+    {
+      "chanson_id": "rainonme-d69bde7dafab",
+      "titre": "Rain On Me",
+      "artiste": "Lady Gaga & Ariana Grande",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Lady Gaga & Ariana Grande, Chromatica (2020) : chant dance-pop dominant des deux artistes sur beat house."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_dance plutôt que house : les voix chantées dominent la durée (R4)."
+    },
+    {
+      "chanson_id": "shallow-385f38c1e09e",
+      "titre": "Shallow",
+      "artiste": "Lady Gaga & Bradley Cooper",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "ecran_musical",
+      "sous_genre_avant": "bande_originale_chantee",
+      "decision": "reste_hesitant",
+      "genre": "ecran_musical",
+      "sous_genre": "bande_originale_chantee",
+      "alternatives": [
+        {
+          "genre": "country",
+          "sous_genre": "country_rock",
+          "raison": "duo guitare acoustique country-rock, dialogué film, montée électrique au refrain"
+        }
+      ],
+      "confiance": 0.6,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Lady Gaga & Bradley Cooper, A Star Is Born (2018) : duo chanté dialogué pour le film, guitare acoustique puis électrique."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Frontière R1 : fonction de bande originale chantée vs style country-rock audible ; le catalogue ne tranche pas, les deux lectures restent défendables."
+    },
+    {
+      "chanson_id": "thebiggerpicture-2055cec26f3a",
+      "titre": "The Bigger Picture",
+      "artiste": "Lil Baby",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Bass', '808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Lil Baby (2020) : couplets rappés dominants sur beat trap."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Accord r57 trap via l'hypothèse B."
+    },
+    {
+      "chanson_id": "monterocallmebyyourname-5e934c463122",
+      "titre": "Montero (Call Me By Your Name)",
+      "artiste": "Lil Nas X",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=regle_automatique confiance=0.55",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.3552}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "Connaissance explicite: Lil Nas X, Montero (2021) : couplets/frein chantés-rappés dominants sur beat pop-trap, refrain chanté."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 pop_rock (règle guitares) : la guitare accompagne ; R3 phrasé parlé-rythme dominant. Etiquette catalogue absente."
+    },
+    {
+      "chanson_id": "panini-3e750344ed06",
+      "titre": "Panini",
+      "artiste": "Lil Nas X",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Lil Nas X, 7 EP (2019) : flow mélodique autotuné dominant sur beat trap léger, échantillon Nirvana en boucle."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "rap_mélodique plutôt que trap : chanté mélodique dominant."
+    },
+    {
+      "chanson_id": "callingmyphone-868515c04d10",
+      "titre": "Calling My Phone",
+      "artiste": "Lil Tjay Featuring 6LACK",
+      "bucket_avant": "C_recherche",
+      "genre_avant": null,
+      "sous_genre_avant": null,
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Bass', '808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Lil Tjay & 6LACK (2021) : couplets rappés de Lil Tjay dominants, 6LACK en hook chanté R&B d'invité."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Départage du C_recherche : accord r57 trap (808) conforté par R1 ; résolution."
+    },
+    {
+      "chanson_id": "futsalshuffle2020-d78af2779651",
+      "titre": "Futsal Shuffle 2020",
+      "artiste": "Lil Uzi Vert",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.7,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1 — pas de genre r57 à contredire",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=edm_festival ({'part_synthes_lead_pad': 0.981}; critere: edm_festival : synthés dominants (critère tempo/drop non observable, suggestion faible publiée comme telle))",
+        "Connaissance explicite: Lil Uzi Vert (2020) : flow rappé autotuné dominant sur beat trap."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Départage r57 edm_festival (règle synthés) : les synthés sont le timbre trap ; trap plutôt que hiphop_alternatif."
+    },
+    {
+      "chanson_id": "howtolove-4233dfab8c41",
+      "titre": "How To Love",
+      "artiste": "Lil Wayne",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=assistant_llm_relu_humain confiance=0.6",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.8333}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "Connaissance explicite: Lil Wayne, Tha Carter IV (2011) : flow chanté-rappé mélodique dominant en couplets, ballade hip-hop."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 trap : R3, le phrasé mélodique autotuné domine ; rb_ballade rejetée, Wayne rappe-chante."
+    },
+    {
+      "chanson_id": "shewill-759be3607053",
+      "titre": "She Will",
+      "artiste": "Lil Wayne Featuring Drake",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Lil Wayne ft Drake (2011) : couplets rappés dominants sur beat trap/piano sombre."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Accord r57 trap via l'alternative B ; rap_mélodique rejeté, phrasé rappé continu."
+    },
+    {
+      "chanson_id": "aboutdamntime-66be2b4d3549",
+      "titre": "About Damn Time",
+      "artiste": "Lizzo",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rb_soul",
+      "sous_genre_avant": "disco_funk",
+      "decision": "resolu",
+      "genre": "rb_soul",
+      "sous_genre": "disco_funk",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Lizzo, Special (2022) : disco-funk chanté dominant, ligne de basse funk porteuse, chant Lizzo continu."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 trap (808 seul) : aucun phrasé rap, groove funk porteur d'un bout à l'autre."
+    },
+    {
+      "chanson_id": "goodashell-f22f2c32fca9",
+      "titre": "Good As Hell",
+      "artiste": "Lizzo",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Lizzo, Cuz I Love You (2019) : pop flûte et basse, refrain chanté pop clair dominant sur groove R&B/funk léger."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R5 : pop_rb plutôt que neo_soul."
+    },
+    {
+      "chanson_id": "truthhurts-c46a6d75c12d",
+      "titre": "Truth Hurts",
+      "artiste": "Lizzo",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 86.545 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 159 attaques/5 touches",
+        "Connaissance explicite: Lizzo (2016/2019) : couplets chantés-parlés mélodiques, refrain chanté pop-R&B dominant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R5/R3 : le chant mélodique domine -> pop_rb ; lot100 86,5 BPM."
+    },
+    {
+      "chanson_id": "sexyandiknowit-70914e43c1bb",
+      "titre": "Sexy And I Know It",
+      "artiste": "LMFAO",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "reste_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "electro",
+          "raison": "production electro-house de LMFAO, drop instrumental en hook, synthés 0,5494 à l'inventaire"
+        }
+      ],
+      "confiance": 0.6,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=dance_electronique/sous_genre=edm_festival methode=assistant_llm_relu_humain confiance=0.45",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=edm_festival ({'part_synthes_lead_pad': 0.8303}; critere: edm_festival : synthés dominants (critère tempo/drop non observable, suggestion faible publiée comme telle))",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 130.0 BPM, métrique [], batterie canal 9 1174 attaques/7 touches",
+        "Connaissance explicite: LMFAO, Sorry for Party Rocking (2011) : chant pop-dance dominant sur beat electro."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Frontière R4 : chant dominant en durée mais production electro-house du duo ; les deux lectures restent défendables."
+    },
+    {
+      "chanson_id": "partyrockanthem-c9956e958f60",
+      "titre": "Party Rock Anthem",
+      "artiste": "LMFAO Featuring Lauren Bennett & GoonRock",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "dance_electronique",
+      "sous_genre_avant": "electro",
+      "decision": "resolu",
+      "genre": "dance_electronique",
+      "sous_genre": "edm_festival",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=dance_electronique/sous_genre=edm_festival methode=assistant_llm_relu_humain confiance=0.45",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=edm_festival ({'part_synthes_lead_pad': 0.7763}; critere: edm_festival : synthés dominants (critère tempo/drop non observable, suggestion faible publiée comme telle))",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 128.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 323 attaques/7 touches",
+        "Connaissance explicite: LMFAO (2010) : drop instrumental electro-house structurel après le refrain chanté."
+      ],
+      "confrontation_r57": "accord",
+      "note": "R4 : edm_festival plutôt que pop_dance ; accord r57 via l'alternative B sous-genre."
+    },
+    {
+      "chanson_id": "18002738255-1b6eee78f736",
+      "titre": "1-800-273-8255",
+      "artiste": "Logic Featuring Alessia Cara & Khalid",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Logic ft Alessia Cara & Khalid (2017) : couplets rappés de Logic dominants, hook chanté pop-ballade par les invitées."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R1 inverse : rap_mélodique plutôt que pop_ballade."
+    },
+    {
+      "chanson_id": "homicide-8101333e7b46",
+      "titre": "Homicide",
+      "artiste": "Logic Featuring Eminem",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=assistant_llm_relu_humain confiance=0.6",
+        "Connaissance explicite: Logic ft Eminem (2019) : couplets rappés virtuoses dominants sur beat trap."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Accord r57 trap via l'hypothèse B ; boombap rejeté."
+    },
+    {
+      "chanson_id": "royals-73be9d82a599",
+      "titre": "Royals",
+      "artiste": "Lorde",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 85.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 168 attaques/5 touches",
+        "corpus/pop/llm-analysis/royals-73be9d82a599.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Lorde, Pure Heroine (2013) : chant pop minimaliste dominant sur production alternative sparse non-mainstream."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R7 : pop_alternative ; lot100 85 BPM et analyse llm concordantes ; exemple-type anti pop_principale."
+    },
+    {
+      "chanson_id": "7years-97b9a0657aee",
+      "titre": "7 Years",
+      "artiste": "Lukas Graham",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_ballade",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_ballade methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 120.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 6 attaques/1 touches",
+        "corpus/pop/llm-analysis/7years-97b9a0657aee.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Lukas Graham (2015) : ballade piano chantée au refrain montant dramatique."
+      ],
+      "confrontation_r57": "accord",
+      "note": "pop_ballade plutôt que pop_folk : piano et crescendo orchestral dominent ; lot100 120 BPM MIDI et analyse llm concordantes. Accord r57."
+    },
+    {
+      "chanson_id": "fastcar-d3ae695a8c9c",
+      "titre": "Fast Car",
+      "artiste": "Luke Combs",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "country",
+      "sous_genre_avant": "country_pop",
+      "decision": "reste_hesitant",
+      "genre": "country",
+      "sous_genre": "country_pop",
+      "alternatives": [
+        {
+          "genre": "folk",
+          "sous_genre": "folk_acoustique_moderne",
+          "raison": "reprise acoustique guitare-voix de Luke Combs, production sparse"
+        }
+      ],
+      "confiance": 0.6,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1 — pas de genre r57 à contredire",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=hard_rock ({'part_guitares': 0.8623, 'part_guitares_distorsion': 0.3562}; critere: hard_rock : « Guitares saturées dominantes, riffs puissants »)",
+        "Connaissance explicite: Reprise Luke Combs (2023) de Fast Car (Tracy Chapman) : version country-pop chantée par un artiste country dominant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Frontière R6/R7 : identité country de l'interprète et reprise notée ; la version guitare-voix reste proche du folk acoustique moderne."
+    },
+    {
+      "chanson_id": "rude-600e2c9366be",
+      "titre": "Rude",
+      "artiste": "MAGIC!",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.4389}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "Connaissance explicite: MAGIC! (2013) : reggae-pop chanté dominant, guitare en accompagnement, refrain répété."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Accord r57 pop_rock via l'hypothèse B ; pop_principale rejetée, la couleur reggae-rock accompagne le hook."
+    },
+    {
+      "chanson_id": "leanon-fc3ce2f9610c",
+      "titre": "Lean On",
+      "artiste": "Major Lazer & DJ Snake Featuring MO",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "dance_electronique",
+      "sous_genre_avant": "house",
+      "decision": "resolu",
+      "genre": "dance_electronique",
+      "sous_genre": "house",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Major Lazer & DJ Snake ft MØ (2015) : production EDM/house instrumentale porteuse, voix de MØ en hook chanté."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R4 : beat électronique structurel dominant -> house plutôt que pop_dance."
+    },
+    {
+      "chanson_id": "coldwater-fe06baefe632",
+      "titre": "Cold Water",
+      "artiste": "Major Lazer Featuring Justin Bieber & MO",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Major Lazer ft Bieber & MØ (2016) : chant pop dominant de Bieber/MØ sur production EDM en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_dance plutôt que house : les voix chantées dominent la durée (R4)."
+    },
+    {
+      "chanson_id": "animals-2f122c8c10f2",
+      "titre": "Animals",
+      "artiste": "Maroon 5",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Maroon 5, V (2014) : dance-pop funk chanté dominant, fausset d'Adam Levine sur pulsation programmée."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_dance plutôt que pop_rock : beat dance sous chant, pas de riff rock porteur."
+    },
+    {
+      "chanson_id": "memories-e38b97e62f4a",
+      "titre": "Memories",
+      "artiste": "Maroon 5",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_ballade",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_ballade methode=assistant_llm_relu_humain confiance=0.5",
+        "Connaissance explicite: Maroon 5 (2019) : ballade pop guitare acoustique au refrain montant."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Accord r57 pop_ballade via l'hypothèse B."
+    },
+    {
+      "chanson_id": "onemorenight-fcdf00fe31e1",
+      "titre": "One More Night",
+      "artiste": "Maroon 5",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rock/sous_genre=rock_pop methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.7234}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 93.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 358 attaques/5 touches",
+        "Connaissance explicite: Maroon 5, Overexposed (2012) : pop-rock chanté dominant, guitare funk-rock en accompagnement."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 rock_pop (règle guitares) : R2 hook chanté pop dominant ; lot100 93 BPM."
+    },
+    {
+      "chanson_id": "sugar-4648e7f52b9f",
+      "titre": "Sugar",
+      "artiste": "Maroon 5",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_principale",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rock'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Maroon 5, V (2014) : funk-pop chanté dominant, refrain répété mainstream, basse funk en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_principale plutôt que disco_funk : le hook pop chante domine le groove ; etiquette catalogue rock conservée comme désaccord."
+    },
+    {
+      "chanson_id": "girlslikeyou-be3770df0d03",
+      "titre": "Girls Like You",
+      "artiste": "Maroon 5 Featuring Cardi B",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_principale",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=assistant_llm_relu_humain confiance=0.55",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.6114}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 124.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 264 attaques/7 touches",
+        "Connaissance explicite: Maroon 5 ft Cardi B (2018) : refrain chanté pop dominant d'Adam Levine, Cardi B en couplet invité."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "R1 : pop_principale ; départage r57 pop_rock (règle guitares). Lot100 124 BPM."
+    },
+    {
+      "chanson_id": "moveslikejagger-4f7706c06696",
+      "titre": "Moves Like Jagger",
+      "artiste": "Maroon 5 Featuring Christina Aguilera",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rock/sous_genre=rock_pop methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.863}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 128.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 371 attaques/7 touches",
+        "Connaissance explicite: Maroon 5 ft Christina Aguilera (2011) : disco-pop chanté dominant, sifflement hook, basse funk en accompagnement."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 rock_pop (règle guitares) : R2/R1, hook pop chanté dominant ; lot100 128 BPM."
+    },
+    {
+      "chanson_id": "payphone-10ad1f72c914",
+      "titre": "Payphone",
+      "artiste": "Maroon 5 Featuring Wiz Khalifa",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.3676}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 110.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 1918 attaques/7 touches",
+        "Connaissance explicite: Maroon 5 ft Wiz Khalifa (2012) : refrain chanté pop-rock dominant, Wiz Khalifa en couplet invité."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Accord r57 pop_rock via l'hypothèse B ; lot100 110 BPM."
+    },
+    {
+      "chanson_id": "happier-9cfb869f9928",
+      "titre": "Happier",
+      "artiste": "Marshmello & Bastille",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "dance_electronique",
+      "sous_genre_avant": "house",
+      "decision": "resolu",
+      "genre": "dance_electronique",
+      "sous_genre": "house",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Marshmello & Bastille (2018) : production EDM future-bass/house de Marshmello, chant de Bastille en hook."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R4 : drop instrumental structurel -> house plutôt que pop_dance."
+    },
+    {
+      "chanson_id": "allaboutthatbass-6cf7ee1766d4",
+      "titre": "All About That Bass",
+      "artiste": "Meghan Trainor",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 134.001 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 1315 attaques/9 touches",
+        "Connaissance explicite: Meghan Trainor, Title (2014) : pop doo-wop/R&B chantée dominante, cuivres et groove soul en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R5 : refrain pop chanté clair -> pop_rb plutôt que soul_classique ; lot100 134 BPM."
+    },
+    {
+      "chanson_id": "lipsaremovin-4b1d2117fffb",
+      "titre": "Lips Are Movin",
+      "artiste": "Meghan Trainor",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 139.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 352 attaques/5 touches",
+        "Connaissance explicite: Meghan Trainor (2014) : pop chantée dominante sur groove R&B/doo-wop léger."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_rb plutôt que pop_principale : teinte R&B audible en accompagnement du refrain."
+    },
+    {
+      "chanson_id": "no-c0ad599a34d5",
+      "titre": "No",
+      "artiste": "Meghan Trainor",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 81.04 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 287 attaques/14 touches",
+        "Connaissance explicite: Meghan Trainor, Thank You (2016) : dance-pop chanté dominant sur pulsation programmée."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_dance plutôt que pop_rb : beat dance sous chant dominant."
+    },
+    {
+      "chanson_id": "creepin-e2a0fef720fd",
+      "titre": "Creepin'",
+      "artiste": "Metro Boomin, The Weeknd & 21 Savage",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Metro Boomin, The Weeknd & 21 Savage (2022) : couplets rappés de 21 Savage dominants, Weeknd en hook chanté R&B d'invité, production trap de Metro Boomin."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Départage B rap_mélodique : accord r57 trap via l'alternative ; R1 le rap domine."
+    },
+    {
+      "chanson_id": "itookapillinibiza-d770e5b3c96b",
+      "titre": "I Took A Pill In Ibiza",
+      "artiste": "Mike Posner",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_folk",
+      "decision": "reste_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_folk",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "house",
+          "raison": "version Seeb remixée house, ambiguïté de version entre acoustique et remix"
+        }
+      ],
+      "confiance": 0.58,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Mike Posner (2015/2016) : version originale acoustique folk-pop face au remix Seeb house qui a dominé les charts."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Ambiguïté de versions multiples : tranche-01 ne précise pas la version MIDI ; les deux réalisations coexistent."
+    },
+    {
+      "chanson_id": "flowers-5aa81a78fc9e",
+      "titre": "Flowers",
+      "artiste": "Miley Cyrus",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Miley Cyrus, Endless Summer Vacation (2023) : pop chantée dominante sur groove disco-rock léger, guitare funk en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R2 : hook chanté pop dominant -> pop_rock plutôt que disco_funk."
+    },
+    {
+      "chanson_id": "wecantstop-ac025921ae08",
+      "titre": "We Can't Stop",
+      "artiste": "Miley Cyrus",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_ballade methode=assistant_llm_relu_humain confiance=0.5",
+        "Connaissance explicite: Miley Cyrus, Bangerz (2013) : dance-pop chantée dominante sur beat MILF/dance."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 pop_ballade : pulsation dance énergique, pas une ballade ; pop_dance plutôt que pop_rb."
+    },
+    {
+      "chanson_id": "wreckingball-a2b002cdbcea",
+      "titre": "Wrecking Ball",
+      "artiste": "Miley Cyrus",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_ballade",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 120.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 329 attaques/16 touches",
+        "Connaissance explicite: Miley Cyrus, Bangerz (2013) : ballade pop chantée au refrain montant dramatique."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_ballade plutôt que pop_rock : piano et crescendo de ballade dominent ; lot100 120 BPM MIDI."
+    },
+    {
+      "chanson_id": "youproof-a5d29b62d45e",
+      "titre": "You Proof",
+      "artiste": "Morgan Wallen",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "country",
+      "sous_genre_avant": "country_rock",
+      "decision": "reste_hesitant",
+      "genre": "country",
+      "sous_genre": "country_rock",
+      "alternatives": [
+        {
+          "genre": "country",
+          "sous_genre": "country_pop",
+          "raison": "production country-rock aux guitares électriques, frontière country_rock/country_pop"
+        }
+      ],
+      "confiance": 0.58,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1 — pas de genre r57 à contredire",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.7128}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "Connaissance explicite: Morgan Wallen, Dangerous (2021) : country chantée aux guitares électriques, style country-rock/pop de Wallen certain, chanson précise floue en B."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Frontière country_rock vs country_pop non tranchée par les observables du dépôt (catalogue muet, inventaire guitares seul)."
+    },
+    {
+      "chanson_id": "anaconda-ab6c67292573",
+      "titre": "Anaconda",
+      "artiste": "Nicki Minaj",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Nicki Minaj, The Pinkprint (2014) : couplets rappés dominants de Nicki sur beat pop-trap, hook chanté."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "rap_pop plutôt que pop_dance : le phrasé rappé domine (R3)."
+    },
+    {
+      "chanson_id": "starships-f1c141434c3e",
+      "titre": "Starships",
+      "artiste": "Nicki Minaj",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 125.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 103 attaques/5 touches",
+        "corpus/pop/llm-analysis/starships-f1c141434c3e.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Nicki Minaj (2012) : chant dance-pop dominant sur production electro-pop."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_dance plutôt que rap_pop : Nicki chante le refrain dominant ; lot100 125 BPM et analyse llm concordantes."
+    },
+    {
+      "chanson_id": "superbass-89bbd7504b6d",
+      "titre": "Super Bass",
+      "artiste": "Nicki Minaj",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_pop",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1 — pas de genre r57 à contredire",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=edm_festival ({'part_synthes_lead_pad': 0.5174}; critere: edm_festival : synthés dominants (critère tempo/drop non observable, suggestion faible publiée comme telle))",
+        "Connaissance explicite: Nicki Minaj, Pink Friday (2010) : couplets rappés de Nicki dominants, hook chanté pop répété."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "rap_pop plutôt que pop_principale : chant parlé-rythmé dominant ; départage du cas limite r57."
+    },
+    {
+      "chanson_id": "amiwrong-9573a3269637",
+      "titre": "Am I Wrong",
+      "artiste": "Nico & Vinz",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rb",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=regle_automatique confiance=0.55",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.4316}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "Connaissance explicite: Nico & Vinz, Black Star Elephant (2013) : pop chantée dominante sur groove afro-pop/R&B léger."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 pop_rock (règle guitares) : pas de batterie rock porteuse ; lot100 absent, connaissance du single."
+    },
+    {
+      "chanson_id": "dejavu-201d2a0de9c8",
+      "titre": "Deja Vu",
+      "artiste": "Olivia Rodrigo",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Olivia Rodrigo, Sour (2021) : pop alternative chantée dominante, production indie-pop minimaliste."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_alternative plutôt que indie_rock : le chant pop et la production indie dominent (R7)."
+    },
+    {
+      "chanson_id": "driverslicense-46d2fc241c60",
+      "titre": "Drivers License",
+      "artiste": "Olivia Rodrigo",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_ballade",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Olivia Rodrigo, Sour (2021) : ballade piano chantée au refrain montant."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_ballade plutôt que pop_alternative : pulsation et dramatisation de ballade piano dominantes."
+    },
+    {
+      "chanson_id": "good4u-bee9451ee146",
+      "titre": "Good 4 U",
+      "artiste": "Olivia Rodrigo",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rock",
+      "sous_genre_avant": "punk_pop",
+      "decision": "resolu",
+      "genre": "rock",
+      "sous_genre": "punk_pop",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=regle_automatique confiance=0.55",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.4015}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "Connaissance explicite: Olivia Rodrigo, Sour (2021) : pop-punk chanté sur guitares pop-punk et batterie rock porteuses."
+      ],
+      "confrontation_r57": "accord_via_alternative",
+      "note": "Départage r57 pop_rock (règle guitares) : l'énergie pop-punk portée guitare/batterie fait basculer en punk_pop familial rock (R2)."
+    },
+    {
+      "chanson_id": "vampire-47e2b38f241b",
+      "titre": "Vampire",
+      "artiste": "Olivia Rodrigo",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Olivia Rodrigo, Guts (2023) : pop alternative chantée, piano puis guitares rock en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_alternative plutôt que rock_alternatif : le chant pop domine, le rock accompagne."
+    },
+    {
+      "chanson_id": "cheerleader-29f831f81aa7",
+      "titre": "Cheerleader",
+      "artiste": "OMI",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "reste_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "house",
+          "raison": "remix EDM house 2014 de Cheerleader, ambiguïté de version originale/remix"
+        }
+      ],
+      "confiance": 0.58,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 118.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 181 attaques/16 touches",
+        "Connaissance explicite: OMI (2012, remix 2014) : reggae-pop chanté à la guitare acoustique face au remix house d'Edmond qui a dominé."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Ambiguïté de versions multiples (originale vs remix) non précisée par tranche-01 ; la version catalogue hésite entre les deux."
+    },
+    {
+      "chanson_id": "dragmedown-05997f8d3f98",
+      "titre": "Drag Me Down",
+      "artiste": "One Direction",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 138.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 133 attaques/3 touches",
+        "Connaissance explicite: One Direction, Made in the A.M. (2015) : pop-rock chanté dominant, guitares rock en accompagnement des harmonies."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R2 : pop_rock ; lot100 138 BPM."
+    },
+    {
+      "chanson_id": "countingstars-b53583bfe0fb",
+      "titre": "Counting Stars",
+      "artiste": "OneRepublic",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1 — pas de genre r57 à contredire",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 1.0}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "Connaissance explicite: OneRepublic, Native (2013) : folk-pop chanté dominant, claps et guitare acoustique en accompagnement, refrain répété."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Départage du cas limite r57 : R2 hook chanté pop dominant + production pop -> pop_rock plutôt que folk_rock."
+    },
+    {
+      "chanson_id": "blowmeonelastkiss-da3a4d3b0f43",
+      "titre": "Blow Me (One Last Kiss)",
+      "artiste": "P!nk",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: P!nk, The Truth About Love (2012) : pop-rock chanté dominant, guitares rock en accompagnement du hook."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R2 : pop_rock plutôt que pop_dance."
+    },
+    {
+      "chanson_id": "highhopes-f025a87af509",
+      "titre": "High Hopes",
+      "artiste": "Panic! At The Disco",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_rock",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 89.831 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 241 attaques/7 touches",
+        "Connaissance explicite: Panic! At The Disco, Pray for the Wicked (2018) : pop chantée dominante sur cuivres et stomp, production pop théâtrale."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "R2 : pop_rock plutôt que rock_pop ; lot100 89,8 BPM."
+    },
+    {
+      "chanson_id": "lethergo-4acc8758e160",
+      "titre": "Let Her Go",
+      "artiste": "Passenger",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "folk",
+      "sous_genre_avant": "folk_acoustique_moderne",
+      "decision": "resolu",
+      "genre": "folk",
+      "sous_genre": "folk_acoustique_moderne",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rock/sous_genre=rock_pop methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.771}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 76.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 1555 attaques/8 touches",
+        "Connaissance explicite: Passenger, All the Little Lights (2012) : guitare acoustique en fingerpicking porteuse égale, chant folk narratif sans hook pop dominant mainstream."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "R7 : folk_acoustique_moderne ; départage r57 rock_pop (règle guitares 0,5+) et de l'alternative pop_folk par l'absence de hook mainstream dominant. Lot100 76 BPM."
+    },
+    {
+      "chanson_id": "happy-dddfa7cce942",
+      "titre": "Happy",
+      "artiste": "Pharrell Williams",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_principale",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 160.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 280 attaques/4 touches",
+        "corpus/pop/llm-analysis/happy-dddfa7cce942.md: analyse secondaire (tempo/structure/harmonie décrites)",
+        "Connaissance explicite: Pharrell Williams, Despicable Me 2 (2013) : pop funk chantée claquée, refrain pop répété dominant sur groove neo-soul en accompagnement."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_principale plutôt que neo_soul : hook pop chanté dominant ; lot100 160 BPM (doubles) et analyse llm concordantes."
+    },
+    {
+      "chanson_id": "boysaliarpt2-24e2d1e35415",
+      "titre": "Boy's A Liar, Pt. 2",
+      "artiste": "PinkPantheress & Ice Spice",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "reste_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "drill",
+          "raison": "beat drill et couplet rappé d'Ice Spice en seconde moitié, phrasé parlé-rythme"
+        }
+      ],
+      "confiance": 0.58,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: PinkPantheress & Ice Spice (2023) : PinkPantheress chante la première partie pop alternative, Ice Spice rappe en drill la seconde."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "Frontière R3/R1 : deux moitiés de genres différents, aucune ne domine clairement la durée."
+    },
+    {
+      "chanson_id": "timber-4bd77a6e0fbc",
+      "titre": "Timber",
+      "artiste": "Pitbull Featuring Ke$ha",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=pop/sous_genre=pop_rock methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=pop_rock ({'part_guitares': 0.3632}; critere: pop_rock : « Guitares et batterie rock en accompagnement » (part 0,30–0,50))",
+        "Connaissance explicite: Pitbull ft Kesha (2013) : dance-pop chantée dominante sur banjo country en accompagnement."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "R6 : le marqueur country (banjo) reste un sample d'accompagnement ; production dance-pop dominante -> pop_dance. Départage r57 pop_rock."
+    },
+    {
+      "chanson_id": "givemeeverything-385e027c60db",
+      "titre": "Give Me Everything",
+      "artiste": "Pitbull Featuring Ne-Yo, Afrojack & Nayer",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_dance",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "corpus/pop/lot100/projections-v2.json: tempo médian 129.0 BPM, métrique [{'numerator': 4, 'denominator': 4}], batterie canal 9 2690 attaques/15 touches",
+        "Connaissance explicite: Pitbull ft Ne-Yo, Afrojack & Nayer (2013) : dance-pop chantée dominante sur production house d'Afrojack."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "pop_dance plutôt que house : les voix chantées dominent la durée (R4) ; lot100 129 BPM."
+    },
+    {
+      "chanson_id": "rapstar-4a14c26cf45f",
+      "titre": "Rapstar",
+      "artiste": "Polo G",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Bass', '808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Polo G (2021) : flow chanté-rappé mélodique dominant sur beat trap léger."
+      ],
+      "confrontation_r57": "accord_via_alternative",
+      "note": "Départage r57 trap (808 seul) : R3 phrasé mélodique autotuné continu."
+    },
+    {
+      "chanson_id": "feelitstill-23b7122ece70",
+      "titre": "Feel It Still",
+      "artiste": "Portugal. The Man",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rock",
+      "sous_genre_avant": "indie_rock",
+      "decision": "resolu",
+      "genre": "rock",
+      "sous_genre": "indie_rock",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rock'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=sources_imprecises_sans_criteres_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Portugal. The Man, Woodstock (2017) : indie-rock funk chanté, basse funk et guitares rock porteuses."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "indie_rock plutôt que pop_rock : production indie-rock, structure portée par la basse/guitares ; etiquette catalogue rock concordante."
+    },
+    {
+      "chanson_id": "betternow-d4f00cbc494f",
+      "titre": "Better Now",
+      "artiste": "Post Malone",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "rap_melodique",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['rap'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=rap_rock methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.6795}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "Connaissance explicite: Post Malone, beerbongs & bentleys (2018) : flow chanté-rappé mélodique dominant de Post Malone sur beat pop-trap."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 rap_rock (règle guitares) : aucune guitare rock porteuse ; etiquette catalogue rap."
+    },
+    {
+      "chanson_id": "circles-9987bff74bc3",
+      "titre": "Circles",
+      "artiste": "Post Malone",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "pop",
+      "sous_genre_avant": "pop_alternative",
+      "decision": "resolu",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/sources.json: etiquettes_source=['pop'] (catalogue entries/*.json.gz lyrics_source_genre_tags concordant)",
+        "corpus/pop/genre/couverture.json (r57): genre=rock/sous_genre=rock_pop methode=assistant_llm_relu_humain confiance=0.5",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=rock_pop ({'part_guitares': 0.8711}; critere: R2 : part de guitares ≥ 0,5 des notes pitches — hook pop vs riff porteur non observables dans l'inventaire, non tranché)",
+        "Connaissance explicite: Post Malone, Hollywood's Bleeding (2019) : pop alternative chantée dominante, guitare acoustique en accompagnement, production sparse."
+      ],
+      "confrontation_r57": "desaccord_departage",
+      "note": "Départage r57 rock_pop (règle guitares) : R7 pop_alternative, le chant pop domine."
+    },
+    {
+      "chanson_id": "wow-d87629e19df6",
+      "titre": "Wow.",
+      "artiste": "Post Malone",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.72,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): inconnu_motive motif=catalogue_muet_criteres_non_observables — pas de genre r57 à contredire",
+        "Connaissance explicite: Post Malone (2018) : couplets rappés-chantés dominants sur beat trap."
+      ],
+      "confrontation_r57": "r57_inconnu",
+      "note": "trap plutôt que pop_principale : phrasé parlé-rythme dominant (R3)."
+    },
+    {
+      "chanson_id": "rockstar-844e74999c4f",
+      "titre": "Rockstar",
+      "artiste": "Post Malone Featuring 21 Savage",
+      "bucket_avant": "B_hesitant",
+      "genre_avant": "rap_hiphop",
+      "sous_genre_avant": "trap",
+      "decision": "resolu",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.78,
+      "preuves": [
+        "corpus/pop/genre/couverture.json (r57): genre=rap_hiphop/sous_genre=trap methode=regle_automatique confiance=0.65",
+        "corpus/pop/genre/sources.json: candidats_depuis_inventaire sous_genre=trap ({'noms_pistes_808': ['808 Drum Kit']}; critere: trap : « 808 profondes » citées dans les noms de pistes de l'inventaire)",
+        "Connaissance explicite: Post Malone ft 21 Savage (2017) : couplets rappés dominants sur beat trap sombre."
+      ],
+      "confrontation_r57": "accord",
+      "note": "Accord r57 trap via l'hypothèse B."
+    }
+  ],
+  "totaux": {
+    "total": 172,
+    "resolu": 160,
+    "reste_hesitant": 12,
+    "reste_inconnu": 0
+  }
+}
