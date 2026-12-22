@@ -223,10 +223,45 @@ def _scale_step_up(pitch: int, tonic_pc: int, mode: str) -> int:
     return pitch + 1
 
 
+#: r53 batterie complète canal 9 — fragments exacts cités avant instanciation.
+#: OPERC-160 (ghost notes : backbeat GM38 accentué conservé, frappes légères
+#: GM38 ajoutées ; charleston fermé GM42 / ouvert GM46 / pédale GM44) et
+#: OMPRD-386 (fill de transition sur les deux derniers temps avant l'arrivée,
+#: crash GM49 à l'arrivée ; toms GM41-50 au référentiel GM). Concepts
+#: ``percussion.*`` : attack_layout (dates/nombre d'instants), nominal_key_
+#: contrast (touche = identité nominale, jamais geste), gate_contrast
+#: (durées/vélocités publiées séparément des dates).
+R53_DRUM_SOURCES: dict[str, Any] = {
+    "sources": [
+        {"path": "docs/courses/berklee-online/OPERC-160.md",
+         "fragment": "ghost notes : mêmes GM36/GM42, GM38 accentuées aux temps 2 et 4, "
+                     "16 frappes GM38 légères ajoutées (vélocités 26-34 contre 105-106)",
+         "concepts": ["percussion.attack_layout", "percussion.nominal_key_contrast",
+                      "percussion.gate_contrast"]},
+        {"path": "docs/courses/berklee-online/OPERC-160.md",
+         "fragment": "charleston : GM42 croches contre GM46 ouvert au « et » de 4 "
+                     "puis GM44 pédale, dates inchangées",
+         "concepts": ["percussion.nominal_key_contrast", "percussion.attack_layout"]},
+        {"path": "docs/courses/berklee-online/OMPRD-386.md",
+         "fragment": "fill sur les deux derniers temps de la mesure 4, crash GM49 "
+                     "et kick GM36 à l'arrivée mesure 5 ; toms 41-50 (GM)",
+         "concepts": ["percussion.attack_layout", "percussion.nominal_key_contrast"]},
+    ],
+    "touches_gm1": {"kick": 36, "snare": 38, "closed_hi_hat": 42, "open_hi_hat": 46,
+                    "crash_1": 49, "crash_2": 52, "ride_1": 51, "ride_2": 59,
+                    "toms_fill": [50, 48, 47, 45, 43, 41]},
+    "ghost_velocity_max": 60,
+}
+
+
 def _drum_hits_for_pattern(pattern: str, slot_start: Fraction, slot_duration: Fraction,
                            cycle_measure_index: int = 0,
-                           swing_split: Optional[Fraction] = None) -> list[tuple[int, Fraction, Fraction]]:
-    """Coups (touche GM1, debut, duree) d'un patron batterie sur un creneau.
+                           swing_split: Optional[Fraction] = None,
+                           is_first_in_section: bool = False,
+                           is_last_in_section: bool = False,
+                           is_final_section: bool = False,
+                           ) -> list[tuple]:
+    """Coups (touche GM1, debut, duree, velocite, role) d'un patron batterie.
 
     Echelle declaree sur la duree du creneau prise pour une mesure complete :
     backbeat GM38 aux quarts 1 et 3 de la mesure (temps 2 et 4), duree 1/4 ;
@@ -247,6 +282,17 @@ def _drum_hits_for_pattern(pattern: str, slot_start: Fraction, slot_duration: Fr
     premiere croche, ex. 2/3), les croches decalées de chaque noire commencent
     a ``split`` et durent ``1-split`` de noire — rapports de ticks publies,
     jamais un swing percu infere.
+
+    r53 (batterie complete, patterns rock existants etendus additivement) :
+    ghost notes GM38 a basse velocite nommees ``ghost_snare`` (OPERC-160 :
+    backbeat conserve, frappes legeres ajoutees, jamais confondues avec le
+    hi-hat GM42/46) ; fill de toms descendant ``fill_toms_transition``
+    (OMPRD-386 : deux derniers temps de la derniere mesure avant l'arrivee,
+    touche 50/48/47/41) si ``is_last_in_section`` et section non finale ;
+    accent formel crash (49, ou 52 au bridge) au depart de la premiere
+    mesure de section et ride GM51 au bridge. Vélocités publiées par coup
+    (backbeat 105, ghost <=34, kick 100, hi-hat fermé 70/ouvert 85,
+    toms 95, crash 110, ride 80) — contraste ``percussion.gate_contrast``.
     """
     if slot_duration <= 0:
         return []
@@ -261,22 +307,26 @@ def _drum_hits_for_pattern(pattern: str, slot_start: Fraction, slot_duration: Fr
                                      slot_start + slot_duration * Fraction(_rel, 1920),
                                      slot_duration / 8))
         return sorted(hits_r51, key=lambda h: (h[1], h[0]))
-    hits: list[tuple[int, Fraction, Fraction]] = []
+    # r53 : coups étendus (touche, début, durée, vélocité, rôle). Les patrons
+    # historiques hors rock gardent rôle ``drum_hit`` et vélocité par défaut
+    # 64 du moteur (comportement r50 inchangé) ; seuls les patterns rock
+    # reçoivent ghosts/fills/accents, par section déclarée rock.
+    hits: list[tuple] = []
     eighth = slot_duration / 8
     quarter = slot_duration / 4
     if pattern in ("charleston", "backbeat_charleston"):
         if swing_split is None:
             for _i in range(8):
-                hits.append((42, slot_start + eighth * _i, eighth))
+                hits.append((42, slot_start + eighth * _i, eighth, 64, "drum_hit"))
         else:
             for _beat in range(4):
                 _bstart = slot_start + quarter * _beat
-                hits.append((42, _bstart, quarter * swing_split))
-                hits.append((42, _bstart + quarter * swing_split, quarter * (1 - swing_split)))
-        hits.append((44, slot_start, eighth if swing_split is None else quarter * swing_split))
+                hits.append((42, _bstart, quarter * swing_split, 64, "drum_hit"))
+                hits.append((42, _bstart + quarter * swing_split, quarter * (1 - swing_split), 64, "drum_hit"))
+        hits.append((44, slot_start, eighth if swing_split is None else quarter * swing_split, 64, "drum_hit"))
     if pattern in ("backbeat", "backbeat_charleston"):
         for _i in (1, 3):
-            hits.append((38, slot_start + quarter * _i, quarter))
+            hits.append((38, slot_start + quarter * _i, quarter, 64, "drum_hit"))
     _rock = {
         "rock_intro": ({0}, {2, 6}, {7}),
         "rock_couplet": ({0, 4, 7}, {2, 6}, {7}),
@@ -288,11 +338,33 @@ def _drum_hits_for_pattern(pattern: str, slot_start: Fraction, slot_duration: Fr
         for _i in range(8):
             _pos = slot_start + eighth * _i
             if _i in _kick_idx:
-                hits.append((36, _pos, quarter))
+                hits.append((36, _pos, quarter, 100, "kick"))
             if _i in _snare_idx:
-                hits.append((38, _pos, eighth if pattern == "rock_bridge" and _i == 3 else quarter))
-            hits.append((46 if _i in _open_idx else 42, _pos, eighth))
-    return hits
+                hits.append((38, _pos, eighth if pattern == "rock_bridge" and _i == 3 else quarter,
+                             105, "backbeat_snare"))
+            hits.append((46 if _i in _open_idx else 42, _pos, eighth,
+                         85 if _i in _open_idx else 70,
+                         "open_hi_hat" if _i in _open_idx else "closed_hi_hat"))
+        # Ghost notes nommées (OPERC-160) : GM38 léger hors temps du backbeat,
+        # jamais GM42/46 — la snare ne se confond jamais avec le hi-hat.
+        if pattern in ("rock_couplet", "rock_refrain"):
+            for _gi, _gpos in ((0, 3), (1, 5)):
+                hits.append((38, slot_start + eighth * _gpos, eighth, 30 + _gi * 4, "ghost_snare"))
+        elif pattern == "rock_bridge":
+            hits.append((38, slot_start + eighth * 5, eighth, 32, "ghost_snare"))
+        # Fill de toms aux transitions (OMPRD-386) : deux derniers temps de la
+        # dernière mesure de section (non finale), descente 50/48/47/41.
+        if is_last_in_section and not is_final_section:
+            for _fi, _ftouch in enumerate((50, 48, 47, 41)):
+                hits.append((_ftouch, slot_start + slot_duration * Fraction(1, 2)
+                             + eighth * _fi, eighth, 95, "fill_toms_transition"))
+        # Accents formels : crash à l'arrivée de section, ride au bridge.
+        if is_first_in_section:
+            _crash = 52 if pattern == "rock_bridge" else 49
+            hits.append((_crash, slot_start, quarter, 110, "crash_formal_accent"))
+        if pattern == "rock_bridge":
+            hits.append((51, slot_start + quarter * 2, quarter, 80, "ride_bridge"))
+    return sorted(hits, key=lambda h: (h[1], h[0], h[4]))
 
 
 #: Cellules riff r51 en degrés d'échelle d'accords depuis la racine du
@@ -1750,6 +1822,12 @@ def generate_realisation(
             _collected: dict[str, dict[str, Any]] = {}
             _dtouches: set[int] = set()
             _cycle_counter: dict[str, int] = {}
+            _sec_slot_count: dict[str, int] = {}
+            for _slot in slots:
+                _sec_slot_count[str(_slot.get("section_id"))] = \
+                    _sec_slot_count.get(str(_slot.get("section_id")), 0) + 1
+            _sec_order = [str(_s.get("section_id")) for _s in plan.sections]
+            _final_sec = _sec_order[-1] if _sec_order else ""
             for _sidx, slot in enumerate(slots):
                 _sstart = _fraction_value(slot.get("start")) or Fraction(0)
                 _sdur = _fraction_value(slot.get("duration"))
@@ -1793,17 +1871,27 @@ def generate_realisation(
                 _sec_entry = _collected.setdefault(_sec, {
                     "pattern": _pname, "slot_ids": [], "touches": set(), "hits": []})
                 _sec_entry["slot_ids"].append(str(slot.get("slot_id")))
-                for _hit_idx, (_touch, _hstart, _hdur) in enumerate(
-                        _drum_hits_for_pattern(_pname, _sstart, _sdur, _cycle_idx,
-                                               swing_split=_swing_split if _swing_active else None)):
+                _raw_hits = _drum_hits_for_pattern(
+                    _pname, _sstart, _sdur, _cycle_idx,
+                    swing_split=_swing_split if _swing_active else None,
+                    is_first_in_section=(_pos_in_sec_drum == 0),
+                    is_last_in_section=(
+                        _pos_in_sec_drum == _sec_slot_count.get(_sec, 0) - 1),
+                    is_final_section=(_sec == _final_sec))
+                for _hit_idx, _raw in enumerate(_raw_hits):
+                    (_touch, _hstart, _hdur) = _raw[:3]
+                    _hvel = int(_raw[3]) if len(_raw) > 3 else 64
+                    _hrole = str(_raw[4]) if len(_raw) > 4 else "drum_hit"
                     _dtouches.add(int(_touch))
                     _sec_entry["touches"].add(int(_touch))
                     _sec_entry["hits"].append({
                         "touch": int(_touch),
                         "start": [_hstart.numerator, _hstart.denominator],
-                        "duration": [_hdur.numerator, _hdur.denominator]})
+                        "duration": [_hdur.numerator, _hdur.denominator],
+                        "velocity": _hvel,
+                        "role": _hrole})
                     events.append({
-                        "id": f"gen-r{revision}-drum-{_sidx}-{_hit_idx}",
+                        "id": f"gen-r{revision}-drum-{_sidx}-{_hit_idx}-{_hrole}",
                         "pitch": int(_touch),
                         "start": [_hstart.numerator, _hstart.denominator],
                         "duration": [_hdur.numerator, _hdur.denominator],
@@ -1817,8 +1905,9 @@ def generate_realisation(
                         "part_id": str(_dpart.get("part_id")),
                         "instrument_key": _dkey,
                         "figuration_pattern": _pname,
-                        "figuration_role": "drum_hit",
+                        "figuration_role": _hrole,
                         "drum_touch": int(_touch),
+                        "velocity": _hvel,
                         "canal": 9,
                     })
             _drum_patterns_published[str(_dpart.get("part_id"))] = {
@@ -1835,6 +1924,7 @@ def generate_realisation(
                                 R51_PATTERN_SOURCES[_e["pattern"]], default=str))}
                               if _e["pattern"] in R51_PATTERN_SOURCES else {})}
                     for _sid, _e in sorted(_collected.items())},
+                "r53_sources": json.loads(json.dumps(R53_DRUM_SOURCES, ensure_ascii=False)),
             }
         generation_metrics["drum_patterns"] = _drum_patterns_published
         generation_metrics["r51_samba_bossa_patterns"] = {
