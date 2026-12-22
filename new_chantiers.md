@@ -70,7 +70,7 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
 - Toutes portent sur des MIDI complets de la banque. Aucune analyse du dépôt ne
   porte sur un extrait tronqué.
 
-### Langage 102 (phase A entamée)
+### Le langage en trois couches : concepts → traits → texte (chantier 102, commencé, pas encore branché)
 
 - Schéma v0 + spécification : `analysis/knowledge/language/schema.json`,
   `README.md`, `exemples/` (primitive tempo, trait backbeat, résultat).
