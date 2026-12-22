@@ -63,17 +63,82 @@ def unpack_member(span, start, spec):
     return data
 
 
+def selection_ids(path, by_id):
+    """Identities requested by an explicit selection file, in file order.
+
+    Accepts the published lot selection ({"songs": [{"catalogue_id": ...,
+    "midi_sha256": ...}, ...]}), a JSON list of ids/objects, a JSON object
+    with ids/catalogue_ids/identities, or a text file with one id per line.
+    Every deviation (duplicate, unknown, midi sha mismatch) is a named
+    refusal before any download.
+    """
+    raw = path.read_bytes()
+    file_sha = digest(raw)
+    ids = []
+    declared_sha = {}
+    try:
+        doc = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        doc = None
+    items = None
+    if isinstance(doc, dict):
+        for key in ('songs', 'ids', 'catalogue_ids', 'identities'):
+            if isinstance(doc.get(key), list):
+                items = doc[key]
+                break
+        if items is None:
+            raise ValueError(f'Selection file has no songs/ids list: {path}')
+    elif isinstance(doc, list):
+        items = doc
+    elif doc is None:
+        items = raw.decode('utf-8').splitlines()
+    for item in items:
+        if isinstance(item, str):
+            item_id = item.strip()
+            if not item_id or item_id.startswith('#'):
+                continue
+        elif isinstance(item, dict):
+            item_id = item.get('catalogue_id') or item.get('id') or ''
+            if item.get('midi_sha256'):
+                declared_sha[item_id] = item['midi_sha256']
+        else:
+            raise ValueError(f'Invalid selection entry: {item!r}')
+        if not item_id or PurePosixPath(item_id).name != item_id or item_id in ('.', '..'):
+            raise ValueError(f'Invalid item ID in selection: {item_id!r}')
+        ids.append(item_id)
+    if not ids:
+        raise ValueError(f'Selection file names no identitites: {path}')
+    if len(set(ids)) != len(ids):
+        dupes = sorted({i for i in ids if ids.count(i) > 1})
+        raise ValueError('Duplicate identities in selection: ' + ', '.join(dupes))
+    unknown = [i for i in ids if i not in by_id]
+    if unknown:
+        raise ValueError('Selection identities absent from catalogue: ' + ', '.join(unknown))
+    for item_id, sha in declared_sha.items():
+        expected = by_id[item_id]['files']['score.mid']['sha256']
+        if sha != expected:
+            raise ValueError(f'Selection midi sha256 mismatch for {item_id}: '
+                             f'{sha} != catalogue {expected}')
+    return ids, file_sha
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--destination', type=Path, required=True)
     parser.add_argument('--cache', type=Path, required=True)
+    parser.add_argument('--selection', type=Path, default=None,
+                        help='bounded selection file (identities to materialize; '
+                             'without it, all catalogue identities)')
     args = parser.parse_args()
     destination = args.destination.resolve()
     repo = ROOT.parents[1]
     if destination == repo or repo in destination.parents:
         parser.error('Choose a destination outside the public repository')
+    cache = args.cache.resolve()
+    if cache == repo or repo in cache.parents:
+        parser.error('Choose a cache outside the public repository')
     destination.mkdir(parents=True, exist_ok=True)
-    args.cache.mkdir(parents=True, exist_ok=True)
+    cache.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((ROOT / 'manifest.json').read_text())
     sources = json.loads((ROOT / 'sources.json').read_text())
     member_specs = {}
@@ -96,7 +161,19 @@ def main():
         entries.extend(json.loads(gzip.decompress(data)))
     if len(entries) != manifest['summary']['distinct_song_identities_acquired']:
         raise ValueError('Entry count mismatch')
+    by_id = {e['id']: e for e in entries}
+    selected_ids = None
+    selection_sha256 = None
+    if args.selection is not None:
+        selected_ids, selection_sha256 = selection_ids(args.selection.resolve(), by_id)
+        entries = [by_id[i] for i in selected_ids]
+    refusals = []
+
+    def refuse(item_id, reason):
+        refusals.append({'id': item_id, 'reason': str(reason)})
+
     retrieved = {}
+    failed_members = {}
     main_members = {n for e in entries if e['source']['source'] == 'lyrics-midi-main'
                     for n in (e['source']['midi_member'], e['source']['lyrics_member'])}
     specs = sorted((member_specs[n] for n in main_members), key=lambda v: v['offset'])
@@ -110,60 +187,106 @@ def main():
         else:
             groups.append([spec['offset'], end, [spec]])
     for start, end, group in groups:
-        cache_path = args.cache / f'main-{start}-{end}.bin'
-        if not cache_path.exists():
-            cache_path.write_bytes(retrieve(sources['main_archive']['download_url'], start, end))
-        span = cache_path.read_bytes()
-        for spec in group:
-            retrieved[spec['name']] = unpack_member(span, start, spec)
-
+        cache_path = cache / f'main-{start}-{end}.bin'
+        try:
+            if not cache_path.exists():
+                cache_path.write_bytes(retrieve(sources['main_archive']['download_url'], start, end))
+            span = cache_path.read_bytes()
+            for spec in group:
+                retrieved[spec['name']] = unpack_member(span, start, spec)
+        except Exception as error:  # per-group refusal, named per song below
+            for spec in group:
+                failed_members[spec['name']] = f'range {start}-{end}: {error}'
     clean_entries = [e for e in entries if e['source']['source'] == 'lyrics-midi-genius']
     clean = None
+    clean_error = None
     lyric_rows = {}
     if clean_entries:
-        cache_path = args.cache / 'genius-clean.zip'
-        if not cache_path.exists():
-            cache_path.write_bytes(retrieve(sources['clean_archive']['download_url']))
-        if digest(cache_path.read_bytes()) != sources['clean_archive']['sha256']:
-            raise ValueError('Clean source archive checksum mismatch')
-        clean = zipfile.ZipFile(cache_path)
-        for line in clean.read('Lyrics/genius_lyrics_cleaned_matches.jsonl').splitlines():
-            row = json.loads(line)
-            for name in row[1]:
-                lyric_rows.setdefault('MIDIs/' + name, []).extend(row[2])
+        try:
+            cache_path = cache / 'genius-clean.zip'
+            if not cache_path.exists():
+                cache_path.write_bytes(retrieve(sources['clean_archive']['download_url']))
+            if digest(cache_path.read_bytes()) != sources['clean_archive']['sha256']:
+                raise ValueError('Clean source archive checksum mismatch')
+            clean = zipfile.ZipFile(cache_path)
+            for line in clean.read('Lyrics/genius_lyrics_cleaned_matches.jsonl').splitlines():
+                row = json.loads(line)
+                for name in row[1]:
+                    lyric_rows.setdefault('MIDIs/' + name, []).extend(row[2])
+        except Exception as error:
+            clean = None
+            clean_error = error
 
     for entry in entries:
         item_id = entry['id']
         if PurePosixPath(item_id).name != item_id or item_id in ('.', '..'):
-            raise ValueError('Invalid item ID')
+            refuse(item_id, 'Invalid item ID')
+            continue
         source = entry['source']
-        if source['source'] == 'lyrics-midi-genius':
-            midi = clean.read(source['midi_member'])
-            matches = [m['lyrics'].encode('utf-8') for m in lyric_rows[source['midi_member']]]
-            lyrics = next((v for v in matches if digest(v) == entry['files']['lyrics.txt']['sha256']), None)
-            if lyrics is None:
-                raise ValueError('Published lyric pairing not found in pinned source')
-        else:
-            midi = retrieved[source['midi_member']]
-            lyrics = retrieved[source['lyrics_member']]
-        payloads = {'score.mid': midi, 'lyrics.txt': lyrics}
-        if 'lyrics-timed.tsv' in entry['files']:
-            payloads['lyrics-timed.tsv'] = embedded_lyrics(midi)
+        try:
+            if source['source'] == 'lyrics-midi-genius':
+                if clean is None:
+                    raise ValueError(f'clean archive unavailable: {clean_error}')
+                midi = clean.read(source['midi_member'])
+                matches = [m['lyrics'].encode('utf-8') for m in lyric_rows[source['midi_member']]]
+                lyrics = next((v for v in matches if digest(v) == entry['files']['lyrics.txt']['sha256']), None)
+                if lyrics is None:
+                    raise ValueError('Published lyric pairing not found in pinned source')
+            else:
+                for member in (source['midi_member'], source['lyrics_member']):
+                    if member in failed_members:
+                        raise ValueError(f'source member unavailable ({failed_members[member]})')
+                midi = retrieved[source['midi_member']]
+                lyrics = retrieved[source['lyrics_member']]
+            payloads = {'score.mid': midi, 'lyrics.txt': lyrics}
+            if 'lyrics-timed.tsv' in entry['files']:
+                payloads['lyrics-timed.tsv'] = embedded_lyrics(midi)
+        except Exception as error:
+            refuse(item_id, error)
+            continue
+        # Confront every payload (bytes + sha256) before writing anything.
+        mismatched = [name for name, payload in payloads.items()
+                      if len(payload) != entry['files'][name]['bytes']
+                      or digest(payload) != entry['files'][name]['sha256']]
+        if mismatched:
+            refuse(item_id, 'Published file checksum mismatch: '
+                   + ', '.join(item_id + '/' + n for n in mismatched))
+            continue
         folder = destination / 'items' / item_id
         folder.mkdir(parents=True, exist_ok=True)
-        for name, payload in payloads.items():
-            expected = entry['files'][name]
-            if len(payload) != expected['bytes'] or digest(payload) != expected['sha256']:
-                raise ValueError('Published file checksum mismatch: ' + item_id + '/' + name)
-            path = folder / name
-            if path.exists() and path.read_bytes() != payload:
-                raise ValueError('Refusing to replace a different local file: ' + str(path))
-            path.write_bytes(payload)
+        try:
+            for name, payload in payloads.items():
+                path = folder / name
+                if path.exists() and path.read_bytes() != payload:
+                    raise ValueError('Refusing to replace a different local file: ' + str(path))
+            for name, payload in payloads.items():
+                (folder / name).write_bytes(payload)
+        except Exception as error:
+            refuse(item_id, error)
+            continue
         (folder / 'metadata.json').write_text(json.dumps(entry, ensure_ascii=False, indent=2) + '\n')
+
     expanded = {k: v for k, v in manifest.items() if k != 'entry_shards'}
     expanded['entries'] = entries
+    if selected_ids is not None:
+        expanded['bounded_materialization'] = {
+            'selection_path': str(args.selection.resolve()),
+            'selection_sha256': selection_sha256,
+            'requested_ids': selected_ids,
+            'materialized_ids': [e['id'] for e in entries
+                                 if e['id'] not in {r['id'] for r in refusals}],
+            'refusals': refusals,
+        }
+    else:
+        expanded['bounded_materialization'] = {'refusals': refusals}
     (destination / 'manifest.json').write_text(json.dumps(expanded, ensure_ascii=False, indent=2) + '\n')
-    print(f'Materialized {len(entries)} acquired song identities. Quality limits remain in manifest.json.')
+    materialized = len(entries) - len(refusals)
+    print(f'Materialized {materialized} acquired song identities; '
+          f'{len(refusals)} named refusals. Quality limits remain in manifest.json.')
+    for refusal in refusals:
+        print(f"REFUSED {refusal['id']}: {refusal['reason']}")
+    if refusals:
+        raise SystemExit(1)
 
 
 if __name__ == '__main__':
