@@ -26,8 +26,10 @@ Conséquence obligatoire de la spec (« aucune promotion avant verdict »,
   classique sont *instanciées et mesurées* (porte r52 verte, voir §4) ;
   leur promotion au sens de l'usage musical reste **suspendue** au verdict
   humain identifiable/non identifiable par pièce. Le mot « promue » des
-  run-reports r52 désigne le seuil machine (profil préalable + patterns
-  relus + WAV sha-vérifié), jamais un verdict d'écoute.
+  run-reports r52 est ici **rabbaissé en « instancié mesuré — non promu »** :
+  il désigne le seuil machine (profil préalable + patterns relus + WAV
+  sha-vérifié), jamais une promotion au sens de la spec ni un verdict
+  d'écoute. Avant tout verdict humain enregistré, aucun genre n'est promu.
 - La samba reste **tentative non promue** machine (écarts nommés), en plus
   de la suspension d'écoute qui frappe toutes les pièces.
 - Les divergences du classifieur de sortie déjà publiées à la porte r52
@@ -167,25 +169,24 @@ clôture.
 La porte contenu r52
 (`timeout 900 python3 analysis/validation/r52_contenu_guard.py`, mode
 `--countercase`) rejoue les sept MIDI committés et leurs WAV sha-vérifiés et
-exige, pour toute pièce qu'elle tient pour promue au sens machine :
+exige, pour toute pièce qu'elle tient pour instanciée mesurée (non promue) :
 reconnaissance préalable par profil validé, patterns obligatoires relus aux
 seuils publiés concordants avec les mesures publiées, batterie multi-touches
 au canal 9 quand la pièce en a une, squelette inter-genres ≤ 0,80,
 `generic_unproven` ≤ 0,25 du corps. Résultat du rejeu de cette clôture :
-voir le bilan de la tâche (porte verte sur les six pièces mesurées promues
-machine + samba tentative non promue ; contre-cas rouges nommés, dont
-`PATTERN_ABSENT_CLAVE` et `SAMBA_PROMUE_PAR_ERREUR`).
+voir le bilan de la tâche (porte verte sur les six pièces instanciées
+mesurées — non promues — + samba tentative non promue ; contre-cas rouges
+nommés, dont `PATTERN_ABSENT_CLAVE`, `SAMBA_PROMUE_PAR_ERREUR` et
+`PROMOTION_SANS_PREUVE`).
 
-Rouge synthétique « promotion sans preuve » pour les lignes de ce document :
-une ligne de promotion exige fragment exact + mesure relue + unité
-d'accueil non vides et concordants. Le contrôle borné exécuté pour cette
-clôture (script temporaire sous l'espace imposé, purge après usage) parse
-les tableaux du §1 et exige ces trois champs sur chaque ligne promue-
-machine ; une ligne synthétique à laquelle il manque l'un de ces champs est
-rejetée par nom (« PROMOTION_SANS_PREUVE: fragment/mesure/unité
-manquant »). Le résultat observé est consigné au bilan de la tâche avec la
-sortie de la porte `--countercase` (contre-cas pattern absent et samba
-promue par erreur, rouges nommés exigés).
+Rouge « promotion sans preuve » intégré à la porte : une ligne du §1 exige
+fragment exact (chemin `.md` au dépôt + heading « … » retrouvé dans le
+fichier cité) + mesure relue publiée + unité d'accueil non vide. La porte
+r52 relit ce document à chaque rejeu (`promotion_usage_errors`, marqueur
+`PROMOTION_SANS_PREUVE` par ligne fautive) et le contre-cas committé
+`promotion_sans_preuve` injecte en mémoire une ligne synthétique sans
+unité (fragment fantôme) et exige le rouge nommé — mécanisme rejouable
+depuis le commit, plus aucun script temporaire.
 
 ## 5. Escalade créative — blocage exact, trois approches, passe audio bornée
 
@@ -202,13 +203,15 @@ l'agent, quelle que soit la qualité des mesures MIDI.
    valider ») et ce serait inventer une preuve humaine.
 2. *Rejouer indéfiniment les mêmes portes* en répétant le bilan partiel —
    rejetée : aucun progrès, quatre reprises identiques.
-3. *Choisie* : (a) formaliser deux niveaux de promotion distincts —
-   **promotion machine** (fragment + mesure + unité + porte verte,
-   acquise) et **preuve à l'écoute** (verdict humain signé, lacune
-   nommée) — et (b) réduire la friction du verdict par une passe de
-   mesures audio réelles sur les WAV committés, qui dit à l'auditeur
-   humain où écouter et ce qui est déjà objectivement audible
-   (attaques), sans jamais tenir lieu de verdict.
+3. *Choisie, corrigée au retour de revue* : (a) statut unique sans
+   promotion avant verdict — chaque genre est **instancié mesuré, non
+   promu**, et la preuve à l'écoute reste une **lacune nommée D12** par
+   genre (l'ancien libellé « promotion machine acquise » est retiré
+   partout : il contredisait « jamais promus » sans verdict) — et (b)
+   réduire la friction du verdict par une passe de mesures audio
+   réelles sur les WAV committés, qui dit à l'auditeur humain où
+   écouter et ce qui est déjà objectivement audible (attaques), sans
+   jamais tenir lieu de verdict.
 
 **Passe audio exécutée** (script temporaire sous l'espace imposé, purgé
 après usage ; enveloppe d'énergie 30 ms / pas 10 ms, tempo MIDI 120 BPM
@@ -238,21 +241,23 @@ que l'écoute humaine est irremplaçable. Cette passe prouve la présence
 audible des attaques publiées quand elle est positive ; elle ne juge
 ni le timbre, ni le groove perçu, ni l'identifiabilité du genre.
 
-**Deux niveaux, par genre.**
+**Statut par genre — instancié mesuré non promu, lacune D12 seule.**
 
-| Genre | Promotion machine (fragment+mesure+unité, porte verte) | Preuve à l'écoute (verdict humain signé) |
+| Genre | Instancié mesuré — NON PROMU (fragment+mesure+unité relus, porte verte) | Preuve à l'écoute (verdict humain signé) |
 |---|---|---|
-| samba/bossa | acquise pour P-7/maracas/rôles (pièce tentative non promue) | **lacune nommée D12** — case vide, sha WAV `a11b07d0…` |
-| jazz-blues | acquise | **lacune nommée D12** — case vide, sha WAV `8bd8e531…` |
-| rock | acquise | **lacune nommée D12** — case vide, sha WAV `8d70e789…` |
-| moderne | acquise | **lacune nommée D12** — case vide, sha WAV `77112c23…` |
-| film | acquise (viola en D9) | **lacune nommée D12** — case vide, sha WAV `2c420d30…` |
-| voix | acquise (chant en D8) | **lacune nommée D12** — case vide, sha WAV `a5ed8363…` |
-| classique | acquise | **lacune nommée D12** — case vide, sha WAV `d4d147ae…` |
+| samba/bossa | instancié mesuré pour P-7/maracas/rôles (pièce tentative non promue) | **lacune nommée D12** — case vide, sha WAV `a11b07d0…` |
+| jazz-blues | instancié mesuré, non promu | **lacune nommée D12** — case vide, sha WAV `8bd8e531…` |
+| rock | instancié mesuré, non promu | **lacune nommée D12** — case vide, sha WAV `8d70e789…` |
+| moderne | instancié mesuré, non promu | **lacune nommée D12** — case vide, sha WAV `77112c23…` |
+| film | instancié mesuré, non promu (viola en D9) | **lacune nommée D12** — case vide, sha WAV `2c420d30…` |
+| voix | instancié mesuré, non promu (chant en D8) | **lacune nommée D12** — case vide, sha WAV `a5ed8363…` |
+| classique | instancié mesuré, non promu | **lacune nommée D12** — case vide, sha WAV `d4d147ae…` |
 
 La signature humaine d'une ligne « identifiable » dans le panneau,
-rattachée au sha WAV publié, clôt seule le second niveau ; aucun
-seuil machine, y compris les ratios ci-dessus, ne la remplace.
+rattachée au sha WAV publié, est la seule voie de promotion au sens de
+la spec ; aucun seuil machine, y compris les ratios ci-dessus, ne la
+remplace. Tant qu'elle manque, les sept genres restent nommés non
+promus, jamais « promus machine ».
 
 ## Limites de cette clôture
 
@@ -260,8 +265,8 @@ seuil machine, y compris les ratios ci-dessus, ne la remplace.
   n'est déclaré composé à l'écoute (D12).
 - Les formes (sonate, chanson, AABA) restent déclarées au plan, jamais
   détectées dans une œuvre tierce.
-- Les « promotions machine » des run-reports r52 ne sont pas réécrites :
-  elles sont relues et bornées par le présent document, sans desserrer
-  aucun seuil de la porte r52.
+- Les statuts « promue » des run-reports r52 sont rabaissés ici en
+  « instancié mesuré — non promu » : ils restent lus et bornés par le
+  présent document, sans desserrer aucun seuil de la porte r52.
 - Aucune fusion, aucun push : clôture documentaire committée sur la branche
   de tâche.
