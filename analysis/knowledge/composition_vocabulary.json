@@ -1,7 +1,7 @@
 {
   "schema_version": "anamu.composition-vocabulary/2",
-  "task_id": "r47-hierarchie-hv-vocabulaire + r48-promotion-164-decisions (promotion double preuve) + r49-vocabulaire-etendu-hierarchie (180 concepts r49-prouves : 53 deja en unites relues + 127 promus r49 ; 5 grandfather r47/r48 maintenus (dont memory.harmonic_expectation_interaction rattache a phrase_hierarchie_harmonique)) + r50-vocabulaire-etendu-genres (28+3 prouves r50 : 1 promotion nette metric_clock_relation + 5 unites de relecture sur preuves r50 citees ; 68 hors-unites r49 et 5 grandfather rejuges nomineement, jamais de promotion silencieuse)",
-  "source": "analysis/knowledge/composition_inventory.json (seul inventaire r47 ; aucune nouvelle analyse ad hoc) ; extension r49 : analysis/knowledge/r49-concept-proofs.json (classe prouve par concept : détecteur DETECTORS v1 + témoin + span dans l'analyse citée) ; extension r50 : analysis/knowledge/r50-concept-proofs.json + r50-genre-proofs.json (triplet strict detecteur v1/temoin depot/span ticks ; swing OPERC-160 en rapports de ticks, swing percu jamais promu)",
+  "task_id": "r47-hierarchie-hv-vocabulaire + r48-promotion-164-decisions (promotion double preuve) + r49-vocabulaire-etendu-hierarchie (180 concepts r49-prouves : 53 deja en unites relues + 127 promus r49 ; 5 grandfather r47/r48 maintenus (dont memory.harmonic_expectation_interaction rattache a phrase_hierarchie_harmonique)) + r50-vocabulaire-etendu-genres (28+3 prouves r50 : 1 promotion nette metric_clock_relation + 5 unites de relecture sur preuves r50 citees ; 68 hors-unites r49 et 5 grandfather rejuges nomineement, jamais de promotion silencieuse) + r52-concepts-profils-vocabulaire (18 concepts style.* crees dans concepts.json avec preuve_r52 citee ; 3 unites prouvees r52 sur concepts deja prouves relisant les mesures profils ; concepts style.* en hypotheses/decisions nommees, 0 promotion nette hors inventaire ferme)",
+  "source": "analysis/knowledge/composition_inventory.json (seul inventaire r47 ; aucune nouvelle analyse ad hoc) ; extension r49 : analysis/knowledge/r49-concept-proofs.json (classe prouve par concept : détecteur DETECTORS v1 + témoin + span dans l'analyse citée) ; extension r50 : analysis/knowledge/r50-concept-proofs.json + r50-genre-proofs.json (triplet strict detecteur v1/temoin depot/span ticks ; swing OPERC-160 en rapports de ticks, swing percu jamais promu) ; extension r52 : analysis/examples/r52-style-study/profils.json + rapport.md + classification.md (detecteurs v1 rhythmic/clock/pulse/tonal/percussion, temoins nommes, refus publies)",
   "levels": [
     {
       "id": "evenement_note",
@@ -5588,6 +5588,181 @@
         }
       ],
       "combinatoire_verticale": "paires de croches inegales 320/160 (2/1) ou 288/192 (3/2) a PPQ 480, onsets deplaces relus dans le MIDI, jamais le swing percu infere"
+    },
+    {
+      "id": "r52_swing_nominal_mesure",
+      "niveau": "temps_pulsion_groupement",
+      "nom": "Swing nominal inegal mesure sur temoins jazz/blues nommes (ratio median >=1.5, jamais le swing percu)",
+      "status": "prouve",
+      "concept_ids": [
+        "rhythm.subdivision_alternatives",
+        "rhythm.encoded_grouping"
+      ],
+      "conditions_emploi": [
+        "swing nominal seulement : paires ancrees mesurees rhythmic_context v1, ratio median >=1.5 sur au moins un temoin nomme du profil ; perceived_swing=null jamais promu",
+        "temoins GMD a 1-2 paires cites avec leur n_paires_nominales ; refus nomme si aucun discriminant mesure"
+      ],
+      "combinatoire_horizontale": [
+        "paires de croches inegales sequentes aux rapports publies (1.5, 2, 2.472, 2.692)"
+      ],
+      "combinatoire_verticale": [
+        "subdivisions inegales en superposition a la pulsation ; backbeat oppose possible mais non requis"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "subdivisions concurrentes et rapports de paires ancrees",
+          "concept_id": "rhythm.subdivision_alternatives",
+          "evidence_ref": {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 21,
+            "concept_id": "rhythm.subdivision_alternatives"
+          }
+        },
+        {
+          "nom": "groupements compatibles avec le relief encode",
+          "concept_id": "rhythm.encoded_grouping",
+          "evidence_ref": {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 21,
+            "concept_id": "rhythm.encoded_grouping"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "rhythm.subdivision_alternatives",
+          "detector": "rhythmic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r52-style-study/rapport.md",
+          "line": 21
+        },
+        {
+          "concept_id": "rhythm.encoded_grouping",
+          "detector": "rhythmic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r52-style-study/rapport.md",
+          "line": 21
+        }
+      ],
+      "promotion_r52": {
+        "decision": "promu_preuve_r52_relecture_concepts_deja_prouves",
+        "registre": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification": "analysis/examples/r52-style-study/classification.md",
+        "concepts_nouveaux_r52": "aucun concept nouveau promu en unite prouvee r52 (inventaire ferme 220 ; concepts style.* nouveaux en hyp/decisions)"
+      }
+    },
+    {
+      "id": "r52_backbeat_kit_rock_mesure",
+      "niveau": "texture_couches",
+      "nom": "Backbeat rock mesure + kit canal 9 {36,38,42} (disposition d'attaques, jamais le genre rock seul)",
+      "status": "prouve",
+      "concept_ids": [
+        "percussion.attack_layout",
+        "percussion.nominal_key_contrast"
+      ],
+      "conditions_emploi": [
+        "backbeat_presence >=0.5 mesuree (barres avec support) ET touches 36+38 presentes ; kit seul avec swing droit = contraire jazz, jamais genre seul",
+        "GM76 presente = contraire rock (penalite -2) ; swing >=1.5 = contraire rock (-3)"
+      ],
+      "combinatoire_horizontale": [
+        "frappes canal 9 repetee par mesure (kick temps 1/3, snare GM38 temps 2/4, charleston)"
+      ],
+      "combinatoire_verticale": [
+        "couches synchronisees aux attaques du kit declare ; basse/kick alignement relu en ticks r51"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "distribution temporelle des frappes de percussion",
+          "concept_id": "percussion.attack_layout",
+          "evidence_ref": {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 60,
+            "concept_id": "percussion.attack_layout"
+          }
+        },
+        {
+          "nom": "substitution de touches a rythme invariant",
+          "concept_id": "percussion.nominal_key_contrast",
+          "evidence_ref": {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 66,
+            "concept_id": "percussion.nominal_key_contrast"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "percussion.attack_layout",
+          "detector": "percussion_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r52-style-study/rapport.md",
+          "line": 60
+        },
+        {
+          "concept_id": "percussion.nominal_key_contrast",
+          "detector": "percussion_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r52-style-study/rapport.md",
+          "line": 66
+        }
+      ],
+      "promotion_r52": {
+        "decision": "promu_preuve_r52_relecture_concepts_deja_prouves",
+        "registre": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification": "analysis/examples/r52-style-study/classification.md",
+        "concepts_nouveaux_r52": "aucun concept nouveau promu en unite prouvee r52 (inventaire ferme 220 ; concepts style.* nouveaux en hyp/decisions)"
+      }
+    },
+    {
+      "id": "r52_horloge_moderne_mesuree",
+      "niveau": "temps_pulsion_groupement",
+      "nom": "Horloge metrique changeante mesuree sur temoins modernes nommes (discriminant borne, confusions publiees)",
+      "status": "prouve",
+      "concept_ids": [
+        "rhythm.metric_clock_relation"
+      ],
+      "conditions_emploi": [
+        "horloge_changements >=2 mesure clock_context v1 ; seul, il ne prouve ni film ni voix (sans preuve nommee)",
+        "confusions publiees : opera disjoint -> moderne n=2, moderne r51 -> rock n=1"
+      ],
+      "combinatoire_horizontale": [
+        "changements d'horloge publies par temoin (4 sur CM-320/quatre-temps, 2 sur r51-moderne)"
+      ],
+      "combinatoire_verticale": [
+        "couche pulse independante conservee malgre changements d'horloge"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "horloges metriques et equivalences de durees",
+          "concept_id": "rhythm.metric_clock_relation",
+          "evidence_ref": {
+            "path": "analysis/examples/r52-style-study/rapport.md",
+            "line": 91,
+            "concept_id": "rhythm.metric_clock_relation"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "rhythm.metric_clock_relation",
+          "detector": "clock_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r52-style-study/rapport.md",
+          "line": 91
+        }
+      ],
+      "promotion_r52": {
+        "decision": "promu_preuve_r52_relecture_concepts_deja_prouves",
+        "registre": "analysis/examples/r52-style-study/profils.json",
+        "rapport": "analysis/examples/r52-style-study/rapport.md",
+        "classification": "analysis/examples/r52-style-study/classification.md",
+        "concepts_nouveaux_r52": "aucun concept nouveau promu en unite prouvee r52 (inventaire ferme 220 ; concepts style.* nouveaux en hyp/decisions)"
+      }
     }
   ],
   "unites_hypotheses": [
@@ -5643,6 +5818,51 @@
       "lacune_r49": "rôles solistes nommés (solo) comme concept",
       "decision_code_r49": "d_detecteur_nouveau_requis_gel_r43",
       "note": "Aucun concept solo dans les 236 concepts r49. Les alternances prouvées sont orchestration.reciprocal_exchange / register_anchor_exchange (unité r49_echanges_orchestraux_reciprocite), sans rôle soliste nommé."
+    },
+    {
+      "id": "hyp_r52_profils_bornes",
+      "nom": "Profils de style bornes r52 (concepts style.* nouveaux, jamais selectionnables comme prouves)",
+      "status": "hypothese_a_verifier",
+      "concept_ids": [
+        "style.swing_nominal_inegal",
+        "style.backbeat_rock",
+        "style.kit_canal9_rock",
+        "style.clave_touche_gm76_comptee",
+        "style.horloge_changements_moderne",
+        "style.pivot_tonal_compte",
+        "style.pulse_relations_comptees",
+        "style.samba_bossa_profil",
+        "style.profil_jazz_blues",
+        "style.profil_rock_funk",
+        "style.profil_moderne_film_voix",
+        "style.profil_classique_opera"
+      ],
+      "preuves": [],
+      "note": "Concepts style.* crees en r52 avec preuve_r52 citee dans concepts.json (detecteur+version+temoins+spans rapport.md/classification.md) ; inventaire r47 ferme a 220, donc non promus en unites prouvees : citation prouvee interdite tant que l'inventaire n'est pas etendu par une tache dediee."
+    },
+    {
+      "id": "hyp_r52_grille_walking_comping_riff",
+      "nom": "Grille blues / walking / comping / riff declares sans preuve de profil r52",
+      "status": "hypothese_a_verifier",
+      "concept_ids": [
+        "style.grille_blues_12_mesures",
+        "style.walking_bass_ligne",
+        "style.compings_accords_courts",
+        "style.riff_rock_basse_pontee"
+      ],
+      "preuves": [],
+      "note": "Declares au gabarit/plan (r51 relu en ticks pour grille/walking/riff) mais aucun trait de profil r52 ne les mesure ; jamais cites comme prouves r52."
+    },
+    {
+      "id": "hyp_r52_swing_percu_pop",
+      "nom": "Swing percu et pop sans preuve (decisions nommees)",
+      "status": "hypothese_a_verifier",
+      "concept_ids": [
+        "style.swing_percu",
+        "style.pop_sans_temoin"
+      ],
+      "preuves": [],
+      "note": "perceived_swing=null publie ; aucun MIDI pop au depot (prive, non verifie). Decisions nommees, jamais verdicts."
     }
   ],
   "relations": [
@@ -6151,6 +6371,37 @@
       "to_unite": "hyp_roles_solo_nommes",
       "status": "hypothese_a_verifier",
       "note": "Rock/funk sans aucune attestation (decision c_sans_fondement_fragmentaire) et solo nomme sans_preuve ; le patron canal 9 prouve ne les prouve pas."
+    },
+    {
+      "id": "rel_r52_superposition_swing_backbeat",
+      "kind": "superposition",
+      "type_hv": "vertical",
+      "from_unite": "r52_swing_nominal_mesure",
+      "to_unite": "r52_backbeat_kit_rock_mesure",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/r52-style-study/rapport.md",
+        "line": 21,
+        "concept_id": "rhythm.subdivision_alternatives"
+      }
+    },
+    {
+      "id": "rel_r52_contenance_horloge_swing",
+      "kind": "contenance",
+      "type_hv": "imbrication",
+      "from_unite": "r52_horloge_moderne_mesuree",
+      "to_unite": "r52_swing_nominal_mesure",
+      "status": "hypothese_a_verifier",
+      "note": "Horloge moderne et swing nominal mesures sur des temoins disjoints ; leur superposition dans une meme oeuvre n'est pas prouvee par les profils r52."
+    },
+    {
+      "id": "rel_r52_hyp_profils_samba",
+      "kind": "contenance",
+      "type_hv": "imbrication",
+      "from_unite": "r52_backbeat_kit_rock_mesure",
+      "to_unite": "hyp_r52_profils_bornes",
+      "status": "hypothese_a_verifier",
+      "note": "Profil samba (GM76 comptee, n=1) oppose au kit rock mesure ; authenticite samba sans preuve, jamais promue."
     }
   ],
   "points_de_contact": [
@@ -6308,6 +6559,39 @@
         "concept_id": "rhythm.subdivision_alternatives"
       },
       "note": "Rapports de ticks prouves ; swing percu jamais promu (CM-320/AR-340/PW-111)."
+    },
+    {
+      "niveau": "temps_pulsion_groupement",
+      "nom": "point de contact swing nominal (paire inegale mesuree)",
+      "unite": "r52_swing_nominal_mesure",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/r52-style-study/rapport.md",
+        "line": 21,
+        "concept_id": "rhythm.subdivision_alternatives"
+      }
+    },
+    {
+      "niveau": "texture_couches",
+      "nom": "point de contact backbeat (barre avec support GM38)",
+      "unite": "r52_backbeat_kit_rock_mesure",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/r52-style-study/rapport.md",
+        "line": 60,
+        "concept_id": "percussion.attack_layout"
+      }
+    },
+    {
+      "niveau": "temps_pulsion_groupement",
+      "nom": "point de contact horloge (changement mesure)",
+      "unite": "r52_horloge_moderne_mesuree",
+      "status": "prouve",
+      "evidence_ref": {
+        "path": "analysis/examples/r52-style-study/rapport.md",
+        "line": 91,
+        "concept_id": "rhythm.metric_clock_relation"
+      }
     }
   ],
   "not_promues": [
@@ -6615,11 +6899,11 @@
     }
   ],
   "counts": {
-    "unites_prouvees": 61,
-    "unites_hypotheses": 5,
-    "relations": 39,
-    "relations_prouvees": 31,
-    "relations_hypothese": 8,
+    "unites_prouvees": 64,
+    "unites_hypotheses": 8,
+    "relations": 42,
+    "relations_prouvees": 32,
+    "relations_hypothese": 10,
     "concepts_prouves_utilises_dans_au_moins_une_unite": 186,
     "concepts_hors_unites_prouvees": 67
   },
@@ -7775,5 +8059,73 @@
     "preuves": "analysis/examples/r51-patterns-samba-bossa.md + analysis/validation/r51_samba_patterns_guard.py (mesure relue)",
     "perimetre_r51": "patterns composes branches au planificateur/generateur (grille blues 12 dominantes mesure par mesure, walking bass ligne conjointe publiee par mesure, comping contretemps, swing ecrit en rapports de ticks 320/160 ou 288/192) ; concepts cites deja prouves (aucune promotion nouvelle), preuve d'execution au garde-fou r51_jazz_patterns_guard (MIDI relu en ticks) ; swing percu jamais infere (CM-320 lignes 242+)",
     "schema": "anamu.composition-vocabulary/2 conserve (extension additive r51, pas de rupture de contrat)"
+  },
+  "extension_r52": {
+    "tache": "r52-concepts-profils-vocabulaire",
+    "registre_profils": "analysis/examples/r52-style-study/profils.json",
+    "rapport": "analysis/examples/r52-style-study/rapport.md",
+    "classification": "analysis/examples/r52-style-study/classification.md",
+    "concepts_json": "analysis/knowledge/concepts.json",
+    "perimetre": "18 concepts style.* ajoutes a concepts.json avec champ preuve_r52 (statut prouve/declare/sans_preuve, detecteur+version ou null, temoins nommes, spans path+line). Aucun concept nouveau promu en unite prouvee : inventaire r47 ferme (220) et gardes r47/r49/r50 exigent statut prouve inventaire ; les unites prouvees r52 relisent donc des concepts deja prouves (subdivision, encoded, percussion, horloge) sur les mesures r52 citees. Concepts style.* prouves-de-trait sont en hyp_r52_profils_bornes (jamais citables comme prouves au vocabulaire tant que l'inventaire n'est pas etendu par une tache dediee).",
+    "unites_r52": [
+      "r52_swing_nominal_mesure",
+      "r52_backbeat_kit_rock_mesure",
+      "r52_horloge_moderne_mesuree"
+    ],
+    "unites_hypotheses_r52": [
+      "hyp_r52_profils_bornes",
+      "hyp_r52_grille_walking_comping_riff",
+      "hyp_r52_swing_percu_pop"
+    ],
+    "decisions_nommes": [
+      {
+        "concept_id": "style.grille_blues_12_mesures",
+        "decision": "declare_sans_preuve_r52",
+        "motif": "Aucun temoin nomme ne porte une grille 12 mesures mesuree (rapport.md:49) ; gabarit r51 declare seulement."
+      },
+      {
+        "concept_id": "style.walking_bass_ligne",
+        "decision": "declare_sans_preuve_r52",
+        "motif": "Aucun trait de profil ne mesure une ligne walking ; unite r51 existante sur concepts deja prouves, non recopiee en preuve r52."
+      },
+      {
+        "concept_id": "style.compings_accords_courts",
+        "decision": "declare_sans_preuve_r52",
+        "motif": "Comping non mesure ; jazz.blues_comping_coordination sans_preuve r50 (d_detecteur_nouveau_requis_gel_r43)."
+      },
+      {
+        "concept_id": "style.riff_rock_basse_pontee",
+        "decision": "declare_sans_preuve_r52",
+        "motif": "groove_rock_stylistique sans preuve (rapport.md:87) ; pattern r51 relu en ticks, pas un trait r52."
+      },
+      {
+        "concept_id": "style.samba_bossa_profil",
+        "decision": "profil_borne_n1_sans_preuve_authenticite",
+        "motif": "GM76 comptee n=1 (r51-samba-non-promue) ; clave authentique et montuno sans preuve (rapport.md:17-18), confidence plafonnee 0.49."
+      },
+      {
+        "concept_id": "style.swing_percu",
+        "decision": "sans_preuve_jamais_promu",
+        "motif": "perceived_swing=null (rapport.md:50) ; ratios nominaux seuls mesures."
+      },
+      {
+        "concept_id": "style.pop_sans_temoin",
+        "decision": "sans_preuve_hors_verdict",
+        "motif": "Aucun MIDI pop au depot (prive, non verifie) ; pop jamais un verdict, garde-fou contre proxy rock/samba OK 0."
+      },
+      {
+        "concept_id": "style.profil_moderne_film_voix",
+        "decision": "profil_borne_voix_film_sans_preuve",
+        "motif": "Voix chantee et film narratif sans preuve mesurable (rapport.md:115-116) ; horloge seule mesuree."
+      },
+      {
+        "concept_id": "style.profil_classique_opera",
+        "decision": "profil_borne_style_stylistique_sans_preuve",
+        "motif": "Aucun detecteur ne prouve un style classique (rapport.md:129) ; absence+pulse mesures, confusions publiees."
+      }
+    ],
+    "concepts_promus_nets_r52": [],
+    "note_promotion": "0 promotion nette : promouvoir un concept hors inventaire casserait les gardes r47/r49/r50 fermes (CONCEPT_HORS_INVENTAIRE / absent_236). Les preuves r52 sont citees dans les unites prouvees sur concepts deja prouves et dans preuve_r52 des concepts.json ; l'extension d'inventaire est une tache dediee ulterieure, jamais un contournement ici.",
+    "taux_publies": "samba 1/1 (n=1), jazz 4/7 (3 refus), rock 6/6, moderne 1/4 (2 refus, 1 confondu), classique 6/12 (4 refus, 2 confondus) ; confusions classique->moderne n=2, moderne->rock n=1 (classification.md:65-78). Limite : re-reconnaissance des temoins des profils, seuls les 11 opera sont disjoints."
   }
 }
