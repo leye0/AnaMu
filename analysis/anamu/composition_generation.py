@@ -261,6 +261,497 @@ R53_DRUM_SOURCES: dict[str, Any] = {
 }
 
 
+#: r53 §5 — subtilités écrites obligatoires relues au MIDI (notes étrangères,
+#: suspensions, vélocités différenciées, microtimings mesurés, silences et
+#: articulations). Fragments exacts cités avant instanciation : OCOMP-250
+#: leçon contrepoint (Q1 préparation d'une dissonance : suivre la voix avant
+#: et après l'accord ; « Retard et appoggiature sur une même dissonance »,
+#: dissonance préparée puis résolue par pas contre dissonance attaquée) et
+#: unités prouvées du vocabulaire r49 ``r49_contrepoint_ornements_frontieres``
+#: (concept ``voices.ornament``) et ``r49_suspensions_retards`` (concepts
+#: ``voices.suspension``, ``voices.pair_suspension_phases``,
+#: ``voices.written_suspension_units``).
+R53_SUBTLETY_TYPES = ("passage", "voisine", "anticipation", "echappee", "appoggiature")
+R53_SUBTLETY_CONCEPTS = ("voices.ornament", "voices.suspension",
+                         "voices.pair_suspension_phases", "voices.written_suspension_units")
+R53_SUBTLETY_SOURCES: tuple[dict[str, Any], ...] = (
+    {"concept_id": "voices.ornament",
+     "path": "docs/courses/berklee-online/OCOMP-250.md",
+     "heading": "Q1 — Préparation d'une dissonance : suivre la voix avant et après l'accord",
+     "fragment": "suivre la voix avant et après l'accord : préparation consonante, "
+                 "appoggiature/passage/voisine classés par leur résolution",
+     "unit_id": "r49_contrepoint_ornements_frontieres"},
+    {"concept_id": "voices.suspension",
+     "path": "docs/courses/berklee-online/OCOMP-250.md",
+     "heading": "Retard et appoggiature sur une même dissonance",
+     "fragment": "même dissonance, autre cause : retard (préparée, tenue, résolue "
+                 "par pas) contre appoggiature (attaquée par saut) — préparation "
+                 "publiée avant la dissonance",
+     "unit_id": "r49_suspensions_retards"},
+    {"concept_id": "voices.pair_suspension_phases",
+     "path": "analysis/knowledge/composition_vocabulary.json",
+     "heading": "r49_suspensions_retards",
+     "fragment": "suspensions et retards entre paires et unités écrites (concepts "
+                 "voices.suspension, voices.pair_suspension_phases, "
+                 "voices.written_suspension_units), unité prouvée r49",
+     "unit_id": "r49_suspensions_retards"},
+)
+R53_LAYBACK_TICKS = 12
+_R53_LEAD_BASE_VELOCITY = {"voix": 84, "guitare_rythmique": 76, "guitare_lead": 92}
+_R53_VELOCITY_CONTOUR = (0, 4, -3, 6, -5, 3, -2, 5)
+
+
+def _r53_pair(value: Fraction) -> list[int]:
+    return [int(value.numerator), int(value.denominator)]
+
+
+def _r53_lead_velocity(partie: str, offset_in_measure: Fraction,
+                       slot_quarters: Fraction, tags: Mapping[str, Any],
+                       note_index_in_measure: int) -> int:
+    """Vélocité écrite différenciée par rôle et par temps (jamais uniforme).
+
+    Base par partie, accent de temps fort, syncope nommée sur croche
+    décalée, contour déterministe publié par index dans la mesure ;
+    appoggiature accentuée, résolution de suspension adoucie.
+    """
+    base = _R53_LEAD_BASE_VELOCITY.get(partie, 80)
+    pos_q = offset_in_measure * slot_quarters
+    vel = base + _R53_VELOCITY_CONTOUR[note_index_in_measure % len(_R53_VELOCITY_CONTOUR)]
+    if pos_q == 0:
+        vel += 8
+    elif pos_q.denominator == 1:
+        vel += 4
+    elif (pos_q * 2).denominator == 1:
+        vel += 3  # syncope nommée (croche décalée)
+    tag = str(tags.get("subtilite_type") or "")
+    if tag == "appoggiature":
+        vel += 10
+    elif tag:
+        vel += 3
+    if tags.get("suspension_resolution"):
+        vel -= 5
+    if str(tags.get("articulation") or "") == "etouffe":
+        vel -= 14
+    return max(36, min(122, int(vel)))
+
+
+def _r53_scale_ladder(scale_pcs: frozenset) -> list[int]:
+    return [p for p in range(128) if p % 12 in scale_pcs]
+
+
+def _r53_diatonic_step(pitch: int, steps: int, ladder: Sequence[int]) -> Optional[int]:
+    """Degré diatonique à ``steps`` pas (±) de ``pitch`` (0 = pitch si échelle)."""
+    if not ladder:
+        return None
+    if steps == 0:
+        return int(pitch) if int(pitch) in ladder else None
+    cur = int(pitch)
+    for _ in range(abs(int(steps))):
+        if steps > 0:
+            nxt = next((p for p in ladder if p > cur), None)
+        else:
+            nxt = next((p for p in reversed(ladder) if p < cur), None)
+        if nxt is None:
+            return None
+        cur = int(nxt)
+    return cur
+
+
+def subtleties_errors(block: Mapping[str, Any],
+                      evidence: Mapping[str, Sequence[tuple[Fraction, Fraction, int]]]) -> list[str]:
+    """Relit les subtilités publiées contre les notes réellement émises.
+
+    ``evidence`` : ``{partie: [(début_quarters, fin_quarters, hauteur)]}``
+    relues au MIDI produit. Toute subtilité annoncée absente à sa position
+    exacte est un échec nommé (``SUBTILITE_ANNONCEE_ABSENTE``) ; une
+    dissonance de suspension attaquée sans note tenue préparée est
+    ``SUSPENSION_DISSONANCE_ATTAQUEE_SANS_PREPARATION``.
+    """
+    errors: list[str] = []
+    if not block or not block.get("actif"):
+        return ["SUBTILITES_ECRITES_ABSENTES: bloc subtilités écrites inactif/absent "
+                "(aucune subtilité publiée à relire)"]
+
+    def _at(partie: str, pos: Fraction, pitch: int) -> bool:
+        return any(st == pos and p == pitch
+                   for st, _en, p in evidence.get(partie, ()))
+
+    def _covering(partie: str, pos: Fraction, pitch: int) -> Optional[tuple]:
+        hit = next((e for e in evidence.get(partie, ())
+                    if e[0] <= pos < e[1] and e[2] == pitch), None)
+        return hit
+    foreign = list(block.get("notes_etrangeres") or [])
+    types = sorted({str(f.get("type") or "") for f in foreign})
+    if len(types) < 3:
+        errors.append(f"SUBTILITES_TYPES_INSUFFISANTS: {len(types)} types distincts "
+                      f"{types} (< 3 : passage, voisine, anticipation, échappée "
+                      "ou appoggiature exigés)")
+    for fobj in foreign:
+        fid = str(fobj.get("id") or "?")
+        partie = str(fobj.get("partie") or "")
+        pos = _fraction_value(fobj.get("position")) or Fraction(-1)
+        if not _at(partie, pos, int(fobj.get("hauteur_etranger") or -1)):
+            errors.append(f"SUBTILITE_ANNONCEE_ABSENTE: {fid} type "
+                          f"{fobj.get('type')} partie {partie} position "
+                          f"{[pos.numerator, pos.denominator]} hauteur "
+                          f"{fobj.get('hauteur_etranger')} absente du MIDI produit")
+            continue
+        if int(fobj.get("hauteur_etranger") or -1) % 12 in [int(p) % 12
+                                                            for p in (fobj.get("pcs_courant") or [])]:
+            errors.append(f"SUBTILITE_ETRANGERE_CONSONANTE: {fid} hauteur "
+                          f"{fobj.get('hauteur_etranger')} classe d'accord "
+                          f"{fobj.get('pcs_courant')} (pas une note étrangère)")
+        pos_av = _fraction_value(fobj.get("position_avant"))
+        pos_ap = _fraction_value(fobj.get("position_apres"))
+        if pos_av is None or not _at(partie, pos_av, int(fobj.get("hauteur_avant") or -1)):
+            errors.append(f"SUBTILITE_PREPARATION_ABSENTE: {fid} préparation "
+                          f"{fobj.get('hauteur_avant')}@{fobj.get('position_avant')} "
+                          "absente du MIDI produit")
+        if pos_ap is None or not _at(partie, pos_ap, int(fobj.get("hauteur_apres") or -1)):
+            errors.append(f"SUBTILITE_RESOLUTION_ABSENTE: {fid} résolution "
+                          f"{fobj.get('hauteur_apres')}@{fobj.get('position_apres')} "
+                          "absente du MIDI produit")
+    suspensions = list(block.get("suspensions") or [])
+    if len(suspensions) < 2:
+        errors.append(f"SUSPENSIONS_INSUFFISANTES: {len(suspensions)} suspension(s) "
+                      "préparée(s)-résolue(s) (< 2 exigées par pièce)")
+    for sobj in suspensions:
+        sid = str(sobj.get("id") or "?")
+        partie = str(sobj.get("partie_tenue") or "")
+        prep = sobj.get("preparation") or {}
+        diss = sobj.get("dissonance") or {}
+        reso = sobj.get("resolution") or {}
+        prep_pos = _fraction_value(prep.get("position"))
+        diss_pos = _fraction_value(diss.get("position"))
+        reso_pos = _fraction_value(reso.get("position"))
+        if prep_pos is None or not _at(partie, prep_pos, int(prep.get("pitch") or -1)):
+            errors.append(f"SUSPENSION_PREPARATION_ABSENTE: {sid} préparation "
+                          f"{prep.get('pitch')}@{prep.get('position')} absente du MIDI")
+            continue
+        if diss_pos is not None and int(diss.get("pitch") or -1) % 12 in [
+                int(p) % 12 for p in (diss.get("pcs_nouvel_accord") or [])]:
+            errors.append(f"SUSPENSION_DISSONANCE_CONSONANTE: {sid} hauteur tenue "
+                          f"{diss.get('pitch')} classe du nouvel accord "
+                          f"{diss.get('pcs_nouvel_accord')} (aucune dissonance)")
+        held = _covering(partie, diss_pos, int(diss.get("pitch") or -1)) if diss_pos is not None else None
+        if held is None:
+            errors.append(f"SUSPENSION_DISSONANCE_ABSENTE: {sid} aucune note tenue "
+                          f"{diss.get('pitch')} couvrant la position "
+                          f"{diss.get('position')} du MIDI produit")
+        elif held[0] != prep_pos:
+            errors.append(f"SUSPENSION_DISSONANCE_ATTAQUEE_SANS_PREPARATION: {sid} "
+                          f"dissonance {diss.get('pitch')} attaquée à {held[0]} "
+                          f"au lieu d'être tenue depuis la préparation {prep_pos}")
+        if reso_pos is None or not _at(partie, reso_pos, int(reso.get("pitch") or -1)):
+            errors.append(f"SUSPENSION_RESOLUTION_ABSENTE: {sid} résolution "
+                          f"{reso.get('pitch')}@{reso.get('position')} absente du MIDI")
+        elif reso_pos is not None and prep_pos is not None:
+            step = int(reso.get("pitch") or 0) - int(diss.get("pitch") or 0)
+            if not (1 <= abs(step) <= 2):
+                errors.append(f"SUSPENSION_RESOLUTION_NON_CONJOINTE: {sid} pas "
+                              f"{step} demi-tons (résolution par pas exigée)")
+    return errors
+
+
+def _r53_build_subtleties(*, slots: Sequence[Mapping[str, Any]],
+                          lead_measures: Mapping[str, Sequence[Mapping[str, Any]]],
+                          tonic_pc: int, mode: str,
+                          bass_measures: Sequence[Mapping[str, Any]],
+                          ) -> tuple[dict[str, list[list[dict[str, Any]]]], dict[str, Any]]:
+    """Transforme les lignes voix/guitare_lead et publie les subtilités écrites.
+
+    Retourne (notes transformées par partie et par mesure, bloc publié).
+    Les hauteurs étrangères et suspensions sont *écrites* ici (réécriture
+    bornée de fenêtres de 2-3 notes des lignes publiées, préparation et
+    résolution publiées avec la position métrique exacte) ; rien n'est
+    seulement déclaré au journal.
+    """
+    slot_by_id = {str(s.get("slot_id")): s for s in slots}
+    intervals = _SCALE_INTERVALS.get(str(mode).lower(), _SCALE_INTERVALS["major"])
+    scale_pcs = frozenset((int(tonic_pc) + i) % 12 for i in intervals)
+    ladder = _r53_scale_ladder(scale_pcs)
+    # Notes plates par partie mélodique (voix syllabique, guitare lead monodique).
+    notes_by_part: dict[str, list[dict[str, Any]]] = {"voix": [], "guitare_lead": []}
+    measures_notes: dict[str, list[list[dict[str, Any]]]] = {"voix": [], "guitare_lead": []}
+    for partie in ("voix", "guitare_lead"):
+        for mi, meas in enumerate(lead_measures.get(partie) or []):
+            slot = slot_by_id.get(str(meas.get("slot_id"))) or {}
+            sstart = _fraction_value(slot.get("start")) or Fraction(0)
+            sdur = _fraction_value(slot.get("duration")) or Fraction(4)
+            pcs = [int(p) for p in (slot.get("pcs") or [])]
+            per: list[dict[str, Any]] = []
+            if partie == "voix":
+                raw = []
+                for j, pitch in enumerate(meas.get("pitches") or []):
+                    offs = meas.get("onsets_fraction") or []
+                    durs = meas.get("durees_fraction") or []
+                    off = _fraction_value(offs[j]) if j < len(offs) else Fraction(j, 8)
+                    dur = _fraction_value(durs[j]) if j < len(durs) else Fraction(1, 8)
+                    syl = (meas.get("syllabes") or [])[j] if j < len(meas.get("syllabes") or []) else None
+                    raw.append((off or Fraction(0), dur or Fraction(1, 8), int(pitch),
+                                {"syllabe": syl, "etat": meas.get("etat"),
+                                 "tessiture": list(meas.get("registre") or []),
+                                 "respiration": meas.get("silence_phrase"),
+                                 "contour": meas.get("contour")}))
+            else:
+                raw = []
+                for nt in meas.get("notes") or []:
+                    off = _fraction_value(nt.get("offset_fraction")) or Fraction(0)
+                    dur = _fraction_value(nt.get("duree_fraction")) or Fraction(1, 8)
+                    raw.append((off, dur, int(nt.get("pitch") or 0),
+                                {"transformation": meas.get("transformation"),
+                                 "etat": meas.get("etat")}))
+            for off, dur, pitch, extra in raw:
+                note = {"partie": partie, "measure_index": mi,
+                        "slot_id": str(meas.get("slot_id")), "offset": off, "dur": dur,
+                        "pitch": int(pitch), "extra": dict(extra),
+                        "start": sstart + sdur * off, "slot_quarters": sdur,
+                        "pcs": list(pcs), "root_pc": int(slot.get("root_pc") or 0),
+                        "registre": [int(v) for v in (meas.get("registre") or [])],
+                        "etat": meas.get("etat"), "removed": False}
+                per.append(note)
+                notes_by_part[partie].append(note)
+            measures_notes[partie].append(per)
+
+    def _in_registre(partie_note: Mapping[str, Any], pitch: int) -> bool:
+        reg = partie_note.get("registre") or []
+        return not reg or (int(reg[0]) <= pitch <= int(reg[1]))
+
+    def _chord(pitch: int, pcs: Sequence[int]) -> bool:
+        return pitch % 12 in [int(p) % 12 for p in pcs]
+
+    used: set[int] = set()
+    suspensions: list[dict[str, Any]] = []
+    # --- suspensions préparées-tenues-résolues sur la guitare lead ---
+    g2 = notes_by_part["guitare_lead"]
+    voix_notes = notes_by_part["voix"]
+    boundaries: list[int] = []
+    for idx in range(len(g2) - 1):
+        a, b = g2[idx], g2[idx + 1]
+        if a["measure_index"] != b["measure_index"] - 1:
+            continue
+        if a["etat"] == "tacet" or b["etat"] == "tacet":
+            continue
+        boundaries.append(idx)
+    _sus_done = 0
+    for idx in boundaries:
+        if _sus_done >= 2:
+            break
+        prev_n, first_n, second_n = g2[idx], g2[idx + 1], None
+        # seconde note de la nouvelle mesure (après la note tenue)
+        same_meas = [n for n in g2 if n["measure_index"] == first_n["measure_index"]]
+        pos_first = same_meas.index(first_n) if first_n in same_meas else -1
+        if pos_first < 0 or pos_first + 1 >= len(same_meas):
+            continue
+        second_n = same_meas[pos_first + 1]
+        p_prep = int(prev_n["pitch"])
+        if not _chord(p_prep, prev_n["pcs"]) or _chord(p_prep, first_n["pcs"]):
+            continue
+        interval = (p_prep - int(first_n["root_pc"])) % 12
+        if interval not in (1, 2, 5, 11):
+            continue
+        res = None
+        for steps in (-1, 1):
+            cand = _r53_diatonic_step(p_prep, steps, ladder)
+            if cand is not None and _chord(int(cand), first_n["pcs"]) and _in_registre(second_n, int(cand)):
+                res = int(cand)
+                break
+        if res is None:
+            continue
+        diss_pos = _fraction_value(slot_by_id.get(first_n["slot_id"], {}).get("start")) or first_n["start"]
+        # paire de voix : la voix sonne sur la dissonance (tenue/attaque couvrant la position)
+        pair_ok = any(n["start"] <= diss_pos < n["start"] + n["slot_quarters"] * n["dur"]
+                      for n in voix_notes if n["measure_index"] == first_n["measure_index"])
+        if not pair_ok:
+            continue
+        idxs = {id(prev_n), id(first_n), id(second_n)}
+        if any(id(n) in used for n in (prev_n, first_n, second_n)):
+            continue
+        # écriture : la préparation est tenue sur la dissonance (durée prolongée
+        # jusqu'à la résolution, au-delà de la mesure), la première note de la
+        # mesure est absorbée, la suivante devient la résolution par pas.
+        prev_n["dur"] = (second_n["start"] - prev_n["start"]) / prev_n["slot_quarters"]
+        first_n["removed"] = True
+        second_n["pitch"] = res
+        second_n["extra"] = {**second_n["extra"], "suspension_resolution": True}
+        for n in (prev_n, first_n, second_n):
+            used.add(id(n))
+        _sus_done += 1
+        suspensions.append({
+            "id": f"suspension_{_sus_done}", "concept_id": "voices.suspension",
+            "unit_id": "r49_suspensions_retards",
+            "partie_tenue": "guitare_lead", "paire_voix": ["guitare_lead", "voix"],
+            "preparation": {"slot_id": prev_n["slot_id"], "position": _r53_pair(prev_n["start"]),
+                            "pitch": p_prep, "pcs_accord": list(prev_n["pcs"]),
+                            "consonante_dans_accord_precedent": True},
+            "dissonance": {"slot_id": first_n["slot_id"], "position": _r53_pair(diss_pos),
+                           "pitch": p_prep, "pcs_nouvel_accord": list(first_n["pcs"]),
+                           "interval_vs_root_pc_semitones": int(interval),
+                           "root_pc": int(first_n["root_pc"]), "tenue_depuis_preparation": True},
+            "resolution": {"slot_id": second_n["slot_id"], "position": _r53_pair(second_n["start"]),
+                           "pitch": res, "pas_semitones": int(res - p_prep)},
+        })
+    # --- notes étrangères contrôlées (préparation -> étrangère -> résolution) ---
+    foreign: list[dict[str, Any]] = []
+
+    def _record_foreign(ftype: str, partie: str, window: list[dict[str, Any]],
+                        f_idx: int, foreign_pitch: int) -> None:
+        fnote = window[f_idx]
+        fnote["pitch"] = int(foreign_pitch)
+        tag = {"subtilite_type": ftype, "subtilite_id": f"etranger_{ftype}_{len(foreign) + 1}"}
+        fnote["extra"] = {**fnote["extra"], **tag}
+        conc = "voices.ornament"
+        foreign.append({
+            "id": tag["subtilite_id"], "type": ftype, "concept_id": conc,
+            "unit_id": "r49_contrepoint_ornements_frontieres", "partie": partie,
+            "slot_id": fnote["slot_id"],
+            "position": _r53_pair(fnote["start"]),
+            "offset_dans_mesure": _r53_pair(fnote["offset"]),
+            "hauteur_avant": int(window[f_idx - 1]["pitch"]) if f_idx > 0 else None,
+            "hauteur_etranger": int(foreign_pitch),
+            "hauteur_apres": int(window[f_idx + 1]["pitch"]) if f_idx + 1 < len(window) else None,
+            "position_avant": _r53_pair(window[f_idx - 1]["start"]) if f_idx > 0 else None,
+            "position_apres": _r53_pair(window[f_idx + 1]["start"]) if f_idx + 1 < len(window) else None,
+            "pcs_courant": list(fnote["pcs"]),
+            "preparation": "note_sonne_precedente_consonante_dans_son_accord",
+            "resolution": "pas_conjoint_ou_repetition_anticipee_publies",
+        })
+        for n in window:
+            used.add(id(n))
+
+    def _flat(partie: str) -> list[dict[str, Any]]:
+        return [n for n in notes_by_part[partie] if not n["removed"]]
+
+    def _try_type(ftype: str, partie: str) -> bool:
+        seq = _flat(partie)
+        for i in range(1, len(seq) - 1):
+            if ftype == "anticipation":
+                # fenêtre : dernière note de m (devenir étrangère) + première de
+                # m+1 (même hauteur, consonante là-bas) ; préparation = note avant.
+                if i < 2:
+                    continue
+                last_n, first_n = seq[i], seq[i + 1]
+                if first_n["measure_index"] != last_n["measure_index"] + 1:
+                    continue
+                if any(id(n) in used for n in (seq[i - 1], last_n, first_n)):
+                    continue
+                if last_n["etat"] == "tacet" or first_n["etat"] == "tacet":
+                    continue
+                cand = int(first_n["pitch"])
+                if _chord(cand, last_n["pcs"]) or not _chord(cand, first_n["pcs"]):
+                    continue
+                if not _chord(int(seq[i - 1]["pitch"]), seq[i - 1]["pcs"]):
+                    continue
+                # anticipation : la hauteur suivante est répétée à la mesure suivante
+                saved = int(last_n["pitch"])
+                last_n["pitch"] = cand
+                window = [seq[i - 1], last_n, first_n]
+                _record_foreign(ftype, partie, window, 1, cand)
+                foreign[-1]["hauteur_avant"] = int(seq[i - 1]["pitch"])
+                foreign[-1]["pitch_avant_substitution"] = saved
+                return True
+            n0, n1, n2 = seq[i - 1], seq[i], seq[i + 1]
+            if n0["measure_index"] != n1["measure_index"] or ftype != "anticipation" and n1["measure_index"] != n2["measure_index"]:
+                continue
+            if any(id(n) in used for n in (n0, n1, n2)):
+                continue
+            if n0["etat"] == "tacet" or n1["etat"] == "tacet" or n2["etat"] == "tacet":
+                continue
+            p0 = int(n0["pitch"])
+            if not _chord(p0, n0["pcs"]):
+                continue
+            cand_f: Optional[int] = None
+            cand_r: Optional[int] = None
+            if ftype == "voisine":
+                if not (n0["pcs"] == n1["pcs"] == n2["pcs"]):
+                    continue
+                for steps in (1, -1):
+                    f = _r53_diatonic_step(p0, steps, ladder)
+                    if f is not None and not _chord(int(f), n1["pcs"]) and _in_registre(n1, int(f)):
+                        cand_f, cand_r = int(f), p0
+                        break
+            elif ftype == "passage":
+                if not (n0["pcs"] == n1["pcs"] == n2["pcs"]):
+                    continue
+                for steps in (1, -1):
+                    f = _r53_diatonic_step(p0, steps, ladder)
+                    r = _r53_diatonic_step(p0, 2 * steps, ladder)
+                    if (f is not None and r is not None and not _chord(int(f), n1["pcs"])
+                            and _chord(int(r), n2["pcs"]) and _in_registre(n1, int(f))
+                            and _in_registre(n2, int(r))):
+                        cand_f, cand_r = int(f), int(r)
+                        break
+            elif ftype == "echappee":
+                for steps in (1, -1):
+                    f = _r53_diatonic_step(p0, steps, ladder)
+                    if f is None or _chord(int(f), n1["pcs"]) or not _in_registre(n1, int(f)):
+                        continue
+                    cands = [p for p in range(max(0, int(f) - 9), min(128, int(f) + 10))
+                             if _chord(p, n2["pcs"]) and abs(p - int(f)) >= 3 and _in_registre(n2, p)]
+                    if not cands:
+                        continue
+                    cand_f = int(f)
+                    cand_r = int(min(cands, key=lambda p: (abs(abs(p - int(f)) - 4), p)))
+                    break
+            elif ftype == "appoggiature":
+                # temps fort métrique pour la note étrangère (début de temps),
+                # approchée par saut (>= 3 demi-tons), résolue par pas vers un
+                # ton d'accord : on cherche (R ton d'accord, F à un pas de R).
+                pos_q = n1["offset"] * n1["slot_quarters"]
+                if pos_q.denominator != 1:
+                    continue
+                _r_cands = [p for p in range(max(0, p0 - 12), min(128, p0 + 13))
+                            if _chord(p, n2["pcs"]) and _in_registre(n2, p)]
+                _r_cands.sort(key=lambda p: (-abs(p - p0), p))
+                for _base_r in _r_cands:
+                    for steps in (1, -1):
+                        _f = _r53_diatonic_step(int(_base_r), steps, ladder)
+                        if (_f is not None and not _chord(int(_f), n1["pcs"])
+                                and abs(int(_f) - p0) >= 3 and _in_registre(n1, int(_f))):
+                            cand_f, cand_r = int(_f), int(_base_r)
+                            break
+                    if cand_f is not None:
+                        break
+            if cand_f is None or cand_r is None:
+                continue
+            n2["pitch"] = int(cand_r)
+            _record_foreign(ftype, partie, [n0, n1, n2], 1, int(cand_f))
+            return True
+        return False
+
+    _assign = {"passage": "voix", "voisine": "guitare_lead", "anticipation": "voix",
+               "echappee": "guitare_lead", "appoggiature": "voix"}
+    _types_introuvables: list[str] = []
+    for ftype in ("passage", "voisine", "anticipation", "echappee", "appoggiature"):
+        pref = _assign[ftype]
+        other = "guitare_lead" if pref == "voix" else "voix"
+        if not (_try_type(ftype, pref) or _try_type(ftype, other)):
+            _types_introuvables.append(ftype)
+    # rebuild per-measure lists without removed notes
+    out_notes: dict[str, list[list[dict[str, Any]]]] = {"voix": [], "guitare_lead": []}
+    for partie in ("voix", "guitare_lead"):
+        for per in measures_notes[partie]:
+            out_notes[partie].append([n for n in per if not n["removed"]])
+    block: dict[str, Any] = {
+        "actif": True, "concepts": list(R53_SUBTLETY_CONCEPTS),
+        "sources": [dict(s) for s in R53_SUBTLETY_SOURCES],
+        "types_exiges": list(R53_SUBTLETY_TYPES),
+        "types_retenus": sorted({str(f["type"]) for f in foreign if f.get("position") is not None}),
+        "types_introuvables": _types_introuvables,
+        "notes_etrangeres": foreign, "suspensions": suspensions,
+        "registre_ecriture": {"voix": list(lead_measures.get("voix", [{}])[0].get("registre") or []) if lead_measures.get("voix") else []},
+        "politique": ("subtilités écrites dans la génération depuis les lignes publiées "
+                      "(fenêtres bornées réécrites : préparation consonante -> note "
+                      "étrangère non classe d'accord -> résolution publiée par pas ; "
+                      "suspension tenue depuis sa préparation sur temps fort, résolue "
+                      "par pas) ; toute subtilité annoncée absente au MIDI = échec nommé"),
+        "limites": ["les articulations non portées par le MIDI (timbre réel, vibrato, "
+                    "bend, synthèse vocale chantée) sont des limites nommées, jamais simulées"],
+    }
+    return out_notes, block
+
+
+
 def _drum_hits_for_pattern(pattern: str, slot_start: Fraction, slot_duration: Fraction,
                            cycle_measure_index: int = 0,
                            swing_split: Optional[Fraction] = None,
@@ -1475,6 +1966,12 @@ def generate_realisation(
             str(_m.get("slot_id")): _m for _m in (_bass_gov_plan.get("mesures") or [])
             if isinstance(_m, Mapping)}
         _bass_gov_realised: list[dict[str, Any]] = []
+        # r53 §5 : subtilités écrites seulement sur la pièce complète
+        # (basse gouvernante + voix/guitares publiées) ; les chemins antérieurs
+        # (r50-r52, garde-fous bass/drums/roles séparés) restent inchangés.
+        _subt_actif = bool(_lead_roles_plan.get("actif") and _bass_gov_plan.get("actif"))
+        _subt_notes: dict[str, list[list[dict[str, Any]]]] = {}
+        _subt_block: dict[str, Any] = {"actif": False}
         # r53 voix/guitares : parties remplacées par les lignes publiées au plan
         # (voix lead déclarée, première guitare rythmique) ; la seconde guitare
         # (lead_line) n'a aucune ligne squelette et est émise ci-dessous.
@@ -1606,6 +2103,12 @@ def generate_realisation(
                             _gspelling = _produced_spelling(
                                 _spell_key, _slot_roman_cache[(_spell_key, label)], int(_gpitch))
                         _gskeleton_id = f"gen-r{revision}-{index}-{voice_name}"
+                        _gvel_patterns = {"pulse": (104, 88, 92, 96),
+                                          "walking": (102, 86, 94, 98),
+                                          "ostinato_riff": (106, 84, 90, 86),
+                                          "pedale": (94, 90, 94, 90)}
+                        _gvel = (_gvel_patterns.get(_gov_role, (96, 88, 92, 90))[_gj % 4]
+                                 if _subt_actif else 64)
                         events.append({
                             "id": _gskeleton_id if _gj == 0 else f"{_gskeleton_id}-bassgov{_gj}",
                             "pitch": int(_gpitch),
@@ -1625,6 +2128,7 @@ def generate_realisation(
                                 "ostinato_riff": "basse_pontee", "pedale": "pulsation",
                             }.get(_gov_role, "none"),
                             "figuration_role": "skeleton" if _gj == 0 else "figure",
+                            "velocity": _gvel,
                             "skeleton_event_id": _gskeleton_id,
                             "bass_gouvernante": {
                                 "role": _gov_role, "motif": _gov.get("motif"),
@@ -1878,6 +2382,28 @@ def generate_realisation(
                               "guitare_rythmique": (_lead_g1_part_id, "guitar_rhythm", 74),
                               "guitare_lead": (_lead_g2_part_id, "guitar_lead", 94)}
             _lead_instr = {"voice_soprano": "voice_soprano"}
+            if _subt_actif:
+                try:
+                    _tonic_pc_sub = int(_parse_tonic(str(plan.key_block.get("tonic") or "C")))
+                except Exception:
+                    _tonic_pc_sub = {"C": 0}.get(str(plan.key_block.get("tonic") or "C").upper(), 0)
+                _subt_notes, _subt_block = _r53_build_subtleties(
+                    slots=slots,
+                    lead_measures={_p: list(((_lead_roles_plan.get(_p) or {}).get("mesures") or []))
+                                   for _p in ("voix", "guitare_lead")},
+                    tonic_pc=_tonic_pc_sub,
+                    mode=str(plan.key_block.get("mode") or "major"),
+                    bass_measures=list(_bass_gov_plan.get("mesures") or []))
+                _subt_errors0 = subtleties_errors(_subt_block, {})
+                _hard = [e for e in _subt_errors0
+                         if e.startswith(("SUBTILITES_TYPES_INSUFFISANTS",
+                                          "SUSPENSIONS_INSUFFISANTES"))]
+                if _hard:
+                    conflicts.append({
+                        "kind": "subtilites_ecrites_incompletes",
+                        "detail": "; ".join(_hard[:3]) +
+                                  " ; subtilités écrites introuvables dans les lignes "
+                                  "publiées, refus nommé, jamais annoncées sans MIDI"})
             for _partie, _blk_key in (("voix", "voix"), ("guitare_rythmique", "guitare_rythmique"),
                                       ("guitare_lead", "guitare_lead")):
                 _pid, _voice_name_lead, _vel = _lead_part_map[_partie]
@@ -1895,7 +2421,11 @@ def generate_realisation(
                     _sdur_lead = _fraction_value(_slot_lead.get("duration")) or Fraction(4)
                     _label_lead = str(_slot_lead.get("chord_label") or _meas.get("chord_label") or "")
                     _notes_lead: list[tuple[Fraction, Fraction, int, dict[str, Any]]] = []
-                    if _partie == "voix":
+                    if _subt_actif and _partie in _subt_notes:
+                        for _tn in (_subt_notes[_partie][_mi] if _mi < len(_subt_notes[_partie]) else []):
+                            _notes_lead.append((_tn["offset"], _tn["dur"], int(_tn["pitch"]),
+                                                dict(_tn["extra"])))
+                    elif _partie == "voix":
                         for _j, _pitch in enumerate(_meas.get("pitches") or []):
                             _off = _fraction_value(_meas.get("onsets_fraction", [])[_j]) \
                                 if _j < len(_meas.get("onsets_fraction") or []) else Fraction(_j, 8)
@@ -1949,7 +2479,8 @@ def generate_realisation(
                             "instrument_key": _pk,
                             "figuration_pattern": f"{_partie}_r53",
                             "figuration_role": "lead_role_line",
-                            "velocity": _vel,
+                            "velocity": (_r53_lead_velocity(_partie, _off, _sdur_lead, _extra, _k)
+                                         if _subt_actif else _vel),
                             "voix_guitares_roles": {"partie": _partie, **_extra,
                                                     "porte": _meas.get("porte"),
                                                     "slot_id": _meas.get("slot_id")},
@@ -2027,18 +2558,24 @@ def generate_realisation(
                     (_touch, _hstart, _hdur) = _raw[:3]
                     _hvel = int(_raw[3]) if len(_raw) > 3 else 64
                     _hrole = str(_raw[4]) if len(_raw) > 4 else "drum_hit"
+                    # r53 §5 microtiming mesuré : layback écrit en ticks sur
+                    # kick/backbeat (genre rock), jamais seulement déclaré.
+                    _micro = (R53_LAYBACK_TICKS if (_subt_actif and _hrole in ("kick", "backbeat_snare")) else 0)
+                    _hstart_disp = _hstart + Fraction(_micro, ppq)
                     _dtouches.add(int(_touch))
                     _sec_entry["touches"].add(int(_touch))
                     _sec_entry["hits"].append({
                         "touch": int(_touch),
-                        "start": [_hstart.numerator, _hstart.denominator],
+                        "start": [_hstart_disp.numerator, _hstart_disp.denominator],
+                        "nominal_start": [_hstart.numerator, _hstart.denominator],
+                        "microtiming_ticks": int(_micro),
                         "duration": [_hdur.numerator, _hdur.denominator],
                         "velocity": _hvel,
                         "role": _hrole})
                     events.append({
                         "id": f"gen-r{revision}-drum-{_sidx}-{_hit_idx}-{_hrole}",
                         "pitch": int(_touch),
-                        "start": [_hstart.numerator, _hstart.denominator],
+                        "start": [_hstart_disp.numerator, _hstart_disp.denominator],
                         "duration": [_hdur.numerator, _hdur.denominator],
                         "voice": "drums",
                         "spelling": "unknown",
@@ -2116,8 +2653,11 @@ def generate_realisation(
             "guitare_lead": _lead_g2_part_id}
         def _lead_plan_pitches(_partie: str) -> list[dict[str, Any]]:
             _out: list[dict[str, Any]] = []
-            for _m in ((_lead_roles_plan.get(_partie) or {}).get("mesures") or []):
-                if _partie == "voix":
+            for _mi2, _m in enumerate(((_lead_roles_plan.get(_partie) or {}).get("mesures") or [])):
+                if _subt_actif and _partie in _subt_notes:
+                    _ps = [int(_tn["pitch"]) for _tn in
+                           (_subt_notes[_partie][_mi2] if _mi2 < len(_subt_notes[_partie]) else [])]
+                elif _partie == "voix":
                     _ps = [int(p) for p in (_m.get("pitches") or [])]
                 elif _partie == "guitare_rythmique":
                     _ps = [int(p) for _a in (_m.get("attacks") or []) for p in (_a.get("pitches") or [])]
@@ -2150,6 +2690,151 @@ def generate_realisation(
                 "kind": "voix_guitares_roles_non_conforme",
                 "detail": "hauteurs voix/guitares réellement émises != lignes "
                           "publiées au plan (par mesure/partie) ; refus nommé"})
+        # r53 §5 : run-report des subtilités écrites relues sur les événements émis.
+        if _subt_actif:
+            _slot_win = {str(_s.get("slot_id")): (_fraction_value(_s.get("start")) or Fraction(0),
+                                                  _fraction_value(_s.get("duration")) or Fraction(4))
+                         for _s in slots}
+            _pid_to_partie = {str(v): str(k) for k, v in _lead_parties_map.items() if v}
+            _evidence_sub: dict[str, list[tuple[Fraction, Fraction, int]]] = {"voix": [], "guitare_lead": []}
+            _vels_by_part: dict[str, list[int]] = {}
+            for _ev in events:
+                _pid_ev = str(_ev.get("part_id") or "")
+                _vels_by_part.setdefault(_pid_ev, []).append(
+                    int(_ev.get("velocity")) if isinstance(_ev.get("velocity"), int) else 64)
+                _partie_ev = _pid_to_partie.get(_pid_ev)
+                if _partie_ev in _evidence_sub:
+                    _st_ev = _fraction_value(_ev.get("start"))
+                    _du_ev = _fraction_value(_ev.get("duration")) or Fraction(0)
+                    if _st_ev is not None and isinstance(_ev.get("pitch"), int):
+                        _evidence_sub[_partie_ev].append((_st_ev, _st_ev + _du_ev, int(_ev["pitch"])))
+            def _vel_stats(_vals: list[int]) -> dict[str, Any]:
+                if not _vals:
+                    return {"min": None, "mediane": None, "max": None, "ecart_type": 0.0, "n": 0}
+                _svals = sorted(_vals)
+                _n = len(_svals)
+                _med = _svals[_n // 2] if _n % 2 else (_svals[_n // 2 - 1] + _svals[_n // 2]) / 2
+                _mean = sum(_vals) / _n
+                _var = sum((v - _mean) ** 2 for v in _vals) / _n
+                return {"min": int(_svals[0]), "mediane": float(_med), "max": int(_svals[-1]),
+                        "ecart_type": round(float(_var ** 0.5), 4), "n": int(_n)}
+            _vel_pub = {str(_pid): _vel_stats(_vals) for _pid, _vals in sorted(_vels_by_part.items())}
+            _accents_sub: list[dict[str, Any]] = []
+            for _ev in events:
+                _pid_ev = str(_ev.get("part_id") or "")
+                _vel_ev = int(_ev.get("velocity")) if isinstance(_ev.get("velocity"), int) else 64
+                _med_ev = (_vel_pub.get(_pid_ev) or {}).get("mediane") or 64
+                if _vel_ev < float(_med_ev) + 8:
+                    continue
+                _st_ev = _fraction_value(_ev.get("start")) or Fraction(0)
+                _slot_ev = str(_ev.get("derived_from_slot") or "")
+                _off_ev = _st_ev - (_slot_win.get(_slot_ev, (Fraction(0), Fraction(4)))[0])
+                _extra_ev = _ev.get("voix_guitares_roles") if isinstance(_ev.get("voix_guitares_roles"), Mapping) else {}
+                if _extra_ev.get("subtilite_type"):
+                    _motif_ev = f"subtilite_{_extra_ev['subtilite_type']}"
+                elif "crash" in str(_ev.get("figuration_role") or ""):
+                    _motif_ev = "accent_formel_crash"
+                elif _off_ev.denominator == 1:
+                    _motif_ev = "temps_fort"
+                elif (_off_ev * 2).denominator == 1:
+                    _motif_ev = "syncope_nommee"
+                else:
+                    continue
+                _accents_sub.append({"part_id": _pid_ev, "partie": _pid_to_partie.get(_pid_ev),
+                                     "position": _r53_pair(_st_ev), "pitch": _ev.get("pitch"),
+                                     "velocity": int(_vel_ev), "motif": _motif_ev})
+            _silences_sub: list[dict[str, Any]] = []
+            for _partie_s, _blk_s in (("voix", "voix"), ("guitare_rythmique", "guitare_rythmique"),
+                                      ("guitare_lead", "guitare_lead")):
+                for _m_s in ((_lead_roles_plan.get(_blk_s) or {}).get("mesures") or []):
+                    _slot_s = str(_m_s.get("slot_id"))
+                    _lo_s, _du_s = _slot_win.get(_slot_s, (Fraction(0), Fraction(4)))
+                    if _m_s.get("etat") == "tacet" and _m_s.get("silence_nom"):
+                        _silences_sub.append({"partie": _partie_s, "slot_id": _slot_s,
+                                              "nom": _m_s.get("silence_nom"),
+                                              "start": _r53_pair(_lo_s), "end": _r53_pair(_lo_s + _du_s)})
+                    _sp_s = _m_s.get("silence_phrase") if isinstance(_m_s.get("silence_phrase"), Mapping) else None
+                    if _sp_s:
+                        _st_frac_s = _fraction_value(_sp_s.get("start_fraction")) or Fraction(0)
+                        _en_frac_s = _fraction_value(_sp_s.get("end_fraction")) or Fraction(1)
+                        _silences_sub.append({"partie": _partie_s, "slot_id": _slot_s,
+                                              "nom": _sp_s.get("nom"),
+                                              "start": _r53_pair(_lo_s + _du_s * _st_frac_s),
+                                              "end": _r53_pair(_lo_s + _du_s * _en_frac_s)})
+            for _m_b in (_bass_gov_plan.get("mesures") or []):
+                if isinstance(_m_b, Mapping) and _m_b.get("role") == "silence_ecrit":
+                    _slot_b = str(_m_b.get("slot_id"))
+                    _lo_b, _du_b = _slot_win.get(_slot_b, (Fraction(0), Fraction(4)))
+                    _silences_sub.append({"partie": "basse", "slot_id": _slot_b,
+                                          "nom": _m_b.get("silence_nom"),
+                                          "start": _r53_pair(_lo_b), "end": _r53_pair(_lo_b + _du_b)})
+            _micro_counts: dict[str, int] = {}
+            for _dp_id, _dp_pub in (_drum_patterns_published or {}).items():
+                for _sec_e in ((_dp_pub.get("patterns_by_section") or {}).values()):
+                    for _h in (_sec_e.get("hits") or []):
+                        if int(_h.get("microtiming_ticks") or 0):
+                            _micro_counts[str(_h.get("role"))] = _micro_counts.get(str(_h.get("role")), 0) + 1
+            _g1_arts = sorted({str(_a.get("articulation")) for _m_g in
+                               ((_lead_roles_plan.get("guitare_rythmique") or {}).get("mesures") or [])
+                               for _a in (_m_g.get("attacks") or []) if _a.get("articulation")})
+            _subt_block["silences_ecrits"] = _silences_sub
+            _subt_block["microtimings"] = {
+                "unite": "ticks_ppq480", "ticks_par_quarter": int(ppq),
+                "layback_ticks": int(R53_LAYBACK_TICKS),
+                "roles": ["kick", "backbeat_snare"], "comptes_par_role": _micro_counts,
+                "politique": "décalage écrit ajouté aux positions nominales des patterns "
+                             "batterie et publié par coup (nominal_start + microtiming_ticks) ; "
+                             "relu en ticks sur le MIDI produit, jamais seulement déclaré"}
+            _subt_block["articulations"] = {
+                "voix": {"notees": ["syllabe_alignee_1_1", "respiration_ecrite"],
+                         "sonore_prouvee_midi": ["hauteurs_reluées", "durees_midi", "velocites_différenciees"],
+                         "non_supportees_limites": ["synthese_vocale_chantee_reelle", "vibrato", "prosodie_sonore"]},
+                "guitare_rythmique": {"notees": _g1_arts,
+                                      "sonore_prouvee_midi": ["accord_hauteurs_simultanees_meme_tick",
+                                                              "etouffe_duree_courte_relue_par_duree_midi",
+                                                              "power_chord_racine_quinte_octave_relu"],
+                                      "non_supportees_limites": ["timbre_etouffe_reel_palm_mute", "doigtes_jouabilite_physique"]},
+                "guitare_lead": {"notees": ["motif_et_transformations_publies"],
+                                 "sonore_prouvee_midi": ["hauteurs_et_durees_midi", "suspensions_tenues_prolongeant_la_duree"],
+                                 "non_supportees_limites": ["bend_pitchwheel_non_emis", "vibrato"]},
+                "basse": {"notees": sorted({str(_m_b2.get("role") or "") for _m_b2 in
+                                            (_bass_gov_plan.get("mesures") or []) if isinstance(_m_b2, Mapping)}),
+                          "sonore_prouvee_midi": ["hauteurs_par_mesure_reluées", "velocites_par_role"],
+                          "non_supportees_limites": ["glissando_legato_sonore_non_distingué"]},
+                "batterie": {"notees": ["touches_gm_par_role_publie"],
+                             "sonore_prouvee_midi": ["onsets_en_ticks", "velocites_par_role"],
+                             "non_supportees_limites": ["timbre_reel_depend_du_synthetiseur"]},
+            }
+            _subt_block["velocites_par_partie"] = _vel_pub
+            _subt_block["accents"] = _accents_sub
+            _subt_errors = subtleties_errors(_subt_block, _evidence_sub)
+            generation_metrics["subtilites_ecrites_r53"] = {
+                "plan": json.loads(json.dumps(_subt_block, ensure_ascii=False, default=str)),
+                "parties": {k: v for k, v in _lead_parties_map.items()},
+                "velocites_par_partie": _vel_pub,
+                "accents": _accents_sub,
+                "concordant_midi": not _subt_errors,
+                "erreurs_relecture": list(_subt_errors),
+                "politique": ("run-report : subtilités écrites publiées (notes étrangères et "
+                              "suspensions aux positions métriques exactes avec hauteurs "
+                              "avant/après, vélocités par partie, microtimings en ticks, "
+                              "silences écrits, articulations sonore vs notée) confrontées "
+                              "aux événements réellement émis ; écart-type de vélocité nul "
+                              "ou subtilité absente = refus nommé"),
+            }
+            limits.append("subtilités écrites r53 : vélocités différenciées par rôle/temps "
+                          "relues au MIDI ; articulations non portées par le MIDI (timbre "
+                          "réel, vibrato, bend, synthèse vocale chantée) en limites nommées")
+            for _pid_v, _stats_v in _vel_pub.items():
+                if _stats_v.get("ecart_type") in (0, 0.0, None) and _stats_v.get("n"):
+                    conflicts.append({
+                        "kind": "subtilites_velocites_uniformes",
+                        "detail": f"partie {_pid_v} : écart-type de vélocité nul "
+                                  f"({_stats_v}) ; vélocités différenciées exigées, refus nommé"})
+            if _subt_errors:
+                conflicts.append({
+                    "kind": "subtilites_ecrites_non_conformes",
+                    "detail": "; ".join(_subt_errors[:4])})
         _slot_section = {str(_s.get("slot_id")): str(_s.get("section_id")) for _s in slots}
         _onsets_by_section: dict[str, set[Fraction]] = {}
         _soprano_by_section: dict[str, list[int]] = {}
@@ -2475,6 +3160,7 @@ def generate_realisation(
                         "rock_patterns": generation_metrics.get("rock_patterns") or {},
                         "walking_bass_by_section": generation_metrics.get("walking_bass_by_section") or {},
                         "bass_gouvernante_r53": generation_metrics.get("bass_gouvernante_r53") or {},
+                        "subtilites_ecrites_r53": generation_metrics.get("subtilites_ecrites_r53") or {},
                         "comping_by_section": generation_metrics.get("comping_by_section") or {},
                         "swing_written": generation_metrics.get("swing_written") or {},
                         "jazz_blues_motifs": generation_metrics.get("jazz_blues_motifs") or []},
