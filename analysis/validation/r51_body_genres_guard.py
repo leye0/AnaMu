@@ -527,25 +527,26 @@ def _countercases(modern_plan: dict, sonata_plan: dict, vocab) -> dict[str, list
     bad["sections"][0]["figuration"]["patterns_by_part"]["drums"]["pattern"] = "samba"
     out["patron_samba"] = check_plan_r51(bad, vocab, "moderne")
     # 6. Générique repeint en retour prouvé sans dominante gouvernée (r50).
+    # r52 : les rotations prouvées ont vidé generic_unproven_slots ; le
+    # contre-cas repeint inconditionnellement la position 0 en « retour »
+    # sans dominante gouvernée précédente — incongruence exigée par r50.
     bad = copy.deepcopy(modern_plan)
     sec = bad["sections"][0]
-    gen = sec.get("generic_unproven_slots") or []
-    if gen:
-        i = int(gen[0])
-        sec["label_origins"][i] = {
-            "origin": "vocabulary", "unit_id": "r49_continuation_retour_contextuels",
-            "concept_id": "form.harmonic_return_context",
-            "evidence_ref": {"path": "analysis/examples/contextual-continuation-execution.md",
-                             "line": 3, "concept_id": "form.harmonic_return_context"},
-            "combinatoire_gouvernante": "retour_dominante_tonique"}
-        sec["generic_unproven_slots"] = [g for g in sec["generic_unproven_slots"] if g != i]
-        sec["corps_par_position"][i]["statut_etiquette"] = "prouve"
-        sec["corps_par_position"][i]["combinatoire_gouvernante"] = "retour_dominante_tonique"
-        sec["corps_par_position"][i]["motif_generique"] = None
-        sec["instanciation_hv"]["corps_par_position"] = sec["corps_par_position"]
-        hv = sec["instanciation_hv"]
-        hv["compteur_corps_prouve"] = int(hv.get("compteur_corps_prouve") or 0) + 1
-        hv["compteur_corps_generique"] = max(0, int(hv.get("compteur_corps_generique") or 0) - 1)
+    i = 0
+    sec["label_origins"][i] = {
+        "origin": "vocabulary", "unit_id": "r49_continuation_retour_contextuels",
+        "concept_id": "form.harmonic_return_context",
+        "evidence_ref": {"path": "analysis/examples/contextual-continuation-execution.md",
+                         "line": 3, "concept_id": "form.harmonic_return_context"},
+        "combinatoire_gouvernante": "retour_dominante_tonique"}
+    sec["generic_unproven_slots"] = [g for g in (sec.get("generic_unproven_slots") or []) if g != i]
+    sec["corps_par_position"][i]["statut_etiquette"] = "prouve"
+    sec["corps_par_position"][i]["combinatoire_gouvernante"] = "retour_dominante_tonique"
+    sec["corps_par_position"][i]["motif_generique"] = None
+    sec["instanciation_hv"]["corps_par_position"] = sec["corps_par_position"]
+    hv = sec["instanciation_hv"]
+    hv["compteur_corps_prouve"] = int(hv.get("compteur_corps_prouve") or 0) + 1
+    hv["compteur_corps_generique"] = max(0, int(hv.get("compteur_corps_generique") or 0) - 1)
     out["generique_relabelise"] = check_plan_r51(bad, vocab, "moderne")
     return out
 
