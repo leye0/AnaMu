@@ -119,6 +119,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field
+from fractions import Fraction
 from typing import Any, Mapping, Optional, Sequence
 
 PLAN_SCHEMA_VERSION = "anamu.composition-plan/1"
@@ -190,6 +191,13 @@ PARAMETER_SPECS: dict[str, dict[str, Any]] = {
     # Une mesure sans basse est un silence écrit nommé (role
     # ``silence_ecrit``), relu par absence d'événements sur la piste basse.
     "bass_governing_by_section": {"type": "bass_governing_by_section", "default": None},
+    # r53 voix/guitares : rôles alternés par section {section: {porte,
+    # voix:{etat, registre?, syllabes?}, guitare_rythmique:{etat},
+    # guitare_lead:{etat}, solo?{partie, mode}}} (jamais de notes) ; les trois
+    # lignes sont composées et publiées par mesure au plan, la génération les
+    # réalise à l'identique. La voix est une ligne chantable guide (GM) :
+    # la synthèse vocale chantée réelle reste une limite nommée.
+    "lead_roles_by_section": {"type": "lead_roles_by_section", "default": None},
 }
 
 # Gabarits de corps entier r51 (paramètre de plan, jamais de notes, jamais de
@@ -679,6 +687,513 @@ def bass_idiomatism_errors(measures: Sequence[Mapping[str, Any]]) -> list[str]:
         elif role == "pedale":
             if len(pitches) < 2 or len(set(pitches)) != 1:
                 errors.append(f"BASSE_PEDALE_NON_TENUE: {where} hauteurs {pitches} != pédale tenue unique")
+    return errors
+
+
+
+# --- r53 : voix lead chantable + deux guitares à rôles alternés ------------ #
+LEAD_ROLE_CARRIERS = ("voix", "guitare_solo", "riff_guitare_rythmique",
+                      "basse_ostinato", "batterie_seule")
+LEAD_ROLE_CARRIER_ALIASES = {
+    "voix": "voix", "voice": "voix", "chant": "voix", "voix_lead": "voix",
+    "guitare_solo": "guitare_solo", "solo_guitare": "guitare_solo", "guitare_lead": "guitare_solo",
+    "riff_guitare_rythmique": "riff_guitare_rythmique", "riff": "riff_guitare_rythmique",
+    "guitare_rythmique": "riff_guitare_rythmique",
+    "basse_ostinato": "basse_ostinato", "basse": "basse_ostinato", "ostinato": "basse_ostinato",
+    "batterie_seule": "batterie_seule", "batterie": "batterie_seule", "batterie_seule_drums": "batterie_seule",
+}
+LEAD_VOICE_ETATS = ("lead", "accompagnement", "tacet")
+LEAD_VOICE_ETAT_ALIASES = {"lead": "lead", "principal": "lead", "solo": "lead",
+                           "accompagnement": "accompagnement", "accomp": "accompagnement",
+                           "texture": "accompagnement", "tacet": "tacet", "silence": "tacet", "silence_ecrit": "tacet"}
+LEAD_G1_ETATS = ("accompagnement", "riff", "tacet")
+LEAD_G1_ETAT_ALIASES = {"accompagnement": "accompagnement", "accomp": "accompagnement", "rythmique": "accompagnement",
+                        "plaque": "accompagnement", "riff": "riff", "lead": "riff",
+                        "tacet": "tacet", "silence": "tacet", "silence_ecrit": "tacet"}
+LEAD_G2_ETATS = ("lead", "texture", "tacet")
+LEAD_G2_ETAT_ALIASES = {"lead": "lead", "solo": "lead", "principal": "lead",
+                        "texture": "texture", "accompagnement": "texture", "contre_ligne": "texture", "arpege": "texture",
+                        "tacet": "tacet", "silence": "tacet", "silence_ecrit": "tacet"}
+LEAD_SOLO_MODES = ("silence_autres", "accompagnement_discret_nommes")
+LEAD_SOLO_PARTS = ("voix", "guitare_rythmique", "guitare_lead")
+LEAD_G2_TRANSFORMATIONS = ("motif", "repetition_motif_transposee_sequence",
+                           "fragmentation_motif", "augmentation_motif")
+LEAD_G1_ARTICULATIONS = ("accord", "power_chord", "etouffe")
+LEAD_ROLES_CONCEPTS = ("vocal.text_alignment", "voice.writing_tessitura_and_breath",
+                       "guitar.idiomatic_voicings", "orchestration.reciprocal_exchange")
+LEAD_ROLES_SOURCES: tuple[dict[str, str], ...] = (
+    {"concept_id": "vocal.text_alignment",
+     "path": "docs/courses/berklee/CM-355.md",
+     "heading": "Q1 — Alignement syllabe, accent linguistique et accent musical"},
+    {"concept_id": "voice.writing_tessitura_and_breath",
+     "path": "docs/courses/berklee/CM-355.md",
+     "heading": "Q2 — Tessiture, passages difficiles et respiration d'une voix entraînée"},
+    {"concept_id": "guitar.idiomatic_voicings",
+     "path": "docs/courses/berklee/CM-225.md",
+     "heading": "Apprentissage 1 — Voicings idiomatiques à la guitare"},
+    {"concept_id": "guitar.idiomatic_voicings",
+     "path": "docs/courses/berklee/CM-225.md",
+     "heading": "Apprentissage 2 — Arpèges, superpositions et continuité musicale"},
+    {"concept_id": "orchestration.reciprocal_exchange",
+     "path": "docs/courses/berklee/CM-225.md",
+     "heading": "Q3 — Interaction de l'instrument et d'une autre voix : climax par complémentarité, pas doublure"},
+    {"concept_id": "orchestration.reciprocal_exchange",
+     "path": "docs/courses/berklee/MHIS-322.md",
+     "heading": "La guitare ne donne pas toujours la barre"},
+)
+LEAD_VOICE_REGISTRE_DEFAUT = (57, 76)
+LEAD_G1_REGISTRE_DEFAUT = (40, 64)
+LEAD_G2_REGISTRE_DEFAUT = (52, 79)
+
+
+def _lead_roles_problem(value: Any, intent: Any) -> Optional[str]:
+    """Contrôle structurel voix/guitares (aucune note, rôles par section)."""
+    if not isinstance(value, Mapping) or not value:
+        return ("lead_roles_by_section : objet non vide {section: {porte, voix, "
+                "guitare_rythmique, guitare_lead, solo?}} attendu (aucune note)")
+    template = FORM_SECTIONS.get(str(getattr(intent, "form", "") or ""))
+    if template is None:
+        return "lead_roles_by_section : forme Intent sans gabarit de sections"
+    instrumentation = [str(i).strip().lower() for i in (getattr(intent, "instrumentation", ()) or ())]
+    n_voice = sum(1 for i in instrumentation if i.startswith("voice_"))
+    n_guitar = sum(1 for i in instrumentation if i == "guitar")
+    if n_voice < 1 or n_guitar < 1:
+        return (f"lead_roles_by_section : instrumentation {instrumentation} sans voix "
+                "lead déclarée et/ou guitare déclarée : rôles voix/guitare rythmique/"
+                "guitare lead impossibles, refus nommé (la seconde guitare est "
+                "déclarée par ce paramètre de rôles, l'Intent dédoublonnant "
+                "l'instrumentation)")
+    seen: set[str] = set()
+    solo_count = 0
+    for section_key, entry in value.items():
+        if not isinstance(section_key, str) or not section_key.strip():
+            return f"lead_roles_by_section : clé de section illisible {section_key!r}"
+        if not isinstance(entry, Mapping) or not entry or set(entry) - {
+                "porte", "voix", "guitare_rythmique", "guitare_lead", "solo"}:
+            return (f"lead_roles_by_section.{section_key} : objet "
+                    "{porte, voix, guitare_rythmique, guitare_lead, solo?} exactement "
+                    "attendu (aucune note)")
+        porte_raw = entry.get("porte")
+        if not isinstance(porte_raw, str) or porte_raw.strip().lower() not in LEAD_ROLE_CARRIER_ALIASES:
+            return (f"lead_roles_by_section.{section_key}.porte : {porte_raw!r} hors "
+                    f"porteurs nommés {list(LEAD_ROLE_CARRIERS)} (voix/guitare_solo/"
+                    "riff_guitare_rythmique/basse_ostinato/batterie_seule)")
+        porte = LEAD_ROLE_CARRIER_ALIASES[porte_raw.strip().lower()]
+        etats: dict[str, str] = {}
+        for part, aliases, allowed, extra in (
+                ("voix", LEAD_VOICE_ETAT_ALIASES, LEAD_VOICE_ETATS, {"etat", "registre", "syllabes"}),
+                ("guitare_rythmique", LEAD_G1_ETAT_ALIASES, LEAD_G1_ETATS, {"etat", "registre"}),
+                ("guitare_lead", LEAD_G2_ETAT_ALIASES, LEAD_G2_ETATS, {"etat", "registre"})):
+            sub = entry.get(part)
+            if not isinstance(sub, Mapping) or not sub or set(sub) - extra:
+                return (f"lead_roles_by_section.{section_key}.{part} : objet "
+                        f"{sorted(extra)} attendu (etat obligatoire, aucune note)")
+            etat_raw = sub.get("etat")
+            if not isinstance(etat_raw, str) or etat_raw.strip().lower() not in aliases:
+                return (f"lead_roles_by_section.{section_key}.{part}.etat : {etat_raw!r} "
+                        f"hors états nommés {list(allowed)}")
+            etats[part] = aliases[etat_raw.strip().lower()]
+            registre = sub.get("registre")
+            if registre is not None and (not isinstance(registre, (list, tuple)) or len(registre) != 2
+                    or any(not isinstance(v, int) or isinstance(v, bool) for v in registre)
+                    or not (0 <= int(registre[0]) < int(registre[1]) <= 127)):
+                return (f"lead_roles_by_section.{section_key}.{part}.registre : "
+                        "[min, max] d'entiers 0 <= min < max <= 127 attendu (registre écrit)")
+            if part == "voix" and sub.get("syllabes") is not None:
+                syl = sub.get("syllabes")
+                if (not isinstance(syl, (list, tuple))
+                        or any(not isinstance(s, str) or not s.strip() for s in syl)):
+                    return (f"lead_roles_by_section.{section_key}.voix.syllabes : "
+                            "liste de syllabes non vides attendue (alignement texte, aucune note)")
+        if porte == "voix" and etats["voix"] != "lead":
+            return (f"lead_roles_by_section.{section_key} : porte='voix' mais voix "
+                    f"etat={etats['voix']!r} (lead exigé, porteur divergent nommé)")
+        if porte == "guitare_solo" and etats["guitare_lead"] != "lead":
+            return (f"lead_roles_by_section.{section_key} : porte='guitare_solo' mais "
+                    f"guitare_lead etat={etats['guitare_lead']!r} (lead exigé)")
+        if porte == "riff_guitare_rythmique" and etats["guitare_rythmique"] != "riff":
+            return (f"lead_roles_by_section.{section_key} : porte='riff_guitare_rythmique' "
+                    f"mais guitare_rythmique etat={etats['guitare_rythmique']!r} (riff exigé)")
+        if porte == "batterie_seule" and any(e != "tacet" for e in etats.values()):
+            return (f"lead_roles_by_section.{section_key} : porte='batterie_seule' mais "
+                    f"états {etats} (les trois parties mélodiques en tacet exigées)")
+        solo = entry.get("solo")
+        if solo is not None:
+            solo_count += 1
+            if not isinstance(solo, Mapping) or set(solo) != {"partie", "mode"}:
+                return (f"lead_roles_by_section.{section_key}.solo : objet "
+                        "{partie, mode} exactement attendu (aucune note)")
+            partie = str(solo.get("partie") or "").strip().lower()
+            if partie not in LEAD_SOLO_PARTS:
+                return (f"lead_roles_by_section.{section_key}.solo.partie : {solo.get('partie')!r} "
+                        f"hors parties nommées {list(LEAD_SOLO_PARTS)}")
+            if solo.get("mode") not in LEAD_SOLO_MODES:
+                return (f"lead_roles_by_section.{section_key}.solo.mode : {solo.get('mode')!r} "
+                        f"hors modes nommés {list(LEAD_SOLO_MODES)}")
+            others = [p for p in LEAD_SOLO_PARTS if p != partie]
+            if solo.get("mode") == "silence_autres" and any(etats[p] != "tacet" for p in others):
+                return (f"lead_roles_by_section.{section_key}.solo : mode silence_autres "
+                        f"mais autres parties non tacet {etats} (divergentes nommées)")
+            if solo.get("mode") == "accompagnement_discret_nommes" and any(
+                    etats[p] not in ("accompagnement", "texture") for p in others):
+                return (f"lead_roles_by_section.{section_key}.solo : mode "
+                        f"accompagnement_discret_nommes mais autres parties {etats} "
+                        "sans accompagnement discret nommé")
+            need = "riff" if partie == "guitare_rythmique" else "lead"
+            if etats[partie] != need:
+                return (f"lead_roles_by_section.{section_key}.solo : partie {partie} "
+                        f"etat={etats[partie]!r} != {need!r} exigé pour le solo écrit")
+        norm = section_key.strip()
+        if norm in {t[0] for t in template}:
+            norm = f"S{[t[0] for t in template].index(norm) + 1}"
+        if not re.fullmatch(r"S\d+", norm) or not (1 <= int(norm[1:]) <= len(template)):
+            return (f"lead_roles_by_section.{section_key} : section hors gabarit "
+                    f"{[t[0] for t in template]} de la forme {intent.form}")
+        if norm in seen:
+            return f"lead_roles_by_section.{section_key} : section {norm} dupliquée"
+        seen.add(norm)
+    missing = [f"S{i + 1}" for i in range(len(template)) if f"S{i + 1}" not in seen]
+    if missing:
+        return (f"lead_roles_by_section : rôle manquant pour {missing} — alternance "
+                "publiée exigée sur toute la pièce (chaque section porte son porteur "
+                "et ses tacet, jamais une section par omission)")
+    if solo_count < 1:
+        return ("lead_roles_by_section : aucun solo écrit déclaré — au moins un solo "
+                "écrit nommé (>= 4 mesures relues, autres parties en silence vérifié "
+                "ou accompagnement discret nommé) exigé par la pièce")
+    return None
+
+
+def _voice_line_pitches(pcs: Sequence[int], root_pc: int, registre: Sequence[int],
+                        count: int) -> list[int]:
+    """Ligne chantable conjointe en arc de phrase, tons d'accord, tessiture écrite."""
+    lo, hi = int(registre[0]), int(registre[1])
+    pc_set = {int(pc) % 12 for pc in pcs}
+    ladder = [p for p in range(lo, hi + 1) if p % 12 in pc_set]
+    if not ladder:
+        return []
+    prev = _bass_pitch_near(int(root_pc), (lo + hi) // 2, list(registre))
+    if prev not in ladder:
+        prev = min(ladder, key=lambda p: (abs(p - (lo + hi) // 2), p))
+    out = [int(prev)]
+    for j in range(1, count):
+        direction = 1 if j <= count // 2 else -1
+        def _key(p: int, _prev: int = out[-1], _dir: int = direction) -> tuple:
+            step = int(p) - int(_prev)
+            conjoint = 0 if 1 <= abs(step) <= 4 else 1
+            sens = 0 if step == 0 or (step > 0) == (_dir > 0) else 1
+            return (conjoint, sens, abs(abs(step) - 2), abs(step), int(p))
+        out.append(int(min(ladder, key=_key)))
+    return out
+
+
+def _g1_attack_pitches(articulation: str, pcs: Sequence[int], root_pc: int,
+                       registre: Sequence[int]) -> list[int]:
+    """Hauteurs d'une attaque rythmique (power chord / accord / étouffé nommé)."""
+    hi = int(registre[1])
+    root = _bass_pitch_near(int(root_pc), 48, list(registre))
+    if articulation == "etouffe":
+        return [int(root)]
+    fifth_pc = int(pcs[2]) if len(pcs) > 2 else (int(root_pc) + 7) % 12
+    fifth = _bass_pitch_near(fifth_pc, root + 7, list(registre))
+    if articulation == "power_chord":
+        octave = root + 12 if root + 12 <= hi else root
+        return sorted({int(root), int(fifth), int(octave)})
+    third_pc = int(pcs[1]) if len(pcs) > 1 else (int(root_pc) + 4) % 12
+    third = _bass_pitch_near(third_pc, root + 4, list(registre))
+    return sorted({int(root), int(third), int(fifth)})
+
+
+def _g2_line_notes(transformation: str, pcs: Sequence[int], root_pc: int,
+                   registre: Sequence[int]) -> list[dict[str, Any]]:
+    """Notes (offset/durée en fractions de mesure, hauteur) de la ligne lead."""
+    pc_set = {int(pc) % 12 for pc in pcs}
+    lo, hi = int(registre[0]), int(registre[1])
+    ladder = [p for p in range(max(0, lo - 12), min(128, hi + 13)) if p % 12 in pc_set]
+    candidates = [i for i, p in enumerate(ladder) if p % 12 == int(root_pc) % 12 and p <= 64]
+    root_idx = candidates[-1] if candidates else 0
+    def _at(deg: int) -> int:
+        idx = min(max(root_idx + int(deg), 0), len(ladder) - 1) if ladder else 0
+        return int(ladder[idx]) if ladder else 64
+    eighth = Fraction(1, 8)
+    if transformation == "repetition_motif_transposee_sequence":
+        degs, offs, dur = [2, 4, 3, 5, 4, 6], [0, 1, 2, 3, 4, 6], eighth
+    elif transformation == "fragmentation_motif":
+        degs, offs, dur = [0, 2, 1], [0, 2, 4], eighth
+    elif transformation == "augmentation_motif":
+        degs, offs, dur = [0, 2, 4], [0, 2, 4], eighth * 2
+    else:
+        degs, offs, dur = [0, 2, 1, 3, 2, 4], [0, 1, 2, 3, 4, 6], eighth
+    return [{"offset_fraction": [int((eighth * o).numerator), int((eighth * o).denominator)],
+             "duree_fraction": [int(dur.numerator), int(dur.denominator)],
+             "pitch": _at(d)} for d, o in zip(degs, offs)]
+
+
+def _lead_g1_key(m: Mapping[str, Any]) -> tuple:
+    return tuple((tuple(a.get("offset_fraction") or []), tuple(a.get("pitches") or ()))
+                 for a in (m.get("attacks") or []))
+
+
+def _lead_g2_key(m: Mapping[str, Any]) -> tuple:
+    return tuple((tuple(n.get("offset_fraction") or []), int(n.get("pitch") or -1))
+                 for n in (m.get("notes") or []))
+
+
+def compute_lead_role_lines(sections: Sequence[Mapping[str, Any]], *,
+                            stack: str, harmony_key: Any, intent: Any,
+                            roles_by_section: Mapping[str, Mapping[str, Any]],
+                            ) -> dict[str, Any]:
+    """Les trois lignes mélodiques/rythmiques publiées mesure par mesure.
+
+    Voix lead chantable : tessiture écrite par section, phrase en arc avec
+    respiration écrite (silence nommé sur le dernier quart de la mesure,
+    relu par absence), syllabes alignées note à note quand fournies.
+    Guitare rythmique : attaques nommées (accord/power chord/étouffé), riff
+    à la racine quand elle porte. Guitare lead/texture : motif et ses
+    transformations nommées par mesure, ligne distincte de la rythmique.
+    """
+    voice_measures: list[dict[str, Any]] = []
+    g1_measures: list[dict[str, Any]] = []
+    g2_measures: list[dict[str, Any]] = []
+    flat: list[tuple[Mapping[str, Any], str, int]] = []
+    for section in sections:
+        for pos, label in enumerate(section.get("chord_labels") or []):
+            flat.append((section, str(label), pos))
+    syllable_cursor: dict[str, int] = {}
+    for idx, (section, label, pos) in enumerate(flat):
+        sid = str(section.get("section_id"))
+        entry_raw = roles_by_section[sid]
+        porte = LEAD_ROLE_CARRIER_ALIASES[str(entry_raw["porte"]).strip().lower()]
+        meter = section.get("meter") if isinstance(section.get("meter"), Mapping) else {}
+        num = int(meter.get("numerator") or 4)
+        den = int(meter.get("denominator") or 4)
+        beats = max(1, round(num * 4 / den))
+        eighths = beats * 2
+        pcs, root_pc = _bass_chord_info(label, stack, harmony_key, intent)
+        base = {"measure_index": idx, "section_id": sid, "section_key": section.get("key"),
+                "position_in_section": pos, "slot_id": f"{sid}-{pos + 1}",
+                "chord_label": label, "root_pc": int(root_pc), "porte": porte,
+                "beats": beats}
+        vsub = entry_raw.get("voix") or {}
+        v_etat = LEAD_VOICE_ETAT_ALIASES[str(vsub.get("etat") or "tacet").strip().lower()]
+        v_reg = list(vsub.get("registre") or LEAD_VOICE_REGISTRE_DEFAUT)
+        if v_etat == "tacet":
+            voice_measures.append({**base, "partie": "voix", "etat": v_etat,
+                                   "registre": [int(v_reg[0]), int(v_reg[1])],
+                                   "pitches": [], "onsets_fraction": [], "durees_fraction": [],
+                                   "contour": {"steps": [], "direction": "tacet"},
+                                   "silence_phrase": None,
+                                   "silence_nom": f"tacet_voix_{sid}_m{pos + 1}",
+                                   "syllabes": [], "alignement_statut": "tacet_sans_texte"})
+        else:
+            n_notes = max(1, (eighths * 3) // 4) if v_etat == "lead" else max(1, eighths // 2)
+            pitches = _voice_line_pitches(pcs, root_pc, v_reg, n_notes)
+            eighth_f = Fraction(1, eighths)
+            onsets = [[int((eighth_f * j).numerator), int((eighth_f * j).denominator)]
+                      for j in range(len(pitches))]
+            durees = [[int(eighth_f.numerator), int(eighth_f.denominator)] for _ in pitches]
+            breath_start = eighth_f * len(pitches)
+            syllables_all = list(vsub.get("syllabes") or [])
+            cur = syllable_cursor.get(sid, 0)
+            syllables = syllables_all[cur:cur + len(pitches)]
+            syllable_cursor[sid] = cur + len(pitches)
+            steps = [b - a for a, b in zip(pitches, pitches[1:])]
+            voice_measures.append({**base, "partie": "voix", "etat": v_etat,
+                                   "registre": [int(v_reg[0]), int(v_reg[1])],
+                                   "pitches": [int(p) for p in pitches],
+                                   "onsets_fraction": onsets, "durees_fraction": durees,
+                                   "contour": {"steps": [int(s) for s in steps],
+                                               "direction": "arc_phrase"},
+                                   "silence_phrase": {
+                                       "nom": f"respiration_voix_{sid}_m{pos + 1}",
+                                       "start_fraction": [int(breath_start.numerator), int(breath_start.denominator)],
+                                       "end_fraction": [1, 1]},
+                                   "silence_nom": None,
+                                   "syllabes": list(syllables),
+                                   "alignement_statut": ("aligne" if len(syllables) == len(pitches)
+                                                         else "texte_desaligne_nom")})
+        g1sub = entry_raw.get("guitare_rythmique") or {}
+        g1_etat = LEAD_G1_ETAT_ALIASES[str(g1sub.get("etat") or "tacet").strip().lower()]
+        g1_reg = list(g1sub.get("registre") or LEAD_G1_REGISTRE_DEFAUT)
+        if g1_etat == "tacet":
+            g1_measures.append({**base, "partie": "guitare_rythmique", "etat": g1_etat,
+                                "registre": [int(g1_reg[0]), int(g1_reg[1])],
+                                "silence_nom": f"tacet_guitare_rythmique_{sid}_m{pos + 1}",
+                                "attacks": []})
+        elif g1_etat == "riff":
+            root = _bass_pitch_near(int(root_pc), 48, list(g1_reg))
+            octave = root + 12 if root + 12 <= int(g1_reg[1]) else root
+            seq = [root, octave]
+            attacks = [{"offset_fraction": [j, eighths], "duree_fraction": [1, eighths],
+                        "articulation": "riff_racine_octave_pontee",
+                        "pitches": [int(seq[j % 2])]}
+                       for j in range(eighths)]
+            g1_measures.append({**base, "partie": "guitare_rythmique", "etat": g1_etat,
+                                "registre": [int(g1_reg[0]), int(g1_reg[1])],
+                                "silence_nom": None, "attacks": attacks})
+        else:
+            articulations = ("power_chord", "accord", "power_chord", "etouffe", "accord")
+            offsets_idx = [0, eighths // 4, eighths // 2, (3 * eighths) // 4,
+                           max(0, eighths - 1)]
+            attacks = []
+            for oi, art in zip(offsets_idx, articulations):
+                dur = Fraction(1, eighths) if art == "etouffe" else Fraction(2, eighths)
+                attacks.append({
+                    "offset_fraction": [int(oi), int(eighths)],
+                    "duree_fraction": [int(dur.numerator), int(dur.denominator)],
+                    "articulation": art,
+                    "pitches": _g1_attack_pitches(art, pcs, root_pc, g1_reg)})
+            g1_measures.append({**base, "partie": "guitare_rythmique", "etat": g1_etat,
+                                "registre": [int(g1_reg[0]), int(g1_reg[1])],
+                                "silence_nom": None, "attacks": attacks})
+        g2sub = entry_raw.get("guitare_lead") or {}
+        g2_etat = LEAD_G2_ETAT_ALIASES[str(g2sub.get("etat") or "tacet").strip().lower()]
+        g2_reg = list(g2sub.get("registre") or LEAD_G2_REGISTRE_DEFAUT)
+        transformation = LEAD_G2_TRANSFORMATIONS[pos % len(LEAD_G2_TRANSFORMATIONS)]
+        if g2_etat == "tacet":
+            g2_measures.append({**base, "partie": "guitare_lead", "etat": g2_etat,
+                                "registre": [int(g2_reg[0]), int(g2_reg[1])],
+                                "silence_nom": f"tacet_guitare_lead_{sid}_m{pos + 1}",
+                                "transformation": None, "notes": []})
+        else:
+            g2_measures.append({**base, "partie": "guitare_lead", "etat": g2_etat,
+                                "registre": [int(g2_reg[0]), int(g2_reg[1])],
+                                "silence_nom": None, "transformation": transformation,
+                                "notes": _g2_line_notes(transformation, pcs, root_pc, g2_reg)})
+    identical = sum(1 for a, b in zip(g1_measures, g2_measures) if _lead_g1_key(a) == _lead_g2_key(b))
+    total = len(g1_measures)
+    roles_par_section: dict[str, Any] = {}
+    for section in sections:
+        sid = str(section.get("section_id"))
+        raw_e = roles_by_section[sid]
+        solo_e = raw_e.get("solo")
+        roles_par_section[sid] = {
+            "porte": LEAD_ROLE_CARRIER_ALIASES[str(raw_e["porte"]).strip().lower()],
+            "voix": LEAD_VOICE_ETAT_ALIASES[str((raw_e.get("voix") or {}).get("etat") or "").strip().lower()],
+            "guitare_rythmique": LEAD_G1_ETAT_ALIASES[str((raw_e.get("guitare_rythmique") or {}).get("etat") or "").strip().lower()],
+            "guitare_lead": LEAD_G2_ETAT_ALIASES[str((raw_e.get("guitare_lead") or {}).get("etat") or "").strip().lower()],
+            "solo": ({"partie": str(solo_e.get("partie") or "").strip().lower(),
+                      "mode": str(solo_e.get("mode") or "")} if isinstance(solo_e, Mapping) else None),
+        }
+    solo_ecrit = None
+    for section in sections:
+        sid = str(section.get("section_id"))
+        solo_e = roles_by_section[sid].get("solo")
+        if isinstance(solo_e, Mapping):
+            partie = str(solo_e.get("partie") or "").strip().lower()
+            src = {"voix": voice_measures, "guitare_rythmique": g1_measures,
+                   "guitare_lead": g2_measures}[partie]
+            sec_measures = [m for m in src if m.get("section_id") == sid]
+            solo_ecrit = {"section_id": sid, "partie": partie,
+                          "mode": str(solo_e.get("mode") or ""),
+                          "mesures": len(sec_measures),
+                          "mesure_ids": [m.get("slot_id") for m in sec_measures],
+                          "transformations": [m.get("transformation") for m in g2_measures
+                                              if m.get("section_id") == sid] if partie == "guitare_lead" else []}
+            break
+    return {
+        "actif": True,
+        "concepts": list(LEAD_ROLES_CONCEPTS),
+        "sources": [dict(s) for s in LEAD_ROLES_SOURCES],
+        "registre_voix_defaut": list(LEAD_VOICE_REGISTRE_DEFAUT),
+        "roles_par_section": roles_par_section,
+        "voix": {"mesures": voice_measures},
+        "guitare_rythmique": {"mesures": g1_measures},
+        "guitare_lead": {"mesures": g2_measures},
+        "recouvrement_guitares": {
+            "mesures_total": total, "mesures_identiques": identical,
+            "ratio": (identical / total if total else 0.0)},
+        "solo_ecrit": solo_ecrit,
+        "politique": ("trois lignes composées et publiées par mesure au plan "
+                      "(voix chantable en tessiture écrite avec respiration et "
+                      "texte alignés, guitare rythmique en attaques nommées, "
+                      "guitare lead/texture en motif transformé) ; alternance "
+                      "par section avec porteur nommé ; tacet relu par absence"),
+        "limites": ["la voix est une ligne chantable guide au programme GM de la "
+                    "partie déclarée : la synthèse vocale chantée réelle (timbre, "
+                    "prosodie sonore, vibrato) n'est pas livrée et reste une limite "
+                    "nommée, jamais présentée comme réalisée",
+                    "les hauteurs d'attaque guitare sont des hauteurs MIDI écrites : "
+                    "doigtés et jouabilité physique ne sont pas prouvés"],
+    }
+
+
+def lead_role_line_errors(block: Mapping[str, Any]) -> list[str]:
+    """Relit le bloc voix/guitares : erreurs nommées (contre-cas du garde-fou)."""
+    errors: list[str] = []
+    if not block or not block.get("actif"):
+        return ["VOIX_GUITARES_ABSENTES: bloc voix_guitares_roles inactif/absent "
+                "(trois lignes jamais publiées)"]
+    voice = list(((block.get("voix") or {}).get("mesures") or []))
+    g1 = list(((block.get("guitare_rythmique") or {}).get("mesures") or []))
+    g2 = list(((block.get("guitare_lead") or {}).get("mesures") or []))
+    if not (voice and g1 and g2) or not (len(voice) == len(g1) == len(g2)):
+        errors.append(f"VOIX_GUITARES_LIGNES_INCOMPLETES: voix={len(voice)} "
+                      f"g1={len(g1)} g2={len(g2)} mesures (trois lignes complètes exigées)")
+    sounding_voice = [m for m in voice if m.get("etat") != "tacet"]
+    for m in voice:
+        where = f"mesure {m.get('slot_id')} voix"
+        pitches = [int(p) for p in (m.get("pitches") or [])]
+        reg = m.get("registre") or list(LEAD_VOICE_REGISTRE_DEFAUT)
+        if m.get("etat") == "tacet":
+            if pitches:
+                errors.append(f"TACET_NON_SILENCIEUX: {where} tacet mais hauteurs {pitches}")
+            continue
+        if any(p < int(reg[0]) or p > int(reg[1]) for p in pitches):
+            errors.append(f"VOIX_HORS_TESSITURE_ECRITE: {where} hauteurs {pitches} "
+                          f"hors tessiture écrite {list(reg)}")
+        if not m.get("silence_phrase"):
+            errors.append(f"VOIX_RESPIRATION_ABSENTE: {where} voix sonnante sans "
+                          "silence de respiration écrit nommé (ligne SATB sans phrase ?)")
+        syl = list(m.get("syllabes") or [])
+        if len(syl) != len(pitches) or any(not str(s).strip() for s in syl):
+            errors.append(f"VOIX_TEXTE_DESALIGNE: {where} {len(syl)} syllabes pour "
+                          f"{len(pitches)} notes (alignement 1-1 exigé)")
+        if m.get("alignement_statut") not in ("aligne", None):
+            errors.append(f"VOIX_TEXTE_DESALIGNE: {where} statut "
+                          f"{m.get('alignement_statut')!r}")
+    if sounding_voice and all(not m.get("silence_phrase") for m in sounding_voice):
+        errors.append("VOIX_SATB_RENAMMEE: voix sonnante sans aucun silence de phrase "
+                      "ni tessiture chantable publiée — soprano SATB renommée, "
+                      "jamais une voix lead chantable")
+    for m in g1:
+        where = f"mesure {m.get('slot_id')} guitare rythmique"
+        if m.get("etat") == "tacet":
+            if m.get("attacks"):
+                errors.append(f"TACET_NON_SILENCIEUX: {where} tacet mais attaques présentes")
+            continue
+        for a in m.get("attacks") or []:
+            if str(a.get("articulation") or "") not in LEAD_G1_ARTICULATIONS + ("riff_racine_octave_pontee",):
+                errors.append(f"GUITARE_RYTHMIQUE_SANS_ARTICULATION_NOMMEE: {where} "
+                              f"articulation {a.get('articulation')!r}")
+            if not a.get("pitches"):
+                errors.append(f"GUITARE_RYTHMIQUE_SANS_HAUTEUR: {where} attaque sans hauteur")
+    for m in g2:
+        where = f"mesure {m.get('slot_id')} guitare lead"
+        if m.get("etat") == "tacet":
+            if m.get("notes"):
+                errors.append(f"TACET_NON_SILENCIEUX: {where} tacet mais notes présentes")
+            continue
+        if m.get("transformation") not in LEAD_G2_TRANSFORMATIONS:
+            errors.append(f"GUITARE_LEAD_SANS_TRANSFORMATION_NOMMEE: {where} "
+                          f"transformation {m.get('transformation')!r}")
+    rec = block.get("recouvrement_guitares") or {}
+    if g1 and g2:
+        ident = sum(1 for a, b in zip(g1, g2) if _lead_g1_key(a) == _lead_g2_key(b))
+        ratio = ident / max(1, min(len(g1), len(g2)))
+        if ratio >= 0.80:
+            errors.append(f"GUITARES_RECOUVREMENT_EXCESSIF: lignes identiques sur "
+                          f"{ident}/{min(len(g1), len(g2))} mesures (ratio {ratio:.2f} >= 0.80)")
+        if rec and abs(float(rec.get("ratio") or 0) - ratio) > 1e-9:
+            errors.append(f"GUITARES_RECOUVREMENT_MENSONGER: ratio publié "
+                          f"{rec.get('ratio')} != ratio relu {ratio:.4f}")
+    solo = block.get("solo_ecrit")
+    if not solo:
+        errors.append("SOLO_ECRIT_ABSENT: aucun solo écrit publié (partie seule "
+                      ">= 4 mesures exigée)")
+    elif int(solo.get("mesures") or 0) < 4:
+        errors.append(f"SOLO_ECRIT_TROP_COURT: {solo.get('mesures')} mesures "
+                      "(>= 4 exigées pour le solo écrit)")
     return errors
 
 
@@ -1397,6 +1912,36 @@ def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any
                     if _entry.get("registre") is not None:
                         _seat["registre"] = [int(_entry["registre"][0]), int(_entry["registre"][1])]
                     _normalized[_sid] = _seat
+                accepted[key] = _normalized
+        elif kind == "lead_roles_by_section":
+            problem = _lead_roles_problem(value, intent)
+            if problem:
+                reject(problem)
+            else:
+                _template = FORM_SECTIONS.get(str(intent.form), ())
+                _keys = [t[0] for t in _template]
+                _normalized: dict[str, Any] = {}
+                for _sk, _entry in dict(value).items():
+                    _sid = f"S{_keys.index(str(_sk).strip()) + 1}" if str(_sk).strip() in _keys else str(_sk).strip()
+                    def _sub(_part: str, _aliases: dict) -> dict[str, Any]:
+                        _raw = dict(_entry.get(_part) or {})
+                        _seat: dict[str, Any] = {"etat": _aliases[str(_raw.get("etat") or "").strip().lower()]}
+                        if _raw.get("registre") is not None:
+                            _seat["registre"] = [int(_raw["registre"][0]), int(_raw["registre"][1])]
+                        if _part == "voix" and _raw.get("syllabes") is not None:
+                            _seat["syllabes"] = [str(s) for s in _raw["syllabes"]]
+                        return _seat
+                    _seat_all: dict[str, Any] = {
+                        "porte": LEAD_ROLE_CARRIER_ALIASES[str(_entry["porte"]).strip().lower()],
+                        "voix": _sub("voix", LEAD_VOICE_ETAT_ALIASES),
+                        "guitare_rythmique": _sub("guitare_rythmique", LEAD_G1_ETAT_ALIASES),
+                        "guitare_lead": _sub("guitare_lead", LEAD_G2_ETAT_ALIASES),
+                    }
+                    if isinstance(_entry.get("solo"), Mapping):
+                        _seat_all["solo"] = {
+                            "partie": str(_entry["solo"].get("partie") or "").strip().lower(),
+                            "mode": str(_entry["solo"].get("mode") or "")}
+                    _normalized[_sid] = _seat_all
                 accepted[key] = _normalized
         elif kind == "melodic_objectives":
             problem = _melodic_objectives_problem(value)
@@ -3368,6 +3913,12 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         raise PlanRejected(
             f"basse gouvernante invalide : {_bad_bass.get('reason')}")
     _bass_governing_raw = accepted.get("bass_governing_by_section") or {}
+    if any(p.get("parameter") == "lead_roles_by_section" for p in rejected_params):
+        _bad_lead = next((p for p in rejected_params
+                          if p.get("parameter") == "lead_roles_by_section"), {})
+        raise PlanRejected(
+            f"voix/guitares rôles invalides : {_bad_lead.get('reason')}")
+    _lead_roles_raw = accepted.get("lead_roles_by_section") or {}
     if _bass_governing_raw:
         _bass_parts = [str(i).strip().lower() for i in (intent.instrumentation or ())
                        if str(i).strip().lower() in BASS_PARTS]
@@ -4866,6 +5417,74 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                       "et reprise au run-report ; chaque changement suivant est "
                       "annoncé (approche/anticipation) ou conformé (racine/pédale) "
                       "par la ligne, relue mesure par mesure.")
+    # --- r53 : voix lead chantable + deux guitares à rôles alternés --------- #
+    _lead_block: dict[str, Any] = {
+        "actif": bool(_lead_roles_raw),
+        "concepts": list(LEAD_ROLES_CONCEPTS),
+        "sources": [dict(s) for s in LEAD_ROLES_SOURCES],
+        "registre_voix_defaut": list(LEAD_VOICE_REGISTRE_DEFAUT),
+        "roles_par_section": {},
+        "voix": {"mesures": []},
+        "guitare_rythmique": {"mesures": []},
+        "guitare_lead": {"mesures": []},
+        "recouvrement_guitares": {"mesures_total": 0, "mesures_identiques": 0, "ratio": 0.0},
+        "solo_ecrit": None,
+        "politique": ("trois lignes distinctes composées avant génération et "
+                      "publiées par mesure : voix chantable (tessiture écrite, "
+                      "respirations, texte aligné), guitare rythmique "
+                      "(accords/power chords/étouffements nommés), guitare "
+                      "lead/texture (motif transformé, entrées/sorties par "
+                      "section) ; porteur nommé par section, tacet relu par "
+                      "absence ; la génération réalise ces hauteurs exactes"),
+        "limites": ["la voix est une ligne chantable guide au programme GM de la "
+                    "partie déclarée : la synthèse vocale chantée réelle n'est "
+                    "pas livrée (limite nommée)"],
+    }
+    if _lead_roles_raw:
+        if int(params.get("bars_per_chord") or 1) != 1:
+            conflicts.append({"kind": "lead_roles_requires_one_bar_slot",
+                              "detail": "lead_roles_by_section : bars_per_chord="
+                              f"{params.get('bars_per_chord')} != 1 — les lignes "
+                              "publiées sont par mesure (un créneau = une mesure) ; "
+                              "refus nommé",
+                              "sources": [param_source("lead_roles_by_section")]})
+        _lead_block = compute_lead_role_lines(
+            sections, stack=stack, harmony_key=harmony_key, intent=intent,
+            roles_by_section=_lead_roles_raw)
+        _lead_errors = lead_role_line_errors(_lead_block)
+        if _lead_errors:
+            conflicts.append({"kind": "lead_roles_not_conforme",
+                              "detail": "; ".join(_lead_errors[:4]),
+                              "sources": [param_source("lead_roles_by_section")]})
+        _lead_by_slot = {
+            "voix": {str(m["slot_id"]): m for m in _lead_block["voix"]["mesures"]},
+            "guitare_rythmique": {str(m["slot_id"]): m for m in _lead_block["guitare_rythmique"]["mesures"]},
+            "guitare_lead": {str(m["slot_id"]): m for m in _lead_block["guitare_lead"]["mesures"]},
+        }
+        for _s in sections:
+            _slots_s = [f"{_s.get('section_id')}-{_i + 1}"
+                        for _i in range(len(_s.get("chord_labels") or []))]
+            _s["voix_guitares_roles"] = {
+                "roles_par_section": dict(_lead_block["roles_par_section"]),
+                "voix": {"mesures": [_lead_by_slot["voix"][x] for x in _slots_s]},
+                "guitare_rythmique": {"mesures": [_lead_by_slot["guitare_rythmique"][x] for x in _slots_s]},
+                "guitare_lead": {"mesures": [_lead_by_slot["guitare_lead"][x] for x in _slots_s]},
+            }
+        add_decision("voix_guitares_roles_r53",
+                     f"voix lead chantable + deux guitares distinctes : trois lignes "
+                     f"publiées par mesure (porteurs "
+                     f"{_lead_block['roles_par_section']}, tessiture voix écrite, "
+                     f"respirations et texte alignés, attaques rythmique nommées, "
+                     f"transformations lead citées, recouvrement guitares "
+                     f"{_lead_block['recouvrement_guitares']}, solo écrit "
+                     f"{_lead_block.get('solo_ecrit')}) ; sources citées par "
+                     f"fragment exact avant instanciation {list(LEAD_ROLES_CONCEPTS)}",
+                     [param_source("lead_roles_by_section")],
+                     "declared", voix_guitares_roles=dict(_lead_block))
+        limits.append("voix/guitares r53 : voix guide GM chantable composée (jamais "
+                      "une soprano SATB renommée : tessiture, respirations et "
+                      "contour publiés) ; synthèse vocale chantée réelle = limite "
+                      "nommée au bloc, jamais présentée comme livrée.")
     conflicts = list({json.dumps(c, sort_keys=True, ensure_ascii=False): c for c in conflicts}.values())
     status = "conflicted" if conflicts else "proposed"
     plan = CompositionPlan(
@@ -4880,6 +5499,7 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                              "generic_unproven_slots_total": _flat_generic_count,
                              "genre_r52": dict(_r52_block),
                              "bass_gouvernante": dict(_bass_block),
+                             "voix_guitares_roles": dict(_lead_block),
                              "instanciation_hv_piece": _hv_piece},
         motifs=tuple(motifs), rhythm=rhythm, texture=texture,
         constraints_block=constraints_block, preferences=tuple(preferences),
