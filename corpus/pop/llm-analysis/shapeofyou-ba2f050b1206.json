@@ -1,0 +1,39 @@
+{
+  "slug": "shapeofyou-ba2f050b1206",
+  "title": "Shape Of You",
+  "artist": "Ed Sheeran",
+  "source_midi": "/home/leon/projects/anamu-data/pop/lot-01/items/shapeofyou-ba2f050b1206/score.mid",
+  "midi_sha256": "a68dd2fd94973e478552aa1b6a0eb360fa0d9612a18b1318d8dbdfd2bea7693d",
+  "midi_duration_s": 51.11,
+  "tracks": 1,
+  "notes": 980,
+  "wav": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/wav/shapeofyou-ba2f050b1206.wav",
+  "wav_sha256": "42b436ca57d64671aa2845798949d7dac658f9acb10869f6f966addbc6ad5724",
+  "model": "google/gemini-4-carbon",
+  "elapsed_s": 52.5,
+  "chars": 9995,
+  "usage": {
+    "prompt_tokens": 2061,
+    "completion_tokens": 3243,
+    "total_tokens": 5304,
+    "cost": 0.073104,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 1521,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.073104,
+      "upstream_inference_prompt_cost": 0.008244,
+      "upstream_inference_completions_cost": 0.06486
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "md": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/shapeofyou-ba2f050b1206.md"
+}

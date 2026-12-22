@@ -1,0 +1,39 @@
+{
+  "slug": "getlucky-6a6c8760bf60",
+  "title": "Get Lucky",
+  "artist": "Daft Punk Featuring Pharrell Williams",
+  "source_midi": "/home/leon/projects/anamu-data/pop/lot-01/items/getlucky-6a6c8760bf60/score.mid",
+  "midi_sha256": "98794198e93c783eb92b6a04990cc47a8cbb0bc4af934c4a0ac26d474d188979",
+  "midi_duration_s": 51.01,
+  "tracks": 1,
+  "notes": 1381,
+  "wav": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/wav/getlucky-6a6c8760bf60.wav",
+  "wav_sha256": "6757a7346af2e401398961413af2f2d6adda90566a9aae412b0c4f60b8ad0e3b",
+  "model": "google/gemini-4-carbon",
+  "elapsed_s": 62.6,
+  "chars": 7708,
+  "usage": {
+    "prompt_tokens": 2161,
+    "completion_tokens": 2368,
+    "total_tokens": 4529,
+    "cost": 0.056004,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 1529,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.056004,
+      "upstream_inference_prompt_cost": 0.008644,
+      "upstream_inference_completions_cost": 0.04736
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "md": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/getlucky-6a6c8760bf60.md"
+}

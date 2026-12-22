@@ -1,3 +1,5 @@
+# NE JAMAIS UTILISER /tmp, toujours utiliser un tmp dans notre projet.
+
 # AnaMu — consignes de travail
 
 AnaMu construit une **base unifiée de connaissances** issues des **programmes universitaires**, mobilisable pour analyser et composer avec les mêmes relations musicales.
@@ -71,3 +73,8 @@ L'acquisition de corpus peut se poursuivre en parallèle : MIDI originaux acquis
 **GitHub Actions est autorisé pour la validation musicale réelle.** Les agents peuvent créer, adapter et déclencher un workflow dédié à l'exécution musicale réelle du moteur sur leurs branches, indépendant de la CI documentaire, des tests et du déploiement. Cette autorisation inclut l'exception de périmètre minimale sous `.github/workflows/` et les scripts de parcours sous `analysis/`. Préférer ce mode lorsque le dépôt ne peut être cloné ou exécuté localement ; voir [les consignes d'analyse](analysis/AGENTS.md). Ne pas désactiver ni modifier les contrôles existants, ni publier de secrets.
 
 Pour décider de la prochaine tâche analytique, lire `analysis/AGENTS.md`, le plan opérationnel et les capacités présentes dans le code ; choisir un manque musical et livrer une amélioration intégrée. Le TODO universitaire sert de référentiel de compétences et de lacunes de sources, pas de file imposée au moteur. Actualiser les compteurs seulement lorsque les registres ou les fichiers justifient le changement.
+
+
+
+
+NE JAMAIS UTILISER /tmp, toujours utiliser un tmp dans notre projet.

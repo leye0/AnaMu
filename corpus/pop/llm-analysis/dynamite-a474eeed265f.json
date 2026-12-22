@@ -1,0 +1,39 @@
+{
+  "slug": "dynamite-a474eeed265f",
+  "title": "Dynamite",
+  "artist": "BTS",
+  "source_midi": "/home/leon/projects/anamu-data/pop/lot-01/items/dynamite-a474eeed265f/score.mid",
+  "midi_sha256": "12af7b6bc204d8ae3255bb6da03c0b2615d66ddbaa0e3700bf1aac6dbdc21095",
+  "midi_duration_s": 51.04,
+  "tracks": 1,
+  "notes": 729,
+  "wav": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/wav/dynamite-a474eeed265f.wav",
+  "wav_sha256": "692e34f230bfd5a86631790e07aa3725f1b1b8e6ac663592a6bc6078cbf7d9ec",
+  "model": "google/gemini-4-carbon",
+  "elapsed_s": 61.9,
+  "chars": 7339,
+  "usage": {
+    "prompt_tokens": 2153,
+    "completion_tokens": 2358,
+    "total_tokens": 4511,
+    "cost": 0.055772,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 1529,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.055772,
+      "upstream_inference_prompt_cost": 0.008612,
+      "upstream_inference_completions_cost": 0.04716
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "md": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/dynamite-a474eeed265f.md"
+}

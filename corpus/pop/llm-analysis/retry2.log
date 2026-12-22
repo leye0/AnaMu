@@ -1,0 +1,16 @@
+[dynamite-a474eeed265f] DEBUT BTS - Dynamite duree_midi=51.0s tracks=1 notes=729
+[dynamite-a474eeed265f] WAV_OK /mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/wav/dynamite-a474eeed265f.wav
+[dynamite-a474eeed265f] AUDIO_OK b64=2994716 APPEL google/gemini-4-carbon...
+[dynamite-a474eeed265f] HTTP 200 elapsed=0.9s
+[dynamite-a474eeed265f] ...5 chars 18.4s
+[dynamite-a474eeed265f] ...89 chars 18.6s
+[dynamite-a474eeed265f] ...4074 chars 43.4s
+[dynamite-a474eeed265f] FINI chars=7339 elapsed=61.9s usage={'prompt_tokens': 2153, 'completion_tokens': 2358, 'total_tokens': 4511, 'cost': 0.055772, 'is_byok': False, 'prompt_tokens_details': {'cached_tokens': 0, 'cache_write_tokens': 0, 'audio_tokens': 1529, 'video_tokens': 0}, 'cost_details': {'upstream_inference_cost': 0.055772, 'upstream_inference_prompt_cost': 0.008612, 'upstream_inference_completions_cost': 0.04716}, 'completion_tokens_details': {'reasoning_tokens': 0, 'image_tokens': 0, 'audio_tokens': 0}} md=/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/dynamite-a474eeed265f.md api_wav_supprime
+[heathens-f861cdc29d5b] DEBUT twenty one pilots - Heathens duree_midi=44.4s tracks=1 notes=1276
+[heathens-f861cdc29d5b] WAV_OK /mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/wav/heathens-f861cdc29d5b.wav
+[heathens-f861cdc29d5b] AUDIO_OK b64=2807664 APPEL google/gemini-4-carbon...
+[heathens-f861cdc29d5b] HTTP 200 elapsed=0.8s
+[heathens-f861cdc29d5b] ...5 chars 26.3s
+[heathens-f861cdc29d5b] ...79 chars 26.3s
+[heathens-f861cdc29d5b] ...4025 chars 49.8s
+[heathens-f861cdc29d5b] FINI chars=6847 elapsed=65.4s usage={'prompt_tokens': 2055, 'completion_tokens': 2353, 'total_tokens': 4408, 'cost': 0.05528, 'is_byok': False, 'prompt_tokens_details': {'cached_tokens': 0, 'cache_write_tokens': 0, 'audio_tokens': 1434, 'video_tokens': 0}, 'cost_details': {'upstream_inference_cost': 0.05528, 'upstream_inference_prompt_cost': 0.00822, 'upstream_inference_completions_cost': 0.04706}, 'completion_tokens_details': {'reasoning_tokens': 0, 'image_tokens': 0, 'audio_tokens': 0}} md=/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis/heathens-f861cdc29d5b.md api_wav_supprime
