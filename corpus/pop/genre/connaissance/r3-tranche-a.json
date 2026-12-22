@@ -1,0 +1,1307 @@
+{
+ "schema": "anamu-pop-connaissance-r3/v1",
+ "moitie": "A_indices_0_45_des_restes",
+ "date": "2026-12-22",
+ "methode": "dossier_focalise_observables_midi_si_present_plus_connaissance",
+ "verification_independante": false,
+ "items": [
+  {
+   "chanson_id": "7rings-08c99fb76cb0",
+   "titre": "7 Rings",
+   "artiste": "Ariana Grande",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_pop",
+     "raison": "versets cadencés parlé-rythme sur beat trap, balancing R3"
+    }
+   ],
+   "confiance": 0.65,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/7rings-08c99fb76cb0/)",
+   "preuves": [
+    "restes-apres-r2[0]+r2-tranche correspondante: couverture r57 inconnu_motive motif=catalogue_muet_criteres_non_observables, etiquettes_source=[] (sources.json), aucun candidat inventaire a contredire",
+    "Fait discographique precis: Ariana Grande, thank u next (2019); les couplets sont chantes a contour melodique sur cadence trap (pas des barres parlees sans hauteur) et le refrain 'I want it, I got it' est un hook pop chante clair repete",
+    "Regle R3 appliquee: phrasé majoritairement chante melodique (malgre cadence trap) -> famille pop; R5: refrain pop chante clair dominant avec teinte R&B/trap en accompagnement -> pop/pop_rb, pas rap_hiphop/rap_pop (l'artiste principal ne rappe pas les couplets au sens parle-rythme)"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Frontiere R3/R5 tranchee par la nature chantee des couplets et le hook pop du refrain; l'alternative rap_pop reste une lecture cadence seule."
+  },
+  {
+   "chanson_id": "turnmeon-3f6384b1987e",
+   "titre": "Turn Me On",
+   "artiste": "David Guetta Featuring Nicki Minaj",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "production electro-house de Guetta, synthés dominants à l'inventaire (part 0,5748)"
+    }
+   ],
+   "confiance": 0.55,
+   "midi_present": true,
+   "observables_midi": "present: tempo ecrit 128.0 BPM, 4/4, 1 piste fusionnee prog50 ch0 1335 notes tessiture 28-94 vel 40/89/127, ~29 mesures densite mediane 48/mesure; creux mesures 9-12 (6,1,6,6 notes) mais piste unique sans piste voix separable",
+   "preuves": [
+    "MIDI present mais non separable: 1 piste fusionnee prog50 1335 notes (128 BPM, 4/4); la voix de Nicki Minaj n'a pas de piste identifiable, donc la duree vocale vs synthese/drop n'est pas mesurable (creux mesures 9-12 seulement)",
+    "sources.json part_synthes_lead_pad=0.5748 et couverture r57 dance_electronique/edm_festival conf0.45 contre etiquette pop:['pop']"
+   ],
+   "prochaine_etape_si_reste": "Mesure tempo/danse non nouvelle: il manque la duree vocale structurelle.",
+   "note": "Ecoute humaine chronometree des sections chantees (Nicki, couplet+refrain) vs sections synthes/instrumentales, en secondes, pour appliquer R4; ou extraction d'une piste voix identifiee du MIDI source."
+  },
+  {
+   "chanson_id": "withoutyou-3ac9a4117639",
+   "titre": "Without You",
+   "artiste": "David Guetta Featuring Usher",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "drop EDM instrumental après refrain chanté, synthés 0,6149 à l'inventaire"
+    }
+   ],
+   "confiance": 0.55,
+   "midi_present": true,
+   "observables_midi": "present: tempo ecrit 127.9 BPM, 4/4, 14 pistes, synth lead prog87 2546 notes tess 55-88 vel 53/78/127, autres prog 25/39/75/49/48/5/90, batterie ch9 602 notes seulement 54/111 mesures, densite mediane 46/mesure",
+   "preuves": [
+    "MIDI present: synth lead prog87 2546 notes (50% des notes) des la mesure 2 et batterie ch9 seulement 54/111 mesures; la piste synth fusionne vraisemblablement ligne vocale transcrite et lead de drop, donc le partage chant/drop n'est pas separable par piste",
+    "sources.json part_synthes_lead_pad=0.6149, couverture r57 edm_festival conf0.45 contre etiquette pop"
+   ],
+   "prochaine_etape_si_reste": "R4 reste en egalite: Usher chante couplet/refrain, le drop Guetta est la signature, aucun observable ne mesure leur duree relative.",
+   "note": "Ecoute humaine chronometree chant (Usher) vs drop instrumental en secondes sur les cycles refrain/drop; a defaut, MIDI avec piste voix identifiee separee du lead synth."
+  },
+  {
+   "chanson_id": "heatwaves-bdf80770c5f9",
+   "titre": "Heat Waves",
+   "artiste": "Glass Animals",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "indie_rock",
+     "raison": "guitares/batterie indie-rock en accompagnement à l'inventaire (candidat hard_rock r57)"
+    }
+   ],
+   "confiance": 0.72,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/heatwaves-bdf80770c5f9/)",
+   "preuves": [
+    "restes-apres-r2[3]: couverture r57 inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1; candidat inventaire hard_rock guitares 1.0/distorsion 0.504 (sources.json) non retenu faute de batterie/guitares rock porteuses dans la production connue",
+    "Fait discographique precis: Glass Animals, Dreamland (2020); chant pop feutre dominant sur production indie electronique programmee (beat/synthes), sans riff de guitare ni batterie live rock continus",
+    "Regle R7 + cas limite indie_rock vs pop_alternative: prod indie sparse sous chant pop -> pop/pop_alternative; indie_rock exige guitares/batterie rock dominants en continu, absents ici"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Le candidat inventaire guitares est un artefact de transcription mono-piste; le trait dominant est la production indie-pop electronique sous chant pop."
+  },
+  {
+   "chanson_id": "toosweet-fe1b7f8c12c5",
+   "titre": "Too Sweet",
+   "artiste": "Hozier",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "blues",
+     "sous_genre": "blues_electrique",
+     "raison": "guitare blues et phrasé soul à la guitare, influence blues électrique marquée"
+    }
+   ],
+   "confiance": 0.65,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/toosweet-fe1b7f8c12c5/)",
+   "preuves": [
+    "restes-apres-r2[4]: couverture r57 inconnu_motive motif=catalogue_muet_criteres_non_observables, etiquettes_source=[]",
+    "Fait discographique precis: Hozier, Unreal Unearth (2024); Too Sweet est une chanson pop alternative a hook chante repete sur groove bluesy, sans shuffle 12-mesures ni solos de guitare electrique blues structures",
+    "Regle R1/R7: forme couplet-refrain chantée pop avec hook repete sous production indie/alternative -> pop/pop_alternative; blues_electrique exige grille blues/shuffle et guitare electrique expressive porteuse, non le trait dominant"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "L'influence blues est un accompagnement de groove, pas la famille porteuse."
+  },
+  {
+   "chanson_id": "shallow-385f38c1e09e",
+   "titre": "Shallow",
+   "artiste": "Lady Gaga & Bradley Cooper",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "ecran_musical",
+   "sous_genre": "bande_originale_chantee",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "country_rock",
+     "raison": "duo guitare acoustique country-rock, dialogué film, montée électrique au refrain"
+    }
+   ],
+   "confiance": 0.75,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/shallow-385f38c1e09e/)",
+   "preuves": [
+    "restes-apres-r2[5]: couverture r57 inconnu_motive motif=catalogue_muet_criteres_non_observables",
+    "Fait discographique precis: Lady Gaga & Bradley Cooper, A Star Is Born (2018); Shallow est ecrite pour le film, interpretee en personnage dans une scene de duo dialoguée guitare acoustique puis electrique, et publiee sur l'album de bande originale",
+    "Regle taxonomie bande_originale_chantee (cas limite ecran vs pop): on annote la performance, pas la composition abstraite; interpretation de bande originale avec voix des personnages liee au recit -> ecran_musical/bande_originale_chantee (R1: fonction et interpretation dominantes sur le style country-rock d'accompagnement)"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "La couleur country-rock des guitares est l'arrangement; la performance de bande originale tranche la famille."
+  },
+  {
+   "chanson_id": "sexyandiknowit-70914e43c1bb",
+   "titre": "Sexy And I Know It",
+   "artiste": "LMFAO",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "dance_electronique",
+   "sous_genre": "electro",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "electro",
+     "raison": "production electro-house de LMFAO, drop instrumental en hook, synthés 0,5494 à l'inventaire"
+    }
+   ],
+   "confiance": 0.72,
+   "midi_present": true,
+   "observables_midi": "present: tempo ecrit 130.0 BPM, 9 pistes toutes synthese (prog87 1058+743 notes, prog80 111, prog65 lead melodique 463 notes tess53-89), aucune guitare/batterie acoustique, batterie ch9 1174 notes 99/108 mesures, densite mediane 36/mesure",
+   "preuves": [
+    "MIDI present calcule (lecture seule): 130 BPM, 9 pistes toutes en synthese (prog87 1058+743 notes, prog65 lead melodique 463 notes tess53-89), zero piste guitare/batterie acoustique, batterie ch9 1174 notes dans 99/108 mesures; la melodie/hook est portee par les synths",
+    "sources.json: part_synthes_lead_pad=0.8303 candidat edm_festival; etiquette source pop et couverture r57 edm_festival conf0.45 (pistes, non decisives seules)",
+    "Fait discographique precis: LMFAO, Sorry for Party Rocking (2011), duo electro-house; le chant est un hook/complement rythmique sur une production integralement synthetisee a four-on-the-floor",
+    "Regle R4 limite electro vs pop_dance: si la synthese et la forme electronique dominent et que le chant est un element traite/hook -> dance_electronique/electro; pop_dance exigerait un chant pop naturel dominant sur beat en accompagnement, contredit par l'instrumentation MIDI 100% synthese"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Resolution par observable MIDI d'instrumentation, pas by tempo seul: aucune couche pop acoustique porteuse."
+  },
+  {
+   "chanson_id": "fastcar-d3ae695a8c9c",
+   "titre": "Fast Car",
+   "artiste": "Luke Combs",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [
+    {
+     "genre": "folk",
+     "sous_genre": "folk_acoustique_moderne",
+     "raison": "reprise acoustique guitare-voix de Luke Combs, production sparse"
+    }
+   ],
+   "confiance": 0.65,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/fastcar-d3ae695a8c9c/)",
+   "preuves": [
+    "restes-apres-r2[7]: couverture r57 inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1; candidat inventaire hard_rock guitares 0.8623 rejete (production connue plus douce)",
+    "Fait discographique precis: reprise Luke Combs (album Gettin' Old, 2023) de Fast Car (Tracy Chapman, 1988), version d'artiste country dominant publiee en single country avec twang vocal marque et accompagnement country plein (guitares, batterie douce, pedal steel discret), devenue no1 de diffusion country radio US",
+    "Regle R6: marqueur country fort audible (twang vocal marque + instrumentation country) sous refrain hook chante -> country/country_pop meme avec production moderne; folk_acoustique_moderne (R7) exigerait une production sparse guitare-voix sans hook mainstream ni marqueur country fort"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "C'est la performance country de Combs qui est annotee, pas la composition folk d'origine de Chapman."
+  },
+  {
+   "chanson_id": "itookapillinibiza-d770e5b3c96b",
+   "titre": "I Took A Pill In Ibiza",
+   "artiste": "Mike Posner",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "version Seeb remixée house, ambiguïté de version entre acoustique et remix"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/itookapillinibiza-d770e5b3c96b/)",
+   "preuves": [
+    "Aucun MIDI present pour identifier la version; couverture r57 inconnu_motive motif=catalogue_muet, aucun candidat inventaire",
+    "Deux versions discographiques coexistent pour la meme identite Billboard: originale acoustique folk-pop (Mike Posner, 2015) et remix Seeb house (2016) qui a domine les charts; le depot ne precise pas laquelle est cataloguee"
+   ],
+   "prochaine_etape_si_reste": "Ambiguite de versions multiples non resolvable sans observable d'instrumentation.",
+   "note": "Identifier la version cataloguee: ecoute/MIDI des 30 premieres secondes (guitare acoustique folk-pop vs four-on-the-floor house du remix Seeb) et tempo ecrit consequent."
+  },
+  {
+   "chanson_id": "youproof-a5d29b62d45e",
+   "titre": "You Proof",
+   "artiste": "Morgan Wallen",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "country",
+   "sous_genre": "country_rock",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "country_pop",
+     "raison": "production country-rock aux guitares électriques, frontière country_rock/country_pop"
+    }
+   ],
+   "confiance": 0.65,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/youproof-a5d29b62d45e/)",
+   "preuves": [
+    "sources.json: part_guitares=0.7128 (candidat inventaire rock_pop via R2, hook vs riff non observable dans l'inventaire seul) et couverture r57 inconnu_motive motif=cas_limite_non_tranche_par_les_regles_v1",
+    "Fait discographique precis: Morgan Wallen, Dangerous (2021); You Proof est un country uptempo a guitares electriques dominantes aux refrains sous livraison/twang country, dynamique de bar-band country-rock",
+    "Regle taxonomie country_rock: guitares electriques rock dominantes aux refrains + twang vocal conserve comme marqueur country -> country/country_rock; country_pop exigerait un beat pop/legier sous hook, contredit par la part de guitares 0.7128 et la dynamique electrique des refrains"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "L'inventaire guitares seul ne tranchait pas; joint au fait d'arrangement electrique country-rock, il departage country_pop."
+  },
+  {
+   "chanson_id": "cheerleader-29f831f81aa7",
+   "titre": "Cheerleader",
+   "artiste": "OMI",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "remix EDM house 2014 de Cheerleader, ambiguïté de version originale/remix"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": true,
+   "observables_midi": "present: tempo ecrit 118.0 BPM, 4/4 (lot100), 1 piste unique canal9 (batterie GM seule) 478 notes tess30-76 vel5/75/115, ~26 mesures densite mediane 17/mesure; aucune piste pitchee",
+   "preuves": [
+    "MIDI present mais degrade pour cette frontiere: 1 piste canal9 seule (batterie GM, 478 notes, 118 BPM) - aucune piste pitchee/instrumentale pour distinguer ukulele/reggae-pop originale (OMI, 2012) du remix house piano (Felix Jaehn/Edmond, 2014)",
+    "sources.json etiquette pop, couverture r57 inconnu_motive motif=sources_imprecises_sans_criteres_observables; lot100 118 BPM ne distingue pas les versions"
+   ],
+   "prochaine_etape_si_reste": "Ambiguite de versions aggravee par un MIDI batterie-seul.",
+   "note": "Ecoute humaine des 30 premieres secondes de la version cataloguee (guitare/ukulele acoustique reggae-pop vs piano house/drop du remix), ou recuperation d'une piste pitchee du score source."
+  },
+  {
+   "chanson_id": "boysaliarpt2-24e2d1e35415",
+   "titre": "Boy's A Liar, Pt. 2",
+   "artiste": "PinkPantheress & Ice Spice",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "drill",
+     "raison": "beat drill et couplet rappé d'Ice Spice en seconde moitié, phrasé parlé-rythme"
+    }
+   ],
+   "confiance": 0.55,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/boysaliarpt2-24e2d1e35415/)",
+   "preuves": [
+    "Aucun MIDI present; couverture r57 inconnu_motive motif=catalogue_muet, aucun candidat",
+    "Fait structurel connu (PinkPantheress ft Ice Spice, 2023): premiere moitie chantee pop alternative (PinkPantheress), seconde moitie rappee drill (verset Ice Spice), sur une production aux deux couleurs; aucune moitie ne domine evidemment en duree dans les preuves du depot"
+   ],
+   "prochaine_etape_si_reste": "Frontiere R3/R1 a moities e.gales: ni R1 (trait dominant unique) ni R3 (phrase majoritairement une) ne s'applique sans durees mesurees.",
+   "note": "Ecoute chronometree section par section (chantee vs rappee, en secondes) de la version Pt. 2 cataloguee, pour determiner si une section depasse nettement l'autre (R1/R3)."
+  },
+  {
+   "chanson_id": "loveonthebrain-7027c64b5e18",
+   "titre": "Love On The Brain",
+   "artiste": "Rihanna",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "rb_soul",
+   "sous_genre": "rb_ballade",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "soul_classique",
+     "raison": "arrangement doo-wop/soul ancienne"
+    }
+   ],
+   "confiance": 0.7,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/loveonthebrain-7027c64b5e18/)",
+   "preuves": [
+    "sources.json: etiquettes_source=['rb'], group_shares piano=0.6716 basse=0.1306 cordes=0.0672 cuivres=0.0234 (piano doux dominant); couverture r57 rb_soul/rb_ballade conf0.5",
+    "Fait discographique precis: Rihanna, Anti (2016); ballade lente au piano, chant soutenu et melismatique integralement soul/R&B avec crescendo de ballade, arrangement doo-wop retro en accompagnement",
+    "Regle R5 etendue (rb_ballade vs pop_ballade) + critere soul_classique: le melisme soutenu contredit soul_classique ('chant expressif NON melismatique excessif', groove cuivres/orgue 1960-70 dominant); phrasé integralement soul sur tempo lent/piano doux -> rb_soul/rb_ballade"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "La retro doo-wop est une couleur d'arrangement; le phrasé melismatique et le tempo lent definissent rb_ballade."
+  },
+  {
+   "chanson_id": "iknewyouweretrouble-058a3b574723",
+   "titre": "I Knew You Were Trouble.",
+   "artiste": "Taylor Swift",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "electro",
+     "raison": "drop dubstep structurel sur refrain chanté"
+    }
+   ],
+   "confiance": 0.68,
+   "midi_present": true,
+   "observables_midi": "present: tempos alternes 154.0/77.0 BPM (double/double-time), signatures 4/4 et 2/4, 11 pistes; Lead Vocal prog71 613 notes dans 101 mesures continues (mesures 3-103 sans trou >3), Synth prog84 725 notes + Heavy Bass prog63 350 notes seulement dans 33 mesures en blocs 43-46/71-82/87-103, batterie 1086 notes",
+   "preuves": [
+    "MIDI present calcule: Lead Vocal prog71 613 notes reparties dans 101 mesures continues (mesures 3-103, aucun trou >3 mesures) contre Synth prog84 + Heavy Bass prog63 presents seulement dans 33 mesures en 3 blocs (43-46, 71-82, 87-103) correspondant aux drops; chant structurellement continu, synthese de drop intermittente",
+    "sources.json/couverture r57: etiquette pop, candidat pop_rock guitares 0.34 (accompagnement, non dominant); lot100 tempo 154 BPM double-temps avec 77 BPM alterne confirme dans le MIDI calcule",
+    "Fait discographique precis: Taylor Swift, Red (2012); couplets et ponts sont chantes en entier, le drop dubstep/electro occupe la place melodique du refrain sur des blocs repetes mais ne supprime pas la piste vocale continue mesuree",
+    "Regle R4: si la voix chantee domine la duree et la structure -> pop/pop_dance; dance_electronique/electro exigerait la section electronique instrumentale principale et continue, contredite par 101 mesures vocales contre 33 mesures synth/heavy-bass"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Premier cas ou l'observable MIDI de presence par piste tranche R4 quantitativement (101 vs 33 mesures)."
+  },
+  {
+   "chanson_id": "wildestdreams-2b73e320c2b3",
+   "titre": "Wildest Dreams",
+   "artiste": "Taylor Swift",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "tempo midtempo et beat synthé plus présents qu'une ballade"
+    }
+   ],
+   "confiance": 0.55,
+   "midi_present": true,
+   "observables_midi": "present: tempo ecrit 140.0 BPM, 4/4, 1 piste unique canal9 (batterie GM seule) 425 notes tess25-84 vel1/75/97, ~30 mesures densite mediane 15.5/mesure, batterie 29/30 mesures; aucune piste melodique/pitchee",
+   "preuves": [
+    "MIDI present mais batterie-seul: 1 piste canal9 425 notes, tempo ecrit 140 BPM, aucune piste melodique pour observer le refrain chantant/crescendo ni la production synth sparse vs pleine",
+    "sources.json etiquette pop, aucun candidat (group_shares quasi vides piano/basse 0.0221); couverture r57 inconnu_motive motif=sources_imprecises"
+   ],
+   "prochaine_etape_si_reste": "Frontiere tempo ressenti (140 ecrit vs ressenti ~70) + production pleine non observable dans ce MIDI.",
+   "note": "Mesure du tempo ressenti et de la densite du refrain sur une piste melody-complete (ou ecoute chronometree couplet sparse vs refrain plein) pour appliquer les criteres pop_ballade."
+  },
+  {
+   "chanson_id": "closer-be2cc8173b09",
+   "titre": "Closer",
+   "artiste": "The Chainsmokers Featuring Halsey",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "duo chanté dominant en durée, drop bref"
+    }
+   ],
+   "confiance": 0.66,
+   "midi_present": true,
+   "observables_midi": "present: tempo ecrit 100.0 BPM (lot100 median 95), 4/4, 1 piste fusionnee prog0 ch15 1136 notes tess25-85 vel1/91/127, ~18 mesures densite mediane 69/mesure; aucune piste voix separable",
+   "preuves": [
+    "MIDI present: piste unique fusionnee (1136 notes, densite mediane 69/mesure, mesures 5+ denses 55-104 notes) sans piste voix separable - l'observable MIDI seul ne tranche donc pas; couverture r57 inconnu_motive, etiquette source pop, group_shares piano 0.3463/synthe_pad 0.2246",
+    "Fait discographique precis: The Chainsmokers ft Halsey (2016, Memories...Do Not Open); duo chante couplet/refrain a paroles dominantes en duree sur toute la chanson (4 min), le drop synthe melodique est un interlude recurrent court apres les refrains, pas le refrain lui-meme",
+    "Regle R4 + critere pop_dance: structure couplet-refrain chantee conservee, pas de long drop instrumental, refrain hook chante -> pop/pop_dance; edm_festival exige drop instrumental dominant et chant en intro/refrain court, contredit par la domination duree des paroles du duo"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "La signature EDM est l'interlude; le trait dominant R1 reste le duo chante couplet-refrain."
+  },
+  {
+   "chanson_id": "heartless-61d8c446c487",
+   "titre": "Heartless",
+   "artiste": "The Weeknd",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "beat trap 808 sous chant R&B"
+    }
+   ],
+   "confiance": 0.62,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/heartless-61d8c446c487/)",
+   "preuves": [
+    "sources.json: noms de pistes 808 Bass/808 Drum Kit (trap) mais group_shares synthe_lead=0.8947; couverture r57 rap_hiphop/trap conf0.65 (candidat inventaire par les noms 808 seuls)",
+    "Fait discographique precis: The Weeknd, After Hours (2019); The Weeknd ne rappe pas les couplets: croon autotune melodique a hauteurs soutenues sur tout le titre, refrain chante dans le registre R&B sur beat trap sombre",
+    "Regle R3+R5: chant melodique continu sur groove R&B -> famille rb_soul; groove/phrase R&B dominants, refrain dans le registre R&B (pas de hook pop generique) -> rb_soul/rb_contemporain; trap exige un debit rapé meme melodique, absent ici (les 808 nommees decrivent le beat, pas le phrasé)"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Le beat est trap, le phrasé vocal est R&B chante: R3 tranche sur le phrasé, pas sur les noms de pistes."
+  },
+  {
+   "chanson_id": "heathens-f861cdc29d5b",
+   "titre": "Heathens",
+   "artiste": "twenty one pilots",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_alternatif",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_rock",
+     "raison": "couplets rapés sur batterie rock"
+    }
+   ],
+   "confiance": 0.55,
+   "midi_present": true,
+   "observables_midi": "present: tempos ecrits 150.0 puis 90.0 BPM, 4/4, 1 piste fusionnee prog81 1276 notes tess24-88 vel1/76/113, ~17 mesures densite mediane 88/mesure croissante des mesures 8+ (104-127 notes); aucune piste voce/guitare/batterie separable",
+   "preuves": [
+    "MIDI present fusionne: 1 piste prog81 1276 notes (90 BPM apres 150 ecrit), densite croissante mesures 8+; aucune separation voix/guitares/batterie pour mesurer couplets rapes vs refrain chante",
+    "sources.json: etiquette pop, group_shares guitares=0.0273 + distorsion 0.0273 quasi nulles (contredit rock_alternatif ET rap_rock qui exigent guitares/batterie rock porteuses)"
+   ],
+   "prochaine_etape_si_reste": "Les deux candidates R2 (rock_alternatif, rap_rock) sont contredites par l'inventaire guitares quasi nul, mais une troisieme famille ne peut etre adoptee sans mesure du phrasé.",
+   "note": "Ecoute chronometree couplets (rapes par Tyler Joseph) vs refrain chante, plus identification d'une batterie/guitare porteuse eventuelle dans les mesures 8+ denses du MIDI."
+  },
+  {
+   "chanson_id": "pillowtalk-61fa2ac4dc82",
+   "titre": "Pillowtalk",
+   "artiste": "Zayn",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "groove R&B dominant sous refrain chanté"
+    }
+   ],
+   "confiance": 0.62,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/pillowtalk-61fa2ac4dc82/)",
+   "preuves": [
+    "sources.json: aucun candidat inventaire, group_shares synthe_pad=0.2567 piano=0.132 basse=0.0954; couverture r57 inconnu_motive motif=catalogue_muet",
+    "Fait discographique precis: Zayn, Mind of Mine (2016), premier single solo; falsetto/R&B melodique continu sur production electro onirique sparse, sans rupture ni hook pop generique separe du groove",
+    "Regle R5: groove, phrase et production R&B dominants, refrain quand il existe reste dans le registre R&B -> rb_soul/rb_contemporain; pop_rb exige un refrain pop chante clair dominant avec teinte R&B en accompagnement, non releve ici"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Bascule R2 assumee: l'absence de hook pop generique distinct tranche pour rb_contemporain."
+  },
+  {
+   "chanson_id": "bang-e9b804f2fb28",
+   "titre": "Bang!",
+   "artiste": "AJR",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "production théâtrale à cuivres sous hook pop"
+    }
+   ],
+   "confiance": 0.68,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/bang-e9b804f2fb28/)",
+   "preuves": [
+    "sources.json: group_shares piano=1.0 (inventaire mono-instrument trompeur, aucun candidat), couverture r57 inconnu_motive motif=catalogue_muet",
+    "Fait discographique precis: AJR, OK Orchestra (2021); Bang! est une pop indie theatral: piano vamp porteur, cuivres, percussions programmees et chant choral simultane sur un hook 'bang bang' atypique, sans guitares/batterie rock d'accompagnement",
+    "Regle R7 + critere pop_alternative: chant pop dominant mais production atypique/theatrale non mainstream -> pop/pop_alternative; pop_rock exige guitares et batterie rock en accompagnement du refrain, absents de l'arrangement AJR"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Le piano 1.0 de l'inventaire est coherent avec le vamp piano AJR, pas avec un backing rock."
+  },
+  {
+   "chanson_id": "thotiana-1b8408dd70a6",
+   "titre": "Thotiana",
+   "artiste": "Blueface",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "piste écartée faute d'observable du beat"
+    }
+   ],
+   "confiance": 0.3,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/thotiana-1b8408dd70a6/)",
+   "preuves": [
+    "Aucun MIDI; sources.json: etiquettes=[], group_shares piano=0.6364/basse=0.3636 seuls, aucun candidat; couverture r57 inconnu_motive motif=catalogue_muet",
+    "Connaissance R2 limitee au flow decale generique de Blueface (2018): aucun observable commis du beat precis (boucle piano trap a 808/hats roulants vs grille boom bap)"
+   ],
+   "prochaine_etape_si_reste": "Inconnu confirme: le souvenir d'artiste ne fournit aucun observable de batterie de ce titre.",
+   "note": "Ecoute des mesures 1-16 de la version cataloguee: identifier 808 glissantes + hi-hats roulants demi-tempo (trap) vs boucle echantillonnee en grille carree 85-100 BPM (boom bap)."
+  },
+  {
+   "chanson_id": "takecare-bbe5d0245272",
+   "titre": "Take Care",
+   "artiste": "Drake Featuring Rihanna",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "voix Drake mi-parlée mi-chantée sur ballade R&B"
+    }
+   ],
+   "confiance": 0.62,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/takecare-bbe5d0245272/)",
+   "preuves": [
+    "sources.json: aucun candidat, group_shares piano=0.1906 basse=0.2269 cordes=0.1906 guitares=0.1434 (ballade piano douce); couverture r57 inconnu_motive motif=catalogue_muet",
+    "Fait discographique precis: Drake ft Rihanna, Take Care (2011); ballade piano minimale ou Drake chante ses couplets en ligne melodique basse (semi-chante, sans barres rapées rythmiques soutenues) et Rihanna chante le refrain soul",
+    "Regle R3 limite rap_melodique vs rb: chant melodique continu sur groove/production ballade R&B -> rb_soul/rb_contemporain; rap_melodique exige un phrase parle-rythme present de facon structurante dans les couplets, non dominant ici"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Le featuring Rihanna chante le refrain dans le registre R&B, ce qui ancre R5 cote rb_contemporain."
+  },
+  {
+   "chanson_id": "rapgod-095ce6d378a1",
+   "titre": "Rap God",
+   "artiste": "Eminem",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "beat électro-hiphop ni boom bap échantillonné ni trap 808 franc"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/rapgod-095ce6d378a1/)",
+   "preuves": [
+    "Aucun MIDI; sources.json etiquette rap, group_shares piano=0.6003/synthe_lead=0.313, aucun candidat; couverture r57 rap_hiphop/rap_melodique conf0.45",
+    "Fait R2: beat electro/synthe de 2013 (The Marshall Mathers LP 2) qui n'est ni la boucle echantillonnee soul/funk boom bap (85-100 BPM) ni un trap 808/hats francs; les deux candidates nommees sont donc mal ajustees et aucun observable de batterie n'est commis"
+   ],
+   "prochaine_etape_si_reste": "Frontiere trap vs boom bap non tranchable: il manque le pattern de batterie du beat electro.",
+   "note": "Mesure MIDI/audio de la batterie des couplets (tempo ressenti, presence 808/hats roulants vs break echantillonne en grille carree) pour choisir entre trap, boom bap, ou une troisieme designation hip-hop a documenter."
+  },
+  {
+   "chanson_id": "theringer-7d05334a7d55",
+   "titre": "The Ringer",
+   "artiste": "Eminem",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "batterie dure échantillonnée possible"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/theringer-7d05334a7d55/)",
+   "preuves": [
+    "Aucun MIDI; sources.json candidat trompeur edm_festival part_synthes_lead_pad=1.0 (synthe_lead seul en inventaire), etiquettes=[]; couverture r57 inconnu_motive motif=cas_limite_non_tranche",
+    "Connaissance R2: opener de Kamikaze (2018), rap rapide sur beat dur a synthes; aucun observable 808/hats commis pour departager trap et boom bap"
+   ],
+   "prochaine_etape_si_reste": "L'inventaire mono-synthe ne mesure ni la batterie ni le phrasé.",
+   "note": "Ecoute/MIDI de la batterie du couplet principal: 808 legeres glissantes + hats en double (trap) vs boucle dure en grille reguliere (boom bap)."
+  },
+  {
+   "chanson_id": "blueberryfaygo-03ee5a354174",
+   "titre": "Blueberry Faygo",
+   "artiste": "Lil Mosey",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "beat trap sous voix mélodique"
+    }
+   ],
+   "confiance": 0.55,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/blueberryfaygo-03ee5a354174/)",
+   "preuves": [
+    "Aucun MIDI; sources.json group_shares piano=1.0 seul, aucun candidat, etiquettes=[]; couverture r57 inconnu_motive motif=catalogue_muet",
+    "Connaissance R2: rap melodique sur boucle guitare surf/trap au refrain chante (Lil Mosey, 2020), mais memoire du beat precis limitee au registre d'artiste, sans observable commis de batterie ni de phrasé couplet"
+   ],
+   "prochaine_etape_si_reste": "Frontiere trap (beat) vs rap_melodique (voix) non tranchable sur le seul souvenir generique.",
+   "note": "Ecoute des couplets: phrasé parle-rythme autotune (trap/rap melodique au sens R3 limite) vs chant melodique continu, avec identification de la batterie 808/hats sous la boucle de guitare."
+  },
+  {
+   "chanson_id": "usedtobeyoung-c2102704c1f3",
+   "titre": "Used To Be Young",
+   "artiste": "Miley Cyrus",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [
+    {
+     "genre": "country",
+     "sous_genre": "americana",
+     "raison": "couleur americana sous hook pop-rock"
+    }
+   ],
+   "confiance": 0.66,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/usedtobeyoung-c2102704c1f3/)",
+   "preuves": [
+    "sources.json: aucun candidat, group_shares piano=1.0 (transcription incomplete); couverture r57 inconnu_motive motif=catalogue_muet",
+    "Fait discographique precis: Miley Cyrus, Endless Summer Vacation (2023), single pop; ballade pop a refrain hook chante dominant, production mainstream pleine guitares electriques/batterie au refrain, coloration country limitee au timbre vocal",
+    "Regle R6/R7: production pop-rock mainstream avec hook dominant -> pop/pop_rock; americana exige un melange roots a production peu polie sans centre pop net, contredit par le centre pop-rock mainstream du refrain"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "La couleur folk/country narrative ne suffit pas a basculer hors pop (R6: aucun marqueur country fort structurel)."
+  },
+  {
+   "chanson_id": "watchout-d395b6ac365a",
+   "titre": "Watch Out",
+   "artiste": "2 Chainz",
+   "etat_avant_r3": "reste_inconnu_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "piste générique-artiste écartée faute d'observable du titre"
+    }
+   ],
+   "confiance": 0.3,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/watchout-d395b6ac365a/)",
+   "preuves": [
+    "Aucun MIDI; sources.json piano=1.0 seul, aucun candidat, etiquettes=[]; couverture r57 inconnu_motive motif=catalogue_muet",
+    "Connaissance R2 limitee au registre trap sudiste general de 2 Chainz: aucun observable du titre precis (batterie 808/hats vs boucle)"
+   ],
+   "prochaine_etape_si_reste": "Inconnu confirme, motif ferme: sources imprecision sans criteres observables pour cette chanson.",
+   "note": "Ecoute du beat des mesures d'ouverture (pattern 808/hats trap vs grille boom bap) et du phrasé rapé/chante du refrain."
+  },
+  {
+   "chanson_id": "maybach-179315684b00",
+   "titre": "Maybach",
+   "artiste": "42 Dugg Featuring Future",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "42 Dugg/Future trap melodique"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/maybach-179315684b00/)",
+   "preuves": [
+    "Aucun MIDI; sources.json candidats contradictoires rock_pop/pop_rock part_guitares=1.0 (artefact mono-piste) contre etiquettes=[]; couverture r57 inconnu_motive motif=cas_limite_non_tranche",
+    "Connaissance R2: 42 Dugg ft Future, trap d'artiste a hook melodique possible; le poids phrase rappe vs chante (R3) n'est observable ni au depot ni dans un souvenir de titre assez precis"
+   ],
+   "prochaine_etape_si_reste": "Frontiere trap vs rap_melodique ouverte faute de mesure du phrasé.",
+   "note": "Ecoute chronometree couplets 42 Dugg (rappes) vs hook Future (chante autotune) et identification de la batterie trap (808/hats) pour appliquer la limite trap vs rap_melodique."
+  },
+  {
+   "chanson_id": "riverlea-b3d13830bf71",
+   "titre": "River Lea",
+   "artiste": "Adele",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "rb_soul",
+   "sous_genre": "soul_classique",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "groove soul-jazz dominant sur 25"
+    }
+   ],
+   "confiance": 0.62,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/riverlea-b3d13830bf71/)",
+   "preuves": [
+    "sources.json: etiquette_source=['pop'] seule (piste), aucun candidat inventaire; couverture r57 inconnu_motive motif=sources_imprecises_sans_criteres_observables",
+    "Fait discographique precis: Adele, 25 (2015); River Lea est le titre soul/jazz de l'album: groove lent soul continu, harmonies mineures, phrasé soul melismatique d'Adele et choeurs/appuis soul sur toute la chanson, au-dela du refrain pop",
+    "Regle R5/R1: groove et phrase soul dominants en continu -> rb_soul/soul_classique; pop_ballade exigerait une ligne pop piano mainstream avec refrain pop clair dominant, contredit par la continuite du groove soul relevee sur l'album"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Distinction intra-album precise: sur 25, River Lea est identifiee comme la coupe soul, contrairement aux ballades pop generiques de l'album."
+  },
+  {
+   "chanson_id": "waylesssad-3a37b372ff60",
+   "titre": "Way Less Sad",
+   "artiste": "AJR",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "AJR pop, sous-genre incertain"
+    }
+   ],
+   "confiance": 0.62,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/waylesssad-3a37b372ff60/)",
+   "preuves": [
+    "restes-apres-r2[29]: couverture r57 inconnu_motive motif=catalogue_muet, aucun candidat inventaire",
+    "Fait discographique precis: AJR, OK Orchestra (2021); Way Less Sad est un single pop upbeat a piano/cuivres, hook chante simple et repete ('I'm way less sad') sous production pop mainstream pleine et polie, destine radio",
+    "Regle taxonomie pop_principale vs pop_alternative: production pop mainstream pleine + refrain hook pop repete simple -> pop/pop_principale; pop_alternative exigerait une production minimaliste/atypique et un refrain non immediatement mainstream (cas Bang!, non ce titre)"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Contraste intra-artiste avec Bang!: meme album, mais ce titre est le single pop mainstream du duo."
+  },
+  {
+   "chanson_id": "backhome-dc2a0aa5b4c3",
+   "titre": "Back Home",
+   "artiste": "Andy Grammer",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rock",
+     "sous_genre": "rock_pop",
+     "raison": "Andy Grammer pop-folk/rock doux, tag rock"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/backhome-dc2a0aa5b4c3/)",
+   "preuves": [
+    "Aucun MIDI; sources.json etiquette rock + candidat pop_rock guitares=0.4273 contre couverture r57 rock/rock_pop conf0.5; tranche-03 hypothese pop_folk",
+    "Connaissance R2 limitee au style general d'Andy Grammer (pop-folk guitare): titre non identifiable au-dela de l'artiste dans le depot ni en memoire precise"
+   ],
+   "prochaine_etape_si_reste": "Frontiere R7 pop_folk vs rock_pop/pop_principale non tranchable sur le style d'artiste seul.",
+   "note": "Ecoute du refrain: guitare acoustique porteuse a hook pop repete sous production mainstream (pop_folk, R7) vs riff/batterie electrique rock porteurs (rock_pop, R2)."
+  },
+  {
+   "chanson_id": "fadeintodarkness-e63f80c2223a",
+   "titre": "Fade Into Darkness",
+   "artiste": "Avicii",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "house vocal Avicii, chanson moins emblematique"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/fadeintodarkness-e63f80c2223a/)",
+   "preuves": [
+    "Aucun MIDI; sources.json etiquette pop (2011, 2019), aucun candidat; couverture r57 inconnu_motive motif=sources_imprecises",
+    "Connaissance R2: Avicii (2011), couplets chantes puis refrain porte par un drop progressive-house instrumental; durees chant vs drop non mesurees au depot"
+   ],
+   "prochaine_etape_si_reste": "Frontiere R4 edm_festival vs pop_dance depend de durees non mesurees.",
+   "note": "Ecoute chronometree (secondes) sections chantees vs drop instrumental sur la version 2011 cataloguee, pour appliquer R4 (drop plus long que le chante -> edm_festival)."
+  },
+  {
+   "chanson_id": "silhouettes-0e691b43e413",
+   "titre": "Silhouettes",
+   "artiste": "Avicii",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "house vocal Avicii moins emblematique"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/silhouettes-0e691b43e413/)",
+   "preuves": [
+    "Aucun MIDI; sources.json etiquettes contradictoires ['pop','rock'], aucun candidat; couverture r57 inconnu_motive motif=sources_contradictoires_sans_departage_humain",
+    "Connaissance R2: Avicii (2012), couplets chantes (Salem Al Fakir) puis refrain-drop progressive house largement instrumental; durees non mesurees"
+   ],
+   "prochaine_etape_si_reste": "Frontiere R4 ouverte faute de durees chant/drop mesurees.",
+   "note": "Ecoute chronometree chant vs drop instrumental (secondes, cycles complets) de la version cataloguee pour R4."
+  },
+  {
+   "chanson_id": "flashbackinstrumentalmix-faf6057e2ca2",
+   "titre": "Flashback instrumental mix",
+   "artiste": "Calvin Harris",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "version instrumentale: R4 sans chant"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/flashbackinstrumentalmix-faf6057e2ca2/)",
+   "preuves": [
+    "Aucun MIDI; titre de version 'instrumental mix' explicite: criteres vocaux R4 absents par construction; sources.json part_synthes_lead_pad=0.5763 candidat edm_festival (critere tempo/drop non observable, suggestion faible), annee_release 2015",
+    "Connaissance R2: version sans chant d'un titre dance 2009 de Calvin Harris; aucun observable tempo/drop commis pour house (kick continu, pas de drop) vs edm_festival (build/drop massif)"
+   ],
+   "prochaine_etape_si_reste": "Frontiere house vs edm_festival aggrave par la version instrumentale.",
+   "note": "Identifier la structure de la version instrumentale cataloguee par ecoute/MIDI: kick four-on-the-floor continu sans drop (house) vs build-up/drop synthe large (edm_festival), et confirmer l'annee/version exacte du mix."
+  },
+  {
+   "chanson_id": "rollin-3ad75e17aaaa",
+   "titre": "Rollin",
+   "artiste": "Calvin Harris Featuring Future & Khalid",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "hypothèse B initiale écartée au départage (voir note)"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "Calvin Harris ft Future/Khalid: collab EDM/trap incertaine"
+    }
+   ],
+   "confiance": 0.68,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/rollin-3ad75e17aaaa/)",
+   "preuves": [
+    "couverture r57 pop/pop_ballade conf0.5 et etiquette pop (sources.json, 2017); alternatives R2 edm_festival/trap rejetees par l'album",
+    "Fait discographique precis: Calvin Harris ft Future & Khalid, Funk Wav Bounces Vol. 1 (2017), album au concept electronic-funk/R&B: groove funk electronique a ligne de basse, Khalid chante un refrain melodique clair, Future livre un couplet mi-rappe mi-chante; ni drop EDM festival ni 808 trap dominants",
+    "Regle R1+R5: trait dominant = refrain pop chante clair (Khalid) sur groove R&B/funky electronique en accompagnement -> pop/pop_rb; les couplets invites (Future) ne changent pas la famille si refrain et production restent ceux du titre (R1)"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "L'album entier est le fait discographique qui ferme edm_festival et trap pour ce titre."
+  },
+  {
+   "chanson_id": "easy-8a9772e2a9b6",
+   "titre": "Easy",
+   "artiste": "Camila Cabello",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Camila Cabello pop, chanson moins precise"
+    }
+   ],
+   "confiance": 0.55,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/easy-8a9772e2a9b6/)",
+   "preuves": [
+    "Aucun MIDI; sources.json etiquette pop (2019), aucun candidat; couverture r57 inconnu_motive motif=sources_imprecises",
+    "Connaissance R2: Camila Cabello, Romance (2019), chanson d'amour pop dont la teinte R&B au sens R5 n'est observable ni au depot ni en souvenir de titre precis"
+   ],
+   "prochaine_etape_si_reste": "Frontiere R5 pop_principale vs pop_rb non mesurable sans groove observable.",
+   "note": "Ecoute du couplet/refrain: groove/basse R&B et melismes (pop_rb) vs ligne pop piano/guitare mainstream sans groove R&B (pop_principale)."
+  },
+  {
+   "chanson_id": "realfriends-26d0c2b9f33a",
+   "titre": "Real Friends",
+   "artiste": "Camila Cabello",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop lo-fi/R&B de Camila"
+    }
+   ],
+   "confiance": 0.55,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/realfriends-26d0c2b9f33a/)",
+   "preuves": [
+    "Aucun MIDI; sources.json etiquette pop + candidat guitares=0.6145 rock_pop/pop_rock (non tranché hook vs riff); couverture r57 pop/pop_rock conf0.55 contre hypothese R2 pop_rb",
+    "Connaissance R2: pop legere a guitare tropicale chez Camila Cabello, teinte R&B/tropicale possible non mesurable au depot"
+   ],
+   "prochaine_etape_si_reste": "Frontiere R5 pop_rb vs pop_principale (et le candidat guitares) non tranchables sans phrasé observable.",
+   "note": "Ecoute du phrase vocal et du groove: melismes/groove R&B (pop_rb) vs chant pop clair sur guitare tropicale sans groove R&B (pop_principale)."
+  },
+  {
+   "chanson_id": "fuckyouacousticlive-95ff2a6b7ea5",
+   "titre": "Fuck You Acoustic Live",
+   "artiste": "CeeLo Green",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "soul_classique",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "version acoustique live differant de l'originale funk-pop"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/fuckyouacousticlive-95ff2a6b7ea5/)",
+   "preuves": [
+    "Aucun MIDI; titre de version 'Acoustic Live' explicite: la performance cataloguee est une version depsouillee live, differente de la version studio d'origine (soul/pop a cuivres)",
+    "sources.json etiquette pop (2016) seule; couverture r57 inconnu_motive motif=sources_imprecises; les criteres soul_classique (cuivres/choeurs) et pop_principale (production mainstream) sont tous deux alters par le format acoustique live"
+   ],
+   "prochaine_etape_si_reste": "On annote la performance: sans observable de son instrumentation live, R1 ne peut trancher entre soul_classique et pop_principale.",
+   "note": "Identifier l'instrumentation de la performance live cataloguee (guitare acoustique/piano seuls vs section soul conservee) par ecoute, puis appliquer R1 a cette performance precise."
+  },
+  {
+   "chanson_id": "iwarnedmyself-78b99d881932",
+   "titre": "I Warned Myself",
+   "artiste": "Charlie Puth",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Charlie Puth pop, chanson moins precise"
+    }
+   ],
+   "confiance": 0.55,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/iwarnedmyself-78b99d881932/)",
+   "preuves": [
+    "Aucun MIDI; sources.json etiquette pop (2019) seule, aucun candidat; couverture r57 inconnu_motive motif=sources_imprecises",
+    "Connaissance R2: Charlie Puth (2019), pop a possible teinte funk/R&B; la teinte R&B au sens R5 n'est mesurable ni au depot ni en souvenir de titre precis"
+   ],
+   "prochaine_etape_si_reste": "Frontiere R5 pop_principale vs pop_rb ouverte.",
+   "note": "Ecoute du groove (basse funk/R&B porteuse + melismes) vs production pop synth mainstream sans groove R&B, section refrain en priorite (R5)."
+  },
+  {
+   "chanson_id": "sometypeoflove-56fc561d54b6",
+   "titre": "Some Type of Love",
+   "artiste": "Charlie Puth",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Charlie Puth ballade album, precise inconnue"
+    }
+   ],
+   "confiance": 0.55,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/sometypeoflove-56fc561d54b6/)",
+   "preuves": [
+    "Aucun MIDI; sources.json etiquette pop (2015) seule, aucun candidat; couverture r57 inconnu_motive motif=sources_imprecises",
+    "Connaissance R2: Charlie Puth, EP Some Type of Love (2015), ballade piano lente au phrase R&B possible, non observable au depot"
+   ],
+   "prochaine_etape_si_reste": "Frontiere R5 etendue pop_ballade vs pop_rb depend du melisme/groove, non observables.",
+   "note": "Ecoute de la ballade: melisme/groove R&B dominants (pop_rb/rb_ballade au sens R5 etendue) vs ligne pop piano mainstream a refrain pop clair (pop_ballade)."
+  },
+  {
+   "chanson_id": "thewayiam-4a7b23a38c2b",
+   "titre": "The Way I Am",
+   "artiste": "Charlie Puth",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "Charlie Puth pop, chanson moins precise"
+    }
+   ],
+   "confiance": 0.62,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/thewayiam-4a7b23a38c2b/)",
+   "preuves": [
+    "sources.json: etiquette pop, candidat pop_rock guitares 0.364 (accompagnement); couverture r57 pop/pop_rock conf0.65; note R2: tempo exact non au depot",
+    "Fait discographique precis: Charlie Puth, Voicenotes (2018); The Way I Am est un titre pop mi-tempo soutenu a hook chante repete et production pop pleine (pas une ballade lente au piano), place en titre pop radio de l'album",
+    "Regle pop_principale vs pop_ballade: tempo moyen a rapide + hook pop chante dominant + production mainstream -> pop/pop_principale; pop_ballade exigerait tempo lent/modere, pulsation douce/crescendo de ballade, absents du titre"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "La frontiere etait tempo/forme: le fait d'enregistrement (mi-tempo soutenu, hook) la tranche sans MIDI."
+  },
+  {
+   "chanson_id": "tempo-1a3e13336675",
+   "titre": "Tempo",
+   "artiste": "Chris Brown",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "Chris Brown R&B album, chanson precise inconnue"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/tempo-1a3e13336675/)",
+   "preuves": [
+    "Aucun MIDI; signaux contradictoires au depot: couverture r57 rap_hiphop/trap conf0.6 contre candidat inventaire hard_rock guitares=0.7321/distorsion=0.4107 (sources.json), etiquettes=[]",
+    "Connaissance R2: Chris Brown, Tempo (2017), slow jam R&B a possible teinte afro/dance, non mesurable au depot; les deux signaux r57/inventaire sont des artefacts de criteres non observes"
+   ],
+   "prochaine_etape_si_reste": "Frontiere R5/R4 rb_contemporain vs pop_dance indécidable avec des signaux depot contradictoires et aucun MIDI.",
+   "note": "Ecoute du groove et du phrase: slow jam R&B melismatique (rb_contemporain) vs beat dance programme sous hook pop (pop_dance), avec tempo ressenti mesure."
+  },
+  {
+   "chanson_id": "x-011a8143fe34",
+   "titre": "X",
+   "artiste": "Chris Brown",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "Chris Brown R&B/pop d'album X"
+    }
+   ],
+   "confiance": 0.55,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/x-011a8143fe34/)",
+   "preuves": [
+    "Aucun MIDI; sources.json aucun candidat, etiquettes=[]; couverture r57 inconnu_motive motif=catalogue_muet",
+    "Connaissance R2: Chris Brown, X (2014), R&B uptempo sur beat trap/R&B; hook pop eventuel non observable au depot"
+   ],
+   "prochaine_etape_si_reste": "Frontiere R5 rb_contemporain vs pop_principale ouverte faute d'observable de refrain.",
+   "note": "Ecoute du refrain: hook pop chante clair dominant (pop_principale) vs groove/phrase R&B dominants sans rupture pop generique (rb_contemporain)."
+  },
+  {
+   "chanson_id": "aliens-468b72e07264",
+   "titre": "A L I E N S",
+   "artiste": "Coldplay",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "reste_confirme",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_alternatif",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "Coldplay Everyday Life, chanson precise vague"
+    }
+   ],
+   "confiance": 0.5,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/aliens-468b72e07264/)",
+   "preuves": [
+    "Aucun MIDI; sources.json etiquette rock + candidat part_guitares=0.6682 rock_pop/pop_rock (inventaire seul); couverture r57 rock/rock_pop conf0.55",
+    "Connaissance R2: Coldplay, Everyday Life (2019), livraison mi-parlee sur beat hip-hop puis guitares: production hybride; precedents R3 (parle) et R7 (pop_alternative) tous deux invoques sans observable commis au depot"
+   ],
+   "prochaine_etape_si_reste": "Frontiere rock_alternatif vs pop_alternative (et R3 parle) non tranch qui contradictoires: oeuvre hybride, preuves depot limitees a une part de guitares d'inventaire.",
+   "note": "Ecoute chronometree: parts parlees sur beat hip-hop vs sections chantees guitares, pour appliquer R3 puis R1/R7 a la section dominante."
+  },
+  {
+   "chanson_id": "championoftheworld-d0b7cc1927c2",
+   "titre": "Champion of the World",
+   "artiste": "Coldplay",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "Coldplay Everyday Life rock alternatif"
+    }
+   ],
+   "confiance": 0.63,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/championoftheworld-d0b7cc1927c2/)",
+   "preuves": [
+    "sources.json: etiquette rock, candidat rock_pop/pop_rock part_guitares=0.6436 (inventaire seul, hook vs riff non observable); couverture r57 rock/rock_pop conf0.55",
+    "Fait discographique precis: Coldplay, Everyday Life (2019); Champion of the World est une ballade lente guitare/piano a chant doux et sparse, sans riff de guitare ni batterie rock porteurs de structure d'un bout a l'autre",
+    "Regle R2/R7: chant pop doux dominant sous production indie sparse, sans riff/batterie rock structurels -> pop/pop_alternative; rock_alternatif exige riffs et batterie rock dominants, contredit par l'arrangement sparse du titre"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Bascule assumee depuis rock_alternatif: le candidat inventaire mesure des notes de guitare, pas un riff rock porteur."
+  },
+  {
+   "chanson_id": "midnight-073307c09ca5",
+   "titre": "Midnight",
+   "artiste": "Coldplay",
+   "etat_avant_r3": "reste_hesitant_R3",
+   "decision": "resolu_R3",
+   "genre": "dance_electronique",
+   "sous_genre": "electro",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_alternatif",
+     "raison": "Coldplay Ghost Stories electro ambient"
+    }
+   ],
+   "confiance": 0.68,
+   "midi_present": false,
+   "observables_midi": "absent du lot prive (score.mid introuvable sous ~/projects/anamu-data/pop/lot-01/items/midnight-073307c09ca5/)",
+   "preuves": [
+    "sources.json/couverture r57: catalogue muet, aucun candidat inventaire, etiquettes=[]",
+    "Fait discographique precis: Coldplay, Ghost Stories (2014); Midnight est une ballade electronique ambiante: chant falsetto boucle/traite comme element electronique sur pulsation synthetisee porteuse, sans guitare/batterie de groupe rock ni drop dance",
+    "Regle R4 limite electro vs pop_dance: production entierement synthetisee porteuse et chant traite comme element electronique -> dance_electronique/electro; pop_alternative/rock_alternatif exigeraient une production indie/rock portee par instruments de groupe, absente"
+   ],
+   "prochaine_etape_si_reste": "",
+   "note": "Ghost Stories est l'album electronique de Coldplay; ce titre en est la coupe porteuse en synthese, malgre l'absence de drop (R4 ne tranche pas une ballade electro sans drop en pop)."
+  }
+ ],
+ "totaux": {
+  "total": 46,
+  "resolu_R3": 21,
+  "reste_confirme": 25
+ }
+}
