@@ -44,10 +44,20 @@ séparément recomptés dans les projections committées) ::
     timeout 300 python3 corpus/pop/tools/pop_lexique.py --check \
         corpus/pop/lexique/hauteur-harmonie.json
 
+    timeout 300 python3 corpus/pop/tools/pop_lexique.py --check \
+        corpus/pop/lexique/rythme-metrique.json
+
 Code retour 0 seulement si l'inventaire est fermé (0 couple exposé sans
 entrée ni repli, 0 entrée sans couple exposé, 0 doublon) et si chaque entrée
 respecte ``corpus/pop/lexique/schema.json``. Tout écart est nommé sur stdout
 et le code retour est 1 — jamais un inventaire tronqué présenté comme clos.
+
+``--check FILE`` valide un lexique de famille committé (une famille fermée,
+p. ex. ``rythme-metrique.json``) contre ``inventaire.json`` du même dossier :
+couverture exacte des couples de la famille, schéma d'entrée, citations de
+fichiers détecteurs existantes, limite vocale quand ``vocal_dependent``,
+formulations-types en unités humaines k/N sans pourcentage sans effectif, et
+aucune nomination couplet/refrain comme vérité dans les entrées.
 """
 
 from __future__ import annotations
@@ -1525,15 +1535,20 @@ def construire_inventaire(v2_path: Path = DEFAULT_V2,
 # ---------------------------------------------------------------------------
 # Vérification d'un lexique de famille (--check)
 #
-# Union des deux contrats committés, sans en écarter aucun :
+# Union des trois contrats committés, sans en écarter aucun :
 # - famille à couples exposés ou à zéro couple avec facettes nommées
 #   séparément (hauteur-harmonie.json : ``entrees`` = couples,
 #   ``facettes_v2_nommes`` = facettes v2 à effectifs recomptés) ;
 # - famille à zéro couple dont les facettes v2 vivent dans ``entrees``
 #   (basse.json : entrées ``facette`` sans kind/detector, couverture
-#   ``patron_basse.*`` dans les projections v2 committées).
-# ``_verifier_citation`` (côté hauteur) et ``verifier_fichier_lexique``
-# (côté basse) sont conservés ; ``verifier_lexique_famille`` les compose.
+#   ``patron_basse.*`` dans les projections v2 committées) ;
+# - famille à couples exposés mono-famille déclarée par
+#   ``compte_par_famille`` à une clé, relecteur attesté au niveau du
+#   document quand les entrées n'ont pas de champ ``relecteur`` propre
+#   (rythme-metrique.json).
+# ``_verifier_citation`` (côté hauteur), ``verifier_fichier_lexique``
+# (côté basse) et le contrôle mono-famille de ``compte_par_famille``
+# (côté rythme) sont conservés ; ``verifier_lexique_famille`` les compose.
 # ---------------------------------------------------------------------------
 
 def _compter_facettes_v2(v2_path: Path = DEFAULT_V2) -> dict:
@@ -1569,7 +1584,8 @@ def _compter_facettes_v2(v2_path: Path = DEFAULT_V2) -> dict:
     }
 
 
-def _controler_entree_lexique(entree, cle, famille, ecarts):
+def _controler_entree_lexique(entree, cle, famille, ecarts,
+                              relecteur_famille=""):
     if entree.get("famille") != famille:
         ecarts.append(f"{cle}: famille {entree.get('famille')!r} != {famille}")
     for champ in ("nom_francais", "definition_courte", "sens_ecoute",
@@ -1587,7 +1603,7 @@ def _controler_entree_lexique(entree, cle, famille, ecarts):
     if "chansons sur" not in formulation and "chanson sur" not in formulation:
         ecarts.append(f"{cle}: formulation sans effectif humain k/N")
     ecarts.extend(_verifier_citation(entree.get("citation_source"), cle))
-    if not str(entree.get("relecteur") or "").strip():
+    if not str(entree.get("relecteur") or relecteur_famille or "").strip():
         ecarts.append(f"{cle}: relecteur absent")
     if entree.get("mode") == "repli_nom_technique":
         repli = entree.get("repli") or {}
@@ -1596,8 +1612,8 @@ def _controler_entree_lexique(entree, cle, famille, ecarts):
     elif entree.get("mode") == "traduit":
         if "repli" in entree:
             ecarts.append(f"{cle}: repli présent en mode traduit")
-    elif entree.get("mode"):
-        ecarts.append(f"{cle}: mode hors enum fermée: {entree['mode']}")
+    else:
+        ecarts.append(f"{cle}: mode hors enum fermée: {entree.get('mode')}")
     if entree.get("vocal_dependent"):
         bloc = (str(entree.get("definition_courte") or "") + " "
                 + str(entree.get("sens_ecoute") or ""))
@@ -1610,14 +1626,16 @@ def verifier_lexique_famille(path: Path, inventaire_path: Path,
                              v2_path: Path = DEFAULT_V2):
     """Contrôle borné d'un lexique de famille contre l'inventaire fermé.
 
-    Compose les deux contrats committés : couples exposés de la famille
+    Compose les trois contrats committés : couples exposés de la famille
     couverts par ``entrees`` (ou repli nommé), facettes v2 nommées
     séparément recomptées (``facettes_v2_nommes``), et — pour une famille
     à zéro couple dont les facettes v2 vivent dans ``entrees`` sans
     kind/detector (basse) — couverture de ces facettes dans les
-    projections v2 committées. Les contrôles d'entrée des deux côtés
-    (citation relue, relecteur nommé, formulations en unités humaines,
-    limites vocales) sont tous appliqués.
+    projections v2 committées. Les contrôles d'entrée des trois côtés
+    (citation relue, relecteur nommé par entrée ou attesté au niveau du
+    document, formulations en unités humaines, limites vocales,
+    mono-famille de ``compte_par_famille`` quand il est déclaré) sont
+    tous appliqués.
     """
     doc = json.loads(path.read_text(encoding="utf-8"))
     inventaire = json.loads(inventaire_path.read_text(encoding="utf-8"))
@@ -1626,6 +1644,13 @@ def verifier_lexique_famille(path: Path, inventaire_path: Path,
     if famille not in FAMILLES_FERMEES:
         ecarts.append(f"famille hors liste fermée: {famille!r}")
         famille = ""
+    if doc.get("compte_par_famille") is not None:
+        cles_familles = set(doc.get("compte_par_famille") or {})
+        if cles_familles != {famille}:
+            ecarts.append(
+                "lexique mono-famille requis (compte_par_famille à une "
+                f"clé = famille du document): {sorted(cles_familles)}")
+    relecteur_famille = str(doc.get("relecteur") or "")
     attendus = {
         (e["kind"], e["detector"])
         for e in (inventaire.get("entrees") or [])
@@ -1648,7 +1673,8 @@ def verifier_lexique_famille(path: Path, inventaire_path: Path,
             if cle in vues_couples:
                 ecarts.append(f"{cle}: doublon de couple")
             vues_couples.add(cle)
-            _controler_entree_lexique(e, cle, famille, ecarts)
+            _controler_entree_lexique(e, cle, famille, ecarts,
+                                      relecteur_famille)
             if e.get("mode") == "repli_nom_technique":
                 if (e.get("repli") or {}).get("nom_technique_conserve") != \
                         f"{cle[0]} / {cle[1]}":
@@ -1658,7 +1684,8 @@ def verifier_lexique_famille(path: Path, inventaire_path: Path,
             if cle in vues_facettes:
                 ecarts.append(f"{cle}: doublon de facette")
             vues_facettes.add(cle)
-            _controler_entree_lexique(e, cle, famille, ecarts)
+            _controler_entree_lexique(e, cle, famille, ecarts,
+                                      relecteur_famille)
         else:
             ecarts.append("entrée de couple sans kind/detector ni facette")
     for cle in sorted(attendus - set(presents)):
@@ -1670,7 +1697,8 @@ def verifier_lexique_famille(path: Path, inventaire_path: Path,
     facettes = doc.get("facettes_v2_nommes") or []
     for f in facettes:
         nom = str(f.get("facette") or "?")
-        _controler_entree_lexique(f, nom, famille, ecarts)
+        _controler_entree_lexique(f, nom, famille, ecarts,
+                                  relecteur_famille)
         lot = f.get("effectifs_lot") or {}
         attendu = effectifs.get(nom)
         if attendu is None:
@@ -1709,6 +1737,8 @@ def verifier_lexique_famille(path: Path, inventaire_path: Path,
         "ecarts": ecarts,
     }
     return resume, ecarts
+
+
 def verifier_fichier_lexique(path: Path) -> list[str]:
     """Contrôle borné d'un fichier de lexique de famille (mode --check).
 
