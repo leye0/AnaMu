@@ -1524,6 +1524,16 @@ def construire_inventaire(v2_path: Path = DEFAULT_V2,
 
 # ---------------------------------------------------------------------------
 # Vérification d'un lexique de famille (--check)
+#
+# Union des deux contrats committés, sans en écarter aucun :
+# - famille à couples exposés ou à zéro couple avec facettes nommées
+#   séparément (hauteur-harmonie.json : ``entrees`` = couples,
+#   ``facettes_v2_nommes`` = facettes v2 à effectifs recomptés) ;
+# - famille à zéro couple dont les facettes v2 vivent dans ``entrees``
+#   (basse.json : entrées ``facette`` sans kind/detector, couverture
+#   ``patron_basse.*`` dans les projections v2 committées).
+# ``_verifier_citation`` (côté hauteur) et ``verifier_fichier_lexique``
+# (côté basse) sont conservés ; ``verifier_lexique_famille`` les compose.
 # ---------------------------------------------------------------------------
 
 def _compter_facettes_v2(v2_path: Path = DEFAULT_V2) -> dict:
@@ -1531,6 +1541,7 @@ def _compter_facettes_v2(v2_path: Path = DEFAULT_V2) -> dict:
     data = json.loads(v2_path.read_text(encoding="utf-8"))
     projs = [p for p in (data.get("projections") or []) if isinstance(p, dict)]
     tonalite = degres = etendues = canaux = 0
+    basse_par_signature = basse_partition = 0
     for p in projs:
         t = p.get("tonalite_mode")
         if isinstance(t, dict) and "tonic_pc" in t:
@@ -1541,12 +1552,20 @@ def _compter_facettes_v2(v2_path: Path = DEFAULT_V2) -> dict:
         if lst:
             etendues += 1
             canaux += len(lst)
+        pb = p.get("patron_basse")
+        if isinstance(pb, dict):
+            if "par_signature" in pb:
+                basse_par_signature += 1
+            if "partition_basse_selectionnee" in pb:
+                basse_partition += 1
     return {
         "total": len(projs),
         "tonalite_mode": tonalite,
         "degres_distincts": degres,
         "etendues_hauteurs_par_canal": etendues,
         "canaux_etendues": canaux,
+        "patron_basse.par_signature": basse_par_signature,
+        "patron_basse.partition_basse_selectionnee": basse_partition,
     }
 
 
@@ -1568,6 +1587,8 @@ def _controler_entree_lexique(entree, cle, famille, ecarts):
     if "chansons sur" not in formulation and "chanson sur" not in formulation:
         ecarts.append(f"{cle}: formulation sans effectif humain k/N")
     ecarts.extend(_verifier_citation(entree.get("citation_source"), cle))
+    if not str(entree.get("relecteur") or "").strip():
+        ecarts.append(f"{cle}: relecteur absent")
     if entree.get("mode") == "repli_nom_technique":
         repli = entree.get("repli") or {}
         if not str(repli.get("limite_ecrite") or "").strip():
@@ -1587,7 +1608,17 @@ def _controler_entree_lexique(entree, cle, famille, ecarts):
 
 def verifier_lexique_famille(path: Path, inventaire_path: Path,
                              v2_path: Path = DEFAULT_V2):
-    """Contrôle borné d'un lexique de famille contre l'inventaire fermé."""
+    """Contrôle borné d'un lexique de famille contre l'inventaire fermé.
+
+    Compose les deux contrats committés : couples exposés de la famille
+    couverts par ``entrees`` (ou repli nommé), facettes v2 nommées
+    séparément recomptées (``facettes_v2_nommes``), et — pour une famille
+    à zéro couple dont les facettes v2 vivent dans ``entrees`` sans
+    kind/detector (basse) — couverture de ces facettes dans les
+    projections v2 committées. Les contrôles d'entrée des deux côtés
+    (citation relue, relecteur nommé, formulations en unités humaines,
+    limites vocales) sont tous appliqués.
+    """
     doc = json.loads(path.read_text(encoding="utf-8"))
     inventaire = json.loads(inventaire_path.read_text(encoding="utf-8"))
     ecarts: list[str] = []
@@ -1602,19 +1633,34 @@ def verifier_lexique_famille(path: Path, inventaire_path: Path,
     }
     entrees = doc.get("entrees") or []
     presents: list[tuple] = []
+    vues_couples: set = set()
+    vues_facettes: set = set()
     for e in entrees:
-        cle = (str(e.get("kind") or ""), str(e.get("detector") or ""))
-        presents.append(cle)
-        if not cle[0] or not cle[1]:
-            ecarts.append("entrée de couple sans kind/detector")
+        if not isinstance(e, dict):
+            ecarts.append("entrée de couple non-objet")
             continue
-        _controler_entree_lexique(e, cle, famille, ecarts)
-        if e.get("mode") == "repli_nom_technique":
-            if (e.get("repli") or {}).get("nom_technique_conserve") != \
-                    f"{cle[0]} / {cle[1]}":
-                ecarts.append(f"{cle}: repli.nom_technique_conserve incorrect")
-    if len(presents) != len(set(presents)):
-        ecarts.append("doublon de couple dans le lexique de famille")
+        if e.get("kind"):
+            cle = (str(e.get("kind") or ""), str(e.get("detector") or ""))
+            presents.append(cle)
+            if not cle[1]:
+                ecarts.append("entrée de couple sans kind/detector")
+                continue
+            if cle in vues_couples:
+                ecarts.append(f"{cle}: doublon de couple")
+            vues_couples.add(cle)
+            _controler_entree_lexique(e, cle, famille, ecarts)
+            if e.get("mode") == "repli_nom_technique":
+                if (e.get("repli") or {}).get("nom_technique_conserve") != \
+                        f"{cle[0]} / {cle[1]}":
+                    ecarts.append(f"{cle}: repli.nom_technique_conserve incorrect")
+        elif e.get("facette"):
+            cle = str(e.get("facette"))
+            if cle in vues_facettes:
+                ecarts.append(f"{cle}: doublon de facette")
+            vues_facettes.add(cle)
+            _controler_entree_lexique(e, cle, famille, ecarts)
+        else:
+            ecarts.append("entrée de couple sans kind/detector ni facette")
     for cle in sorted(attendus - set(presents)):
         ecarts.append(f"couple exposé de la famille sans entrée ni repli: {cle}")
     for cle in sorted(set(presents) - attendus):
@@ -1635,17 +1681,51 @@ def verifier_lexique_famille(path: Path, inventaire_path: Path,
                 f"{nom}: effectifs_lot {lot.get('chansons_portees')}/"
                 f"{lot.get('chansons_total')} != recompte v2 "
                 f"{attendu}/{effectifs['total']}")
+    # Familles à zéro couple : facettes v2 déclarées dans ``entrees``
+    # (basse : patron_basse.*) présentes dans les projections v2 committées.
+    if famille == "basse":
+        presentes_basse = {e.get("facette") for e in entrees
+                           if isinstance(e, dict)}
+        for fac in ("patron_basse.par_signature",
+                    "patron_basse.partition_basse_selectionnee"):
+            if fac not in presentes_basse:
+                ecarts.append(f"facette v2 basse non couverte: {fac}")
+            elif effectifs.get(fac) != effectifs["total"]:
+                ecarts.append(
+                    f"{fac}: structure patron_basse absente de "
+                    f"{effectifs['total'] - (effectifs.get(fac) or 0)} "
+                    f"projection(s) sur {effectifs['total']}")
     resume = {
         "schema": doc.get("schema"),
         "famille": famille,
         "statut": "conforme" if not ecarts else "non_conforme",
         "couples_exposes_famille": len(attendus),
-        "entrees_couples": len(entrees),
+        "entrees_couples": sum(1 for e in entrees
+                               if isinstance(e, dict) and e.get("kind")),
+        "entrees_facettes": len(vues_facettes),
         "facettes_v2_nommes": len(facettes),
         "effectifs_v2_recomptes": effectifs,
         "fichier": str(path),
+        "ecarts": ecarts,
     }
     return resume, ecarts
+def verifier_fichier_lexique(path: Path) -> list[str]:
+    """Contrôle borné d'un fichier de lexique de famille (mode --check).
+
+    Schéma d'entrée (champs requis, famille fermée, mode/repli, citation
+    existante et fonction présente), relecteur nommé, formulations avec
+    effectifs humains, absence de pourcentage nu, et couverture : chaque
+    couple exposé de la famille dans l'inventaire fermé a une entrée ou un
+    repli nommé ; pour une famille à zéro couple (basse : facette v2
+    patron_basse hors couples de traits), chaque facette déclarée couverte
+    doit figurer dans les projections v2 committées avec la même structure.
+
+    Conservée du côté basse de la fusion : délégue au contrôle unifié
+    ``verifier_lexique_famille`` (mêmes contrôles) et rend ses écarts.
+    """
+    _resume, ecarts = verifier_lexique_famille(
+        path, REPO / "corpus/pop/lexique/inventaire.json")
+    return ecarts
 
 
 def main(argv=None) -> int:
@@ -1655,7 +1735,9 @@ def main(argv=None) -> int:
     parser.add_argument("--inventaire", action="store_true",
                         help="Générer l'inventaire fermé des couples exposés")
     parser.add_argument("--check", type=Path,
-                        help="Vérifier un lexique de famille committé")
+                        help="Vérifier un lexique de famille committé "
+                             "(schéma, couverture fermée et facettes v2 "
+                             "recomptées ; sortie bornée)")
     parser.add_argument("--out", type=Path,
                         help="Fichier inventaire.json à écrire (--inventaire)")
     parser.add_argument("--inventaire-file", type=Path,
