@@ -1,0 +1,117 @@
+{
+  "type_document": "trait",
+  "trait_id": "melodie.motif_transpose",
+  "concept_refs": [
+    "motif.direct_pitch_transposition"
+  ],
+  "nom_fr": "transposition chromatique directe d'un motif (décalage constant, organisation temporelle séparée)",
+  "question": "Quelles étendues de hauteur se correspondent sous déplacement chromatique constant, et lesquelles conservent également leur organisation temporelle ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/mcgill/MUTH-304.md",
+      "heading": "Q1 — Réponse réelle ou tonale : comparer les relations du sujet, pas seulement son contour"
+    },
+    {
+      "path": "docs/courses/mcgill/MUCO-242.md",
+      "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCOMP-250.md",
+      "heading": "Cas et MIDI — imiter en mouvement direct ou contraire (13 novembre 2026)"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Suites contiguës de hauteurs d'une même piste/canal monophonique déclaré (profil GM1 explicite, percussion exclue) ; aucune graphie diatonique inventée."
+    },
+    "fenetre": "section",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "repetition_spans",
+    "detecteurs_source": [
+      "motif_direct_transposition_context"
+    ],
+    "parametres": {
+      "minimum_attaques": "au moins trois attaques par défaut par fenêtre (paramètre interne publié du concept)",
+      "bases_independantes": "hauteur seule (intervalles signés exacts) et hauteur avec proportions des dates d'attaque ; durée de touche comparée séparément"
+    }
+  },
+  "quantification": {
+    "metrique": "paires_transposition_directe",
+    "numerateur": "paires de fenêtres dont toutes les différences de hauteurs homologues sont constantes (décalage chromatique exact)",
+    "denominateur": "couche/piste déclarée de la portée éligible (monophonique GM1) ; les deux bases sont publiées séparément"
+  },
+  "seuil": {
+    "type": "absolu",
+    "valeur": 3,
+    "comparaison": "ge",
+    "justification": "Minimum sourcé aux limits du concept : « fenêtres contiguës d'au moins trois attaques par défaut ». Le statut present exige ≥1 paire transposée satisfaisant ce minimum ; aucun seuil de quantité de transpositions n'est inventé."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Définitions uniquement : aucun kind de transposition directe ne figure dans les 44 couples committés ; gabarit proposé (phase A/B)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Motif transposé directement (décalage {decalage} demi-tons) : {nombre_paires} paires dans la couche déclarée, spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "decalage",
+        "type": "nombre",
+        "unite": "touche_midi_declaree"
+      },
+      {
+        "nom": "nombre_paires",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Comparaisons intra/inter-lignes monophoniques explicitement encodées, fenêtres contiguës d'au moins trois attaques par défaut, toutes longueurs admissibles ; silences internes conservés. Les paires maximales encodent toutes les sous-fenêtres exactes, sans inférer de limite motivique.",
+    "Deux bases indépendantes : hauteur seule (intervalle signé exact) et hauteur avec proportions positives exactes des dates d'attaque ; durée de touche comparée séparément quand le rapport temporel est défini. Les motifs de hauteur constante sont signalés ; recouvrement des événements distinct de l'indépendance statistique.",
+    "Les budgets par axe (deux millions de paires de départs comme borne supérieure, vingt mille paires maximales, deux millions d'attaques de preuve) bloquent explicitement sans préfixe tronqué.",
+    "Aucune inversion, déformation approximative, fonction tonale, modulation ou identité perceptive déduite. La parenté de hauteur seule ne constitue pas une preuve de récurrence rythmique.",
+    "Profil GM1 explicite, pistes/canaux monophoniques, percussion exclue ; aucune graphie diatonique inventée.",
+    "Aucune inversion, déformation approximative, fonction tonale, modulation ou identité perceptive déduite ; la parenté de hauteur seule ne constitue pas une preuve de récurrence rythmique.",
+    "Profil GM1 explicite et canaux monophoniques requis ; les budgets du détecteur bloquent explicitement sans relevé tronqué."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

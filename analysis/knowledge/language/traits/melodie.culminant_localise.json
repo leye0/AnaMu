@@ -1,0 +1,125 @@
+{
+  "type_document": "trait",
+  "trait_id": "melodie.culminant_localise",
+  "concept_refs": [
+    "pitch.support_attacks",
+    "pitch.support_duration"
+  ],
+  "nom_fr": "extrême aigu atteint localisé (maximum mesuré par fenêtre, canal déclaré)",
+  "question": "Quelles classes dominent selon chacun de ces indices, dans chaque partition source et dans l'agrégat ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/mcgill/MUTH-350.md",
+      "heading": "Cas comparatif sur partition — collection, appui et axe dans *Voiles* (13 novembre 2026)"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCOMP-367.md",
+      "heading": "Q2 — Collection de hauteurs → mélodie : distinguer règle de génération et force des notes"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Extrêmes des groupes d'attaques et temps d'occupation de l'extrême aigu par classe, dans chaque partition source déclarée ; aucune tessiture de voix n'est affirmée."
+    },
+    "fenetre": "fenetre_ticks_explicite",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "classement_temporal",
+    "detecteurs_source": [
+      "pitch_collection_context",
+      "pitch_paired_context"
+    ],
+    "parametres": {
+      "indices_separes": "appui par attaques et appui par durées publiés séparément ; les extrêmes utilisent le temps écoulé, les durées de notes sont cumulatives"
+    }
+  },
+  "quantification": {
+    "metrique": "position_temporelle_maximum_aigu_observe",
+    "numerateur": "touche maximale observée dans la fenêtre, avec sa classe, son canal déclaré et sa date d'attaque",
+    "denominateur": "fenêtre explicite éligible (grille déclarée) ; le classement est relatif aux fenêtres de la portée"
+  },
+  "seuil": {
+    "type": "aucune_conclusion",
+    "justification": "Classement descriptif sans seuil : le trait localise le maximum observé, il ne tranche aucun « climax » perçu. Écart §3.4 documenté : aucun concept culminant/climax n'existe au registre (0 hit plein texte) ; mappé sur les extrêmes d'appui sourcés ci-dessus."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Définitions uniquement : aucun kind d'appui/extrême ne figure dans les 44 couples committés ; gabarit proposé (phase A/B)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Extrême aigu localisé : touche {touche_maximale} (canal déclaré {canal}) atteinte à partir du tick {tick_premier_maximum}, {nombre_occurrences} occurrence(s) du maximum sur {nombre_fenetres} fenêtres éligibles, spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "touche_maximale",
+        "type": "nombre",
+        "unite": "touche_midi_declaree"
+      },
+      {
+        "nom": "canal",
+        "type": "nombre",
+        "unite": "sans_dimension"
+      },
+      {
+        "nom": "tick_premier_maximum",
+        "type": "nombre",
+        "unite": "ticks"
+      },
+      {
+        "nom": "nombre_occurrences",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_fenetres",
+        "type": "denominateur"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Pas de pondération universelle, de tonique, d'accent perçu ni de frontière de phrase déduite. Les hauteurs les plus basses aux attaques ne sont pas forcément les basses actives.",
+    "Grille explicite, ensemble de mesures contiguës ou régions candidates; couches de source, pas voix inférées. Les ornements écrits non mesurés sont conservés à part dans le parcours DCML.",
+    "GM1 et appariements non ambigus, durée de touche et non acoustique; voie distincte DCML pour durées de segments écrits et portées explicites.",
+    "Les intervalles sont coupés à la portée du profil; les extrêmes utilisent le temps écoulé, les durées de notes sont cumulatives. Aucune hiérarchie tonale ou perceptive imposée.",
+    "Aucune hiérarchie tonale ou perceptive imposée ; le maximum observé n'est ni un climax perçu ni la tessiture d'une voix, et les durées sont des durées de touche, pas des durées acoustiques.",
+    "GM1 explicite et appariements non ambigus requis ; les intervalles sont coupés à la portée du profil."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

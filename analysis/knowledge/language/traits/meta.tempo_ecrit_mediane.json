@@ -1,0 +1,118 @@
+{
+  "type_document": "trait",
+  "trait_id": "meta.tempo_ecrit_mediane",
+  "concept_refs": [
+    "rhythm.notated_grid"
+  ],
+  "nom_fr": "tempo écrit au fichier (médiane bpm déclaré, unité, source)",
+  "question": "Quels mètres, tempos, positions et changements sont explicitement encodés ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee/CM-320.md",
+      "heading": "Apprentissage : Mètre impair 5/8, groupes 3+2 et polyrythmie linéaire"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCMUS-105.md",
+      "heading": "Apprentissage 2 — le métronome ne doit pas être pris pour le premier temps de la musique"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Événements tempo déclarés sur la piste conductrice du fichier MIDI ; aucun canal sonore concerné, aucune voix présupposée."
+    },
+    "fenetre": "morceau",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "mediane",
+    "detecteurs_source": [
+      "notated_timing"
+    ],
+    "parametres": {
+      "regle_bpm": "bpm = 60000000 / microseconds_per_quarter, lu dans les événements tempo écrits du fichier",
+      "source_calcule": "midi_fichier (événements tempo de la piste conductrice)"
+    }
+  },
+  "quantification": {
+    "metrique": "mediane_bpm_declare",
+    "numerateur": "événements tempo déclarés pris en compte (nombre_evenements_declares)",
+    "denominateur": "chanson (1) : la médiane est publiée par chanson ; le dénominateur du lot est 96 projections (distribution_lot)"
+  },
+  "seuil": {
+    "type": "aucune_conclusion",
+    "justification": "Le tempo écrit est une primitive L0 publiée avec unité et source ; aucun seuil absolu n'existe au registre pour trancher « tempo présent », et le repère relatif ne dirait rien de musical. La conclusion est la valeur publiée (médiane bpm déclaré + étendue), jamais un tempo perçu. Distribution du lot publiée pour contexte : Projections v2 lot100 (corpus/pop/lot100/projections-v2.json), champ tempo.mediane_bpm, n=96 chansons sur 96 projections : min 60, Q1 91,75, médiane 115, Q3 128, max 168 bpm (quartiles par interpolation linéaire)."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "medianes": true,
+    "exemple_temoin": "Projections v2 lot100 : champ tempo (mediane_bpm, etendue_bpm, changements) sur 96/96 chansons ; primitive tempo_ecrit.exemple.json (vague 1) validée sur le même format."
+  },
+  "rendu_fr": {
+    "lexique_ref": "corpus/pop/lexique/inventaire.json",
+    "kind_detecteur": {
+      "kind": "declared_timing",
+      "detector": "notated_timing"
+    },
+    "gabarit": "Tempo écrit au fichier : médiane {mediane_bpm} bpm ({nombre_evenements} événements déclarés, {nombre_changements} changements), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier ; distribution du lot100 : médiane 115 bpm, n=96) (declared_timing / notated_timing)",
+    "slots": [
+      {
+        "nom": "mediane_bpm",
+        "type": "nombre",
+        "unite": "bpm_declare"
+      },
+      {
+        "nom": "nombre_evenements",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_changements",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Une signature absente ne prouve pas 4/4.",
+    "Une pulsation encodée n'est pas une battue perçue.",
+    "Une anacrouse ne se déduit pas du seul premier événement.",
+    "Tempo écrit au fichier, pas mesuré : il ne prouve ni la vitesse d'exécution réelle ni un tempo perçu.",
+    "Un tempo absent ne prouve pas un tempo constant joué ; seule l'écriture au fichier est constatée.",
+    "La conversion ticks→secondes suppose la carte de tempo écrite ; en son absence, les spans en secondes sont non_porte nommés."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

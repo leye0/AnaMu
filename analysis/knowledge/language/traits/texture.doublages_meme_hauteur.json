@@ -1,0 +1,119 @@
+{
+  "type_document": "trait",
+  "trait_id": "texture.doublages_meme_hauteur",
+  "concept_refs": [
+    "orchestration.synchronized_layer_relation",
+    "orchestration.registral_layer_geometry"
+  ],
+  "nom_fr": "doublages mesurés (mêmes hauteurs, dates communes, pistes distinctes déclarées)",
+  "question": "Les attaques des couches sont-elles synchrones sous une transposition fixe et les relâchements sont-ils aussi synchrones ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee/AR-228.md",
+      "heading": "Q1 — Lire le conducteur avec l'audio : fonctions instrumentales et relais"
+    },
+    {
+      "path": "docs/courses/berklee/CM-341.md",
+      "heading": "Q1 — Registre, écriture transposée et fonction des quatre pupitres"
+    },
+    {
+      "path": "docs/courses/berklee/CM-441.md",
+      "heading": "Q3 — Équilibre d'un tutti : distinguer densité écrite et puissance acoustique"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Deux couches sources déclarées monophoniques globales, en pistes/canaux distincts ; pas de séparation de voix dans un accord."
+    },
+    "fenetre": "fenetre_ticks_explicite",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "coincidence_touches",
+    "detecteurs_source": [
+      "orchestral_texture_context"
+    ],
+    "parametres": {
+      "minimum_consecutives": "trois attaques consécutives au minimum (paramètre interne publié du concept) ; rupture aux silences étendus, aux attaques non communes ou aux changements d'intervalle"
+    }
+  },
+  "quantification": {
+    "metrique": "paires_couches_coattaquees_intervalle_constant",
+    "numerateur": "paires de couches déclarées coattaquées à intervalle enregistré constant (unisson ou octave inclus) sur au moins trois attaques consécutives",
+    "denominateur": "paires de couches monophoniques déclarées éligibles de la portée"
+  },
+  "seuil": {
+    "type": "absolu",
+    "valeur": 3,
+    "comparaison": "ge",
+    "justification": "Minimum sourcé aux limits du concept : « Trois attaques consécutives au minimum ». Le statut present exige ≥1 suite satisfaisant ce minimum ; les durées de touche sont comparées séparément et peuvent diverger."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Définitions uniquement : aucun kind de doublage synchronisé ne figure dans les 44 couples committés ; gabarit proposé (phase A/B)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Doublage mesuré : {nombre_paires} paires de couches déclarées coattaquées à intervalle constant ({intervalle} demi-tons, {nombre_attaques} attaques consécutives), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "nombre_paires",
+        "type": "effectif"
+      },
+      {
+        "nom": "intervalle",
+        "type": "nombre",
+        "unite": "touche_midi_declaree"
+      },
+      {
+        "nom": "nombre_attaques",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Trois attaques consécutives au minimum, rupture aux silences étendus selon le noyau mélodique, aux attaques non communes ou aux changements d'intervalle. Couches globalement monophoniques, pas de séparation de voix dans un accord.",
+    "La transposition fixe n'établit pas une intention de doublure ni une unité perceptive; pas de fonction ni de technique de jeu inférée.",
+    "Intervalles actifs demi-ouverts; histogramme des intervalles pondéré par le temps de chaque paire, pas une distribution de voix. Un recouvrement d'ambitus n'est pas un masquage acoustique, une classe commune n'est pas une doublure mélodique.",
+    "La transposition fixe n'établit pas une intention de doublure ni une unité perceptive ; une classe commune n'est pas une doublure mélodique, un recouvrement d'ambitus n'est pas un masquage acoustique.",
+    "Coïncidence exacte de dates seulement : pas de synchronie perçue, de geste ni de densité acoustique déduite."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

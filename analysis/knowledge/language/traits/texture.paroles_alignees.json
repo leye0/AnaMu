@@ -1,0 +1,114 @@
+{
+  "type_document": "trait",
+  "trait_id": "texture.paroles_alignees",
+  "concept_refs": [
+    "vocal.text_alignment",
+    "notation.key_events"
+  ],
+  "nom_fr": "présence de paroles alignées (événements lyrics) et alignement syllabique seulement s'il est validé",
+  "question": "Quel texte se rapporte à quelle voix, quelle note et quelle occurrence de reprise ?",
+  "requires": [
+    "midi",
+    "lyrics"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee/CM-343.md",
+      "heading": "Apprentissage 2 — Distinguer l'écriture MIDI et la notation/jouabilité réelles"
+    },
+    {
+      "path": "docs/courses/berklee-online/OMPRD-386.md",
+      "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "paroles_alignees_presentes",
+      "description": "Événements de paroles (meta lyrics) présents au fichier avec leurs dates de source ; leur association à une note ou une voix exige une preuve distincte et n'est jamais présupposée — la portée est la présence d'événements alignés, pas une voix chantée."
+    },
+    "fenetre": "fenetre_ticks_explicite",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "presence",
+    "detecteurs_source": [
+      "event_inventory"
+    ],
+    "parametres": {
+      "entree_requise": "événements lyrics du fichier avec horodatages de source ; alignement syllabique seulement si validé indépendamment (horodatages et alignements distincts des paroles disponibles)"
+    }
+  },
+  "quantification": {
+    "metrique": "presence_evenements_paroles_alignes",
+    "numerateur": "événements de paroles alignés présents dans la fenêtre (texte + date de source publiés)",
+    "denominateur": "fenêtre explicite de la portée ; l'absence d'événements lyrics est publiée comme absentes au fichier, jamais comme paroles absentes de la chanson"
+  },
+  "seuil": {
+    "type": "aucune_conclusion",
+    "justification": "La présence/absence d'événements de paroles alignés au fichier est la conclusion ; aucun seuil de couverture syllabique n'existe au registre. Écart majeur §3.4/SELECTION : vocal.text_alignment n'a aucun détecteur au registre (detectors []) et exige lyrics+score+context ; ce trait encode donc seulement la présence bornée via event_inventory, et rend hors_perimetre_midi tout résultat d'alignement non validé indépendamment."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Aucun témoin du lot100 : les projections v2 committées ne portent aucun champ paroles (vérifié sur les 96 projections) ; trait défini pour la phase A/B, à mesurer seulement quand un fichier avec événements lyrics validés sera fourni."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Paroles alignées {presence_textuelle} au fichier : {nombre_evenements} événements de paroles ({nombre_syllabes_validees} syllabes alignées validées indépendamment sur {nombre_evenements} événements), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s seulement avec règle de conversion nommée ou non_porte nommé) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "presence_textuelle",
+        "type": "texte"
+      },
+      {
+        "nom": "nombre_evenements",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_syllabes_validees",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Paroles disponibles, horodatages et alignements indépendamment validés sont distincts.",
+    "La coïncidence d'une syllabe et d'une attaque ne prouve pas leur affectation.",
+    "Une note MIDI ne prouve ni hauteur écrite, geste instrumental, extinction acoustique ou intention.",
+    "Une piste ou un canal n'est pas nécessairement une voix musicale.",
+    "Paroles disponibles, horodatages et alignements indépendamment validés sont distincts : la coïncidence d'une syllabe et d'une attaque ne prouve pas leur affectation.",
+    "Aucun concept du registre ne porte de détecteur d'alignement lyrics : ce trait ne conclut que sur la présence d'événements au fichier ; tout alignement syllabique non validé indépendamment est hors_perimetre_midi nommé, jamais une voix chantée supposée."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

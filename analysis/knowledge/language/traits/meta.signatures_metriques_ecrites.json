@@ -1,0 +1,110 @@
+{
+  "type_document": "trait",
+  "trait_id": "meta.signatures_metriques_ecrites",
+  "concept_refs": [
+    "rhythm.notated_grid"
+  ],
+  "nom_fr": "métriques écrites au fichier et changements de signature déclarés",
+  "question": "Quels mètres, tempos, positions et changements sont explicitement encodés ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee/CM-320.md",
+      "heading": "Apprentissage : Mètre impair 5/8, groupes 3+2 et polyrythmie linéaire"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCMUS-105.md",
+      "heading": "Apprentissage 2 — le métronome ne doit pas être pris pour le premier temps de la musique"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Événements de signature métrique déclarés dans le fichier ; aucun canal sonore concerné."
+    },
+    "fenetre": "morceau",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "compte",
+    "detecteurs_source": [
+      "notated_timing"
+    ],
+    "parametres": {
+      "politique_absence": "une signature absente n'est jamais lue comme 4/4 (politique publiée des projections v2)"
+    }
+  },
+  "quantification": {
+    "metrique": "nombre_signatures_distinctes_et_changements",
+    "numerateur": "signatures métriques distinctes déclarées et nombre de changements déclarés",
+    "denominateur": "chanson (1) : compte publié par chanson ; distribution du lot n=96 en justification"
+  },
+  "seuil": {
+    "type": "aucune_conclusion",
+    "justification": "Compte descriptif publié sans seuil : « plus d'une signature » n'est pas une propriété musicale tranchée au registre. Distribution du lot : Projections v2 lot100, champ signatures_metriques, n=96 : nombre_changements min 0, Q1 0, médiane 0, Q3 0, max 4 ; signatures distinctes (effectif) min 0, Q1 1, médiane 1, Q3 1, max 2 ; 3/96 chansons ont >1 signature distincte (calculé)."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Projections v2 lot100 : champ signatures_metriques (distinctes, nombre_changements, conflits_simultanes) sur 96/96 chansons."
+  },
+  "rendu_fr": {
+    "lexique_ref": "corpus/pop/lexique/inventaire.json",
+    "kind_detecteur": {
+      "kind": "declared_timing",
+      "detector": "notated_timing"
+    },
+    "gabarit": "Signatures écrites au fichier : {nombre_signatures} signatures distinctes, {nombre_changements} changements déclarés, spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) (declared_timing / notated_timing)",
+    "slots": [
+      {
+        "nom": "nombre_signatures",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_changements",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Une signature absente ne prouve pas 4/4.",
+    "Une pulsation encodée n'est pas une battue perçue.",
+    "Une anacrouse ne se déduit pas du seul premier événement.",
+    "Une signature absente ne prouve pas 4/4 ; les signatures déclarées ne prouvent pas un mètre perçu.",
+    "Les conflits simultanés de signatures déclarées sont publiés, jamais arbitrés en silence."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

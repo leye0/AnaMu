@@ -1,0 +1,111 @@
+{
+  "type_document": "trait",
+  "trait_id": "melodie.contour_sauts_recto_tono",
+  "concept_refs": [
+    "motif.autonomous_families"
+  ],
+  "nom_fr": "contour par fenêtre (sauts comptés, fenêtres à hauteur constante, familles descriptives)",
+  "question": "Quelles familles réapparaissent dans des événements distincts, quelles extensions conservent tous les témoins, et quels invariants distinguent ces familles des simples contours ou rythmes fréquents ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/mcgill/MUCO-242.md",
+      "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées"
+    },
+    {
+      "path": "docs/courses/mcgill/MUTH-304.md",
+      "heading": "Améliorer la récupération — chercher aussi à l'intérieur du sujet"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "programme_gm_declare",
+      "description": "Fenêtres d'attaques d'une piste/canal monophonique déclaré sous profil GM1 ; le programme GM est déclaré, jamais prouvé comme instrument réel, et aucune ligne n'est promue voix chantée."
+    },
+    "fenetre": "fenetre_ticks_explicite",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "compte",
+    "detecteurs_source": [
+      "motif_family_context"
+    ],
+    "parametres": {
+      "fenetres": "contiguës de 4 à 32 attaques par défaut, découpage aux silences étendus ; minimum deux fenêtres sans réutilisation des mêmes notes"
+    }
+  },
+  "quantification": {
+    "metrique": "comptes_fenetres_par_type_contour",
+    "numerateur": "fenêtres classées par profil d'intervalles signés (hauteur constante incluse) et sauts comptés dans la fenêtre publiée",
+    "denominateur": "fenêtres éligibles de la couche déclarée dans la portée (4 à 32 attaques)"
+  },
+  "seuil": {
+    "type": "aucune_conclusion",
+    "justification": "Comptes descriptifs publiés sans seuil : le concept publie les « comptes de fenêtres à même contour ou rythme » comme descriptifs, sans probabilité de hasard ni perception. Écart §3.4 : aucun concept « contour/recto tono » n'existe tel quel au registre (recherche plein texte : seul motif.autonomous_families mentionne le contour) ; mappé ici avec sa limite recopiée."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Définitions uniquement : aucun kind de famille motivique autonome ne figure dans les 44 couples committés ; gabarit proposé (phase A/B)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Contour par fenêtre (couche déclarée) : {nombre_fenetres} fenêtres éligibles, {nombre_constantes} à hauteur constante, {nombre_sauts} intervalles de 7 demi-tons ou plus, spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "nombre_fenetres",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_constantes",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_sauts",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Piste/canal monophonique GM1, découpage aux silences étendus ; fenêtres contiguës de 4 à 32 attaques par défaut, pas de frontières imposées par la mesure. Minimum de deux fenêtres sans réutilisation des mêmes notes, non indépendance statistique.",
+    "Exactitude affine des hauteurs et dates d'attaques ; gates indépendants. Les comptes de fenêtres à même contour ou rythme sont descriptifs et ne mesurent ni perception ni probabilité de hasard.",
+    "Hiérarchie par sous-fenêtres immédiates et positions homologues, fermeture relative au périmètre ; aucune identité thématique, origine causale ni fonction formelle déduite. Budgets de 60000 fenêtres, 8000 familles, 30000 appartenances et 16000 liens ; blocage explicite.",
+    "Les comptes de fenêtres à même contour ou rythme sont descriptifs et ne mesurent ni perception ni probabilité de hasard ; aucune identité thématique, origine causale ni fonction formelle déduite.",
+    "« Recto tono » n'est pas un concept du registre : ce trait compte des fenêtres à hauteur constante dans une couche déclarée, sans intention ni diction implicite."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

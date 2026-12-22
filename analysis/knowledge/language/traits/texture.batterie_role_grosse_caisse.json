@@ -1,0 +1,121 @@
+{
+  "type_document": "trait",
+  "trait_id": "texture.batterie_role_grosse_caisse",
+  "concept_refs": [
+    "percussion.attack_layout",
+    "style.kit_canal9_rock"
+  ],
+  "nom_fr": "rôle de grosse caisse candidate par fenêtre (touches GM 35/36 au canal 9 déclaré)",
+  "question": "Quels groupes de frappes coïncident et quels profils conservent les mêmes quantités par touche en changeant la simultanéité ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee/CM-343.md",
+      "heading": "O1 — hocket-like : huit instants répartis contre quatre instants doublés"
+    },
+    {
+      "path": "docs/courses/berklee/CM-343.md",
+      "heading": "Première pièce justificative : le clavier de percussion GM1 n'est pas un clavier de hauteurs"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": 9,
+      "programme_gm_declare": null,
+      "statut_identification": "canal_9",
+      "description": "Frappes au canal 9 sous profil GM1 explicitement déclaré ; touches 35/36 lues comme candidates grosse caisse au sens GM nominal, le kit seul ne nomme aucun genre."
+    },
+    "fenetre": "fenetre_ticks_explicite",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "ratio",
+    "detecteurs_source": [
+      "percussion_context"
+    ],
+    "parametres": {
+      "touches_candidates": [
+        35,
+        36
+      ],
+      "fenetres": "mesures intégrales en ticks ; portion terminale marquée ; contrastes sur blocs adjacents de quatre mesures complètes par défaut (limites du concept)"
+    }
+  },
+  "quantification": {
+    "metrique": "ratio_attaques_candidates_grosse_caisse",
+    "numerateur": "attaques des touches 35 et 36 au canal 9 dans la fenêtre",
+    "denominateur": "attaques totales de percussion au canal 9 dans la même fenêtre (total_attaques du détecteur)"
+  },
+  "seuil": {
+    "type": "relatif_lot",
+    "valeur": 0.200972,
+    "comparaison": "ge",
+    "justification": "Repère relatif publié : ratio ≥ médiane du lot (0,200972 des attaques canal 9) signifie « présent » au sens du lot. Aucun seuil absolu de « kick systématique » n'existe au registre ; le mot kick n'est jamais émis comme perception.",
+    "distribution_lot": "Projections v2 lot100, ratio = (attaques des touches 35+36 au canal 9) / batterie_canal_9.total_attaques, n=96 : min 0, Q1 0,100858, médiane 0,200972, Q3 0,279165, max 0,967742. Touch 35 presente au canal 9 dans 46/96 chansons, touche 36 dans 58/96 (calculés). Projections v2 lot100, champ batterie_canal_9, n=96 : total_attaques min 0, Q1 137, médiane 268,5, Q3 451, max 2690 ; nombre_touches_distinctes min 0, Q1 5, médiane 7, Q3 9, max 16."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Projections v2 lot100 : champ batterie_canal_9.histogramme (touche 35 dans 46/96, touche 36 dans 58/96 chansons)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Candidates grosse caisse au canal 9 déclaré : {nombre_gc} frappes sur {nombre_percussions} attaques de percussion (ratio {ratio} ; repère lot100 médiane 0,201, n=96), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "nombre_gc",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_percussions",
+        "type": "denominateur"
+      },
+      {
+        "nom": "ratio",
+        "type": "nombre",
+        "unite": "ratio"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Canal 9 sous profil GM1 explicitement déclaré; fenêtres de mesure intégrales en ticks, portion terminale marquée; contrastes sur blocs adjacents de quatre mesures complètes par défaut. Les clés GM hors atlas restent des nombres, pas des noms inventés.",
+    "Coïncidence exacte de dates, pas de synchronie perçue, geste, hocket historique ou densité acoustique. Les attaques restent utilisables si les appariements de relâchement sont ambigus.",
+    "Le kit {36,38,42} avec swing droit est contraire jazz (J_kit_rock_droit_contraire) : le kit seul ne nomme aucun genre.",
+    "Lecture canal 9 brute du classifieur ; percussion_context exclue du classifieur (coût/lecture brute suffit).",
+    "Les clés GM hors atlas restent des nombres, pas des noms inventés ; canal 9 seul ne prouve pas une batterie effective et le kit {36,38,42} seul ne nomme aucun genre.",
+    "Coïncidence exacte de dates, pas de synchronie perçue ni de geste ; les attaques restent utilisables si les appariements de relâchement sont ambigus."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

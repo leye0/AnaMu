@@ -1,0 +1,134 @@
+{
+  "type_document": "trait",
+  "trait_id": "texture.velocites_canal_declare",
+  "concept_refs": [
+    "sound.velocity"
+  ],
+  "nom_fr": "vélocités encodées par canal déclaré (étendue des commandes, pas une dynamique perçue)",
+  "question": "Quelles hiérarchies de commandes sont encodées, et quelle preuve sonore manque ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee-online/OPERC-160.md",
+      "heading": "Apprentissage A — ghost notes comme hiérarchie dynamique, pas nouveau coup de grosse caisse"
+    },
+    {
+      "path": "docs/courses/mcgill/MUCO-360.md",
+      "heading": "Q2 — Crescendo par nuances et par accumulation"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Valeurs de vélocité des attaques par partition source déclarée (piste/canal) ; le canal 9 est publié séparément quand il est la portée."
+    },
+    "fenetre": "morceau",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "etendue",
+    "detecteurs_source": [
+      "velocity_commands"
+    ],
+    "parametres": {
+      "unite_commande": "valeurs MIDI 0-127 de commande de rendu ; aucune conversion en volume acoustique"
+    }
+  },
+  "quantification": {
+    "metrique": "ecart_max_min_velocites_par_canal",
+    "numerateur": "pour chaque canal déclaré de la portée, maximum moins minimum des vélocités des attaques",
+    "denominateur": "chanson (1) : l'écart est publié par canal ; le repère relatif compare le plus grand écart hors canal 9 au lot"
+  },
+  "seuil": {
+    "type": "relatif_lot",
+    "valeur": 53,
+    "comparaison": "ge",
+    "justification": "Repère relatif publié : plus grand écart de canal hors canal 9 ≥ médiane du lot (53) signifie « présent » au sens du lot. L'uniformité (écart 0) est publiée comme constat sur les commandes, jamais comme absence d'expressivité.",
+    "distribution_lot": "Projections v2 lot100, champ velocites_par_canal hors canal 9 : pour chaque chanson, écart max-min du plus grand canal, n=96 : min 0, Q1 37, médiane 53, Q3 73, max 112 (valeurs de commande 0-127)."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "medianes": true,
+    "exemple_temoin": "Projections v2 lot100 : champ velocites_par_canal (mediane/minimum/maximum par canal) sur 96/96 chansons ; kind encoded_velocity_distribution présent dans 96/96."
+  },
+  "rendu_fr": {
+    "lexique_ref": "corpus/pop/lexique/inventaire.json",
+    "kind_detecteur": {
+      "kind": "encoded_velocity_distribution",
+      "detector": "velocity_commands"
+    },
+    "gabarit": "Vélocités encodées par canal déclaré : plus grand écart {ecart} (canal {canal}, médiane {mediane} / min {minimum} / max {maximum}, valeurs 0-127, pas une mesure de volume), sur {nombre_canaux} canaux déclarés (repère lot100 médiane 53, n=96), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) (encoded_velocity_distribution / velocity_commands)",
+    "slots": [
+      {
+        "nom": "ecart",
+        "type": "nombre",
+        "unite": "velocite_0_127"
+      },
+      {
+        "nom": "canal",
+        "type": "nombre",
+        "unite": "sans_dimension"
+      },
+      {
+        "nom": "mediane",
+        "type": "nombre",
+        "unite": "velocite_0_127"
+      },
+      {
+        "nom": "minimum",
+        "type": "nombre",
+        "unite": "velocite_0_127"
+      },
+      {
+        "nom": "maximum",
+        "type": "nombre",
+        "unite": "velocite_0_127"
+      },
+      {
+        "nom": "nombre_canaux",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Les banques, articulations et contrôleurs changent le lien entre vélocité et son.",
+    "Une valeur de vélocité est une commande de rendu : elle n'est pas une mesure directe du volume acoustique ou de l'accent perçu.",
+    "Les banques, articulations et contrôleurs changent le lien entre vélocité et son ; aucune dynamique acoustique, aucun accent perçu, aucun effort d'interprète ne sont établis."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

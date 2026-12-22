@@ -1,0 +1,125 @@
+{
+  "type_document": "trait",
+  "trait_id": "hauteur.notes_etrangeres_preparees_resolues",
+  "concept_refs": [
+    "voices.suspension",
+    "voices.ornament"
+  ],
+  "nom_fr": "note étrangère préparée-résolue (retard candidat : préparation, tenue, dissonance, résolution)",
+  "question": "Une note tenue est-elle un retard, une pédale ou une autre dissonance ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/udem/MTE-1110.md",
+      "heading": "Axe approfondi 3 — Retard préparé et résolu dans une ligne fleurie"
+    },
+    {
+      "path": "docs/courses/mcgill/MUTH-150.md",
+      "heading": "Apprentissage 3 — Accords et notes étrangères"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCOMP-250.md",
+      "heading": "Retard et appoggiature sur une même dissonance"
+    },
+    {
+      "path": "docs/courses/mcgill/MUTH-202.md",
+      "heading": "Quatre phases d'un retard Renaissance — ni trois accords ni trois battues (17 novembre 2026)"
+    },
+    {
+      "path": "docs/courses/berklee-online/OCOMP-250.md",
+      "heading": "Même quarte dissonante, autre cause — retard, appoggiature, cadence (17 novembre 2026)"
+    },
+    {
+      "path": "docs/courses/mcgill/MUTH-150.md",
+      "heading": "Q3 — Embellissement local : tension de note étrangère sans changement d'harmonie"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Ligne source monophonique déclarée (piste/canal) avec basse source stable pendant la résolution ; aucune « voix » n'est affirmée, la source est une partition déclarée."
+    },
+    "fenetre": "mesure",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "presence",
+    "detecteurs_source": [
+      "contrapuntal_context"
+    ],
+    "parametres": {
+      "phases_exigees": "préparation, tenue, dissonance contextualisée et résolution dans la même ligne source ; mécanisme limité à trois tranches avec basse source stable (limits du concept)"
+    }
+  },
+  "quantification": {
+    "metrique": "presence_retard_candidat_complet",
+    "numerateur": "occurrences où les quatre phases sont observées dans la portée (préparation consonante, tenue, dissonance relative à la basse stable, résolution conjointe)",
+    "denominateur": "lignes sources monophoniques éligibles de la portée (publiées en effectifs dans chaque résultat)"
+  },
+  "seuil": {
+    "type": "aucune_conclusion",
+    "justification": "Le trait conclut sur l'existence d'un candidat complet à quatre phases ; la qualitification stylistique (retard historique, appoggiature) exige un cadre conventionnel que le concept refuse de généraliser. Aucun seuil de fréquence n'est inventé."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Définitions uniquement : aucun kind de retard/ornement ne figure dans les 44 couples committés ; gabarit proposé (phase A/B)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Note étrangère préparée-résolue : {nombre_candidats} candidats complets (préparation, tenue, dissonance, résolution) sur {lignes_eligibles} lignes sources éligibles, spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "nombre_candidats",
+        "type": "effectif"
+      },
+      {
+        "nom": "lignes_eligibles",
+        "type": "denominateur"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "La tenue MIDI et le temps faible ne suffisent pas à identifier une fonction contrapuntique.",
+    "Mécanisme limité à trois tranches et à une basse source stable pendant la résolution; la perfection Renaissance, les chaînes ornées, les retards à graphie et les accents perçus restent à interpréter.",
+    "Consonance chromatique relative à la basse dans un cadre conventionnel; pas une règle historique universelle.",
+    "Appoggiature limitée au saut puis mouvement conjoint opposé, passage et broderie sur basse de hauteur stable. Aucun statut d'accord réel ou accent perçu établi.",
+    "La tenue MIDI et le temps faible ne suffisent pas à identifier une fonction contrapuntique : sans les quatre phases observées, le trait rend indetermine, jamais present.",
+    "Consonance chromatique relative à la basse dans un cadre conventionnel seulement ; aucun statut d'accord réel ou accent perçu n'est établi."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

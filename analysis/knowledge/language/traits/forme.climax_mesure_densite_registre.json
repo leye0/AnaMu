@@ -1,0 +1,125 @@
+{
+  "type_document": "trait",
+  "trait_id": "forme.climax_mesure_densite_registre",
+  "concept_refs": [
+    "orchestration.active_texture_density"
+  ],
+  "nom_fr": "fenêtre maximale mesurée (densité × registre, classement temporel)",
+  "question": "Quelles densités coexistent dans la fenêtre, pendant combien de temps, et quelles parties y contribuent ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee/CM-441.md",
+      "heading": "Apprentissage 2 — Couches orchestrales et équilibre"
+    },
+    {
+      "path": "docs/courses/berklee/AR-331.md",
+      "heading": "Q1 — De la section réduite au tutti : qualifier la densité avec prudence"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Couches sources déclarées actives dans la fenêtre (GM1 explicite, appariements non ambigus) ; les attaques de percussion sont listées séparément, pas traitées comme hauteurs."
+    },
+    "fenetre": "fenetre_ticks_explicite",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "classement_temporal",
+    "detecteurs_source": [
+      "orchestral_texture_context"
+    ],
+    "parametres": {
+      "produit_climax": "densité d'attaques par noire de la fenêtre multipliée par l'étendue des classes/touches actives de la fenêtre (produit nommé de la quantification) ; axes indépendants publiés séparément"
+    }
+  },
+  "quantification": {
+    "metrique": "rang_temporel_fenetre_maximale_densite_registre",
+    "numerateur": "fenêtre maximisant densité × registre dans la portée (position, densité et étendue publiées)",
+    "denominateur": "fenêtres explicites éligibles de la portée (régions sans attaque de hauteur entière pouvant manquer, publiées comme telles)"
+  },
+  "seuil": {
+    "type": "relatif_lot",
+    "valeur": 10.3472,
+    "comparaison": "ge",
+    "justification": "Repère relatif publié sur l'axe densité du lot (médiane 10,3472 attaques/noire) ; le classement densité×registre reste descriptif et le produit est publié avec ses deux axes. « Climax » est le nom du classement mesuré, borné par les limites recopiées (densité écrite ≠ puissance acoustique). Écart §3.4 : aucun concept climax au registre ; mappé sur active_texture_density.",
+    "distribution_lot": "Projections v2 lot100, densité globale = somme des attaques de densites_par_canal / duree_noires, n=96 : min 1,02687, Q1 7,08734, médiane 10,3472, Q3 14,0879, max 34,1106 attaques/noire."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Définitions uniquement : aucun kind de classement densité×registre ne figure dans les 44 couples committés ; gabarit proposé (phase A/B)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Fenêtre maximale mesurée (densité × registre) : densité {densite} attaques/noire, étendue {etendue} demi-tons, produit {produit}, à la position {rang} sur {nombre_fenetres} fenêtres, spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier ; repère lot100 densité médiane 10,3472 attaques/noire, n=96) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "densite",
+        "type": "nombre",
+        "unite": "attaques_par_noire"
+      },
+      {
+        "nom": "etendue",
+        "type": "nombre",
+        "unite": "touche_midi_declaree"
+      },
+      {
+        "nom": "produit",
+        "type": "nombre",
+        "unite": "sans_dimension"
+      },
+      {
+        "nom": "rang",
+        "type": "nombre",
+        "unite": "sans_dimension"
+      },
+      {
+        "nom": "nombre_fenetres",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "GM1 explicite, appariements non ambigus. Grille explicite disponible via les profils d'attaques de hauteur, portion terminale marquée; régions sans attaque de hauteur entière peuvent manquer. Les attaques de percussion sont listées séparément, pas traitées comme hauteurs.",
+    "Temps de touche et non temps acoustique; couche piste/canal, pas nombre de voix ni de musiciens. Programme observé dans la piste source seulement.",
+    "Densité écrite et temps de touche, pas puissance acoustique ni climax perçu : la fenêtre maximale est un classement de mesures MIDI, jamais une perception.",
+    "Régions sans attaque de hauteur entière pouvant manquer ; les attaques de percussion sont séparées des hauteurs."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

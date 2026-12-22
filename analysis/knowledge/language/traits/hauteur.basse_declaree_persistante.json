@@ -1,0 +1,135 @@
+{
+  "type_document": "trait",
+  "trait_id": "hauteur.basse_declaree_persistante",
+  "concept_refs": [
+    "harmony.persistent_bass_support",
+    "harmony.lowest_pitch"
+  ],
+  "nom_fr": "appui grave persistant (hauteur la plus grave unique ou portée par une seule partition source)",
+  "question": "Quel événement enregistré est réellement tenu ou réattaqué et quelles hauteurs changent autour de lui ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee-online/OLART-234.md",
+      "heading": "Le bourdon ne fixe pas l’harmonie — Brahms sur un thème de Haendel"
+    },
+    {
+      "path": "docs/courses/udem/MTE-1110.md",
+      "heading": "Apprentissage attesté : Deuxième espèce et indépendance des voix"
+    },
+    {
+      "path": "docs/courses/mcgill/MUTH-528.md",
+      "heading": "Q2 — Cadence locale et prolongation globale : attentes à plusieurs échelles"
+    },
+    {
+      "path": "docs/courses/mcgill/MUTH-251.md",
+      "heading": "Diminuer pour orner ou préparer la dominante"
+    },
+    {
+      "path": "docs/courses/berklee/CM-211.md",
+      "heading": "Q2 — Basse chiffrée : lire le rapport aux intervalles, pas le nom d'accord seul"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Hauteur portée par une seule partition source (même piste, canal et hauteur absolus) ou touche active la plus grave unique ; le rang relatif est classé par phase, sans désigner ni voix ni fonction."
+    },
+    "fenetre": "fenetre_ticks_explicite",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "ratio",
+    "detecteurs_source": [
+      "contrapuntal_context",
+      "sonority_candidates"
+    ],
+    "parametres": {
+      "conditions_concept": "contiguïté exacte des tranches et des réattaques ; ambiguïté au grave, chevauchement de même hauteur ou silence interrompt la fenêtre ; deux collections distinctes non vides des autres notes nécessaires"
+    }
+  },
+  "quantification": {
+    "metrique": "duree_persistance_relative_basse_declaree",
+    "numerateur": "tranches contiguës où la même hauteur enregistrée reste active (tenue ou réattaques contiguës) pendant que les autres collections changent",
+    "denominateur": "tranches éligibles de la portée présentant au moins deux collections distinctes non vides des autres notes"
+  },
+  "seuil": {
+    "type": "absolu",
+    "valeur": 2,
+    "comparaison": "ge",
+    "justification": "Condition interne sourcée des limits du concept harmony.persistent_bass_support : « Deux collections distinctes non vides des autres notes nécessaires ». Le seuil 2 collections est repris tel quel ; la durée de persistance publiée reste la mesure. Aucun seuil de « pédale fonctionnelle » n'est admis."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Définitions uniquement : aucun kind d'appui persistant ne figure dans les 44 couples committés ; gabarit proposé (phase A/B)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Appui grave persistant : même hauteur {hauteur} active à travers {nombre_collections} collections des autres notes ({nombre_tranches} tranches sur {tranches_eligibles} éligibles), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "hauteur",
+        "type": "nombre",
+        "unite": "touche_midi_declaree"
+      },
+      {
+        "nom": "nombre_collections",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_tranches",
+        "type": "effectif"
+      },
+      {
+        "nom": "tranches_eligibles",
+        "type": "denominateur"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Touche active la plus grave unique, ou hauteur non la plus grave portée par une seule partition source (même piste, canal et hauteur absolus). Contiguïté exacte des tranches et des réattaques; ambiguïté au grave, chevauchement de même hauteur dans la partition ou silence interrompt la fenêtre. Deux collections distinctes non vides des autres notes nécessaires.",
+    "Le rang relatif de l'appui est classé par phase selon la convention basse/intérieure/supérieure/extrême partagé; il ne désigne ni voix réelle ni fonction.",
+    "Les intervalles littéraux de touche sont conservés séparément de leur couverture observée; pas de transfert d'octave, de séparation de voix, de résonance inférée ni de continuité inventée à travers le silence ou le sustain CC64.",
+    "La stabilité de hauteur n'établit ni pédale fonctionnelle ni tonique; même un accord arpégé ou un contrepoint de deuxième espèce peut fournir cet indice.",
+    "Le grave de toute la texture n'est pas automatiquement la partie de basse écrite.",
+    "Les renversements énumérés sont des candidats conditionnels.",
+    "La stabilité de hauteur n'établit ni pédale fonctionnelle ni tonique ; le grave de toute la texture n'est pas automatiquement la partie de basse écrite.",
+    "Pas de transfert d'octave, de séparation de voix, de résonance inférée ni de continuité inventée à travers le silence ou le sustain CC64."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

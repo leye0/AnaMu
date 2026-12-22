@@ -1,0 +1,124 @@
+{
+  "type_document": "trait",
+  "trait_id": "forme.entree_sortie_couches",
+  "concept_refs": [
+    "orchestration.layer_inventory_transition",
+    "orchestration.active_texture_density"
+  ],
+  "nom_fr": "entrée/sortie de couches par section mesurée (inventaire d'activité entre fenêtres adjacentes)",
+  "question": "Quelles couches apparaissent, disparaissent ou restent actives dans les deux fenêtres successives ?",
+  "requires": [
+    "midi"
+  ],
+  "sources": [
+    {
+      "path": "docs/courses/berklee/CM-375.md",
+      "heading": "Apprentissage 1 — Plan de grande forme à quatre régions instrumentales"
+    },
+    {
+      "path": "docs/courses/berklee/AR-331.md",
+      "heading": "Apprentissage 2 — Partition multi-pupitres : densité et rôle de chaque groupe"
+    },
+    {
+      "path": "docs/courses/berklee/CM-441.md",
+      "heading": "Apprentissage 2 — Couches orchestrales et équilibre"
+    },
+    {
+      "path": "docs/courses/berklee/AR-331.md",
+      "heading": "Q1 — De la section réduite au tutti : qualifier la densité avec prudence"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "track": null,
+      "canal_zero_based": null,
+      "programme_gm_declare": null,
+      "statut_identification": "piste_declaree",
+      "description": "Couches = partitions sources déclarées (piste/canal) actives dans des fenêtres adjacentes de grille explicite ; le maintained d'une couche ne prouve pas le maintien de son rôle."
+    },
+    "fenetre": "section",
+    "publication_temps": {
+      "ticks": true,
+      "secondes": true
+    }
+  },
+  "operateur": {
+    "operateur_id": "variation_inter_fenetres",
+    "detecteurs_source": [
+      "orchestral_texture_context"
+    ],
+    "parametres": {
+      "comparaison": "fenêtres adjacentes de grille explicite ; inventaire d'activité distinct de la densité simultanée et de la fonction des parties"
+    }
+  },
+  "quantification": {
+    "metrique": "variation_inventaire_couches_entre_fenetres",
+    "numerateur": "fenêtres où l'ensemble des couches déclarées actives diffère de la fenêtre adjacente (entrées, sorties, remplacements publiés par couche)",
+    "denominateur": "paires de fenêtres adjacentes éligibles de la portée"
+  },
+  "seuil": {
+    "type": "aucune_conclusion",
+    "justification": "Le changement d'inventaire entre fenêtres adjacentes est le fait publié ; aucune frontière phrastique ni instant exact de relais n'est tranché (limite du concept). Aucun seuil de quantité de changement n'est inventé."
+  },
+  "statuts": [
+    "present",
+    "absent",
+    "indetermine",
+    "hors_perimetre_midi"
+  ],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "exemple_temoin": "Définitions uniquement : aucun kind d'inventaire de couches ne figure dans les 44 couples committés ; gabarit proposé (phase A/B)."
+  },
+  "rendu_fr": {
+    "lexique_ref": "a_creer_phase_b",
+    "gabarit": "Inventaire de couches modifié entre fenêtres : {nombre_changements} fenêtres sur {nombre_paires} paires adjacentes (couches entrées : {couches_entrees} ; sorties : {couches_sorties}), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) — gabarit proposé, couple absent de l'inventaire fermé des 44 couples",
+    "slots": [
+      {
+        "nom": "nombre_changements",
+        "type": "effectif"
+      },
+      {
+        "nom": "nombre_paires",
+        "type": "denominateur"
+      },
+      {
+        "nom": "couches_entrees",
+        "type": "effectif"
+      },
+      {
+        "nom": "couches_sorties",
+        "type": "effectif"
+      },
+      {
+        "nom": "span_debut_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_fin_ticks",
+        "type": "span_ticks"
+      },
+      {
+        "nom": "span_debut_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      },
+      {
+        "nom": "span_fin_secondes",
+        "type": "span_secondes",
+        "unite": "secondes"
+      }
+    ]
+  },
+  "limites": [
+    "Comparaison de fenêtres adjacentes de grille explicite, pas détection de frontière phrastique ni instant exact de relais; le maintien d'une couche ne prouve pas le maintien de son rôle.",
+    "GM1 explicite, appariements non ambigus. Grille explicite disponible via les profils d'attaques de hauteur, portion terminale marquée; régions sans attaque de hauteur entière peuvent manquer. Les attaques de percussion sont listées séparément, pas traitées comme hauteurs.",
+    "Temps de touche et non temps acoustique; couche piste/canal, pas nombre de voix ni de musiciens. Programme observé dans la piste source seulement.",
+    "Comparaison de fenêtres adjacentes de grille explicite seulement : pas de détection de frontière phrastique ni d'instant exact de relais ; le maintien d'une couche ne prouve pas le maintien de son rôle.",
+    "Temps de touche et non temps acoustique ; couche piste/canal, pas nombre de voix ni de musiciens."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}
