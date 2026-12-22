@@ -1,0 +1,97 @@
+{
+  "schema": "anamu-pop-lexique-famille/v1",
+  "tache": "r59-lexique-hauteur-harmonie",
+  "statut": "lexique de famille hauteur_harmonie sur l'inventaire fermé du lot committé",
+  "famille": "hauteur_harmonie",
+  "sources": {
+    "inventaire": "corpus/pop/lexique/inventaire.json",
+    "schema_lexique": "corpus/pop/lexique/schema.json",
+    "projections_v2": "corpus/pop/lot100/projections-v2.json"
+  },
+  "compte_couples_exposes": 0,
+  "compte_entrees_traduites": 0,
+  "compte_replis_nommes": 0,
+  "compte_facettes_v2_nommes_separement": 3,
+  "couverture": {
+    "exposes_sans_entree_ni_repli": 0,
+    "orphelins": [],
+    "entrees_sans_couple_expose": 0,
+    "superflues": [],
+    "criteres_sortie": "0 exposé de la famille sans entrée ni repli nommé"
+  },
+  "limites": [
+    "Aucun couple (kind, detector) de la famille hauteur_harmonie n'est exposé dans l'inventaire fermé du lot committé : 0 couple sur 44. Les détecteurs de collections de hauteurs, de sonorités ou de progressions présents dans analysis/anamu_analysis/detectors.py ne sont donc pas traduits ici, faute d'exposition dans les projections committées, et aucune progression ne doit être déduite des facettes v2 ci-dessous.",
+    "Les trois entrées de facettes_v2_nommes vivent hors couples de traits : ce sont des champs nommés des projections v2, traduits séparément comme l'exige l'ajustement de l'inventaire, jamais présentés comme des détecteurs.",
+    "Sur le lot committé, tonalite_mode et degres_distincts valent non_porte avec la raison pas_de_centre_tonal_etabli pour 96 chansons sur 96 : aucune tonalité, aucune collection d'intervalles depuis une tonique et aucune progression ne sont affirmées pour ce lot.",
+    "Aucun canal MIDI n'est identifié comme une partie chantée par ces facettes : partie chantée non validée. Aucune fonction de forme n'est nommée par ce lexique."
+  ],
+  "entrees": [],
+  "facettes_v2_nommes": [
+    {
+      "facette": "etendues_hauteurs_par_canal",
+      "concepts": [],
+      "famille": "hauteur_harmonie",
+      "mode": "traduit",
+      "nom_francais": "étendue des hauteurs par canal",
+      "definition_courte": "Pour chaque canal MIDI (0 à 15) portant au moins une attaque, note MIDI la plus basse et note MIDI la plus haute observées dans le fichier, et leur écart (maximum moins minimum, en demi-tons). Le canal est un canal MIDI, pas une identité d'instrument ni de voix : partie chantée non validée. Aucune sonorité simultanée, collection de hauteurs ni progression n'est mesurée par ce champ.",
+      "citation_source": {
+        "fichier": "corpus/pop/tools/pop_projection_v2.py",
+        "fonction": "extract_from_features",
+        "ligne_min": 517
+      },
+      "relecteur": "r59-lexique-hauteur-harmonie, relecture de extract_from_features dans corpus/pop/tools/pop_projection_v2.py",
+      "sens_ecoute": "À l'écoute, on peut situer le registre occupé dans chaque canal MIDI, sans en déduire de tessiture chantée (partie chantée non validée), de sonorité d'accord ni de progression.",
+      "formulation_type": "« Étendue des hauteurs par canal publiée dans … chansons sur … : note la plus basse …, note la plus haute …, écart … demi-tons par canal » (etendues_hauteurs_par_canal / pop_projection_v2)",
+      "effectifs_lot": {
+        "chansons_portees": 96,
+        "chansons_total": 96,
+        "entrees_canal_total": 949
+      },
+      "vocal_dependent": false
+    },
+    {
+      "facette": "tonalite_mode",
+      "concepts": [],
+      "famille": "hauteur_harmonie",
+      "mode": "traduit",
+      "nom_francais": "tonalité et mode quand un centre tonal est porté",
+      "definition_courte": "Centre tonal porté uniquement si un trait non candidat couvrant la pièce entière expose explicitement une tonique (classe de hauteur 0 à 11) et un mode fermé (major, natural_minor, harmonic_minor ou melodic_minor), sans limite du même trait établissant l'absence de centre élu. Sinon le champ vaut non porté avec la raison pas_de_centre_tonal_etabli, et il n'est jamais déduit de l'histogramme des hauteurs MIDI. Sur le lot committé, ce cas non porté vaut pour 96 chansons sur 96.",
+      "citation_source": {
+        "fichier": "corpus/pop/tools/pop_projection_v2.py",
+        "fonction": "_tonalite_depuis_traits",
+        "ligne_min": 1039
+      },
+      "relecteur": "r59-lexique-hauteur-harmonie, relecture de _tonalite_depuis_traits dans corpus/pop/tools/pop_projection_v2.py",
+      "sens_ecoute": "À l'écoute, aucun centre tonal ne peut être affirmé depuis ce champ sur le lot committé, puisque 0 chanson sur 96 y porte une tonique et un mode.",
+      "formulation_type": "« Centre tonal porté (tonique …, mode …) dans … chansons sur … ; sinon centre tonal non établi » (tonalite_mode / pop_projection_v2)",
+      "effectifs_lot": {
+        "chansons_portees": 0,
+        "chansons_total": 96,
+        "chansons_non_portees": 96
+      },
+      "vocal_dependent": false
+    },
+    {
+      "facette": "degres_distincts",
+      "concepts": [],
+      "famille": "hauteur_harmonie",
+      "mode": "traduit",
+      "nom_francais": "intervalles distincts depuis la tonique (modulo 12)",
+      "definition_courte": "Intervalles distincts modulo 12 entre les classes de hauteurs portées par les traits et la tonique portée, publiés seulement quand le centre tonal ci-dessus est porté et que des hauteurs sont portées par les traits. Sans hauteur portée par les traits, le champ reste non porté avec la raison pas_de_centre_tonal_etabli, même si la tonalite_mode était portée. Ce champ ne liste ni degrés diatoniques numérotés, ni accords, ni progression.",
+      "citation_source": {
+        "fichier": "corpus/pop/tools/pop_projection_v2.py",
+        "fonction": "_degres_depuis_traits",
+        "ligne_min": 1108
+      },
+      "relecteur": "r59-lexique-hauteur-harmonie, relecture de _degres_depuis_traits dans corpus/pop/tools/pop_projection_v2.py",
+      "sens_ecoute": "À l'écoute, aucune collection d'intervalles depuis une tonique ne peut être affirmée depuis ce champ sur le lot committé, faute de centre tonal porté.",
+      "formulation_type": "« Intervalles distincts depuis la tonique publiés dans … chansons sur … ; sinon non porté faute de centre tonal établi » (degres_distincts / pop_projection_v2)",
+      "effectifs_lot": {
+        "chansons_portees": 0,
+        "chansons_total": 96,
+        "chansons_non_portees": 96
+      },
+      "vocal_dependent": false
+    }
+  ]
+}
