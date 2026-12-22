@@ -1,0 +1,2847 @@
+{
+  "bounded_scope": {
+    "cache_directory": "/mnt/new-home/leon-linux/home/leon/projects/anamu-data/pop/cache",
+    "entries_not_followed": [],
+    "timeout_seconds": 120,
+    "traversal": "single_level_iterdir_only_no_recursion_no_symlink_following"
+  },
+  "cache": {
+    "by_component": {
+      "genius_zip": {
+        "bytes": 169320360,
+        "file_count": 1,
+        "names": [
+          "genius-clean.zip"
+        ]
+      },
+      "main_intervals": {
+        "bytes": 3990513,
+        "file_count": 52,
+        "names": [
+          "main-4268813891-4268899827.bin",
+          "main-4275313023-4275385408.bin",
+          "main-4277115345-4277192761.bin",
+          "main-4282148944-4282218366.bin",
+          "main-4296187969-4296263502.bin",
+          "main-4301152878-4301220427.bin",
+          "main-4303227458-4303298683.bin",
+          "main-4305291616-4305367422.bin",
+          "main-4306461228-4306531093.bin",
+          "main-4329566173-4329637758.bin",
+          "main-4354903667-4354975104.bin",
+          "main-4355232498-4355301088.bin",
+          "main-4358363077-4358433689.bin",
+          "main-4366993211-4367065419.bin",
+          "main-4370042269-4370113616.bin",
+          "main-4371075136-4371146104.bin",
+          "main-4386211023-4386282280.bin",
+          "main-4414092624-4414179302.bin",
+          "main-4416487013-4416740216.bin",
+          "main-4420515699-4420586300.bin",
+          "main-4421815782-4421926320.bin",
+          "main-4424201804-4424288002.bin",
+          "main-4427126236-4427198045.bin",
+          "main-4437687656-4437756815.bin",
+          "main-4442095978-4442167957.bin",
+          "main-4458711511-4458780552.bin",
+          "main-4465797509-4465867385.bin",
+          "main-4467009906-4467080085.bin",
+          "main-4472711104-4472782759.bin",
+          "main-4473577867-4473648659.bin",
+          "main-4483426026-4483495645.bin",
+          "main-4486396008-4486475540.bin",
+          "main-4494941415-4495011276.bin",
+          "main-4504976227-4505049291.bin",
+          "main-4507672426-4507760852.bin",
+          "main-4515527345-4515597792.bin",
+          "main-4523098476-4523168507.bin",
+          "main-4523832501-4523902061.bin",
+          "main-4531881850-4531952279.bin",
+          "main-4546581709-4546651513.bin",
+          "main-4549834071-4549903474.bin",
+          "main-4555334439-4555404732.bin",
+          "main-4556149397-4556222092.bin",
+          "main-4562869810-4562942213.bin",
+          "main-4566221168-4566291949.bin",
+          "main-4566539122-4566606999.bin",
+          "main-4568712308-4568782105.bin",
+          "main-4571312827-4571381936.bin",
+          "main-4576430253-4576508219.bin",
+          "main-4577269048-4577338789.bin",
+          "main-4579073689-4579145822.bin",
+          "main-4581249761-4581322402.bin"
+        ]
+      },
+      "other": {
+        "bytes": 0,
+        "file_count": 0,
+        "names": []
+      }
+    },
+    "duplicates_by_sha256": {
+      "duplicate_group_count": 0,
+      "groups": [],
+      "total_wasted_bytes_if_keep_one_copy": 0
+    },
+    "file_count": 53,
+    "files": [
+      {
+        "bytes": 169320360,
+        "component": "genius_zip",
+        "name": "genius-clean.zip",
+        "sha256": "9e7e692c5753c0aa87c427b3ba97b685a085bd975781e0c7ce75c24dacab17ce"
+      },
+      {
+        "bytes": 85937,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4268899827,
+          "span_bytes_filename": 85937,
+          "start": 4268813891
+        },
+        "name": "main-4268813891-4268899827.bin",
+        "sha256": "9513264c49b7224ca7a5d86bf3efcbc822f80fef53c23c89bbcfbe3c93c682fb"
+      },
+      {
+        "bytes": 72386,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4275385408,
+          "span_bytes_filename": 72386,
+          "start": 4275313023
+        },
+        "name": "main-4275313023-4275385408.bin",
+        "sha256": "02c6c456871955888fe4a2089267cb251e2a0c00bf9dd306ee1cbc2de4fc88b2"
+      },
+      {
+        "bytes": 77417,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4277192761,
+          "span_bytes_filename": 77417,
+          "start": 4277115345
+        },
+        "name": "main-4277115345-4277192761.bin",
+        "sha256": "7ff0a9e2e83680f5b1f42e021b1107effa9b0589056993c4e52691032c3390af"
+      },
+      {
+        "bytes": 69423,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4282218366,
+          "span_bytes_filename": 69423,
+          "start": 4282148944
+        },
+        "name": "main-4282148944-4282218366.bin",
+        "sha256": "c0c729b263891287a58789e2ce9ebf8838f209697cc711d56e177eb58f57a191"
+      },
+      {
+        "bytes": 75534,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4296263502,
+          "span_bytes_filename": 75534,
+          "start": 4296187969
+        },
+        "name": "main-4296187969-4296263502.bin",
+        "sha256": "7d6694e1aa9026ad39899602d52a225a2daf22f6f8fe9e8fbf41c51ee63785fd"
+      },
+      {
+        "bytes": 67550,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4301220427,
+          "span_bytes_filename": 67550,
+          "start": 4301152878
+        },
+        "name": "main-4301152878-4301220427.bin",
+        "sha256": "69b9ba4dedf8f531413da6790608ae4f013102a9e0a10c818e859c0444068d9d"
+      },
+      {
+        "bytes": 71226,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4303298683,
+          "span_bytes_filename": 71226,
+          "start": 4303227458
+        },
+        "name": "main-4303227458-4303298683.bin",
+        "sha256": "79d03b9c49eec6f45310db9ab1aa99fb05f2c31caa50ba1a4c7f4148608b764d"
+      },
+      {
+        "bytes": 75807,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4305367422,
+          "span_bytes_filename": 75807,
+          "start": 4305291616
+        },
+        "name": "main-4305291616-4305367422.bin",
+        "sha256": "49d89b485ab539cfcaf15bd305594681900e2a5bde6eb9fc768cb7aff76a975c"
+      },
+      {
+        "bytes": 69866,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4306531093,
+          "span_bytes_filename": 69866,
+          "start": 4306461228
+        },
+        "name": "main-4306461228-4306531093.bin",
+        "sha256": "f0c1083da10f5f1ac6986f4dba46f2cd29f00c04f4552d9cfcdc04d02dff6fb2"
+      },
+      {
+        "bytes": 71586,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4329637758,
+          "span_bytes_filename": 71586,
+          "start": 4329566173
+        },
+        "name": "main-4329566173-4329637758.bin",
+        "sha256": "18cfbc4cec584c615941322397e0b71d2803ea0f9aa569119da91cc0a0ec571f"
+      },
+      {
+        "bytes": 71438,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4354975104,
+          "span_bytes_filename": 71438,
+          "start": 4354903667
+        },
+        "name": "main-4354903667-4354975104.bin",
+        "sha256": "ef96f90aa74443a9b09b9212b39bcfe82763fb508ba6429938746ecbf84b8565"
+      },
+      {
+        "bytes": 68591,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4355301088,
+          "span_bytes_filename": 68591,
+          "start": 4355232498
+        },
+        "name": "main-4355232498-4355301088.bin",
+        "sha256": "86813071f45029d46d9945380560034819acdd8442d38a6fb7c2521e5c689a15"
+      },
+      {
+        "bytes": 70613,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4358433689,
+          "span_bytes_filename": 70613,
+          "start": 4358363077
+        },
+        "name": "main-4358363077-4358433689.bin",
+        "sha256": "a7be308aa734875964e602a987f25121296d62336d7fb6757aefb7e61ab23fa8"
+      },
+      {
+        "bytes": 72209,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4367065419,
+          "span_bytes_filename": 72209,
+          "start": 4366993211
+        },
+        "name": "main-4366993211-4367065419.bin",
+        "sha256": "deaa75dba5e9b7ce2a8737d28fe1fe72635ecd378334e27804c5a553aaec90d6"
+      },
+      {
+        "bytes": 71348,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4370113616,
+          "span_bytes_filename": 71348,
+          "start": 4370042269
+        },
+        "name": "main-4370042269-4370113616.bin",
+        "sha256": "e8eb4014149e019e49c3e74d14912fddc78c356945a7ebdafef5f83a4d863302"
+      },
+      {
+        "bytes": 70969,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4371146104,
+          "span_bytes_filename": 70969,
+          "start": 4371075136
+        },
+        "name": "main-4371075136-4371146104.bin",
+        "sha256": "f289224e5e6e0365af8e7c4731f63cd779632fcd4e9d52afbe25fafbfb5ee413"
+      },
+      {
+        "bytes": 71258,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4386282280,
+          "span_bytes_filename": 71258,
+          "start": 4386211023
+        },
+        "name": "main-4386211023-4386282280.bin",
+        "sha256": "859e48aebfe20630b7d3c304ae825d323047b6ee600798d59d2719bc59f7ff64"
+      },
+      {
+        "bytes": 86679,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4414179302,
+          "span_bytes_filename": 86679,
+          "start": 4414092624
+        },
+        "name": "main-4414092624-4414179302.bin",
+        "sha256": "fa237f243a488afdba8bc596b171b718d91cc002d04ac65702040442d58b3749"
+      },
+      {
+        "bytes": 253204,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4416740216,
+          "span_bytes_filename": 253204,
+          "start": 4416487013
+        },
+        "name": "main-4416487013-4416740216.bin",
+        "sha256": "f40d14deee30ad8f684d53e146be44753836b7a070e3d92c5b4f12bb5d0ad287"
+      },
+      {
+        "bytes": 70602,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4420586300,
+          "span_bytes_filename": 70602,
+          "start": 4420515699
+        },
+        "name": "main-4420515699-4420586300.bin",
+        "sha256": "da10afa7cfcbf02aa239a1e5275c652b80ea34b43b2f4a969e832202d075fe28"
+      },
+      {
+        "bytes": 110539,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4421926320,
+          "span_bytes_filename": 110539,
+          "start": 4421815782
+        },
+        "name": "main-4421815782-4421926320.bin",
+        "sha256": "57e1bf3d9c82a31d403c036f941758bd209b4d34f9a578206e3c2f259a782ac7"
+      },
+      {
+        "bytes": 86199,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4424288002,
+          "span_bytes_filename": 86199,
+          "start": 4424201804
+        },
+        "name": "main-4424201804-4424288002.bin",
+        "sha256": "172e96680f4afb29d6957df60fbd16ce2a2a6a4417e862925a655e67e36cd115"
+      },
+      {
+        "bytes": 71810,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4427198045,
+          "span_bytes_filename": 71810,
+          "start": 4427126236
+        },
+        "name": "main-4427126236-4427198045.bin",
+        "sha256": "fb0dd8d0c2d08d398e5cc82eec70cfd18c781194b12bf9ca0e23b8a5de69e49b"
+      },
+      {
+        "bytes": 69160,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4437756815,
+          "span_bytes_filename": 69160,
+          "start": 4437687656
+        },
+        "name": "main-4437687656-4437756815.bin",
+        "sha256": "0501f56530e41cf5b58fbbf68a91ff5212f8ead8b5074523f92245799ab66bbd"
+      },
+      {
+        "bytes": 71980,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4442167957,
+          "span_bytes_filename": 71980,
+          "start": 4442095978
+        },
+        "name": "main-4442095978-4442167957.bin",
+        "sha256": "1c7582762a5bd29a3459581f01d5b7d3f648b34170352a9dd3624e3d13540789"
+      },
+      {
+        "bytes": 69042,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4458780552,
+          "span_bytes_filename": 69042,
+          "start": 4458711511
+        },
+        "name": "main-4458711511-4458780552.bin",
+        "sha256": "28006f0dddc8e1cdbd4a71ce89c4379031d36d8d1bedc7984f2fe049de8b37d6"
+      },
+      {
+        "bytes": 69877,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4465867385,
+          "span_bytes_filename": 69877,
+          "start": 4465797509
+        },
+        "name": "main-4465797509-4465867385.bin",
+        "sha256": "628b97289ceeb90b95e3feb464425c95a8f24b0e2eccb057510a7612ecf14ae8"
+      },
+      {
+        "bytes": 70180,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4467080085,
+          "span_bytes_filename": 70180,
+          "start": 4467009906
+        },
+        "name": "main-4467009906-4467080085.bin",
+        "sha256": "52b1347ce4fc9ed0f1a291f94abbaeffc44abb159495da260b548221fcfcc2a5"
+      },
+      {
+        "bytes": 71656,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4472782759,
+          "span_bytes_filename": 71656,
+          "start": 4472711104
+        },
+        "name": "main-4472711104-4472782759.bin",
+        "sha256": "83ec450397f21077dec700aaa98487dd70f0a9ace09a6a7744ece9d79c02a2a6"
+      },
+      {
+        "bytes": 70793,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4473648659,
+          "span_bytes_filename": 70793,
+          "start": 4473577867
+        },
+        "name": "main-4473577867-4473648659.bin",
+        "sha256": "f797fdec70b3eba49bfe525ce0b2f8e9def4d595532f2a4ca651255c35fbd8dd"
+      },
+      {
+        "bytes": 69620,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4483495645,
+          "span_bytes_filename": 69620,
+          "start": 4483426026
+        },
+        "name": "main-4483426026-4483495645.bin",
+        "sha256": "62b66ebc0a32f0b3fc1a159ed764e41cb0bda2d415e07406a0e41beb89d5fd05"
+      },
+      {
+        "bytes": 79533,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4486475540,
+          "span_bytes_filename": 79533,
+          "start": 4486396008
+        },
+        "name": "main-4486396008-4486475540.bin",
+        "sha256": "ea832db2b34fbe2326a36efd7b91f4797605a8df7940725f1af887f4d4eff6f2"
+      },
+      {
+        "bytes": 69862,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4495011276,
+          "span_bytes_filename": 69862,
+          "start": 4494941415
+        },
+        "name": "main-4494941415-4495011276.bin",
+        "sha256": "0f8e627c35cb040fcb2ae57a542e4bfd81b8198e200ac729e973f9af090e5474"
+      },
+      {
+        "bytes": 73065,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4505049291,
+          "span_bytes_filename": 73065,
+          "start": 4504976227
+        },
+        "name": "main-4504976227-4505049291.bin",
+        "sha256": "9c05a0b751789d733db5ac74fda0fd531e72f14c7f4e165626deb281dab0cc3e"
+      },
+      {
+        "bytes": 88427,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4507760852,
+          "span_bytes_filename": 88427,
+          "start": 4507672426
+        },
+        "name": "main-4507672426-4507760852.bin",
+        "sha256": "fc33626839d1b0babfc3963964ec4f5c811b7853005bcd93c88e70fa4b9fc0bb"
+      },
+      {
+        "bytes": 70448,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4515597792,
+          "span_bytes_filename": 70448,
+          "start": 4515527345
+        },
+        "name": "main-4515527345-4515597792.bin",
+        "sha256": "0d3b3b434323b0e6e35b4c62c692eaa76eca96e35749c036f9d349e10ec8a1c3"
+      },
+      {
+        "bytes": 70032,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4523168507,
+          "span_bytes_filename": 70032,
+          "start": 4523098476
+        },
+        "name": "main-4523098476-4523168507.bin",
+        "sha256": "12707e30cb8afb829adb8b9ad8c45384863de289a64b2942ef100b98f4a172fb"
+      },
+      {
+        "bytes": 69561,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4523902061,
+          "span_bytes_filename": 69561,
+          "start": 4523832501
+        },
+        "name": "main-4523832501-4523902061.bin",
+        "sha256": "0f90d0160ce1dc11b50bb95fc80437ef987cbca29d627d2116b74a527fba5e79"
+      },
+      {
+        "bytes": 70430,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4531952279,
+          "span_bytes_filename": 70430,
+          "start": 4531881850
+        },
+        "name": "main-4531881850-4531952279.bin",
+        "sha256": "b06c982d20a9f51e380d6b74a8947774b16b753eabfa961e364179635927c442"
+      },
+      {
+        "bytes": 69805,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4546651513,
+          "span_bytes_filename": 69805,
+          "start": 4546581709
+        },
+        "name": "main-4546581709-4546651513.bin",
+        "sha256": "874c35313bedd8cd6480832cb23d74172793f31d0179639f85a3567a81e2c88d"
+      },
+      {
+        "bytes": 69404,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4549903474,
+          "span_bytes_filename": 69404,
+          "start": 4549834071
+        },
+        "name": "main-4549834071-4549903474.bin",
+        "sha256": "b27608fb37ff1d2bc528611b604fb465bdb029290141f2571309fd223b4ebcda"
+      },
+      {
+        "bytes": 70294,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4555404732,
+          "span_bytes_filename": 70294,
+          "start": 4555334439
+        },
+        "name": "main-4555334439-4555404732.bin",
+        "sha256": "3d0e8ee8e233b96833e4ab3745fba61531544a7e34f22f53397cdd70646ec70e"
+      },
+      {
+        "bytes": 72696,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4556222092,
+          "span_bytes_filename": 72696,
+          "start": 4556149397
+        },
+        "name": "main-4556149397-4556222092.bin",
+        "sha256": "afb688241a29f9d0fbaf415479463130505e6c0fee9dce1c45a6c3a9316935ab"
+      },
+      {
+        "bytes": 72404,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4562942213,
+          "span_bytes_filename": 72404,
+          "start": 4562869810
+        },
+        "name": "main-4562869810-4562942213.bin",
+        "sha256": "0ff57156d95f36e27bcf1b4d3dc97d6fc3ef24f5bf48f36a69b1df2149f33807"
+      },
+      {
+        "bytes": 70782,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4566291949,
+          "span_bytes_filename": 70782,
+          "start": 4566221168
+        },
+        "name": "main-4566221168-4566291949.bin",
+        "sha256": "c459ad67aaac0764331820c5cd2b304add78f7cd975e7460096a5de8ebce8301"
+      },
+      {
+        "bytes": 67878,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4566606999,
+          "span_bytes_filename": 67878,
+          "start": 4566539122
+        },
+        "name": "main-4566539122-4566606999.bin",
+        "sha256": "e54a896e55b3f1407f887a1345b37f13f9b3dea58a5776a2c4444efca8bcde16"
+      },
+      {
+        "bytes": 69798,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4568782105,
+          "span_bytes_filename": 69798,
+          "start": 4568712308
+        },
+        "name": "main-4568712308-4568782105.bin",
+        "sha256": "0b6e2b8ffffdd2812a8338c26cffb2b190e082935ead956764e7b293afb6aafa"
+      },
+      {
+        "bytes": 69110,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4571381936,
+          "span_bytes_filename": 69110,
+          "start": 4571312827
+        },
+        "name": "main-4571312827-4571381936.bin",
+        "sha256": "ee08267230b4ed11a84d5a29174af306265b607b66a0fabba8a434d894d3eaf9"
+      },
+      {
+        "bytes": 77967,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4576508219,
+          "span_bytes_filename": 77967,
+          "start": 4576430253
+        },
+        "name": "main-4576430253-4576508219.bin",
+        "sha256": "bf44378e461b345e06a28f378fc59b05d564088d02575f0515ad0419fb21f936"
+      },
+      {
+        "bytes": 69742,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4577338789,
+          "span_bytes_filename": 69742,
+          "start": 4577269048
+        },
+        "name": "main-4577269048-4577338789.bin",
+        "sha256": "b8e8d024d964b2e3598697347199add61f44a73065b1962e44ceee85a03c675b"
+      },
+      {
+        "bytes": 72134,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4579145822,
+          "span_bytes_filename": 72134,
+          "start": 4579073689
+        },
+        "name": "main-4579073689-4579145822.bin",
+        "sha256": "f6befc42a54859e07be3a46b3bba4e392a5d6a01d9e46546731988e4e39e2da2"
+      },
+      {
+        "bytes": 72642,
+        "component": "main_intervals",
+        "interval": {
+          "end_inclusive": 4581322402,
+          "span_bytes_filename": 72642,
+          "start": 4581249761
+        },
+        "name": "main-4581249761-4581322402.bin",
+        "sha256": "91225d10309eb5e8d986555980896d06db7d1d6210dae280b8a04af41465b532"
+      }
+    ],
+    "main_intervals": {
+      "count": 52,
+      "filename_span_vs_file_size_mismatches": [],
+      "overlaps": [],
+      "sum_file_bytes": 3990513,
+      "sum_minus_union_bytes": 0,
+      "sum_span_bytes_filename": 3990513,
+      "union_bytes": 3990513
+    },
+    "total_bytes": 173310873
+  },
+  "current_range_groups_estimate": {
+    "cache_main_files_not_reproduced": [],
+    "exact_member_bytes_in_groups": 407530,
+    "group_count": 52,
+    "grouping_rule": {
+      "fusion_gap_max_bytes": 131072,
+      "max_group_span_bytes": 8388608,
+      "note": "materialize.py ajoute 65535 à la fin exacte du dernier membre du groupe puis télécharge en Range inclusif bytes=start-end : le bourrage terminal réellement téléchargé vaut donc 65536 octets par groupe.",
+      "trailing_formula_padding_bytes": 65535
+    },
+    "groups": [
+      {
+        "cache_file": "main-4268813891-4268899827.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4268899827,
+        "exact_member_bytes": 20401,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 85937,
+        "start": 4268813891,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4275313023-4275385408.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4275385408,
+        "exact_member_bytes": 6850,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 72386,
+        "start": 4275313023,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4277115345-4277192761.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4277192761,
+        "exact_member_bytes": 11881,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 77417,
+        "start": 4277115345,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4282148944-4282218366.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4282218366,
+        "exact_member_bytes": 3887,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69423,
+        "start": 4282148944,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4296187969-4296263502.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4296263502,
+        "exact_member_bytes": 9998,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 75534,
+        "start": 4296187969,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4301152878-4301220427.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4301220427,
+        "exact_member_bytes": 2014,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 67550,
+        "start": 4301152878,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4303227458-4303298683.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4303298683,
+        "exact_member_bytes": 5690,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 71226,
+        "start": 4303227458,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4305291616-4305367422.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4305367422,
+        "exact_member_bytes": 10271,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 75807,
+        "start": 4305291616,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4306461228-4306531093.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4306531093,
+        "exact_member_bytes": 4330,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69866,
+        "start": 4306461228,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4329566173-4329637758.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4329637758,
+        "exact_member_bytes": 6050,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 71586,
+        "start": 4329566173,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4354903667-4354975104.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4354975104,
+        "exact_member_bytes": 5902,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 71438,
+        "start": 4354903667,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4355232498-4355301088.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4355301088,
+        "exact_member_bytes": 3055,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 68591,
+        "start": 4355232498,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4358363077-4358433689.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4358433689,
+        "exact_member_bytes": 5077,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 70613,
+        "start": 4358363077,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4366993211-4367065419.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4367065419,
+        "exact_member_bytes": 6673,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 72209,
+        "start": 4366993211,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4370042269-4370113616.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4370113616,
+        "exact_member_bytes": 5812,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 71348,
+        "start": 4370042269,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4371075136-4371146104.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4371146104,
+        "exact_member_bytes": 5433,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 70969,
+        "start": 4371075136,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4386211023-4386282280.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4386282280,
+        "exact_member_bytes": 5722,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 71258,
+        "start": 4386211023,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4414092624-4414179302.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4414179302,
+        "exact_member_bytes": 21143,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 86679,
+        "start": 4414092624,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4416487013-4416740216.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4416740216,
+        "exact_member_bytes": 12557,
+        "inter_member_gap_bytes": 175111,
+        "member_count": 4,
+        "span_bytes": 253204,
+        "start": 4416487013,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4420515699-4420586300.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4420586300,
+        "exact_member_bytes": 5066,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 70602,
+        "start": 4420515699,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4421815782-4421926320.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4421926320,
+        "exact_member_bytes": 45003,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 110539,
+        "start": 4421815782,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4424201804-4424288002.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4424288002,
+        "exact_member_bytes": 20663,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 86199,
+        "start": 4424201804,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4427126236-4427198045.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4427198045,
+        "exact_member_bytes": 6274,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 71810,
+        "start": 4427126236,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4437687656-4437756815.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4437756815,
+        "exact_member_bytes": 3624,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69160,
+        "start": 4437687656,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4442095978-4442167957.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4442167957,
+        "exact_member_bytes": 6444,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 71980,
+        "start": 4442095978,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4458711511-4458780552.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4458780552,
+        "exact_member_bytes": 3506,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69042,
+        "start": 4458711511,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4465797509-4465867385.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4465867385,
+        "exact_member_bytes": 4341,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69877,
+        "start": 4465797509,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4467009906-4467080085.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4467080085,
+        "exact_member_bytes": 4644,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 70180,
+        "start": 4467009906,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4472711104-4472782759.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4472782759,
+        "exact_member_bytes": 6120,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 71656,
+        "start": 4472711104,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4473577867-4473648659.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4473648659,
+        "exact_member_bytes": 5257,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 70793,
+        "start": 4473577867,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4483426026-4483495645.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4483495645,
+        "exact_member_bytes": 4084,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69620,
+        "start": 4483426026,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4486396008-4486475540.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4486475540,
+        "exact_member_bytes": 13997,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 79533,
+        "start": 4486396008,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4494941415-4495011276.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4495011276,
+        "exact_member_bytes": 4326,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69862,
+        "start": 4494941415,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4504976227-4505049291.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4505049291,
+        "exact_member_bytes": 7529,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 73065,
+        "start": 4504976227,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4507672426-4507760852.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4507760852,
+        "exact_member_bytes": 22891,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 88427,
+        "start": 4507672426,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4515527345-4515597792.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4515597792,
+        "exact_member_bytes": 4912,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 70448,
+        "start": 4515527345,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4523098476-4523168507.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4523168507,
+        "exact_member_bytes": 4496,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 70032,
+        "start": 4523098476,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4523832501-4523902061.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4523902061,
+        "exact_member_bytes": 4025,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69561,
+        "start": 4523832501,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4531881850-4531952279.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4531952279,
+        "exact_member_bytes": 4894,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 70430,
+        "start": 4531881850,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4546581709-4546651513.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4546651513,
+        "exact_member_bytes": 4269,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69805,
+        "start": 4546581709,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4549834071-4549903474.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4549903474,
+        "exact_member_bytes": 3868,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69404,
+        "start": 4549834071,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4555334439-4555404732.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4555404732,
+        "exact_member_bytes": 4758,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 70294,
+        "start": 4555334439,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4556149397-4556222092.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4556222092,
+        "exact_member_bytes": 7160,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 72696,
+        "start": 4556149397,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4562869810-4562942213.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4562942213,
+        "exact_member_bytes": 6868,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 72404,
+        "start": 4562869810,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4566221168-4566291949.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4566291949,
+        "exact_member_bytes": 5246,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 70782,
+        "start": 4566221168,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4566539122-4566606999.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4566606999,
+        "exact_member_bytes": 2342,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 67878,
+        "start": 4566539122,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4568712308-4568782105.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4568782105,
+        "exact_member_bytes": 4262,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69798,
+        "start": 4568712308,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4571312827-4571381936.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4571381936,
+        "exact_member_bytes": 3574,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69110,
+        "start": 4571312827,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4576430253-4576508219.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4576508219,
+        "exact_member_bytes": 12431,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 77967,
+        "start": 4576430253,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4577269048-4577338789.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4577338789,
+        "exact_member_bytes": 4206,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 69742,
+        "start": 4577269048,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4579073689-4579145822.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4579145822,
+        "exact_member_bytes": 6598,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 72134,
+        "start": 4579073689,
+        "trailing_padding_bytes": 65536
+      },
+      {
+        "cache_file": "main-4581249761-4581322402.bin",
+        "cache_file_present": true,
+        "end_inclusive": 4581322402,
+        "exact_member_bytes": 7106,
+        "inter_member_gap_bytes": 0,
+        "member_count": 2,
+        "span_bytes": 72642,
+        "start": 4581249761,
+        "trailing_padding_bytes": 65536
+      }
+    ],
+    "groups_with_multiple_members": 52,
+    "inter_member_gap_bytes_total": 175111,
+    "reproduced_group_files_match_cache_main_files": true,
+    "reproduced_groups_not_in_cache": [],
+    "span_sum_bytes": 3990513,
+    "status": "estimated_from_catalogue_offsets_reproducing_materialize_grouping",
+    "total_padding_and_gaps_bytes": 3582983,
+    "trailing_padding_bytes_total": 3407872
+  },
+  "genius_zip_whole_vs_needed": {
+    "missing_needed_members": [],
+    "needed_exact_span_bytes": 11321010,
+    "needed_jsonl_exact_span_bytes": 11042839,
+    "needed_midi_exact_span_bytes": 278171,
+    "unneeded_bytes_if_only_needed_downloaded": 157999350,
+    "zip_bytes": 169320360,
+    "zip_member_count": 25753,
+    "zip_present": true
+  },
+  "honesty": [
+    "Audit en lecture seule : aucun fichier du cache n'est modifié, créé ou supprimé.",
+    "Les octets nécessaires sont calculés pour la sélection publiée du lot de 100, pas pour le catalogue entier.",
+    "Le jsonl d'appariement genius est un membre zip indivisible de 41,6 Mio décompressés quand lu en entier par materialize.py ; son span compressé exact est compté nécessaire."
+  ],
+  "inputs": {
+    "selection_bytes": 102506,
+    "selection_catalogue_ids": [
+      "partyrockanthem-c9956e958f60",
+      "setfiretotherain-5a2d480de51a",
+      "onthefloor-337c184aa238",
+      "tilltheworldends-24274cceaec9",
+      "givemeeverything-385e027c60db",
+      "pumpedupkicks-3bbc3682723f",
+      "theedgeofglory-c3ab87006dbc",
+      "moveslikejagger-4f7706c06696",
+      "turnmeon-3f6384b1987e",
+      "withoutyou-3ac9a4117639",
+      "sexyandiknowit-70914e43c1bb",
+      "wefoundlove-21c8c63bb1ab",
+      "itwillrain-7a811931c4ed",
+      "strongerwhatdoesntkillyou-c73d6aff96d4",
+      "wherehaveyoubeen-7fb582730879",
+      "weareyoung-5e787616048e",
+      "somebodythatiusedtoknow-ef687df3ee24",
+      "gladyoucame-a7060fda7950",
+      "partofme-1c8cbe6ae86d",
+      "starships-f1c141434c3e",
+      "whatmakesyoubeautiful-8c73f3d40d9b",
+      "callmemaybe-9cb27aaf2cae",
+      "payphone-10ad1f72c914",
+      "wideawake-e6c29fc08166",
+      "onemorenight-fcdf00fe31e1",
+      "weareneverevergettingbacktogether-14f3223b8144",
+      "livewhilewereyoung-408eb2677ce9",
+      "iknewyouweretrouble-058a3b574723",
+      "wheniwasyourman-47f89149c972",
+      "suittie-1411a28a01fb",
+      "stay-36419e7eeff8",
+      "getlucky-6a6c8760bf60",
+      "treasure-62fc3d130797",
+      "wakemeup-8515f9c93981",
+      "royals-73be9d82a599",
+      "lethergo-4acc8758e160",
+      "roar-6276ae2f085e",
+      "pompeii-5d9044835b98",
+      "applause-b7a6351f009b",
+      "wreckingball-a2b002cdbcea",
+      "darkhorse-952bd2449b6f",
+      "timber-4bd77a6e0fbc",
+      "letitgo-d423081f5a1b",
+      "happy-dddfa7cce942",
+      "rude-600e2c9366be",
+      "problem-0f027fca7b3c",
+      "wiggle-e07a974a4d10",
+      "imnottheonlyone-7e67fde6d8a9",
+      "breakfree-9e6d10fd0686",
+      "allaboutthatbass-6cf7ee1766d4",
+      "takemetochurch-6c10304a975e",
+      "animals-2f122c8c10f2",
+      "shakeitoff-a1c2d519cbe1",
+      "thinkingoutloud-abb363377159",
+      "lipsaremovin-4b1d2117fffb",
+      "blankspace-32bead03f483",
+      "wildestdreams-2b73e320c2b3",
+      "badblood-5adcf26a8f14",
+      "lovemelikeyoudo-37b45121d619",
+      "wanttowantme-07119d3d2aed",
+      "cheerleader-29f831f81aa7",
+      "stitches-5fd8547b88b8",
+      "cantfeelmyface-42c39c833353",
+      "goodforyou-ae6d02888b0b",
+      "here-d257e93df750",
+      "dragmedown-05997f8d3f98",
+      "whatdoyoumean-e3ef45784ea2",
+      "hello-d3ad1f6cfd1c",
+      "sorry-30d5a5650e73",
+      "loveyourself-8facd4cb0d1e",
+      "7years-97b9a0657aee",
+      "dontletmedown-4d08b9ac7c6b",
+      "no-c0ad599a34d5",
+      "thisiswhatyoucamefor-9ebc394c8505",
+      "cantstopthefeeling-a677c2358475",
+      "heathens-f861cdc29d5b",
+      "closer-be2cc8173b09",
+      "24kmagic-c9562db30d63",
+      "millionreasons-42ab8ffef36e",
+      "ifeelitcoming-75e22c71e694",
+      "lastchristmas-d14c5551c8d2",
+      "shapeofyou-ba2f050b1206",
+      "chainedtotherhythm-0edb9a9a3184",
+      "perfect-39406821f2d1",
+      "attention-56f0dd89532b",
+      "thunder-85aebd86e1d8",
+      "havana-38561f0b5959",
+      "lookwhatyoumademedo-da44417224ee",
+      "toogoodatgoodbyes-bb4be80c6ffc",
+      "notearslefttocry-527b9e24b9d3",
+      "girlslikeyou-be3770df0d03",
+      "highhopes-f025a87af509",
+      "withoutme-0965021130f0",
+      "talk-94133925e4fd",
+      "sucker-a0fbfb1c88a6",
+      "badguy-f3b86f48cc7b",
+      "me-9eb6b7741447",
+      "truthhurts-c46a6d75c12d",
+      "ificanthaveyou-b7045588bca5",
+      "someoneyouloved-1a7e3c0b2824"
+    ],
+    "selection_path": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r55-audit-cache-actuel/corpus/pop/lot100/selection.json",
+    "selection_sha256": "ef7006d6df2cb52eceba1218f905feae51363b869521f5b629c29b2f8a61ff21",
+    "selection_song_count": 100
+  },
+  "measured_at": "2026-12-22T16:08:03Z",
+  "measured_vs_estimated": {
+    "assumptions_named": [
+      "Les spans genius exacts sont les spans compressés du zip source (en-tête local + payload compressé), pas les tailles décompressées.",
+      "Aucun membre nécessaire n'est supposé présent sans preuve : les absents sont nommés dans missing / missing_from_zip."
+    ],
+    "estimated_from_catalogue": [
+      "regroupement Range reproduit depuis les offsets du catalogue committé (algorithme de materialize.py relu, groupes ci-dessus) : le total d'octets du cache main est lui mesuré et confronte le reproduit (reproduced_group_files_match_cache_main_files)",
+      "members main sans span couvrant dans le cache : en-tête supposé 30 + len(nom utf-8), extra_len = 0, header_source explicite"
+    ],
+    "measured": [
+      "tailles et sha256 (streaming) de chaque fichier du dossier cache",
+      "intervalles main-* par nom de fichier, union et recouvrements",
+      "index central du zip genius local (nombre de membres, offsets, tailles compressées) et en-têtes locaux lus à ces offsets",
+      "en-têtes locaux des membres main lus dans les spans du cache"
+    ]
+  },
+  "needed_for_selection": {
+    "basis": "Membres désignés par les 100 entrées de la sélection dans le catalogue committé ; octets exacts = en-tête local (30 + nom + extra) + taille compressée de chaque membre, sans aucun inter-member gap ni bourrage terminal.",
+    "genius_matches_jsonl": {
+      "exact_span_bytes": 11042839,
+      "member": "Lyrics/genius_lyrics_cleaned_matches.jsonl",
+      "note": "Membre zip indivisible : pour apparier les paroles des chansons genius retenues, materialize.py lit ce membre entier ; son span compressé exact est donc nécessaire tel quel.",
+      "row": {
+        "compressed_size": 11042767,
+        "exact_span_bytes": 11042839,
+        "header_bytes": 72,
+        "header_offset": 4389644,
+        "header_source": "measured_local_and_central_headers",
+        "name": "Lyrics/genius_lyrics_cleaned_matches.jsonl",
+        "size": 41656340
+      }
+    },
+    "genius_midi_members": {
+      "compressed_payload_bytes": 274945,
+      "distinct_member_count": 47,
+      "exact_span_bytes": 278171,
+      "local_header_bytes": 3226,
+      "members": [
+        {
+          "compressed_size": 8195,
+          "exact_span_bytes": 8259,
+          "header_bytes": 64,
+          "header_offset": 16569312,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/24k Magic --- Bruno Mars.mid",
+          "size": 18687
+        },
+        {
+          "compressed_size": 3004,
+          "exact_span_bytes": 3068,
+          "header_bytes": 64,
+          "header_offset": 16802114,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/7 Years --- Lukas Graham.mid",
+          "size": 5380
+        },
+        {
+          "compressed_size": 13538,
+          "exact_span_bytes": 13604,
+          "header_bytes": 66,
+          "header_offset": 24774521,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Attention --- Charlie Puth.mid",
+          "size": 24071
+        },
+        {
+          "compressed_size": 3683,
+          "exact_span_bytes": 3749,
+          "header_bytes": 66,
+          "header_offset": 25905145,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Bad Blood --- Taylor Swift.mid",
+          "size": 6894
+        },
+        {
+          "compressed_size": 6065,
+          "exact_span_bytes": 6133,
+          "header_bytes": 68,
+          "header_offset": 30049441,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Blank Space --- Taylor Swift.mid",
+          "size": 34907
+        },
+        {
+          "compressed_size": 2805,
+          "exact_span_bytes": 2877,
+          "header_bytes": 72,
+          "header_offset": 35113956,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Cant Feel My Face --- The Weeknd.mid",
+          "size": 5363
+        },
+        {
+          "compressed_size": 4935,
+          "exact_span_bytes": 5002,
+          "header_bytes": 67,
+          "header_offset": 38541027,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Closer --- The Chainsmokers.mid",
+          "size": 10577
+        },
+        {
+          "compressed_size": 5553,
+          "exact_span_bytes": 5618,
+          "header_bytes": 65,
+          "header_offset": 42757919,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Dark Horse --- Katy Perry.mid",
+          "size": 11932
+        },
+        {
+          "compressed_size": 5424,
+          "exact_span_bytes": 5501,
+          "header_bytes": 77,
+          "header_offset": 46586669,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Dont Let Me Down --- The Chainsmokers.mid",
+          "size": 8759
+        },
+        {
+          "compressed_size": 3338,
+          "exact_span_bytes": 3401,
+          "header_bytes": 63,
+          "header_offset": 58331176,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Get Lucky --- Daft Punk.mid",
+          "size": 12312
+        },
+        {
+          "compressed_size": 2913,
+          "exact_span_bytes": 2981,
+          "header_bytes": 68,
+          "header_offset": 59467153,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Glad You Came --- The Wanted.mid",
+          "size": 5853
+        },
+        {
+          "compressed_size": 5984,
+          "exact_span_bytes": 6051,
+          "header_bytes": 67,
+          "header_offset": 62904177,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Happy --- Pharrell Williams.mid",
+          "size": 9622
+        },
+        {
+          "compressed_size": 5208,
+          "exact_span_bytes": 5278,
+          "header_bytes": 70,
+          "header_offset": 64562415,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Heathens --- Twenty One Pilots.mid",
+          "size": 10924
+        },
+        {
+          "compressed_size": 6559,
+          "exact_span_bytes": 6632,
+          "header_bytes": 73,
+          "header_offset": 66334778,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/High Hopes --- Panic At the Disco.mid",
+          "size": 14981
+        },
+        {
+          "compressed_size": 11614,
+          "exact_span_bytes": 11685,
+          "header_bytes": 71,
+          "header_offset": 70944744,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/I Feel It Coming --- The Weeknd.mid",
+          "size": 20085
+        },
+        {
+          "compressed_size": 4547,
+          "exact_span_bytes": 4622,
+          "header_bytes": 75,
+          "header_offset": 74804148,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/If I Cant Have You --- Shawn Mendes.mid",
+          "size": 8440
+        },
+        {
+          "compressed_size": 2969,
+          "exact_span_bytes": 3042,
+          "header_bytes": 73,
+          "header_offset": 76483253,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Im Not the Only One --- Sam Smith.mid",
+          "size": 4558
+        },
+        {
+          "compressed_size": 14375,
+          "exact_span_bytes": 14442,
+          "header_bytes": 67,
+          "header_offset": 79804522,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/It Will Rain --- Bruno Mars.mid",
+          "size": 22504
+        },
+        {
+          "compressed_size": 2606,
+          "exact_span_bytes": 2677,
+          "header_bytes": 71,
+          "header_offset": 92082886,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Love Yourself --- Justin Bieber.mid",
+          "size": 5176
+        },
+        {
+          "compressed_size": 5991,
+          "exact_span_bytes": 6050,
+          "header_bytes": 59,
+          "header_offset": 94757315,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Me --- Taylor Swift.mid",
+          "size": 9433
+        },
+        {
+          "compressed_size": 5322,
+          "exact_span_bytes": 5383,
+          "header_bytes": 61,
+          "header_offset": 102086696,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/No --- Meghan Trainor.mid",
+          "size": 8924
+        },
+        {
+          "compressed_size": 3580,
+          "exact_span_bytes": 3658,
+          "header_bytes": 78,
+          "header_offset": 102954390,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/No Tears Left to Cry --- Ariana Grande.mid",
+          "size": 7792
+        },
+        {
+          "compressed_size": 4182,
+          "exact_span_bytes": 4253,
+          "header_bytes": 71,
+          "header_offset": 105292010,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/On The Floor --- Jennifer Lopez.mid",
+          "size": 7307
+        },
+        {
+          "compressed_size": 6976,
+          "exact_span_bytes": 7043,
+          "header_bytes": 67,
+          "header_offset": 108936341,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Party Rock Anthem --- Lmfao.mid",
+          "size": 11779
+        },
+        {
+          "compressed_size": 6265,
+          "exact_span_bytes": 6326,
+          "header_bytes": 61,
+          "header_offset": 109162416,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Payphone --- Maroon 5.mid",
+          "size": 51834
+        },
+        {
+          "compressed_size": 5196,
+          "exact_span_bytes": 5256,
+          "header_bytes": 60,
+          "header_offset": 110997104,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Pompeii --- Bastille.mid",
+          "size": 11387
+        },
+        {
+          "compressed_size": 2641,
+          "exact_span_bytes": 2697,
+          "header_bytes": 56,
+          "header_offset": 117153375,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Royals --- Lorde.mid",
+          "size": 4419
+        },
+        {
+          "compressed_size": 3110,
+          "exact_span_bytes": 3180,
+          "header_bytes": 70,
+          "header_offset": 120465198,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Set Fire To The Rain --- Adele.mid",
+          "size": 6371
+        },
+        {
+          "compressed_size": 1423,
+          "exact_span_bytes": 1491,
+          "header_bytes": 68,
+          "header_offset": 120839254,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Sexy And I Know It --- LMFAO.mid",
+          "size": 30873
+        },
+        {
+          "compressed_size": 3369,
+          "exact_span_bytes": 3438,
+          "header_bytes": 69,
+          "header_offset": 121076543,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Shake It Off --- Taylor Swift.mid",
+          "size": 57214
+        },
+        {
+          "compressed_size": 2486,
+          "exact_span_bytes": 2561,
+          "header_bytes": 75,
+          "header_offset": 126307291,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Someone You Loved --- Lewis Capaldi.mid",
+          "size": 3812
+        },
+        {
+          "compressed_size": 8022,
+          "exact_span_bytes": 8087,
+          "header_bytes": 65,
+          "header_offset": 129373711,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Starships --- Nicki Minaj.mid",
+          "size": 11861
+        },
+        {
+          "compressed_size": 4124,
+          "exact_span_bytes": 4180,
+          "header_bytes": 56,
+          "header_offset": 129574614,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Stay --- Rihanna.mid",
+          "size": 7715
+        },
+        {
+          "compressed_size": 3556,
+          "exact_span_bytes": 3621,
+          "header_bytes": 65,
+          "header_offset": 130181568,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Stitches --- Shawn Mendes.mid",
+          "size": 7217
+        },
+        {
+          "compressed_size": 5709,
+          "exact_span_bytes": 5774,
+          "header_bytes": 65,
+          "header_offset": 131642492,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Sucker --- Jonas Brothers.mid",
+          "size": 10771
+        },
+        {
+          "compressed_size": 5086,
+          "exact_span_bytes": 5156,
+          "header_bytes": 70,
+          "header_offset": 131800547,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Suit Tie --- Justin Timberlake.mid",
+          "size": 17255
+        },
+        {
+          "compressed_size": 8389,
+          "exact_span_bytes": 8472,
+          "header_bytes": 83,
+          "header_offset": 144964901,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/This Is What You Came For --- Calvin Harris.mid",
+          "size": 15320
+        },
+        {
+          "compressed_size": 17866,
+          "exact_span_bytes": 17933,
+          "header_bytes": 67,
+          "header_offset": 145756650,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Thunder --- Imagine Dragons.mid",
+          "size": 47703
+        },
+        {
+          "compressed_size": 5828,
+          "exact_span_bytes": 5886,
+          "header_bytes": 58,
+          "header_offset": 146065947,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Timber --- Pitbull.mid",
+          "size": 94664
+        },
+        {
+          "compressed_size": 2257,
+          "exact_span_bytes": 2331,
+          "header_bytes": 74,
+          "header_offset": 147421185,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Too Good at Goodbyes --- Sam Smith.mid",
+          "size": 3442
+        },
+        {
+          "compressed_size": 12367,
+          "exact_span_bytes": 12443,
+          "header_bytes": 76,
+          "header_offset": 148355046,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Treasure Live Version --- Bruno Mars.mid",
+          "size": 19171
+        },
+        {
+          "compressed_size": 9399,
+          "exact_span_bytes": 9471,
+          "header_bytes": 72,
+          "header_offset": 153338425,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Want To Want Me --- Jason Derulo.mid",
+          "size": 25430
+        },
+        {
+          "compressed_size": 4249,
+          "exact_span_bytes": 4345,
+          "header_bytes": 96,
+          "header_offset": 154160109,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/We Are Never Ever Getting Back Together --- Taylor Swift.mid",
+          "size": 9912
+        },
+        {
+          "compressed_size": 7563,
+          "exact_span_bytes": 7645,
+          "header_bytes": 82,
+          "header_offset": 155778073,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/What Makes You Beautiful --- One Direction.mid",
+          "size": 11950
+        },
+        {
+          "compressed_size": 5622,
+          "exact_span_bytes": 5693,
+          "header_bytes": 71,
+          "header_offset": 157422824,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Where Have You Been --- Rihanna.mid",
+          "size": 12421
+        },
+        {
+          "compressed_size": 6295,
+          "exact_span_bytes": 6358,
+          "header_bytes": 63,
+          "header_offset": 159119045,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Wiggle --- Jason Derulo.mid",
+          "size": 11288
+        },
+        {
+          "compressed_size": 4757,
+          "exact_span_bytes": 4818,
+          "header_bytes": 61,
+          "header_offset": 160213780,
+          "header_source": "measured_local_and_central_headers",
+          "name": "MIDIs/Without Me --- Halsey.mid",
+          "size": 7979
+        }
+      ],
+      "missing_from_zip": [],
+      "song_count": 47,
+      "uncompressed_size_bytes": 766269
+    },
+    "main": {
+      "compressed_payload_bytes": 394332,
+      "distinct_member_count": 106,
+      "exact_span_bytes": 407530,
+      "local_header_bytes": 13198,
+      "members": [
+        {
+          "compressed_size": 19514,
+          "exact_span_bytes": 19648,
+          "header_bytes": 134,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/All About That Bass --- Meghan Trainor --- ea6311e43e615b9325b83dc6bb3f1a05.mid",
+          "offset": 4268813891,
+          "size": 61698
+        },
+        {
+          "compressed_size": 619,
+          "exact_span_bytes": 753,
+          "header_bytes": 134,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/All About That Bass --- Meghan Trainor --- ea6311e43e615b9325b83dc6bb3f1a05.txt",
+          "offset": 4268833539,
+          "size": 2387
+        },
+        {
+          "compressed_size": 5986,
+          "exact_span_bytes": 6102,
+          "header_bytes": 116,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Animals --- Maroon 5 --- 849cfa7811430d56d10f56295cf2bd34.mid",
+          "offset": 4275313023,
+          "size": 68746
+        },
+        {
+          "compressed_size": 632,
+          "exact_span_bytes": 748,
+          "header_bytes": 116,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Animals --- Maroon 5 --- 849cfa7811430d56d10f56295cf2bd34.txt",
+          "offset": 4275319125,
+          "size": 2768
+        },
+        {
+          "compressed_size": 11258,
+          "exact_span_bytes": 11376,
+          "header_bytes": 118,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Applause --- Lady Gaga --- 58de760409bb05fef1de28b713a98879.mid",
+          "offset": 4277115345,
+          "size": 20058
+        },
+        {
+          "compressed_size": 387,
+          "exact_span_bytes": 505,
+          "header_bytes": 118,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Applause --- Lady Gaga --- 58de760409bb05fef1de28b713a98879.txt",
+          "offset": 4277126721,
+          "size": 2064
+        },
+        {
+          "compressed_size": 3096,
+          "exact_span_bytes": 3217,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Bad Guy --- Billie Eilish --- d2d983f809ceb22e09641ba8a89905f6.mid",
+          "offset": 4282148944,
+          "size": 6249
+        },
+        {
+          "compressed_size": 549,
+          "exact_span_bytes": 670,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Bad Guy --- Billie Eilish --- d2d983f809ceb22e09641ba8a89905f6.txt",
+          "offset": 4282152161,
+          "size": 1262
+        },
+        {
+          "compressed_size": 9355,
+          "exact_span_bytes": 9479,
+          "header_bytes": 124,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Break Free --- Ariana Grande --- fa1986b106f8af18a2d7a2d3aa3de0ba.mid",
+          "offset": 4296187969,
+          "size": 17554
+        },
+        {
+          "compressed_size": 395,
+          "exact_span_bytes": 519,
+          "header_bytes": 124,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Break Free --- Ariana Grande --- fa1986b106f8af18a2d7a2d3aa3de0ba.txt",
+          "offset": 4296197448,
+          "size": 1505
+        },
+        {
+          "compressed_size": 1227,
+          "exact_span_bytes": 1357,
+          "header_bytes": 130,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Call Me Maybe --- Carly Rae Jepsen --- fe1620987ea5802a43d54d86fc4a8dd2.mid",
+          "offset": 4301152878,
+          "size": 5406
+        },
+        {
+          "compressed_size": 527,
+          "exact_span_bytes": 657,
+          "header_bytes": 130,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Call Me Maybe --- Carly Rae Jepsen --- fe1620987ea5802a43d54d86fc4a8dd2.txt",
+          "offset": 4301154235,
+          "size": 2013
+        },
+        {
+          "compressed_size": 4753,
+          "exact_span_bytes": 4892,
+          "header_bytes": 139,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Cant Stop The Feeling --- Justin Timberlake --- 5a48d440c9b9c9bd35a74bddc545ca1b.mid",
+          "offset": 4303227458,
+          "size": 11639
+        },
+        {
+          "compressed_size": 659,
+          "exact_span_bytes": 798,
+          "header_bytes": 139,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Cant Stop The Feeling --- Justin Timberlake --- 5a48d440c9b9c9bd35a74bddc545ca1b.txt",
+          "offset": 4303232350,
+          "size": 2633
+        },
+        {
+          "compressed_size": 9349,
+          "exact_span_bytes": 9481,
+          "header_bytes": 132,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Chained To The Rhythm --- Katy Perry --- 9c4028c550a4f8a68c14a24f5762b71b.mid",
+          "offset": 4305291616,
+          "size": 22964
+        },
+        {
+          "compressed_size": 658,
+          "exact_span_bytes": 790,
+          "header_bytes": 132,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Chained To The Rhythm --- Katy Perry --- 9c4028c550a4f8a68c14a24f5762b71b.txt",
+          "offset": 4305301097,
+          "size": 2615
+        },
+        {
+          "compressed_size": 3627,
+          "exact_span_bytes": 3742,
+          "header_bytes": 115,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Cheerleader --- Omi --- 5f0b1cd929836b2a7fcbd0e9dd7d5d8d.mid",
+          "offset": 4306461228,
+          "size": 5764
+        },
+        {
+          "compressed_size": 473,
+          "exact_span_bytes": 588,
+          "header_bytes": 115,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Cheerleader --- Omi --- 5f0b1cd929836b2a7fcbd0e9dd7d5d8d.txt",
+          "offset": 4306464970,
+          "size": 1409
+        },
+        {
+          "compressed_size": 5435,
+          "exact_span_bytes": 5561,
+          "header_bytes": 126,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Drag Me Down --- One Direction --- 2216a91dec94065b0fe00df6e0ddb71c.mid",
+          "offset": 4329566173,
+          "size": 8722
+        },
+        {
+          "compressed_size": 363,
+          "exact_span_bytes": 489,
+          "header_bytes": 126,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Drag Me Down --- One Direction --- 2216a91dec94065b0fe00df6e0ddb71c.txt",
+          "offset": 4329571734,
+          "size": 1721
+        },
+        {
+          "compressed_size": 4762,
+          "exact_span_bytes": 4885,
+          "header_bytes": 123,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Girls Like You --- Maroon 5 --- fd74119bf15ce52d88edf3efd01d13d8.mid",
+          "offset": 4354903667,
+          "size": 13752
+        },
+        {
+          "compressed_size": 894,
+          "exact_span_bytes": 1017,
+          "header_bytes": 123,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Girls Like You --- Maroon 5 --- fd74119bf15ce52d88edf3efd01d13d8.txt",
+          "offset": 4354908552,
+          "size": 2601
+        },
+        {
+          "compressed_size": 1877,
+          "exact_span_bytes": 2003,
+          "header_bytes": 126,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Give Me Everything --- Pitbull --- 0904cd04b750ea554c28030c7f6c4501.mid",
+          "offset": 4355232498,
+          "size": 37622
+        },
+        {
+          "compressed_size": 926,
+          "exact_span_bytes": 1052,
+          "header_bytes": 126,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Give Me Everything --- Pitbull --- 0904cd04b750ea554c28030c7f6c4501.txt",
+          "offset": 4355234501,
+          "size": 3117
+        },
+        {
+          "compressed_size": 4034,
+          "exact_span_bytes": 4159,
+          "header_bytes": 125,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Good For You --- Selena Gomez --- 3f48bc58cfb539473b2b052f8a881c24.mid",
+          "offset": 4358363077,
+          "size": 7722
+        },
+        {
+          "compressed_size": 793,
+          "exact_span_bytes": 918,
+          "header_bytes": 125,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Good For You --- Selena Gomez --- 3f48bc58cfb539473b2b052f8a881c24.txt",
+          "offset": 4358367236,
+          "size": 2266
+        },
+        {
+          "compressed_size": 5632,
+          "exact_span_bytes": 5753,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Havana --- Camila Cabello --- 5cc29e3d1ef8f7d0e0fad2b3a969332d.mid",
+          "offset": 4366993211,
+          "size": 23991
+        },
+        {
+          "compressed_size": 799,
+          "exact_span_bytes": 920,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Havana --- Camila Cabello --- 5cc29e3d1ef8f7d0e0fad2b3a969332d.txt",
+          "offset": 4366998964,
+          "size": 2185
+        },
+        {
+          "compressed_size": 5004,
+          "exact_span_bytes": 5115,
+          "header_bytes": 111,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Hello --- Adele --- b16df5e743714904b3d7376a8f6793d5.mid",
+          "offset": 4370042269,
+          "size": 61326
+        },
+        {
+          "compressed_size": 586,
+          "exact_span_bytes": 697,
+          "header_bytes": 111,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Hello --- Adele --- b16df5e743714904b3d7376a8f6793d5.txt",
+          "offset": 4370047384,
+          "size": 1680
+        },
+        {
+          "compressed_size": 4227,
+          "exact_span_bytes": 4344,
+          "header_bytes": 117,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Here --- Alessia Cara --- 6b412f0d5d184aa153bd14a893400eee.mid",
+          "offset": 4371075136,
+          "size": 7597
+        },
+        {
+          "compressed_size": 972,
+          "exact_span_bytes": 1089,
+          "header_bytes": 117,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Here --- Alessia Cara --- 6b412f0d5d184aa153bd14a893400eee.txt",
+          "offset": 4371079480,
+          "size": 2270
+        },
+        {
+          "compressed_size": 4965,
+          "exact_span_bytes": 5102,
+          "header_bytes": 137,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/I Knew You Were Trouble. --- Taylor Swift --- 58f9ea5d1e5328501a1c67d5e258096e.mid",
+          "offset": 4386211023,
+          "size": 47865
+        },
+        {
+          "compressed_size": 483,
+          "exact_span_bytes": 620,
+          "header_bytes": 137,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/I Knew You Were Trouble. --- Taylor Swift --- 58f9ea5d1e5328501a1c67d5e258096e.txt",
+          "offset": 4386216125,
+          "size": 1872
+        },
+        {
+          "compressed_size": 20370,
+          "exact_span_bytes": 20489,
+          "header_bytes": 119,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Last Christmas --- Wham --- 26f7dd3f1a58f8e22c737fb063727708.mid",
+          "offset": 4414092624,
+          "size": 42162
+        },
+        {
+          "compressed_size": 535,
+          "exact_span_bytes": 654,
+          "header_bytes": 119,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Last Christmas --- Wham --- 26f7dd3f1a58f8e22c737fb063727708.txt",
+          "offset": 4414113113,
+          "size": 1652
+        },
+        {
+          "compressed_size": 6481,
+          "exact_span_bytes": 6601,
+          "header_bytes": 120,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Let Her Go --- Passenger --- e63f95cc12b6418fb70f34298c204ccf.mid",
+          "offset": 4416487013,
+          "size": 43175
+        },
+        {
+          "compressed_size": 438,
+          "exact_span_bytes": 558,
+          "header_bytes": 120,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Let Her Go --- Passenger --- e63f95cc12b6418fb70f34298c204ccf.txt",
+          "offset": 4416493614,
+          "size": 1962
+        },
+        {
+          "compressed_size": 4462,
+          "exact_span_bytes": 4584,
+          "header_bytes": 122,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Let It Go --- Idina Menzel --- 6556533aa02fa198745ebd622fa908b1.mid",
+          "offset": 4416669283,
+          "size": 17879
+        },
+        {
+          "compressed_size": 692,
+          "exact_span_bytes": 814,
+          "header_bytes": 122,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Let It Go --- Idina Menzel --- 6556533aa02fa198745ebd622fa908b1.txt",
+          "offset": 4416673867,
+          "size": 1416
+        },
+        {
+          "compressed_size": 4078,
+          "exact_span_bytes": 4207,
+          "header_bytes": 129,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Lips Are Movin --- Meghan Trainor --- 3b828468090385215ffca03c2ac15ba0.mid",
+          "offset": 4420515699,
+          "size": 9939
+        },
+        {
+          "compressed_size": 730,
+          "exact_span_bytes": 859,
+          "header_bytes": 129,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Lips Are Movin --- Meghan Trainor --- 3b828468090385215ffca03c2ac15ba0.txt",
+          "offset": 4420519906,
+          "size": 2780
+        },
+        {
+          "compressed_size": 44310,
+          "exact_span_bytes": 44445,
+          "header_bytes": 135,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Live While Were Young --- One Direction --- 95b2cd7a375fd8db5f9499f7611139d2.mid",
+          "offset": 4421815782,
+          "size": 124751
+        },
+        {
+          "compressed_size": 423,
+          "exact_span_bytes": 558,
+          "header_bytes": 135,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Live While Were Young --- One Direction --- 95b2cd7a375fd8db5f9499f7611139d2.txt",
+          "offset": 4421860227,
+          "size": 1899
+        },
+        {
+          "compressed_size": 19763,
+          "exact_span_bytes": 19900,
+          "header_bytes": 137,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Look What You Made Me Do --- Taylor Swift --- eb2c5a4c017c344d70e1175f96d1cc39.mid",
+          "offset": 4424201804,
+          "size": 53341
+        },
+        {
+          "compressed_size": 626,
+          "exact_span_bytes": 763,
+          "header_bytes": 137,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Look What You Made Me Do --- Taylor Swift --- eb2c5a4c017c344d70e1175f96d1cc39.txt",
+          "offset": 4424221704,
+          "size": 2526
+        },
+        {
+          "compressed_size": 5527,
+          "exact_span_bytes": 5661,
+          "header_bytes": 134,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Love Me Like You Do --- Ellie Goulding --- dddf982dac96590651f88b01361463e1.mid",
+          "offset": 4427126236,
+          "size": 39897
+        },
+        {
+          "compressed_size": 479,
+          "exact_span_bytes": 613,
+          "header_bytes": 134,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Love Me Like You Do --- Ellie Goulding --- dddf982dac96590651f88b01361463e1.txt",
+          "offset": 4427131897,
+          "size": 1733
+        },
+        {
+          "compressed_size": 2863,
+          "exact_span_bytes": 2988,
+          "header_bytes": 125,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Million Reasons --- Lady Gaga --- 17d5184712227dad0207b797c07e5989.mid",
+          "offset": 4437687656,
+          "size": 4597
+        },
+        {
+          "compressed_size": 511,
+          "exact_span_bytes": 636,
+          "header_bytes": 125,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Million Reasons --- Lady Gaga --- 17d5184712227dad0207b797c07e5989.txt",
+          "offset": 4437690644,
+          "size": 1817
+        },
+        {
+          "compressed_size": 5613,
+          "exact_span_bytes": 5739,
+          "header_bytes": 126,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Moves Like Jagger --- Maroon 5 --- 1d94e55cc8192513d1bdcb126ca23fb5.mid",
+          "offset": 4442095978,
+          "size": 21132
+        },
+        {
+          "compressed_size": 579,
+          "exact_span_bytes": 705,
+          "header_bytes": 126,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Moves Like Jagger --- Maroon 5 --- 1d94e55cc8192513d1bdcb126ca23fb5.txt",
+          "offset": 4442101717,
+          "size": 1993
+        },
+        {
+          "compressed_size": 2754,
+          "exact_span_bytes": 2877,
+          "header_bytes": 123,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/One More Night --- Maroon 5 --- 3f750bc791bf352861986657852daa8f.mid",
+          "offset": 4458711511,
+          "size": 9099
+        },
+        {
+          "compressed_size": 506,
+          "exact_span_bytes": 629,
+          "header_bytes": 123,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/One More Night --- Maroon 5 --- 3f750bc791bf352861986657852daa8f.txt",
+          "offset": 4458714388,
+          "size": 2033
+        },
+        {
+          "compressed_size": 3591,
+          "exact_span_bytes": 3712,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Part Of Me --- Katy Perry --- 0a5324da3a443e3b1ad2d269e99a4d2c.mid",
+          "offset": 4465797509,
+          "size": 13111
+        },
+        {
+          "compressed_size": 508,
+          "exact_span_bytes": 629,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Part Of Me --- Katy Perry --- 0a5324da3a443e3b1ad2d269e99a4d2c.txt",
+          "offset": 4465801221,
+          "size": 1917
+        },
+        {
+          "compressed_size": 3729,
+          "exact_span_bytes": 3847,
+          "header_bytes": 118,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Perfect --- Ed Sheeran --- 548fe76ef7865637bd462b96357262dc.mid",
+          "offset": 4467009906,
+          "size": 6040
+        },
+        {
+          "compressed_size": 679,
+          "exact_span_bytes": 797,
+          "header_bytes": 118,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Perfect --- Ed Sheeran --- 548fe76ef7865637bd462b96357262dc.txt",
+          "offset": 4467013753,
+          "size": 1556
+        },
+        {
+          "compressed_size": 5136,
+          "exact_span_bytes": 5257,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Problem --- Ariana Grande --- 4882ce089752a5d4a6d6b271235e11b8.mid",
+          "offset": 4472711104,
+          "size": 11654
+        },
+        {
+          "compressed_size": 742,
+          "exact_span_bytes": 863,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Problem --- Ariana Grande --- 4882ce089752a5d4a6d6b271235e11b8.txt",
+          "offset": 4472716361,
+          "size": 2600
+        },
+        {
+          "compressed_size": 4531,
+          "exact_span_bytes": 4664,
+          "header_bytes": 133,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Pumped Up Kicks --- Foster The People --- f90ab7391416b3161f47aa0b78a4771d.mid",
+          "offset": 4473577867,
+          "size": 44223
+        },
+        {
+          "compressed_size": 460,
+          "exact_span_bytes": 593,
+          "header_bytes": 133,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Pumped Up Kicks --- Foster The People --- f90ab7391416b3161f47aa0b78a4771d.txt",
+          "offset": 4473582531,
+          "size": 1966
+        },
+        {
+          "compressed_size": 3328,
+          "exact_span_bytes": 3443,
+          "header_bytes": 115,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Roar --- Katy Perry --- d9e0370a5ed994c03afb689c8223e67d.mid",
+          "offset": 4483426026,
+          "size": 10296
+        },
+        {
+          "compressed_size": 526,
+          "exact_span_bytes": 641,
+          "header_bytes": 115,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Roar --- Katy Perry --- d9e0370a5ed994c03afb689c8223e67d.txt",
+          "offset": 4483429469,
+          "size": 1973
+        },
+        {
+          "compressed_size": 13089,
+          "exact_span_bytes": 13199,
+          "header_bytes": 110,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Rude --- Magic --- 64e2992dc429354ff62b8c3dc4b9b6f4.mid",
+          "offset": 4486396008,
+          "size": 57860
+        },
+        {
+          "compressed_size": 688,
+          "exact_span_bytes": 798,
+          "header_bytes": 110,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Rude --- Magic --- 64e2992dc429354ff62b8c3dc4b9b6f4.txt",
+          "offset": 4486409207,
+          "size": 2065
+        },
+        {
+          "compressed_size": 3430,
+          "exact_span_bytes": 3553,
+          "header_bytes": 123,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Shape Of You --- Ed Sheeran --- a1c6a6898cfa911823d2d96602afc567.mid",
+          "offset": 4494941415,
+          "size": 9434
+        },
+        {
+          "compressed_size": 650,
+          "exact_span_bytes": 773,
+          "header_bytes": 123,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Shape Of You --- Ed Sheeran --- a1c6a6898cfa911823d2d96602afc567.txt",
+          "offset": 4494944968,
+          "size": 3031
+        },
+        {
+          "compressed_size": 6632,
+          "exact_span_bytes": 6766,
+          "header_bytes": 134,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Somebody That I Used To Know --- Gotye --- 1134595e9ff75d90d396d5aecf00f804.mid",
+          "offset": 4504976227,
+          "size": 11754
+        },
+        {
+          "compressed_size": 629,
+          "exact_span_bytes": 763,
+          "header_bytes": 134,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Somebody That I Used To Know --- Gotye --- 1134595e9ff75d90d396d5aecf00f804.txt",
+          "offset": 4504982993,
+          "size": 1637
+        },
+        {
+          "compressed_size": 22068,
+          "exact_span_bytes": 22187,
+          "header_bytes": 119,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Sorry --- Justin Bieber --- 4aef6f5181f42dbe2d2159ab8124f4cc.mid",
+          "offset": 4507672426,
+          "size": 44188
+        },
+        {
+          "compressed_size": 585,
+          "exact_span_bytes": 704,
+          "header_bytes": 119,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Sorry --- Justin Bieber --- 4aef6f5181f42dbe2d2159ab8124f4cc.txt",
+          "offset": 4507694613,
+          "size": 1719
+        },
+        {
+          "compressed_size": 4108,
+          "exact_span_bytes": 4252,
+          "header_bytes": 144,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Stronger What Doesnt Kill You --- Kelly Clarkson --- cbab76c25720d90b2442dc22320be821.mid",
+          "offset": 4515527345,
+          "size": 8924
+        },
+        {
+          "compressed_size": 516,
+          "exact_span_bytes": 660,
+          "header_bytes": 144,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Stronger What Doesnt Kill You --- Kelly Clarkson --- cbab76c25720d90b2442dc22320be821.txt",
+          "offset": 4515531597,
+          "size": 2097
+        },
+        {
+          "compressed_size": 3452,
+          "exact_span_bytes": 3576,
+          "header_bytes": 124,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Take Me To Church --- Hozier --- af801da5397d970e55e0701651a370c9.mid",
+          "offset": 4523098476,
+          "size": 7513
+        },
+        {
+          "compressed_size": 796,
+          "exact_span_bytes": 920,
+          "header_bytes": 124,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Take Me To Church --- Hozier --- af801da5397d970e55e0701651a370c9.txt",
+          "offset": 4523102052,
+          "size": 2311
+        },
+        {
+          "compressed_size": 3328,
+          "exact_span_bytes": 3439,
+          "header_bytes": 111,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Talk --- Khalid --- 9a09a0653b940afc2ba35be19717d1eb.mid",
+          "offset": 4523832501,
+          "size": 7351
+        },
+        {
+          "compressed_size": 475,
+          "exact_span_bytes": 586,
+          "header_bytes": 111,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Talk --- Khalid --- 9a09a0653b940afc2ba35be19717d1eb.txt",
+          "offset": 4523835940,
+          "size": 1392
+        },
+        {
+          "compressed_size": 4267,
+          "exact_span_bytes": 4394,
+          "header_bytes": 127,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/The Edge Of Glory --- Lady Gaga --- ed7b62dd8987d2c56fb535d01f247dce.mid",
+          "offset": 4531881850,
+          "size": 9985
+        },
+        {
+          "compressed_size": 373,
+          "exact_span_bytes": 500,
+          "header_bytes": 127,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/The Edge Of Glory --- Lady Gaga --- ed7b62dd8987d2c56fb535d01f247dce.txt",
+          "offset": 4531886244,
+          "size": 1890
+        },
+        {
+          "compressed_size": 3384,
+          "exact_span_bytes": 3512,
+          "header_bytes": 128,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Thinking Out Loud --- Ed Sheeran --- e0f460c29a4e4c603bf72df8f85f1f68.mid",
+          "offset": 4546581709,
+          "size": 5353
+        },
+        {
+          "compressed_size": 629,
+          "exact_span_bytes": 757,
+          "header_bytes": 128,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Thinking Out Loud --- Ed Sheeran --- e0f460c29a4e4c603bf72df8f85f1f68.txt",
+          "offset": 4546585221,
+          "size": 1620
+        },
+        {
+          "compressed_size": 3110,
+          "exact_span_bytes": 3244,
+          "header_bytes": 134,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Till The World Ends --- Britney Spears --- 9292b9db4e337ffe6d762f3c75355713.mid",
+          "offset": 4549834071,
+          "size": 40163
+        },
+        {
+          "compressed_size": 490,
+          "exact_span_bytes": 624,
+          "header_bytes": 134,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Till The World Ends --- Britney Spears --- 9292b9db4e337ffe6d762f3c75355713.txt",
+          "offset": 4549837315,
+          "size": 2033
+        },
+        {
+          "compressed_size": 3548,
+          "exact_span_bytes": 3665,
+          "header_bytes": 117,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Truth Hurts --- Lizzo --- d381d164058d4f31896ac3bfa10c0c36.mid",
+          "offset": 4555334439,
+          "size": 6693
+        },
+        {
+          "compressed_size": 976,
+          "exact_span_bytes": 1093,
+          "header_bytes": 117,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Truth Hurts --- Lizzo --- d381d164058d4f31896ac3bfa10c0c36.txt",
+          "offset": 4555338104,
+          "size": 2460
+        },
+        {
+          "compressed_size": 6437,
+          "exact_span_bytes": 6560,
+          "header_bytes": 123,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Turn Me On --- David Guetta --- 6ebcb129e419192f8fcdff0f2723f1ca.mid",
+          "offset": 4556149397,
+          "size": 11300
+        },
+        {
+          "compressed_size": 477,
+          "exact_span_bytes": 600,
+          "header_bytes": 123,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Turn Me On --- David Guetta --- 6ebcb129e419192f8fcdff0f2723f1ca.txt",
+          "offset": 4556155957,
+          "size": 1913
+        },
+        {
+          "compressed_size": 6222,
+          "exact_span_bytes": 6339,
+          "header_bytes": 117,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Wake Me Up --- Avicii --- c3f874f33e74dae094f559946b079907.mid",
+          "offset": 4562869810,
+          "size": 11628
+        },
+        {
+          "compressed_size": 412,
+          "exact_span_bytes": 529,
+          "header_bytes": 117,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Wake Me Up --- Avicii --- c3f874f33e74dae094f559946b079907.txt",
+          "offset": 4562876149,
+          "size": 1170
+        },
+        {
+          "compressed_size": 4440,
+          "exact_span_bytes": 4556,
+          "header_bytes": 116,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/We Are Young --- Fun --- b6847741d74004c2c0e1fbc4a3b20b59.mid",
+          "offset": 4566221168,
+          "size": 9778
+        },
+        {
+          "compressed_size": 574,
+          "exact_span_bytes": 690,
+          "header_bytes": 116,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/We Are Young --- Fun --- b6847741d74004c2c0e1fbc4a3b20b59.txt",
+          "offset": 4566225724,
+          "size": 1595
+        },
+        {
+          "compressed_size": 1822,
+          "exact_span_bytes": 1943,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/We Found Love --- Rihanna --- 5c4781508bc26bc2a4fc91e400dbeeb0.mid",
+          "offset": 4566539122,
+          "size": 44024
+        },
+        {
+          "compressed_size": 278,
+          "exact_span_bytes": 399,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/We Found Love --- Rihanna --- 5c4781508bc26bc2a4fc91e400dbeeb0.txt",
+          "offset": 4566541065,
+          "size": 1042
+        },
+        {
+          "compressed_size": 3509,
+          "exact_span_bytes": 3640,
+          "header_bytes": 131,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/What Do You Mean_ --- Justin Bieber --- 22382b92d3b59f17c393e3793edf2c35.mid",
+          "offset": 4568712308,
+          "size": 10818
+        },
+        {
+          "compressed_size": 491,
+          "exact_span_bytes": 622,
+          "header_bytes": 131,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/What Do You Mean_ --- Justin Bieber --- 22382b92d3b59f17c393e3793edf2c35.txt",
+          "offset": 4568715948,
+          "size": 2034
+        },
+        {
+          "compressed_size": 2678,
+          "exact_span_bytes": 2808,
+          "header_bytes": 130,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/When I Was Your Man --- Bruno Mars --- c4acd5a1af3d9d9ca1f14a22ce1e308f.mid",
+          "offset": 4571312827,
+          "size": 4007
+        },
+        {
+          "compressed_size": 636,
+          "exact_span_bytes": 766,
+          "header_bytes": 130,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/When I Was Your Man --- Bruno Mars --- c4acd5a1af3d9d9ca1f14a22ce1e308f.txt",
+          "offset": 4571315635,
+          "size": 1576
+        },
+        {
+          "compressed_size": 11625,
+          "exact_span_bytes": 11746,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Wide Awake --- Katy Perry --- 3b887eb9f0259a82bf77916c1451a94a.mid",
+          "offset": 4576430253,
+          "size": 30204
+        },
+        {
+          "compressed_size": 564,
+          "exact_span_bytes": 685,
+          "header_bytes": 121,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Wide Awake --- Katy Perry --- 3b887eb9f0259a82bf77916c1451a94a.txt",
+          "offset": 4576441999,
+          "size": 1628
+        },
+        {
+          "compressed_size": 3324,
+          "exact_span_bytes": 3451,
+          "header_bytes": 127,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Wildest Dreams --- Taylor Swift --- 902a85803734fb2609fcc616af0aa0a6.mid",
+          "offset": 4577269048,
+          "size": 6160
+        },
+        {
+          "compressed_size": 628,
+          "exact_span_bytes": 755,
+          "header_bytes": 127,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Wildest Dreams --- Taylor Swift --- 902a85803734fb2609fcc616af0aa0a6.txt",
+          "offset": 4577272499,
+          "size": 1914
+        },
+        {
+          "compressed_size": 6039,
+          "exact_span_bytes": 6163,
+          "header_bytes": 124,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Without You --- David Guetta --- 8af33a2c0555a46b52e0db7a36754555.mid",
+          "offset": 4579073689,
+          "size": 35735
+        },
+        {
+          "compressed_size": 311,
+          "exact_span_bytes": 435,
+          "header_bytes": 124,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Without You --- David Guetta --- 8af33a2c0555a46b52e0db7a36754555.txt",
+          "offset": 4579079852,
+          "size": 911
+        },
+        {
+          "compressed_size": 6432,
+          "exact_span_bytes": 6557,
+          "header_bytes": 125,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Wrecking Ball --- Miley Cyrus --- 47401d210db91764384ad05457298cae.mid",
+          "offset": 4581249761,
+          "size": 47007
+        },
+        {
+          "compressed_size": 424,
+          "exact_span_bytes": 549,
+          "header_bytes": 125,
+          "header_source": "measured_local_header_in_cache_span",
+          "name": "MIDIs and Lyrics/Deduped/Wrecking Ball --- Miley Cyrus --- 47401d210db91764384ad05457298cae.txt",
+          "offset": 4581256318,
+          "size": 1518
+        }
+      ],
+      "song_count": 53,
+      "uncompressed_size_bytes": 1403597
+    },
+    "total_exact_needed_bytes": 11728540,
+    "totals_by_part": {
+      "genius_matches_jsonl": 11042839,
+      "genius_midi_members": 278171,
+      "main_members": 407530
+    }
+  },
+  "read_only": true,
+  "root_cause": {
+    "cache_total_bytes": 173310873,
+    "genius_share_of_cache": 0.9769748260399104,
+    "genius_unneeded_bytes": 157999350,
+    "genius_zip_bytes": 169320360,
+    "main_inter_member_gap_bytes": 175111,
+    "main_padding_and_gaps_bytes": 3582983,
+    "main_span_sum_bytes": 3990513,
+    "main_trailing_padding_bytes": 3407872,
+    "other_bytes": 0,
+    "summary": "Cause racine : le zip genius entier est téléchargé (materialize.py retrieve() sans Range) alors que seuls ses 47 membres MIDI retenus et le jsonl d'appariement servent au lot ; secondairement, chaque groupe Range main actuel paie un bourrage terminal (65536 octets réellement téléchargés par groupe) et les inter-membres fusionnés (gap <= 131072 octets)."
+  },
+  "schema": "anamu-pop-cache-audit/v1",
+  "tool": "corpus/pop/tools/pop_cache_audit.py"
+}
