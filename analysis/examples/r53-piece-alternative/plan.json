@@ -10146,7 +10146,7 @@
       "fallback_reason": null,
       "fill_policy": "generic_unproven_libelle_par_section",
       "schema_version": "anamu.composition-vocabulary/2",
-      "source": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r53-structure-alternative-commande/analysis/knowledge/composition_vocabulary.json",
+      "source": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r53-piece-alternative-complete/analysis/knowledge/composition_vocabulary.json",
       "status": "loaded"
     },
     "voix_guitares_roles": {
@@ -34046,7 +34046,7 @@
       "fallback": null,
       "fallback_reason": null,
       "schema_version": "anamu.composition-vocabulary/2",
-      "source": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r53-structure-alternative-commande/analysis/knowledge/composition_vocabulary.json",
+      "source": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/worktrees/p_pso0zum515/tasks/r53-piece-alternative-complete/analysis/knowledge/composition_vocabulary.json",
       "status": "loaded"
     }
   },

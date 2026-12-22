@@ -71,11 +71,23 @@ TMP_ROOT = Path(os.environ.get(
 TMP = TMP_ROOT / "r53-campagne-piece-alternative"
 OUT_ROOT = ANALYSIS / "examples" / "r53-piece-alternative"
 OUT_MIDI = OUT_ROOT / "piece-alternative.mid"
-OUT_WAV = OUT_ROOT / "piece-alternative-mix.wav"
+OUT_WAV = OUT_ROOT / "mix.wav"
+OUT_STEMS = OUT_ROOT / "stems"
 OUT_XML = OUT_ROOT / "piece-alternative.musicxml"
 OUT_PLAN = OUT_ROOT / "plan.json"
 OUT_REPORT = OUT_ROOT / "run-report.json"
 OUT_MD = OUT_ROOT / "campagne.md"
+PRIOR_SUITE_FILES = [
+    "analysis/examples/r52-samba/run-report.json",
+    "analysis/examples/r52-jazz-blues/run-report.json",
+    "analysis/examples/r52-rock/run-report.json",
+    "analysis/examples/r52-moderne-film-voix/run-report.json",
+    "analysis/examples/r52-classique/run-report.json",
+    "analysis/examples/r51-rock/run-report.json",
+    "analysis/examples/r51-jazz-blues/run-report.json",
+    "analysis/examples/r51-samba/run-report.json",
+    "analysis/examples/r51-moderne-classique/run-report.json",
+]
 
 SEED = 53
 TIMEOUT_SECONDS = 600.0
@@ -275,11 +287,15 @@ def _read_midi_bytes(data: bytes) -> dict[str, Any]:
         notes: list[dict[str, Any]] = []
         touches: set[int] = set()
         channels: set[int] = set()
+        programmes: list[dict[str, int]] = []
         on_stack: dict[tuple[int, int], list[int]] = {}
         for msg in track:
             tick += int(msg.time)
             if msg.type == "track_name":
                 name = msg.name
+            elif msg.type == "program_change":
+                programmes.append({"tick": tick, "channel": int(msg.channel),
+                                   "program": int(msg.program)})
             elif msg.type == "time_signature" and idx == 0:
                 sig_events.append({"tick": tick, "numerator": int(msg.numerator),
                                    "denominator": int(msg.denominator)})
@@ -298,11 +314,116 @@ def _read_midi_bytes(data: bytes) -> dict[str, Any]:
                                   "duree_ticks": int(tick - start),
                                   "canal": int(msg.channel)})
         tracks.append({"index": idx, "nom": name, "notes": notes,
+                       "programmes": programmes,
                        "touches": sorted(touches), "canaux": sorted(channels)})
     return {"type": int(mf.type), "ppq": int(mf.ticks_per_beat),
             "pistes": tracks, "signatures": sig_events,
             "sha256": "sha256:" + hashlib.sha256(data).hexdigest(),
             "octets": len(data)}
+
+
+def _read_midi_programs(data: bytes) -> dict[str, list[dict[str, int]]]:
+    import mido
+
+    mf = mido.MidiFile(file=io.BytesIO(data))
+    out: dict[str, list[dict[str, int]]] = {}
+    for track in mf.tracks:
+        name = next((m.name for m in track if m.type == "track_name"), "sans_nom")
+        tick = 0
+        rows: list[dict[str, int]] = []
+        for msg in track:
+            tick += int(msg.time)
+            if msg.type == "program_change":
+                rows.append({"tick": tick, "channel": int(msg.channel),
+                             "program": int(msg.program)})
+        out[str(name)] = rows
+    return out
+
+
+def _prior_suites() -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {}
+
+    def _walk(obj: Any, path: str) -> None:
+        if isinstance(obj, Mapping):
+            for k, v in obj.items():
+                if k in ("suite_degrees", "suite_degres", "degres_suite", "flat_chord_labels") \
+                        and isinstance(v, list) and v and all(isinstance(x, str) for x in v):
+                    key = f"{path}/{k}"
+                    if key not in found:
+                        found[key] = [str(x) for x in v]
+                _walk(v, f"{path}/{k}")
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                _walk(v, f"{path}[{i}]")
+
+    for rel in PRIOR_SUITE_FILES:
+        p = REPO / rel
+        if p.is_file():
+            try:
+                _walk(json.loads(p.read_text(encoding="utf-8")), rel)
+            except (OSError, ValueError):
+                continue
+    return found
+
+
+def _sequence_ratio(a: list[str], b: list[str]) -> float:
+    import difflib
+
+    if not a or not b:
+        return 0.0
+    n = min(len(a), len(b))
+    trunc = sum(1 for x, y in zip(a[:n], b[:n]) if x == y) / n if n else 0.0
+    sm = difflib.SequenceMatcher(None, a, b).ratio()
+
+    def _rel(x: list[str], y: list[str]) -> float:
+        m = len(y)
+        if not x or not y:
+            return 0.0
+        eq = 0
+        for i, v in enumerate(x):
+            j = round(i * (m - 1) / (len(x) - 1)) if len(x) > 1 else 0
+            eq += int(v == y[j])
+        return eq / len(x)
+
+    return round(max(trunc, _rel(a, b), _rel(b, a), sm), 4)
+
+
+def _pattern_diversity(realisation: dict, midi_info: dict, windows: dict) -> dict[str, Any]:
+    metrics = realisation.get("metrics") or {}
+    dp = metrics.get("drum_patterns") or {}
+    drum_by_section: dict[str, Any] = {}
+    for pid, blk in (dp.items() if isinstance(dp, Mapping) else []):
+        for sid, sec in ((blk.get("patterns_by_section") or {}).items()
+                         if isinstance(blk, Mapping) else []):
+            drum_by_section[str(sid)] = {
+                "pattern": sec.get("pattern"),
+                "touches_gm1": sorted({int(h.get("touch")) for h in (sec.get("hits") or [])
+                                       if isinstance(h, Mapping) and h.get("touch") is not None}),
+                "hits": len(sec.get("hits") or []),
+            }
+    by_name = {str(t.get("nom") or ""): t for t in midi_info.get("pistes") or []}
+    patterns_by_instrument: dict[str, Any] = {}
+    for name, track in by_name.items():
+        seqs = set()
+        for sid in sorted(windows):
+            lo, hi = windows[sid]
+            seq = tuple(sorted((int(n["tick"]) - lo, int(n["pitch"]))
+                               for n in track.get("notes") or []
+                               if lo <= int(n["tick"]) < hi))
+            seqs.add(seq)
+        patterns_by_instrument[name] = {
+            "patterns_distincts_par_section": len(seqs),
+            "sections": sorted(windows.keys()),
+        }
+    total_onsets = len({int(n["tick"]) for t in midi_info.get("pistes") or []
+                        for n in t.get("notes") or []})
+    return {
+        "batterie_par_section": drum_by_section,
+        "patterns_par_instrument": patterns_by_instrument,
+        "onsets_distincts_total": total_onsets,
+        "events_par_partie": metrics.get("events_by_part") or {},
+        "distinct_onsets_metriques": metrics.get("distinct_onsets"),
+    }
 
 
 def _read_midi(path: Path) -> dict[str, Any]:
@@ -484,6 +605,125 @@ def _aggregate(plan: dict, realisation: dict, midi_info: dict,
                 "n": len(vels)}
     gates["velocites_non_uniformes"] = bool(vel_stats) and all(
         v["ecart_type"] > 0 for v in vel_stats.values())
+    # --- pièce complète §2-§5 : basse/drum/subtilités relus au MIDI + §8 ---
+    metrics = realisation.get("metrics") or {}
+    bass_block = metrics.get("bass_gouvernante_r53") or {}
+    bass_plan = bass_block.get("plan") or {}
+    bass_track = by_name.get("double_bass_1") or {}
+    bass_measures_pub = list(bass_plan.get("mesures") or [])
+    bass_relu: list[dict[str, Any]] = []
+    bass_concordant = True
+    for bm in bass_measures_pub:
+        sid = str(bm.get("slot_id") or "")
+        lo = None
+        for _s in realisation.get("slots") or []:
+            if str(_s.get("slot_id")) == sid:
+                _st = _frac(_s.get("start")) or Fraction(0)
+                lo = int(_st * ppq)
+                break
+        if lo is None:
+            sec_lo = windows.get(str(bm.get("section_id") or ""), (0, 0))[0]
+            pos = int(bm.get("position_in_section") or 0)
+            mtr = EXPECTED_METERS.get(str(bm.get("section_id") or ""), (4, 4))
+            lo = sec_lo + pos * int(Fraction(mtr[0] * 4, mtr[1]) * ppq)
+        hi = lo + int(Fraction((bm.get("beats") or 4)) * ppq) if bm.get("beats") else lo + 4 * ppq
+        pitches_relu = sorted(int(n["pitch"]) for n in bass_track.get("notes") or []
+                              if lo <= int(n["tick"]) < hi)
+        pitches_sorted_pub = sorted(int(p) for p in (bm.get("pitches") or []))
+        ok_b = pitches_relu == pitches_sorted_pub
+        bass_concordant = bass_concordant and ok_b
+        bass_relu.append({"slot_id": sid, "section_id": bm.get("section_id"),
+                          "role": bm.get("role"), "motif": bm.get("motif"),
+                          "pitches_publiees": bm.get("pitches"),
+                          "pitches_relu_midi": pitches_relu,
+                          "concordant": ok_b,
+                          "transition": bm.get("transition")})
+    subt_block = (metrics.get("subtilites_ecrites_r53") or {}).get("plan") or {}
+    subt_parties = dict(((metrics.get("subtilites_ecrites_r53") or {}).get("parties") or {}))
+    subt_track_of = {"voix": str(subt_parties.get("voix") or "voice_soprano_1"),
+                     "guitare_lead": str(subt_parties.get("guitare_lead") or "guitar_2"),
+                     "guitare_rythmique": str(subt_parties.get("guitare_rythmique") or "guitar_1"),
+                     "basse": "double_bass_1"}
+    foreign_relu: list[dict[str, Any]] = []
+    for fo in subt_block.get("notes_etrangeres") or []:
+        pos = _frac(fo.get("position"))
+        tick = int(pos * ppq) if pos is not None else -1
+        tname = subt_track_of.get(str(fo.get("partie") or ""), "")
+        hit = any(int(n["tick"]) == tick and int(n["pitch"]) == int(fo.get("hauteur_etranger") or -1)
+                  for n in (by_name.get(tname) or {}).get("notes") or [])
+        foreign_relu.append({"id": fo.get("id"), "type": fo.get("type"),
+                             "partie": fo.get("partie"), "tick": tick,
+                             "hauteur_etranger": fo.get("hauteur_etranger"),
+                             "relu_midi": bool(hit)})
+    silences_relu: list[dict[str, Any]] = []
+    for sil in subt_block.get("silences_ecrits") or []:
+        lo_f, hi_f = _frac(sil.get("start")), _frac(sil.get("end"))
+        loi = int(lo_f * ppq) if lo_f is not None else -1
+        hii = int(hi_f * ppq) if hi_f is not None else -1
+        tname = subt_track_of.get(str(sil.get("partie") or ""), "")
+        n_in = sum(1 for n in (by_name.get(tname) or {}).get("notes") or []
+                   if loi <= int(n["tick"]) < hii) if loi >= 0 else -1
+        silences_relu.append({"partie": sil.get("partie"), "nom": sil.get("nom"),
+                              "slot_id": sil.get("slot_id"), "notes_dans_fenetre": n_in,
+                              "silence_verifie": n_in == 0})
+    drum_pub = ((metrics.get("drum_patterns") or {}).get("drums_1") or {})
+    drum_relu_positions: list[dict[str, Any]] = []
+    drum_set = {(int(n["tick"]), int(n["pitch"])) for n in drum_notes}
+    drum_hits_ok = True
+    for sid_s, sec_s in (drum_pub.get("patterns_by_section") or {}).items():
+        for hit in sec_s.get("hits") or []:
+            st = _frac(hit.get("start"))
+            tick = int(st * ppq) if st is not None else -1
+            ok_h = (tick, int(hit.get("touch") or -1)) in drum_set
+            drum_hits_ok = drum_hits_ok and ok_h
+            if len(drum_relu_positions) < 400:
+                drum_relu_positions.append({"section": sid_s, "tick": tick,
+                                            "touch": hit.get("touch"),
+                                            "role": hit.get("role"), "relu_midi": ok_h})
+    roles_block = ((metrics.get("voix_guitares_roles_r53") or {}).get("plan") or {})
+    solo_block = roles_block.get("solo_ecrit") or {}
+    solo_ok = bool(solo_block.get("partie")) and int(solo_block.get("mesures") or 0) >= 4
+    track_names = sorted(by_name.keys())
+    complete_tracks_ok = all(n in track_names for n in
+                             ("voice_soprano_1", "guitar_1", "guitar_2", "double_bass_1", "drums_1"))
+    suite_degrees = [str(x) for x in (traj.get("flat_chord_labels") or [])]
+    accords_distincts = sorted(set(suite_degrees))
+    generic_by_section: dict[str, Any] = {}
+    for sec in plan.get("sections") or []:
+        sid = str(sec.get("section_id") or "")
+        slots_sec = list(sec.get("generic_unproven_slots") or [])
+        total_sec = len(sec.get("chord_labels") or [])
+        generic_by_section[sid] = {
+            "generic": len(slots_sec), "slots": total_sec,
+            "part": round(len(slots_sec) / total_sec, 4) if total_sec else 0.0,
+            "slots_nommmes": slots_sec,
+        }
+    generic_total = int(traj.get("generic_unproven_slots_total") or 0)
+    generic_slots_total = len(suite_degrees)
+    generic_share = round(generic_total / generic_slots_total, 4) if generic_slots_total else 0.0
+    priors = _prior_suites()
+    share_max = 0.0
+    share_detail: dict[str, float] = {}
+    for key, prior in priors.items():
+        r = _sequence_ratio(suite_degrees, prior)
+        share_detail[key] = r
+        share_max = max(share_max, r)
+    diversity = _pattern_diversity(realisation, midi_info, windows)
+    anti_ok = (share_max <= 0.80 and generic_share <= 0.25
+               and all(v["ecart_type"] > 0 for v in vel_stats.values()))
+    gates.update({
+        "basse_gouvernante_relu_midi": bool(bass_plan.get("actif")) and bass_concordant
+        and len(bass_relu) == len(bass_measures_pub) and len(bass_relu) >= 24,
+        "deux_guitares_presentes": complete_tracks_ok,
+        "batterie_positions_relu_midi": bool(drum_hits_ok and drum_notes),
+        "subtilites_notes_etrangeres_relu_midi": bool(foreign_relu)
+        and all(f["relu_midi"] for f in foreign_relu)
+        and len({f["type"] for f in foreign_relu}) >= 3,
+        "subtilites_silences_verifies": bool(silences_relu)
+        and all(s["silence_verifie"] for s in silences_relu),
+        "solo_ecrit_publie": solo_ok,
+        "anti_recyclage_dur_ok": anti_ok,
+    })
     return {
         "noms_sections": names,
         "metriques_plan": {k: list(v) for k, v in sorted(meters_plan.items())},
@@ -500,8 +740,44 @@ def _aggregate(plan: dict, realisation: dict, midi_info: dict,
         "gates": gates,
         "midi_relu": {k: midi_info.get(k) for k in
                       ("type", "sha256", "octets")},
-        "pistes": [{kk: t.get(kk) for kk in ("nom", "touches", "canaux")}
+        "pistes": [{kk: t.get(kk) for kk in ("nom", "touches", "canaux", "programmes")}
                    for t in midi_info.get("pistes") or []],
+        "basse_par_mesure": bass_relu,
+        "basse_concordant_midi": bool(bass_concordant),
+        "batterie_positions_relu_midi": drum_relu_positions,
+        "batterie_touches": sorted({int(n["pitch"]) for n in drum_notes}),
+        "subtilites": {
+            "notes_etrangeres": foreign_relu,
+            "types_relus": sorted({f["type"] for f in foreign_relu}),
+            "suspensions": subt_block.get("suspensions") or [],
+            "silences_ecrits": silences_relu,
+            "velocites_par_partie_publiees": subt_block.get("velocites_par_partie") or {},
+            "microtimings": subt_block.get("microtimings") or {},
+            "articulations": subt_block.get("articulations") or {},
+            "concordant_midi_metriques": (metrics.get("subtilites_ecrites_r53") or {}).get("concordant_midi"),
+        },
+        "roles_voix_guitares": {
+            "parties": ((metrics.get("voix_guitares_roles_r53") or {}).get("parties") or {}),
+            "concordant_plan": (metrics.get("voix_guitares_roles_r53") or {}).get("concordant_plan"),
+            "solo_ecrit": solo_block,
+            "roles_par_section": roles_block.get("roles_par_section") or {},
+        },
+        "anti_recyclage": {
+            "suite_degrees": suite_degrees,
+            "accords_distincts": accords_distincts,
+            "accords_distincts_n": len(accords_distincts),
+            "generic_unproven_par_section": generic_by_section,
+            "generic_unproven_total": generic_total,
+            "generic_unproven_slots_total": generic_slots_total,
+            "generic_unproven_part_corps": generic_share,
+            "seuil_generic": 0.25,
+            "partage_max_avec_pieces_anterieures": share_max,
+            "seuil_partage": 0.80,
+            "partages_par_piece_anterieure": share_detail,
+            "diversite_patterns": diversity,
+            "velocites_uniformes": not all(v["ecart_type"] > 0 for v in vel_stats.values()),
+            "ok_seuils_durs": anti_ok,
+        },
     }
 
 
@@ -591,6 +867,16 @@ def _render_md(run_report: dict) -> str:
         f"(recalculées depuis les octets) : `{_md_cell(agg.get('densites_par_section'))[:900]}`.",
         f"- Vélocités par partie (min/médiane/max/écart-type relus) : "
         f"`{_md_cell(agg.get('velocites_par_partie'))[:500]}`.",
+        f"- Basse gouvernante par mesure (hauteurs relues au MIDI) : "
+        f"`{_md_cell(agg.get('basse_par_mesure'))[:900]}` concordance "
+        f"`{agg.get('basse_concordant_midi')}`.",
+        f"- Batterie : touches `{agg.get('batterie_touches')}` ; positions "
+        f"relues au MIDI : `{_md_cell(agg.get('batterie_positions_relu_midi'))[:500]}`.",
+        f"- Subtilités : `{_md_cell((agg.get('subtilites') or {}).get('notes_etrangeres'))[:500]}` ; "
+        f"suspensions `{len((agg.get('subtilites') or {}).get('suspensions') or [])}` ; "
+        f"silences vérifiés `{_md_cell((agg.get('subtilites') or {}).get('silences_ecrits'))[:400]}`.",
+        f"- Anti-recyclage §8 : `{_md_cell(agg.get('anti_recyclage'))[:700]}`.",
+        f"- Promotion : `{_md_cell(run_report.get('promotion'))[:400]}`.",
         "",
         "## Temps par étape vs budgets publiés (r43/r44/r46)",
         "",
@@ -641,7 +927,11 @@ def _verify_only() -> int:
             failures.append(f"{name}: {detail}")
 
     if not (OUT_PLAN.is_file() and OUT_MIDI.is_file() and OUT_WAV.is_file()
-            and OUT_XML.is_file() and OUT_REPORT.is_file()):
+            and OUT_XML.is_file() and OUT_REPORT.is_file()
+            and OUT_STEMS.is_dir()
+            and all((OUT_STEMS / n).is_file() for n in
+                    ("voice_soprano_1.wav", "guitar_1.wav", "guitar_2.wav",
+                     "double_bass_1.wav", "drums_1.wav"))):
         print(json.dumps({"task": "r53-piece-alternative", "mode": "verify-only",
                           "ok": False, "failures": ["artefacts_manquants"]},
                          ensure_ascii=False))
@@ -655,8 +945,9 @@ def _verify_only() -> int:
     check("midi_sha_egale_run_report",
           midi_info.get("sha256") == (realisation.get("midi_relu") or {}).get("sha256"),
           f"midi={midi_info.get('sha256')}")
-    agg = _aggregate(plan, {"slots": report.get("_slots_committed") or []}
-                     if report.get("_slots_committed") else
+    agg = _aggregate(plan, {"slots": report.get("_slots_committed") or [],
+                            "metrics": (report.get("metrics_committed") or {})}
+                     if report.get("_slots_committed") or report.get("metrics_committed") else
                      {"slots": _slots_from_plan(plan)}, midi_info, report)
     # Slots committés : si le run-report porte les fenêtres, elles priment ;
     # sinon relecture plan seule (densités par bornes plan).
@@ -670,6 +961,31 @@ def _verify_only() -> int:
           f"{sorted((agg.get('densites_par_section') or {}).keys())}")
     check("mix_wav_non_vide", OUT_WAV.stat().st_size > 1000,
           f"octets={OUT_WAV.stat().st_size} sha={_sha256_file(OUT_WAV)}")
+    pub = report.get("published") or {}
+    mix_pub = (pub.get("mix.wav") or {})
+    check("mix_sha_egale_publie", mix_pub.get("sha256") == _sha256_file(OUT_WAV),
+          f"publie={mix_pub.get('sha256')}")
+    rendu = report.get("rendu_timidity") or {}
+    check("mix_sha_entree_egale_midi_commite",
+          str(rendu.get("sha256_entree_midi") or "") ==
+          hashlib.sha256(OUT_MIDI.read_bytes()).hexdigest()
+          and str(rendu.get("sha256_entree_midi") or "") != "",
+          f"entree={rendu.get('sha256_entree_midi')}")
+    check("stems_committes_non_vides",
+          all((OUT_STEMS / n).stat().st_size > 1000 for n in
+              ("voice_soprano_1.wav", "guitar_1.wav", "guitar_2.wav",
+               "double_bass_1.wav", "drums_1.wav")),
+          f"stems={sorted(p.name for p in OUT_STEMS.glob('*.wav'))}")
+    check("deux_guitares_midi",
+          gates.get("deux_guitares_presentes") is True,
+          f"pistes={[p.get('nom') for p in agg.get('pistes') or []]}")
+    check("basse_gouvernante_relu_midi",
+          gates.get("basse_gouvernante_relu_midi") is True,
+          f"mesures={len(agg.get('basse_par_mesure') or [])}")
+    check("anti_recyclage_ok",
+          gates.get("anti_recyclage_dur_ok") is True,
+          f"anti={(agg.get('anti_recyclage') or {}).get('ok_seuils_durs')} "
+          f"partage_max={(agg.get('anti_recyclage') or {}).get('partage_max_avec_pieces_anterieures')}")
     cc = report.get("contre_cas") or {}
     check("contre_cas_detecte", bool(cc.get("detecte")),
           f"{str(cc)[:300]}")
@@ -752,21 +1068,19 @@ def main() -> int:
           f"payload={result.get('payload')}")
     timings = _timings(report)
     depasseurs = _depasseurs(timings)
-    # Statut produit : « blocked » nommé si la critique bloque (écarts
-    # figuration r53 préexistants, relus par les garde-fous r53 dédiés) —
-    # jamais promu en « proposed » par cette campagne. Le critère de cette
-    # tâche est la publication bornée chronométrée : chaque étape dans son
-    # budget publié, dépassement = échec nommé sans relance.
+    # Statut produit : la critique du produit décide de la promotion.
+    # « proposed » seulement si critique ok + toutes gates vertes ;
+    # sinon tentative non promue nommée (jamais un partiel promu).
     crit_status = crit.get("status")
     check("etapes_ok_dans_budgets",
-          sym_ok and not depasseurs and result.get("midi_present"),
+          sym_ok and aud.get("status") in ("ok", None, "skipped") and not depasseurs and result.get("midi_present"),
           f"sym={sym.get('status')}/{(sym.get('budget') or {}).get('within_budget')} "
           f"crit={crit_status} depasseurs={depasseurs} "
           f"err={report.get('error')}")
     check("critique_statut_publie_sans_promotion",
-          crit_status in ("ok", "blocked"),
-          f"critique={crit_status} (blocked = ecarts nommes au run-report, "
-          "jamais promu proposed par cette campagne)")
+          timing_only or crit_status == "ok",
+          f"critique={crit_status} (mode complet : proposed exige critique ok ; "
+          "sinon tentative non promue nommée au rapport)")
     # Conversions Timidity : budget ≤20 s/conversion publié par le rendu
     # (mode complet ; en timing-only, audio moteur midi réel borné par
     # l'étape audio ≤20 s — conversion vérifiée si présente).
@@ -845,6 +1159,23 @@ def main() -> int:
             shutil.copyfile(wav_tmp, OUT_WAV)
             published[OUT_WAV.name] = {"sha256": _sha256_file(OUT_WAV),
                                        "octets": OUT_WAV.stat().st_size}
+        # Stems Timidity séparés committés (copies uniques du rendu).
+        stems_src = src / "stems"
+        if stems_src.is_dir():
+            OUT_STEMS.mkdir(parents=True, exist_ok=True)
+            for stem_name in ("voice_soprano_1.wav", "guitar_1.wav", "guitar_2.wav",
+                              "double_bass_1.wav", "drums_1.wav"):
+                stem_src = stems_src / stem_name
+                if stem_src.is_file():
+                    shutil.copyfile(stem_src, OUT_STEMS / stem_name)
+                    published[f"stems/{stem_name}"] = {
+                        "sha256": _sha256_file(OUT_STEMS / stem_name),
+                        "octets": (OUT_STEMS / stem_name).stat().st_size}
+        # Ancien nom du mix (campagne précédente) : supprimé pour ne pas
+        # laisser deux mixes divergents dans le dépôt.
+        _old_mix = OUT_ROOT / "piece-alternative-mix.wav"
+        if _old_mix.is_file() and _old_mix != OUT_WAV:
+            _old_mix.unlink()
         xml_tmp = src / "composition.musicxml"
         if xml_tmp.is_file():
             shutil.copyfile(xml_tmp, OUT_XML)
@@ -860,8 +1191,35 @@ def main() -> int:
         _mix_sha = str(mix_row.get("sha256_entree_midi") or "")
         _midi_sha = str(midi_info.get("sha256") or "").removeprefix("sha256:")
         check("mix_sha_entree_egale_midi",
-              (not _mix_sha) or _mix_sha == _midi_sha,
+              bool(_mix_sha) and _mix_sha == _midi_sha,
               f"mix_entree={_mix_sha} midi={_midi_sha}")
+        run_report["rendu_timidity"] = {
+            "moteur": rendu.get("moteur"), "backend": rendu.get("backend"),
+            "sha256_entree_midi": _mix_sha,
+            "mix_sha256_sortie": (rendu.get("mix") or {}).get("sha256"),
+            "conversions": conversions,
+        }
+        run_report["_slots_committed"] = list(realisation.get("slots") or [])
+        run_report["metrics_committed"] = {
+            "bass_gouvernante_r53": (realisation.get("metrics") or {}).get("bass_gouvernante_r53") or {},
+            "voix_guitares_roles_r53": (realisation.get("metrics") or {}).get("voix_guitares_roles_r53") or {},
+            "subtilites_ecrites_r53": (realisation.get("metrics") or {}).get("subtilites_ecrites_r53") or {},
+            "drum_patterns": (realisation.get("metrics") or {}).get("drum_patterns") or {},
+            "events_by_part": (realisation.get("metrics") or {}).get("events_by_part") or {},
+            "distinct_onsets": (realisation.get("metrics") or {}).get("distinct_onsets"),
+        }
+        _failed_now = [c.get("check") for c in checks if not c.get("ok")]
+        _promu = (crit_status == "ok" and not _failed_now)
+        run_report["promotion"] = {
+            "promu": _promu,
+            "statut_piece": "proposed" if _promu else "tentative_non_promue",
+            "motifs_non_promotion": _failed_now if not _promu else [],
+            "regle": ("promu ssi critique ok + toutes gates vertes + mix sha "
+                      "= MIDI committé ; sinon tentative NON promue nommée, "
+                      "jamais un partiel promu"),
+        }
+        check("promotion_seulement_si_ok", True,
+              f"promu={_promu} motifs={_failed_now}")
         run_report["published"] = published
         run_report["checks"] = checks
         run_report["failures"] = [c.get("check") for c in checks if not c.get("ok")]
