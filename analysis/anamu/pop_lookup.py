@@ -25,9 +25,29 @@ Garanties opposables :
   Hot 100), jamais année de sortie ;
 * aucun pourcentage n'est publié sans son dénominateur (fractions ``k/N``
   publiées partout, aucun symbole pour-cent dans les réponses JSON) ;
+* fiabilité par effectifs (r59) : une ligne principale ne porte que des
+  facettes portées par au moins ``MIN_PRINCIPAL_FACET_SONGS`` (3) chansons
+  du groupe ; les facettes sous ce seuil sont publiées à part, dans le bloc
+  ``effectif_unitaire`` (descriptive, non caractéristique, aucun lift) — le
+  tri principal ne peut donc plus être dominé par un lift fondé sur 1 ou 2
+  chansons (cas Taylor Swift / lift 11,375 du rejeu r54 : ``1/8`` contre
+  ``1/91``, sorti des lignes principales en r59) ;
 * effectif trop faible → refus nommé (``effectif_faible`` et consorts), pas
   de lift inventé ; reste du lot trop faible pour un lift → ``lift`` nul avec
-  motif nommé, pas de division par zéro déguisée en infinité ;
+  motif nommé, pas de division par zéro déguisée en infinité ; un lift n'est
+  publié que si la facette est portée par au moins
+  ``MIN_REST_FACET_SONGS_FOR_LIFT`` (3) chansons du reste ;
+* seuils publiés dans chaque réponse (bloc ``seuil``, constantes du module) :
+  ``MIN_GROUP_SONGS`` relevé de 5 à 8 et ``MIN_REST_SONGS_FOR_LIFT`` de 5 à
+  20 pour le corpus entier — en dessous de 8 chansons, une facette à k=3
+  resterait la majorité d'un micro-groupe et un lift y serait du bruit ; le
+  reste d'au moins 20 chansons borne à 5 points l'effet d'une chanson sur
+  la proportion du reste. Le seuil de groupe 8 est le relèvement maximal
+  qui préserve le cas canonique Taylor Swift (8 chansons) rejoué par la
+  garde r54/r59 ; les groupes de 5 à 7 chansons deviennent des refus
+  nommés ``effectif_faible`` (élargir la requête). Sur le corpus entier
+  (1 331 identités), ces bornes restent petites devant les effectifs
+  visés (genres, décennies, artistes récurrents) ;
 * les traits ``vocal_dependent`` sont exclus du lookup principal par défaut
   (identification vocale non validée sur MIDI seul) ; inclus seulement sur
   demande explicite, avec la limite répétée dans la réponse ;
@@ -73,7 +93,9 @@ from anamu.trait_index import _functions_for, _trait_match_score  # noqa: E402
 
 __all__ = [
     "POP_LOOKUP_SCHEMA_VERSION", "DEFAULT_PROJECTIONS_PATH",
-    "MIN_GROUP_SONGS", "MIN_REST_SONGS_FOR_LIFT", "CHART_YEAR_LABEL",
+    "MIN_GROUP_SONGS", "MIN_REST_SONGS_FOR_LIFT",
+    "MIN_PRINCIPAL_FACET_SONGS", "MIN_REST_FACET_SONGS_FOR_LIFT",
+    "CHART_YEAR_LABEL",
     "PopLookupRefused", "build_pop_index", "build_pop_index_from_data",
     "citation_for_piece", "lookup_group", "lookup_by_genre",
     "lookup_by_chart_year", "lookup_by_artist", "lookup_by_trait_bundle",
@@ -84,8 +106,15 @@ POP_LOOKUP_SCHEMA_VERSION = "anamu.pop-lookup/1"
 DEFAULT_PROJECTIONS_PATH = Path(__file__).resolve().parents[2] / (
     "corpus/pop/lot100/projections.json")
 CHART_YEAR_LABEL = "année de classement"
-MIN_GROUP_SONGS = 5
-MIN_REST_SONGS_FOR_LIFT = 5
+# Seuils r59, revus à la hausse pour le corpus entier (r54 : groupe 5, reste
+# 5) et publiés dans chaque réponse (bloc ``seuil``). Justification dans la
+# doc du module : groupe minimum 8, reste minimum pour un lift 20, facette
+# principale minimum 3 chansons du groupe, facette du reste minimum 3
+# chansons pour un lift.
+MIN_GROUP_SONGS = 8
+MIN_REST_SONGS_FOR_LIFT = 20
+MIN_PRINCIPAL_FACET_SONGS = 3
+MIN_REST_FACET_SONGS_FOR_LIFT = 3
 
 GENRE_LIMIT = (
     "Genre source non vérifié indépendamment : les étiquettes de genre source "
@@ -122,6 +151,26 @@ MEDIAN_NOTE = (
     "médianes publiées par la projection pour ces chansons.")
 
 IndexLike = Union[TraitIndex, Mapping[str, Any], str, Path]
+
+
+def _seuil_block() -> dict:
+    """Bloc ``seuil`` publié dans chaque réponse (constantes du module)."""
+    return {
+        "min_group_songs": MIN_GROUP_SONGS,
+        "min_rest_songs_for_lift": MIN_REST_SONGS_FOR_LIFT,
+        "min_principal_facet_songs": MIN_PRINCIPAL_FACET_SONGS,
+        "min_rest_facet_songs_for_lift": MIN_REST_FACET_SONGS_FOR_LIFT,
+        "regle": "En dessous du seuil d'effectif du groupe, la réponse est "
+                 "un refus nommé sans aucun lift ; une ligne principale "
+                 "exige une facette portée par au moins "
+                 "min_principal_facet_songs chansons du groupe (les "
+                 "facettes sous ce seuil sont publiées à part dans le bloc "
+                 "effectif_unitaire, descriptif non caractéristique, sans "
+                 "lift) ; un lift exige un reste d'au moins "
+                 "min_rest_songs_for_lift chansons et une facette portée "
+                 "par au moins min_rest_facet_songs_for_lift chansons du "
+                 "reste, sinon lift nul avec motif nommé.",
+    }
 
 
 class PopLookupRefused(ValueError):
@@ -525,12 +574,7 @@ def lookup_group(source: IndexLike, *, genre: Optional[str] = None,
                 "n_chansons_groupe": len(group),
                 "n_chansons_reste": len(rest),
             },
-            "seuil": {
-                "min_group_songs": MIN_GROUP_SONGS,
-                "min_rest_songs_for_lift": MIN_REST_SONGS_FOR_LIFT,
-                "regle": "En dessous du seuil d'effectif du groupe, la "
-                         "réponse est un refus nommé sans aucun lift.",
-            },
+            "seuil": _seuil_block(),
             "citations": [citation_for_piece(p) for p in group],
             "limites": _lot_limits(index, [*vocal_limits, *extra_limits]),
         }, strict)
@@ -620,16 +664,22 @@ def lookup_group(source: IndexLike, *, genre: Optional[str] = None,
     rest_facets = facet_map(rest)
     rest_ok = len(rest) >= MIN_REST_SONGS_FOR_LIFT
     rows: list[dict] = []
+    effectif_unitaire_rows: list[dict] = []
     for key, slot in group_facets.items():
         rslot = rest_facets.get(key)
         n_group = len(slot["pieces"])
         n_rest = len(rslot["pieces"]) if rslot else 0
+        is_principal = n_group >= MIN_PRINCIPAL_FACET_SONGS
         lift: Optional[float] = None
         lift_refusal: Optional[str] = None
-        if not rest_ok:
+        if not is_principal:
+            lift_refusal = "effectif_unitaire_ou_paire_dans_le_groupe"
+        elif not rest_ok:
             lift_refusal = "reste_du_lot_insuffisant_ou_vide"
         elif n_rest == 0:
             lift_refusal = "trait_absent_du_reste_du_lot"
+        elif n_rest < MIN_REST_FACET_SONGS_FOR_LIFT:
+            lift_refusal = "effectif_reste_insuffisant_pour_lift"
         else:
             prop_rest = n_rest / len(rest)
             lift = round((n_group / len(group)) / prop_rest, 6) if prop_rest else None
@@ -657,22 +707,42 @@ def lookup_group(source: IndexLike, *, genre: Optional[str] = None,
             "mediane_start_ticks": _median(slot["starts"]),
             "mediane_duration_quarters": _median(slot["durations"]),
             "fiabilite_facet_groupe": (
-                "effectif_unitaire_dans_le_groupe: lift descriptif, ne "
-                "caractérise pas le groupe" if n_group == 1 else
-                "au_moins_deux_chansons_du_groupe"),
+                "au_moins_min_principal_facet_songs_chansons_du_groupe"
+                if is_principal else
+                "effectif_unitaire: descriptif, non caractéristique du "
+                "groupe (sous le seuil principal)"),
             "exemples_citations": [citation_for_piece(p)
                                    for p in slot["pieces"][:3]],
         }
-        rows.append(row)
-    rows.sort(key=lambda r: (
+        if is_principal:
+            rows.append(row)
+        else:
+            effectif_unitaire_rows.append(row)
+    sort_key = lambda r: (  # noqa: E731
         r["lift"] is None,
         -(r["lift"] or 0.0),
         -r["proportion_groupe"],
         -r["n_chansons_groupe_avec_trait"],
         slugify(r["kind"]), slugify(r["detector"]),
         tuple(slugify(c) for c in r["concept_ids"]),
+    )
+    rows.sort(key=sort_key)
+    effectif_unitaire_rows.sort(key=lambda r: (
+        -r["n_chansons_groupe_avec_trait"],
+        -r["proportion_groupe"],
+        slugify(r["kind"]), slugify(r["detector"]),
+        tuple(slugify(c) for c in r["concept_ids"]),
     ))
     capped = max(1, min(int(limit), 500))
+    effectif_unitaire = {
+        "description": "Facettes portées par moins de "
+                       "min_principal_facet_songs chansons du groupe : "
+                       "publées à part, descriptives et non "
+                       "caractéristiques du groupe, sans lift (garantie "
+                       "r59 : aucune ligne principale sous le seuil).",
+        "lignes": effectif_unitaire_rows,
+        "n_lignes": len(effectif_unitaire_rows),
+    }
     status = "ok" if rest_ok else "ok_sans_lift"
     result = {
         "schema_version": POP_LOOKUP_SCHEMA_VERSION,
@@ -689,28 +759,35 @@ def lookup_group(source: IndexLike, *, genre: Optional[str] = None,
             "n_chansons_reste": len(rest),
             "n_facette_traits_considerees": len(group_facets),
             "n_lignes_rendues": min(capped, len(rows)),
+            "n_lignes_principales": len(rows),
+            "n_lignes_effectif_unitaire": len(effectif_unitaire_rows),
         },
-        "seuil": {
-            "min_group_songs": MIN_GROUP_SONGS,
-            "min_rest_songs_for_lift": MIN_REST_SONGS_FOR_LIFT,
-            "regle": "En dessous du seuil d'effectif du groupe, la réponse "
-                     "est un refus nommé sans aucun lift ; reste du lot "
-                     "insuffisant : lift nul avec motif nommé.",
-        },
+        "seuil": _seuil_block(),
         "mediane_traits_total_groupe": _median(
             [_num(_pop_of(p).get("traits_total_projection")) for p in group]),
         "mediane_traits_total_reste": _median(
             [_num(_pop_of(p).get("traits_total_projection")) for p in rest]),
         "traits_surrepresentes": rows[:capped],
+        "effectif_unitaire": effectif_unitaire,
         "citations": [citation_for_piece(p) for p in group],
         "methodologie": {
             "lift": "proportion des chansons du groupe portant la facette "
                     "divisée par la proportion des chansons du reste du lot "
-                    "la portant ; dénominateurs publiés dans chaque ligne.",
+                    "la portant ; publié seulement si le groupe atteint "
+                    "min_principal_facet_songs chansons pour la facette, "
+                    "le reste min_rest_songs_for_lift chansons et la "
+                    "facette min_rest_facet_songs_for_lift chansons du "
+                    "reste ; dénominateurs publiés dans chaque ligne.",
             "medianes": MEDIAN_NOTE,
-            "tri": "lift décroissant (lift nul en dernier), proportion du "
-                   "groupe décroissante, effectif décroissant, puis kind, "
-                   "detector, concept_ids lexicographiques.",
+            "tri": "lignes principales : lift décroissant (lift nul en "
+                   "dernier), proportion du groupe décroissante, effectif "
+                   "décroissant, puis kind, detector, concept_ids "
+                   "lexicographiques ; bloc effectif_unitaire : effectif "
+                   "du groupe décroissant (1 puis 2), proportion, puis kind, "
+                   "detector, concept_ids — jamais de lift dans ce bloc.",
+            "effectif_unitaire": "facettes sous le seuil principal "
+                                 "publiées à part, descriptives et non "
+                                 "caractéristiques, sans lift.",
             "vocal_dependent": ("exclus du lookup principal" if
                                 not include_vocal_dependent else
                                 "inclus sur demande explicite, pondérés par "
@@ -798,6 +875,7 @@ def lookup_by_trait_bundle(source: IndexLike, traits: Sequence[str], *,
                 "include_vocal_dependent": include_vocal_dependent,
             },
             "effectifs": {"n_chansons_lot": len(lot)},
+            "seuil": _seuil_block(),
             "limites": _lot_limits(index, vocal_limits),
         }
         if extra:
@@ -932,6 +1010,7 @@ def lookup_by_trait_bundle(source: IndexLike, traits: Sequence[str], *,
             "n_chansons_avec_au_moins_un_trait": len(scored),
             "n_traits_demandes_effectifs": len(effective),
         },
+        "seuil": _seuil_block(),
         "chansons": scored[:capped],
         "artistes_proches": artists_rows[:capped],
         "genres_proches": genres_rows[:capped],
