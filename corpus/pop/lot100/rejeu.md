@@ -172,6 +172,7 @@ Le garde-fou (`analysis/validation/r54_pop_lookup_guard.py`, sections « rejeu 5
 3. **Réponse incomplète** : une réponse canonique sans `effectifs` (avec dénominateurs), sans citations complètes (titre, artiste, sha256 MIDI, preuve Billboard datée rang+date) ou sans `limites` (genre source non vérifié, vocal non validé, biais du lot) est rejetée par le validateur structurel du garde-fou, applique aussi aux refus nommés.
 4. **Empreinte divergente** : si une réponse canonique recalculée depuis les projections committées ne reproduit pas à l'identique l'empreinte publiée dans ce fichier, le garde-fou échoue.
 5. **Échec nommé disparu** : si le refus 54.5 (`timeout_enveloppe_60s`, `livewhilewereyoung-408eb2677ce9`) ou les comptes 54.4 (100 sha-conformes, 0 discordance) ne sont plus présents dans les projections/mesure committées, ou ne sont plus cités dans ce fichier, le garde-fou échoue.
+6. **SUPERSEDED r59-fiabilite-effectifs** : les empreintes canoniques r54 ci-dessous sont supersédées par les seuils relevés de r59 (`MIN_GROUP_SONGS=8`, `MIN_REST_SONGS_FOR_LIFT=20`, `MIN_PRINCIPAL_FACET_SONGS=3`, `MIN_REST_FACET_SONGS_FOR_LIFT=3`, bloc `effectif_unitaire` séparé). Elles sont nommées supersédées ici, jamais réécrites en silence ; les nouvelles empreintes r59 sont publiées dans la section « Supersession r59 » ci-dessous et vérifiées par le garde-fou.
 
 ### Contre-cas documenté (démonstration d'échec du garde-fou)
 
@@ -201,6 +202,48 @@ Mesures publiées du lot (54.4 + 54.5 + ce rejeu), sans extrapolation automatiqu
 **Recommandation : extension conditionnelle par une tranche bornée supplémentaire de 100 chansons maximum, aux mêmes critères de sélection, et non extension massive.** Fondement chiffré : le coût mesuré est linéaire et borné — médiane 7.35 s/chanson, soit ~19 minutes de runs séquentiels pour 100 chansons supplémentaires au taux médian (total tous runs observé 1210 s pour le lot actuel), avec ~470 Mio de rapports temporaires purgés un à un (pic réel : un seul rapport ≤25 Mio à la fois) et un taux d'échec nommé de 1/100 en 54.5 (le timeout est conservé comme refus, jamais promu). Le rejeu lui-même coûte quelques secondes et ne dépend que des projections committées (3.59 Mio pour 99), donc doubler le lot doublerait environ la taille committée des projections (~7 Mio) sans changer le coût d'interrogation de façon significative.
 
 Conditions d'arrêt/attention avant toute extension (mesurées, pas rhétoriques) : (1) la marge au plafond de taille est quasi nulle sur le max observé — 32460 o sous le plafond de 26214400 o pour la plus grosse chanson (`Rude`) ; toute extension doit conserver le plafond de 25 Mio par chanson et traiter tout dépassement comme refus nommé, pas comme rapport promu ; (2) la queue temps est réelle : 8/99 chansons >30 s et 3/99 >45 s, avec le plafond de 60 s déjà atteint une fois — le budget séquentiel d'une tranche de 100 doit donc être « ~20 minutes au médian, jusqu'à ~100 minutes au pire borné (100 × 60 s) », pas un chiffre unique ; (3) si une tranche supplémentaire produisait un taux de refus nommé supérieur à quelques pour cent ou un second dépassement de plafond, l'extension devrait s'arrêter et être réévaluée sur ces mesures — pas extrapolée. Aucune extension n'est exécutée par ce livrable.
+
+## Supersession r59-fiabilite-effectifs — empreintes canoniques r54 supersédées (SUPERSEDED)
+
+Tâche `r59-fiabilite-effectifs` : seuils relevés pour le corpus entier
+(`MIN_GROUP_SONGS` 5→8, `MIN_REST_SONGS_FOR_LIFT` 5→20) et règle d'effectif
+principal (`MIN_PRINCIPAL_FACET_SONGS=3`, `MIN_REST_FACET_SONGS_FOR_LIFT=3`),
+bloc `effectif_unitaire` séparé (descriptif, non caractéristique, sans lift).
+Les empreintes du tableau « Questions canoniques » ci-dessus sont donc
+**supersédées** (valeurs r54 conservées pour l'histoire, jamais réécrites en
+silence). Nouvelles empreintes r59 (mêmes questions canoniques, mêmes
+projections committées) :
+
+| Question | Statut | Effectifs (lot/groupe/reste) | Empreinte canonique sha256 r59 |
+|---|---|---|---|
+| `periode_annee_2011` | `ok` | 99/16/83 | `3b1b4f6de4fb69ee20580d21f36ded6dc7dd6cf73d7c1710a2a3a4178bdaf40c` |
+| `periode_plage_2018_2019` | `ok` | 99/11/88 | `4dbaa5d4b90186fd013e7175649003e936877f9094c3ac7ea76eba11b659e79d` |
+| `artiste_taylor_swift` | `ok` | 99/8/91 | `1c7776f6f53c4473fec0b119a9714fd5b05199b2aaf8ef6e1818465e7ae2c20f` |
+| `genre_pop` | `ok_sans_lift` | 99/99/0 | `cdfef760f798d4df2d1c771a9d341e1a24e5afdc5063508069e216d7ae3cb333` |
+| `faisceau_declared_timing_recurrence` | `ok` | 99/99 concordantes | `3ee899c6cd768dc8c1589c1fc263ff559251300bb94bef019d4cb865df62a56e` |
+| `refus_artiste_bruno_mars` | `refus` (`effectif_faible`) | 99/4/95 | `83d0560be97775cf4605c4a0e2f2942bc63c323e1ff7acd286b8f4f35f4d6ae0` |
+| `refus_genre_rock` | `refus` (`effectif_faible`) | 99/1/98 | `0b9ba5b1fa953ed3c32c58184a0729a8fa550716a83b48993571c4df172a4cc9` |
+| `refus_annee_2018` | `refus` (`effectif_faible`) | 99/4/95 | `48afce5d87e7b120e067bb0e1ff0abf871a97a51df5db220c3114f3ee37afff7` |
+
+Avant/après publié — cas Taylor Swift (groupe 8/99, reste 91) :
+
+- Avant r59 (rejeu r54) : `hypermetric_section_contrast`/`rhythmic_context`
+  (rhythm.measure_period_recurrence) `1/8` contre `1/91`, lift 11.375, en
+  tête des lignes principales ; `reference_layer_change` idem `1/8` / `1/91`,
+  lift 11.375, deuxième.
+- Après r59 : ces deux facettes sont dans le bloc `effectif_unitaire`
+  (k=1 < 3, `lift: null`, `lift_refusal: effectif_unitaire_ou_paire_dans_le_groupe`,
+  marquées descriptives non caractéristiques) et ont disparu des lignes
+  principales. Nouvelle tête principale :
+  `rhythmic_transformed_preparation`/`rhythmic_context` `4/8` contre `15/91`,
+  lift 3.033333. Année 2011 : même bascule — `reference_layer_change`
+  `1/16`/`1/83` lift 5.1875 sort de la tête ; nouvelle tête principale
+  `rhythmic_preparation_contrast` `5/16`/`11/83` lift 2.357955.
+
+Chaque réponse r59 publie le bloc `seuil` (constantes du module) et les
+effectifs `n_lignes_principales` / `n_lignes_effectif_unitaire` ; les refus
+sous seuil restent nommés sans lift, et le genre `pop` (reste vide) garde
+`ok_sans_lift` avec `lift` nul motivé `reste_du_lot_insuffisant_ou_vide`.
 
 ## Validation exécutée
 
