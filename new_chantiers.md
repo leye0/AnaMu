@@ -1,7 +1,7 @@
 # Chantiers 101/102 — état courant et suite
 
 Mis à jour le 22 décembre 2026. Ce document remplace la spécification initiale du
-matin (plan MusicBrainz + langage, 655 lignes, conservée dans l'historique git
+matin (plan initial, 655 lignes, conservée dans l'historique git
 aux commits `c6a53469`/`3115f147`). Il ne contient plus de plan d'exécution pour
 ce qui est fait : seulement **où se trouvent les livrables**, ce qui est
 **abandonné**, les **invariants toujours valides** et **ce qui reste à faire**.
@@ -23,7 +23,7 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
 - Zip source conservé : `~/projects/anamu-data/pop/Lyrics-MIDI-Dataset-CC-BY-NC-SA.zip`
   (7,28 Gio, 803 939 membres). Catalogue extrait à côté :
   `~/projects/anamu-data/pop/catalogue-1331/` (1292/1331 MIDI du catalogue,
-  39 introuvables dans le zip — voir §4).
+  39 introuvables dans le zip).
 - Scripts reproductibles : `.tmp-vague3/banque_purge_backfill.py`,
   `banque_finish.py`, `peek_durees.py`, `peek_v2.py`, `peek_features.py`
   (temporaires de session, non committés — les méthodes sont décrites dans
@@ -43,10 +43,10 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
 
 - État final : [`corpus/pop/genre/annotations-connaissance-v3.json`](corpus/pop/genre/annotations-connaissance-v3.json)
   — **1285/1331 résolues** (360 premier coup + 880 recherche R2 + 45 R3) ;
-  les 46 restantes sont taguées `pop` par décision du propriétaire (§4.1),
+  les 46 restantes sont taguées `pop` par décision du propriétaire (§3.1),
   soit 1331/1331 avec un genre nommé, dont 46 par défaut non vérifié.
 - Restes nommés : [`corpus/pop/genre/restes-apres-r3.json`](corpus/pop/genre/restes-apres-r3.json)
-  (état avant le tag pop du §4.1 ; chaque item y dit ce qui aurait tranché).
+  (état avant le tag pop du §3.1 ; chaque item y dit ce qui aurait tranché).
 - Échantillon de contrôle humain préparé (30 chansons, verdicts à consigner) :
   [`corpus/pop/genre/echantillon-controle-connaissance.json`](corpus/pop/genre/echantillon-controle-connaissance.json).
 - Provenance complète : tranches v1 + R2 + R3 dans `corpus/pop/genre/connaissance/`,
@@ -78,33 +78,9 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
   (+ `SELECTION.md` : familles, écarts, validation 24/24 contre le schéma).
 - Registre de concepts source : `analysis/knowledge/concepts.json` (238 concepts).
 - **Non encore fait** : aucun consommateur des traits dans le moteur, aucune
-  génération d'analyse humaine depuis les traits (voir §4).
+  génération d'analyse humaine depuis les traits.
 
-## 2. Abandonné ou supprimé — ne plus citer
-
-- **MusicBrainz** : abandonné le 22 décembre (pilote lot100 trop lent sous
-  throttling, et décision explicite du propriétaire). Le cache privé de réponses
-  (`~/projects/anamu-data/pop/cache/musicbrainz/`, 124 réponses) est sans emploi ;
-  les requêtes normalisées générées ont été supprimées du dépôt (script de
-  régénération conservé : `corpus/pop/tools/normalisation_musicbrainz.py`).
-  Ne plus lancer d'appels MusicBrainz pour ce projet sans nouvelle décision.
-- **Anciennes analyses LLM** (`corpus/pop/llm-analysis/`) : dumpées parce que
-  faites sur des extraits tronqués du dataset (médiane MIDI ~51 s ; ex. Bad Guy
-  51 s sur 194 s). Elles restent lisibles dans l'historique git avant le commit
-  `66bc381e` — à titre d'archive seulement, leurs conclusions de forme sont
-  invalides. Le triage/calculs qui les accompagnaient sont dans le même dump.
-- **Batch Wikipédia des vraies durées (R4)** : arrêté à 728 correspondances.
-  Ces étiquettes ont servi à calibrer le classifieur interne (§1) ; le fichier
-  brut est un temporaire de session (`.tmp-vague3/durees1331_wiki.json`), pas
-  une donnée du dépôt. Ne plus relancer d'appel externe par chanson pour les
-  durées : le peek interne suffit à la sélection, la calibration est faite.
-- **Métriques de pilotage obsolètes** (à ne plus citer comme mesures courantes) :
-  taux du pilote MusicBrainz (90/100, erreurs 503), quotas de précision de la
-  génération L2 de la spécification initiale, comptes R1 seuls (A360/B928/C43
-  sans les transitions R2/R3), durées de batchs LLM. Les seuls comptes courants
-  sont ceux du §1 et d'`avancement.md`.
-
-## 3. Invariants toujours valides
+## 2. Invariants toujours valides
 
 - **Aveugle pour le modèle, annoté pour nous** : les prompts LLM ne contiennent
   jamais titre, artiste ni métadonnées identifiantes ; la correspondance code →
@@ -130,7 +106,7 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
 - Budgets machine inchangés (un run lourd à la fois pour le moteur d'analyse ;
   les peeks et appels API parallèles sont bornés par leurs compteurs).
 
-## 4. Ce qui reste à faire
+## 3. Ce qui reste à faire
 
 Objectif initial (rappel) : un langage qui fait le pont connaissances
 académiques → éléments détectables → description humaine, sans hardcoder un
@@ -160,12 +136,11 @@ décision, §1) et la banque de 1000 MIDI complets est constituée. Il reste :
    les plus proches d'un faisceau de traits, citations complètes. Le genre
    reste une métadonnée sourcée : jamais un trait détecté par le moteur.
 
-## 5. Données locales privées (hors dépôt, inventaire)
+## 4. Données locales privées (hors dépôt, inventaire)
 
 - `~/projects/anamu-data/pop/Lyrics-MIDI-Dataset-CC-BY-NC-SA.zip` — zip source
   conservé (7,28 Gio), d'où tout est re-extractible.
 - `~/projects/anamu-data/pop/catalogue-1331/` — 1292 MIDI + paroles du catalogue.
 - `~/projects/anamu-data/pop/banque-1000/` — la banque de 1000 (50 Mio).
 - `~/projects/anamu-data/pop/lot-01/` — lot de 100 matérialisé antérieurement.
-- `~/projects/anamu-data/pop/cache/` — intervalles Range du source (40 Mio) et
-  cache MusicBrainz abandonné (25 Mio, supprimable sans perte pour le projet).
+- `~/projects/anamu-data/pop/cache/` — intervalles Range du source (40 Mio).
