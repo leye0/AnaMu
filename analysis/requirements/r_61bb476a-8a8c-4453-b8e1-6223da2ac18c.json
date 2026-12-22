@@ -1,0 +1,1903 @@
+{
+ "requirement_id": "r_61bb476a-8a8c-4453-b8e1-6223da2ac18c",
+ "summary": "Reconnaissance de style préalable bloquante (profils mesurables sur témoins réels + classifieur à refus nommé), puis patterns obligatoires par genre (§4-§8) instanciés via compose() routé, relus au MIDI committé et écoutés ; moteur §9 (rôles, objectifs mélodiques, harmonie depuis unités prouvées, couches percussives) ; anti-recyclage dur §10 et promotion par l'usage §12 ; chantier 51 conservé (samba r51 non promue, écoute bloquée en trace historique), chantier 52 ajouté (13 tâches). Rien de nouveau livré à ce stade.",
+ "chantiers": [
+  {
+   "key": "r52-reconnaissance-style-genres",
+   "title": "Reconnaissance de style d'abord, puis contenu par genre mesuré et écoutable : samba/jazz-blues/rock/moderne-film-voix/classique instanciés depuis le corpus, sans recyclage",
+   "brief": "Reconnaissance avant de générer, instancier avant de promouvoir, mesurer avant d'écouter (besoin r_61bb476a). §3 d'abord, bloquant : style-study livrant des profils mesurables par genre depuis les détecteurs existants (swing_relations, rhythmic/pulse/clock, percussion, tonal_context, formal_context, orchestral_texture), chaque trait attesté sur témoins réels (pop étiqueté, opéra contre-épreuve, cours jazz/latin annotés) avec valeurs publiées ; classifieur à score borné rendant traits mesurés/contraires et confidence honnête, refus nommé « style non identifiable » si preuve absente ; taux par genre, confusions nommées et contre-cas (classique→pop, silence, entrée courte) rejetés publiés. Profils validés = concepts prouvés + unités de vocabulaire, préalables à toute génération du genre ; compose() refuse nommément un genre sans reconnaissance validée. §4 samba/bossa : clave aux positions exactes publiées ≥80 % mesures ±1 tick, montuno dissocié pistes séparées ≥75 % mesures piano, ≥2 couches percussives distinguables par touche GM, forme intro/A/B/retour, silences vérifiés par absence (OPIAN-300, OPERC-160, OCOMP-493, OMPRD-386 ; si les fragments ne donnent pas les ticks traditionnels, nom honnête + écart nommé, jamais de tradition inventée). §5 jazz/blues : grille 12 I7–IV7–V7 par mesure, walking ≥90 % hauteurs publiées, comping contretemps relu, swing écrit médian hors [0,9;1,1] si déclaré, AABA 8 mesures + improvisation écrite citée + section rythmique alignée (CM-371/373/375, CM-320). §6 rock/funk : riff ≥80 % varié nommément aux positions publiées, batterie 36/38/42-46 distincte canal 9, basse pontée liée, guitare idiomatique CM-225, structure chanson nommée. §7 moderne recomposée (forme chanson, solo ≥4 mesures vérifié, métriques relues), film (spotting/synchro nommés, mockup par pupitre), voix (tessitures/respirations écrites, relais relus) — aucune promotion par analogie. §8 classique/Mozart : sonate complète gouvernée par unités prouvées (pas de remplissage I–ii), cadences aux articulations, generic_unproven ≤25 % du corps hors queue citée. §9 moteur : rôles écrits par section, objectifs mélodiques gouvernant le faisceau, harmonie depuis unités prouvées (cycle I–pred–V seulement en repli nommé), percussions par couches nommées. §10 anti-recyclage dur : >80 % de squelette partagé entre genres ou >25 % de générique = échec nommé ; comparaison avant/après vs benchmarks r51/r48 mêmes demandes. §11 preuve par la pièce : commande unique bornée par genre (timeout explicite, un worker, threads à 1), sorties analysis/examples/r52-<genre>/ (plan, MIDI type 1 relu, MusicXML, stems Timidity sha=MIDI committé, run-report temps/budgets) puis panneau humain delivery_only. §12 promotion par l'usage seulement (fragment exact + mesure relue + unité), non-instanciables en décision nommée. §13 garde-fous : zéro genre promu sans patterns relus ni reconnaissance préalable, zéro WAV sans sha ; GOAL/ARCHITECTURE/AVANCEMENT mis à jour par genre composé/prouvé à l'écoute vs lacune nommée."
+  }
+ ],
+ "tasks": [
+  {
+   "key": "t_b7192187-7cf4-4d06-b649-5c808b7ea32d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_b540db1d-91d7-4eba-a25e-585efb8b8c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_93048092-9607-40a0-8bc0-848edeadbbc2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_51424966-136d-468d-8527-7bc0b8a77df0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_828404e4-1f57-4397-98e2-f06e7e2960f8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_94fda58f-c8c3-4c0f-82b0-c72322ad2868",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_ae1e98ab-b99d-4a7b-a35f-658ca950e233",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_d107c38e-e9bf-4627-8b05-cb8ae596b774",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_3b4ebeba-60e9-4868-858a-44c997083404",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_57e7af9c-e0b7-418a-ab05-f5571c0e8654",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_49318ea3-3596-44e0-8bbd-b4d42c78acec",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_8add70cd-f853-40ae-9d24-4d99c31528c7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_eba3bbed-782c-402a-b2f9-285d71a50d07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a4fd2735-75a1-411a-8493-46418add7ece",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_bebcbe7e-40e8-46dc-9056-30d57325c4a6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_4a5cd582-c977-4171-a2db-81e741f19d42",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_80462417-c05a-4cc4-b65f-f2d71858b763",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_14238613-a68a-4ae0-99e6-53a6d819a461",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_90bfd890-9b30-4423-b34c-e20775d0cc62",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_8b078cab-943e-45dc-bf44-6c5f44f2c06f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_c428b654-1836-4f75-bc68-d9bb86968999",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_39960b91-0149-4f20-a8d9-d8d301f4c06b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_2e7af238-2cb7-4ace-9955-8dc93fe055ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_670e43d2-c157-43bd-adef-5e6f93c42d76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_6b6eb59c-aafb-421c-99ae-1b4545992790",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_1db34652-94a6-4c44-af6a-616503c9c5d1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_38eb4c66-c99a-45f2-b900-d48dbe9d301c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_994c0c49-d182-4481-a17f-5be73d66ffb1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a533c3c9-4573-41f8-b193-60b7ae9e8312",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_0f869fb2-b9af-415e-94db-81824bc2f2c6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_95b1a634-2169-417b-94b9-50b66b056e5f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_52f66992-e96e-44b3-9335-7035a63ff766",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_73bd04be-18a0-4f21-8093-d590c861b456",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_1519bc78-55f5-4fa1-b1c8-894f00174f79",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_566e0a17-b01c-48ec-888a-40eeac077625",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_4ba340ff-6240-4e3a-ad95-aeae53b5074b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a690b8f4-04b9-49e2-8861-0cf28110c3d3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a1d73278-baae-4294-8a65-db50ea7be33d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_ed89493f-308a-4def-9521-637f4664087c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_76333c1e-4d64-4969-831d-ea6437805af3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_3e4bc3b9-0830-4e6f-a236-6c00178854a8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_ce5ba998-b08e-4cbe-aef6-a90cd998e901",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_94323b05-dcda-496a-b50b-aa73dff606b6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_27f68d94-c0c0-4202-bd83-d2dd36629fb4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_fe231a75-fd67-4044-9629-6da3d6f01e81",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_d9542a01-f5b1-4386-86bb-e4dd5c397c06",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_f20b2542-021f-417b-8252-9a5f5a5b21ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_4e54afaf-089e-4ca9-84d6-9373ef4be061",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_100db659-9080-47d1-9f68-89ef484fc64f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_20c35647-2db4-4120-be96-24f9c587645f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_f58bc054-7e42-46e3-9a3d-a348304127dd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_feaa37a8-b66b-436a-bb8b-593789a9a81e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_f59c040b-ed14-4744-9928-54c05748a455",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_f2032596-d5aa-42c0-b8df-9019b4ad1dde",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_024ddda3-6e3c-4a51-9952-f21910e4d39b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_6840d473-9add-4ae0-9c74-611aebef3e05",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_325b8634-a1c1-475b-a348-27bcb7917318",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_37c32248-8ee8-458d-8d75-3320902e0d1e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_88a9a107-5e76-4699-af03-023aa1bd6fc9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_9943a146-22dc-4156-9308-f2f2a28eaf1e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_ab5e0ebc-0949-4340-9cdc-74ac6694437d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_ab47b47b-adfe-41bb-8b29-f16b47199dfd",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_0b7b111b-a489-4b8e-bb1e-d1b92084464a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_cfab20d0-0e97-4336-a586-955591ec4e59",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_f98434c1-70ce-41e3-97cd-ae406accdf2b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_4bb34798-5726-484a-8615-57f84aad9352",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_e65dafdf-5090-493c-923b-d44c7f4dda07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_04051d7f-40b5-4a1d-809f-50be12dd8675",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_fcddc376-96fa-413d-96af-085876c9d6a8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_5aed9142-d046-49e8-9555-6dcc2ec0f09b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_09aa0fd7-da02-47ee-b7a2-b55418173e43",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_840f6de8-3777-4384-9c1e-c47352b910da",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_0ec1bdf2-b4e8-47be-94cc-8510badb094e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_d688e238-10eb-4d97-a204-6ef58caf1426",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_2e6257fe-3fe0-47f4-9d0d-12416ee92886",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_efd5922e-c151-444c-8b78-663cf2d63046",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_c6301031-1f41-4c27-946c-e0568e929036",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_1356ddb9-2668-46ca-9f2b-77653196e71f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_6f631858-4d19-4f2f-a63b-77bc94690946",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_0830618b-3864-4824-b3dc-7cea27aadc3b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_3e68e099-0747-493e-9ef5-647495faf494",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_7bf60a3f-f39a-44f3-a8ef-0080381f2313",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_c06d3239-6de1-4825-a0cb-9b9c11224c00",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_b3611efd-3c8a-4873-adc3-4870e68658fc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_b47f6c5c-2aa9-4188-b120-93f8fa00d512",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_0afea335-d497-4f0b-a529-e629be29b6e8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a1e9b9be-a043-4e70-96b3-48f55104d0b3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_3cc851e7-41be-450d-8e5f-8fb4d6153b91",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_29ea1794-f67d-481c-842f-bca4f66f8166",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_7466eb42-8599-450d-85fe-0ebafdd15804",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_883a41ae-d275-4600-b10b-3fbc93be97d7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_200b6a4c-eced-44fd-b9cb-1fdff2794081",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_9b7bfe6e-a02a-42e6-97ff-193460ca0434",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_45515fe6-c2f2-40da-81d8-adef316e0e78",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_69341058-678f-4f16-86ec-25628d3bb9a0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_7ce61470-2e0c-4985-a62d-f1aed78792ed",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_73af59d5-73af-4da4-a4bc-096645a29190",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_9447cd00-2140-4e57-a2d8-a1e532917039",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_4f89bdff-f6e0-4f39-9969-7557fa6f7399",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_eec71f29-c76e-45db-ad04-c1a7688feba1",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_c5845959-0aa7-4601-a369-2289e9da9e80",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a9b7127a-3487-4fa9-9280-5f37779f9c5f",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_578217a3-ca86-482d-b20f-8f5cd119f4a7",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_9306303d-e723-41b7-acae-bf6f353d55cf",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_ddafb54a-4197-4155-9b14-b135c8acda28",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_2512ea23-9d5a-4868-abfa-121d9d91a1a4",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_c2d015ad-4a26-4fb9-ba46-3770f79982ef",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_c838878f-256d-48f8-bf7a-b5059f0d1753",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_d1094f51-db67-4208-9209-c7b1b7d71592",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_35b94450-5697-4f5a-b035-813f78c5dcdc",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_fd113286-27d5-4384-ab9d-10447c6e59ea",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_e31b83a5-fba3-4e11-8d9a-3af4699e6201",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_1478dce2-c529-43fc-891a-2f57767f2ba5",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_efffbbe5-2222-4346-85b6-693578750f76",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_67206ed8-e7e6-44ae-815a-423cf658ee8b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_45df9778-0041-42c3-8fd5-31602127b3f0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_699570e9-d0a2-495a-900f-f14c7f1f9214",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_8b46334a-d624-462b-9c4c-a53c5acb5555",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_fdf6cf12-9005-4cd2-b38a-553179bf9818",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_c6ffc394-f537-4788-8082-525828c84676",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_32a76a3f-9916-4449-ae40-20e1852acbf8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_1e88136a-e35e-47d3-9d83-9210ba450262",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_7f2bbe4a-8ccc-48a2-898d-9df12207d920",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_25c379bb-10ff-4e34-b1c5-c2de723dc094",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_783338dc-fdd7-4603-b996-711aff13b68a",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_28da4256-42ac-4fe2-b3b4-760008201a07",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_24087ff3-0e5f-4a11-a5b5-902d617f01cb",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_bb16fbec-c32d-41e3-a5df-1717f6233828",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_462d15b1-54ff-4159-88e3-e49c2b9f675b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a786265f-d86a-4e1c-bf80-904582e81892",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a85393a2-bcd3-403a-b955-8287875f44e3",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_a99e3fa3-b37b-4e1d-a371-db938eff3a33",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_cc9e0699-c7d5-42a0-9533-c0d89223d87b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_4c5c2089-798f-4a6d-ad14-60333327ef20",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_adcffae6-3063-4027-b868-e0441d95fc51",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_e9111246-92d4-44fb-8641-0334ac845064",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_1c0be33b-db64-4306-bae3-545e934a2f94",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_be564074-56bb-436e-ab0a-8b6b3b868769",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_c4240e94-100d-4b06-a9a2-89a6667698c6",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_8f851593-1881-4fd9-bcf9-e4b626085aa0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_61fc9519-b8f1-453b-8b87-6366c2380e87",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_9559811c-b882-4716-81db-2b0345c1e603",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_bf6572df-feea-4f01-9ed7-cff9be887f8e",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_fb85b055-56ee-45dc-95cc-32eb6c9a050b",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_28df7928-f01c-4cbd-8bd8-d1237452cbaa",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_4d8f0ec2-591c-4463-b87c-97028239a915",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_171212a5-53ec-40fe-8158-efa7179c9182",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_c6d95375-998d-4df1-90c7-ae7587bffe26",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_73e52172-4006-4123-94e1-a261a4af9121",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_29e523d3-7a7b-45ad-b322-bce09bbe5a98",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_b0778d74-6366-4bda-ac02-2371c1ddb026",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_f866f97d-9226-4828-9afc-fe71fbee1434",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_5df6d45e-6e31-46c9-bc0a-a3372cde2613",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_1442a1d6-2b4b-448d-a973-c7424019eb16",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_081d95da-75b5-4adf-9370-1dd2f1c3449c",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_d2533af1-f138-4810-a569-8bc1b77cebbe",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_e9658ea6-acd7-4670-a683-ae8e9f3fba03",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_0aba418a-e1d7-4d1a-8a66-f070b9fda232",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "t_4a0b54f2-6820-41ce-8c04-6c707b843e21",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-traits-schema",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-assemblage-traits",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-cli-analyse-piece",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-rapport-doctoral",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-confrontation-analyses-exhaustives",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-validation-repertoire-produit",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-intent-prompt-contrat",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-recherche-traits-exemples",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-plan-composition",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-realisation-symbolique",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-choix-rendu-sonore",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-rendu-instruments",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-mixage-effets",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-revision-humaine-sons",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-cli-generation-produit",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r32-validation-generation-confrontation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r42-audit-representation-et-temporaires",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r42-codec-compact-interning",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r42-budgets-metriques-dimensions",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r42-cycle-vie-temporaires-quota",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r42-concurrence-serialisation-budgets",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r42-equivalence-semantique-compatibilite",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r42-resource-caps-runner",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r42-resource-caps-cli-integration",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r42-resource-caps-validation-operas",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r43-profilage-timings-modules",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r43-scan-une-passe-traits-legers",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r43-expansion-paresseuse-evidence",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r43-internement-rhythmic-context-codec",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r43-equivalence-traits-statuts-scan",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r43-budgets-temps-taille-modules",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r44-benchmark-reference-generation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r44-harmonize-dp-memoisation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r44-generation-incrementale-sans-revalidation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r44-budgets-temps-etape-gardefous",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r44-validation-rejeu-ecoute",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r45-contrat-schema-prompt-intent",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r45-reessais-bornes-adaptateur",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r45-test-contrat-intent",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r45-campagne-llm-bout-en-bout",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r45-validation-acceptation-ecoute",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r46-benchmark-echelle-longueur",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r46-export-midi-programmes-pistes",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r46-rendu-midi-reel-stems",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r46-longueur-plan-sonate-budgets",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r46-realisation-roles-figuration",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r46-garde-fou-conversion-midi",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r46-campagne-sonate-trio-vocal",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r46-validation-ecoute-sonate",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r47-inventaire-modules-preuves",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r47-hierarchie-hv-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r47-planificateur-vocabulaire-rejeu",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r48-benchmark-avant-consommation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r48-planificateur-defaut-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r48-instanciation-hv-niveaux",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r48-promotion-164-decisions",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r48-garde-fou-consommation",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r48-campagne-rejeu-via-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r48-validation-ecoute-via-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r49-benchmark-avant-promotion",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r49-couverture-cours-concepts",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r49-preuves-concepts-modernes",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r49-vocabulaire-etendu-hierarchie",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r49-planificateur-corps-entier",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r49-campagne-piece-moderne",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r49-validation-ecoute-piece-moderne",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r50-benchmark-avant-promotion-totale",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r50-couverture-detaillee-424",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r50-preuves-modernes-rythme-percussion",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r50-preuves-genres-idiomatismes",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r50-vocabulaire-etendu-genres",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r50-ecriture-percussions-canal9",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r50-planificateur-corps-entier-genres",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r50-campagne-genres",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r50-gardefous-promotion-totale",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r50-validation-ecoute-genres",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r51-benchmark-avant-contenu",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r51-patterns-samba-bossa",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r51-patterns-jazz-blues",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r51-patterns-rock",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r51-corps-moderne-classique",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r51-piece-samba",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r51-piece-jazz-blues",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r51-piece-rock",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r51-piece-moderne-classique",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r51-gardefous-anti-recyclage",
+   "action": "keep",
+   "reason": "Tâche acceptée (done) : conservée inchangée par id exact du registre ; le travail complémentaire du besoin r_61bb476a est ajouté au chantier 52, jamais par altération d'un acquis."
+  },
+  {
+   "key": "r51-validation-ecoute-genres",
+   "action": "keep",
+   "reason": "Tâche bloquée d'écoute humaine r51 conservée telle quelle comme trace historique : son verdict éventuel sur les WAV r51 ne vaudra promotion d'aucun genre au sens r52 ; l'écoute du chantier 52 est une tâche nouvelle delivery_only."
+  },
+  {
+   "key": "r52-benchmark-controle-avant",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Benchmark figé avant reconnaissance : série de contrôle 20 styles, pièces r51, mesures anti-recyclage et temps réels",
+   "objective": "Figer avant tout changement, sur les mêmes demandes bornées, la référence chiffrée : série de contrôle citée au besoin (20 styles : samba piano seul sans canal 9, jazz-blues I–ii sans grille, rock/funk/reggae même pattern 38/42/44, valse/sonate/menuet I–ii–V–I, 4/4 fixe, tempo None ; 7 proposed/10 blocked/3 failed), pièces r51 committées et benchmark r48. Mesures par demande : suite complète de degrés, accords distincts, generic_unproven par section/position, diversité de patterns par instrument, touches canal 9, événements/onsets distincts, temps réels par étape vs budgets r43/r44/r46.",
+   "scope": "Reproduction bornée rejouée telle quelle (commandes uniques séquentielles, timeout explicite par étape, un worker, threads à 1, sorties sous $TMPDIR) ; aucune analyse d'œuvre complète non bornée ; cylindrée : aucun run lourd lancé par le bilan d'analyse. Script analysis/validation/r52_benchmark_before.py, sortie analysis/examples/r52-benchmark-avant-contenu.json/.md. Méthode métrique : benchmark figé avant correction, jamais de chiffre estimé.",
+   "files": [
+    "analysis/validation/r52_benchmark_before.py",
+    "analysis/examples/r52-benchmark-avant-contenu.json",
+    "analysis/examples/r52-benchmark-avant-contenu.md"
+   ],
+   "acceptance_criteria": [
+    "La série de contrôle 20 styles est rejouée bornée et ses comptes (proposed/blocked/failed, squelettes, generic_unproven) publiés demande par demande, concordants avec le constat du besoin ou écarts nommés",
+    "Les cinq pièces r51 sont relues au MIDI committé (degrés, touches, silences) avec leurs mesures anti-recyclage actuelles, dont samba non promue 0,25",
+    "Temps réels par étape publiés vs budgets r43/r44/r46 (dépassement = échec nommé) ; benchmark figé relu par la porte r52, jamais réécrit"
+   ],
+   "validation": [
+    "timeout 600 python3 analysis/validation/r52_benchmark_before.py",
+    "timeout 300 python3 analysis/validation/r51_contenu_guard.py"
+   ],
+   "depends_on": [
+    "r51-gardefous-anti-recyclage",
+    "r51-benchmark-avant-contenu"
+   ]
+  },
+  {
+   "key": "r52-style-study-profils",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Style-study : profils mesurables par genre depuis les détecteurs existants sur témoins réels",
+   "objective": "Livrer les profils de style par genre (samba/bossa, jazz/blues, rock/funk, moderne/chanson, classique) calculés uniquement par les détecteurs existants (swing_relations ratios, rhythmic/pulse/clock_context, percussion touches/allocation canal 9, tonal_context grilles, formal_context blocs, orchestral_texture registres), chaque trait attesté sur des témoins réels du dépôt (corpus pop étiqueté rock/R&B/rap/country, corpus opéra comme contre-épreuve, exemples annotés des cours OPIAN-300/OPERC-160/OMPRD-386/CM-371/CM-320/MLAN-335) avec valeurs publiées par témoin et par genre.",
+   "scope": "Aucun nouveau détecteur, aucune sémantique détecteur modifiée : profils = projections bornées des sorties existantes. Échantillons témoins nommés et bornés (manisfestes du dépôt), pas de scan récursif hors dossiers nommés. Sorties analysis/examples/r52-style-study/ (profils.json versionné + rapport md), script analysis/validation/r52_style_study.py.",
+   "files": [
+    "analysis/validation/r52_style_study.py",
+    "analysis/examples/r52-style-study/profils.json",
+    "analysis/examples/r52-style-study/rapport.md"
+   ],
+   "acceptance_criteria": [
+    "Chaque genre du périmètre a un profil publié : traits mesurés avec valeurs distributionnelles par témoin (médiane, dispersion, n témoins cités par id source)",
+    "Chaque trait cite son détecteur+version et ses témoins ; trait sans témoin = absent du profil et nommé sans preuve, jamais inventé",
+    "Contre-épreuve opéra publiée : les traits des genres populaires ne sont pas présentés comme présents sur les témoins classiques sans mesure"
+   ],
+   "validation": [
+    "timeout 600 python3 analysis/validation/r52_style_study.py",
+    "timeout 600 python3 analysis/validation/r52_style_study.py --countercase"
+   ],
+   "depends_on": [
+    "r52-benchmark-controle-avant"
+   ]
+  },
+  {
+   "key": "r52-classifieur-style-validation",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Classifieur de style borné : traits mesurés et contraires, confidence, refus nommé, taux et confusions publiés",
+   "objective": "Construire sur les profils validés un classifieur déterministe par genre rendant score borné, traits mesurés avec valeurs, traits contraires, confidence honnête, et refus nommé « style non identifiable » quand la preuve est absente (entrée trop courte, silence, aucun trait discriminant). Publier taux de reconnaissance par genre sur les témoins, confusions nommées, et contre-cas rejetés (classique→pop en particulier, silence, entrée courte).",
+   "scope": "Règles explicites sur les traits des profils (pas de modèle opaque, pas de LLM) ; seuils publiés avant mesure ; témoins disjointement nommés pour l'évaluation quand le dépôt le permet, sinon limite nommée. Script analysis/validation/r52_style_classifier.py, rapport analysis/examples/r52-style-study/classification.md (+ json des scores par témoin).",
+   "files": [
+    "analysis/validation/r52_style_classifier.py",
+    "analysis/examples/r52-style-study/scores-temoins.json",
+    "analysis/examples/r52-style-study/classification.md"
+   ],
+   "acceptance_criteria": [
+    "Par témoin : verdict genre avec score borné, traits mesurés/contraires citant leurs valeurs, ou refus nommé « style non identifiable » avec motif",
+    "Taux par genre publiés (reconnus / refusés / confondus) avec confusions nommées paire par paire ; aucun taux global décoratif sans le détail",
+    "Contre-cas vérifiés : œuvre classique non classée pop, silence et entrée courte rejetés nommément (garde-fou rouge si l'un est classé)"
+   ],
+   "validation": [
+    "timeout 600 python3 analysis/validation/r52_style_classifier.py",
+    "timeout 600 python3 analysis/validation/r52_style_classifier.py --countercase"
+   ],
+   "depends_on": [
+    "r52-style-study-profils"
+   ]
+  },
+  {
+   "key": "r52-concepts-profils-vocabulaire",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Profils validés promus en concepts prouvés et unités de vocabulaire",
+   "objective": "Inscrire dans analysis/knowledge/concepts.json les concepts de style que les profils validés prouvent (détecteur+version, témoins et spans cités, statut prouvé/déclaré/sans preuve par concept) et créer les unités de vocabulaire correspondantes (hiérarchie événement→œuvre, points de contact horizontal/vertical), seules unités que le planificateur pourra consommer comme prouvées pour un genre. Corriger au passage le trou constaté : 220 concepts dont 0 blues/rock/swing/walking/comping/riff/samba nommé.",
+   "scope": "Modifications additives au registre et au vocabulaire versionné seulement ; concepts sans profil validé restent déclarés/sans preuve nommés. Fichiers : analysis/knowledge/concepts.json, vocabulaire (fichier registre consommé pardefaut), analysis/examples/r52-style-study/promotion-profils.md récapitulant concept→preuve→unité par ligne.",
+   "files": [
+    "analysis/knowledge/concepts.json",
+    "analysis/examples/r52-style-study/promotion-profils.md"
+   ],
+   "acceptance_criteria": [
+    "Chaque concept de style nouveau ou modifié cite détecteur+version, témoins et preuve ; 0 concept promu sans profil validé mesuré",
+    "Chaque concept prouvé appartient à ≥1 unité de vocabulaire avec points de contact, ou porte une décision nommée (hors périmètre MIDI / sans preuve / redondant)",
+    "Le registre reste chargeable par les chemins actuels (analyse et génération sans régression sur les sondes publiées)"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r52_style_classifier.py --verify-only",
+    "timeout 300 python3 analysis/validation/r51_contenu_guard.py"
+   ],
+   "depends_on": [
+    "r52-classifieur-style-validation"
+   ]
+  },
+  {
+   "key": "r52-moteur-roles-objectifs-harmonie",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Moteur : routage par reconnaissance validée, rôles écrits, objectifs mélodiques, harmonie depuis les unités prouvées, couches percussives nommées",
+   "objective": "Brancher §9 et §3 dans le moteur : compose()/build_composition_plan refusent nommément (« style non identifiable ») tout genre sans profil validé et routent les patterns obligatoires du profil ; métriques variables fonctionnelles relues aux signatures ; silences/soupirs comme événements datés vérifiés par absence ; subdivisions swing/triolets/off-beats mesurées à la relecture ; entrées/sorties/tacet/solos écrits par section avec partie nommée ; objectif mélodique explicite par section (contour, motif cible, gestes attaque/résolution cités) gouvernant le faisceau — section sans objectif = générique publiée ; harmonie choisie depuis les unités prouvées, le cycle tonique→prédominante→dominante cessant d'être le moteur par défaut (_fill_labels = repli nommé par position avec motif seulement) ; percussions écrites par couches nommées (touches/canaux/durées/silences publiés), l'absence de ligne mélodique y étant le régime normal sans conflit declared_part_without_line.",
+   "scope": "Périmètre borné : analysis/anamu/composition_plan.py, composition_generation.py, composition_product.py, midi_programs.py (touches seulement déclarées), vocabulaire ; aucun détecteur modifié dans sa sémantique ; Intent v1.0 et validateur inchangés ; budgets r44 (symbolique) inchangés, temps par étape publiés. Scripts de sonde analysis/validation/r52_engine_probe.py.",
+   "files": [
+    "analysis/anamu/composition_plan.py",
+    "analysis/anamu/composition_generation.py",
+    "analysis/anamu/composition_product.py",
+    "analysis/validation/r52_engine_probe.py",
+    "analysis/examples/r52-engine-probe.md"
+   ],
+   "acceptance_criteria": [
+    "Une demande de genre sans profil validé (ou refusée par le classifieur) est rejetée nommément par compose() ; une demande reconnue route ses patterns de profil dans le plan, citations par position",
+    "Sonde bornée rejouée : rôles/solos/tacets, silences datés, métriques fonctionnelles et couches percussives relus dans le MIDI produit ; sections sans objectif mélodique nommées génériques au plan et au run-report",
+    "Le cycle I–pred–V bouclé n'apparaît plus comme moteur par défaut : harmonie depuis unités citées, repli _fill_labels seulement nommé avec motif et compté generic_unproven"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r52_engine_probe.py",
+    "timeout 300 python3 analysis/validation/r52_engine_probe.py --countercase",
+    "timeout 600 python3 analysis/validation/r44_benchmark_generation.py --assert-budgets"
+   ],
+   "depends_on": [
+    "r52-concepts-profils-vocabulaire",
+    "r52-benchmark-controle-avant"
+   ]
+  },
+  {
+   "key": "r52-piece-samba-bossa",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Pièce samba/bossa reconnue : clave, montuno dissocié, percussions en rôles distincts, forme et silences relus",
+   "objective": "Produire la pièce samba/bossa via compose() routé par le profil validé : clave 2-3/3-2 aux positions exactes publiées en ticks relatifs (≥80 % des mesures de section, ±1 tick près du pattern source cité OPIAN-300/OPERC-160/OCOMP-493/OMPRD-386), montuno/ostinato piano mains dissociées pistes séparées (≥75 % des mesures piano, variation nommée), ≥2 couches percussives distinguables par touche GM relue (surdo/tamborim/agogô en rôles distincts), forme nommée intro/A/B/retour A, ≥1 mesure/demi-mesure de silence total par section vérifiée par absence. Si les fragments sources ne donnent pas les ticks d'une clave traditionnelle, le pattern garde son nom honnête publié et l'écart reste nommé — jamais de tradition inventée.",
+   "scope": "Commande unique bornée séquentielle (timeout explicite, un worker, threads à 1, sorties sous $TMPDIR puis copies uniques dans analysis/examples/r52-samba/). Intent structuré no_llm. Sous les seuils : tentative non promue nommée.",
+   "files": [
+    "analysis/validation/r52_campaign_samba.py",
+    "analysis/examples/r52-samba/plan.json",
+    "analysis/examples/r52-samba/samba.mid",
+    "analysis/examples/r52-samba/samba.musicxml",
+    "analysis/examples/r52-samba/samba-mix.wav",
+    "analysis/examples/r52-samba/run-report.json",
+    "analysis/examples/r52-samba/campagne.md"
+   ],
+   "acceptance_criteria": [
+    "MIDI type 1 relu : clave aux ticks publiés ≥80 % mesures ±1 tick, montuno dissocié ≥75 % mesures piano pistes séparées, ≥2 touches canal 9 en rôles distincts (touche unique = échec nommé), silences par section vérifiés par absence",
+    "Forme intro/A/B/retour relue section par section ; suite de degrés, accords distincts, generic_unproven par section, diversité de patterns et temps/budgets publiés ; generic_unproven corps ≤0,25 sinon tentative non promue",
+    "Mix Timidity réel : sha d'entrée = sha256 du MIDI committé, stems hashés au run-report ; chaque pattern cite son fragment source exact (chemin+heading)"
+   ],
+   "validation": [
+    "timeout 600 python3 analysis/validation/r52_campaign_samba.py --verify-only"
+   ],
+   "depends_on": [
+    "r52-moteur-roles-objectifs-harmonie",
+    "r52-concepts-profils-vocabulaire"
+   ]
+  },
+  {
+   "key": "r52-piece-jazz-blues",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Pièce jazz/blues reconnue : grille 12, walking bass publié, comping contretemps, swing écrit, AABA",
+   "objective": "Produire la pièce jazz/blues via compose() routé par le profil validé : grille blues 12 mesures explicite I7–IV7–V7 nommée par mesure (≥90 %... grille relue mesure par mesure, param jazz_blues_grid=blues12 déclenché par la reconnaissance et non par défaut), walking bass une note/temps ≥90 % des temps ligne conjointe publiée intégralement (approches nommées par mesure, parallélismes relus interdits), comping accords courts en contretemps (attaques hors temps bornées au MIDI, distincts pulsation/plaqué), swing écrit ratios de paires publiés par section cohérents swing_relations (médiane hors [0,9;1,1] si swing déclaré), forme thème AABA 8 mesures, improvisation écrite par transformations citées, retour du thème, entrées/sorties de section rythmique nommées par section avec densités relues (sources CM-371/373/375, CM-320, AR-340, AR-228).",
+   "scope": "Commande unique bornée séquentielle (timeout explicite, un worker, threads à 1, sorties sous $TMPDIR puis copies uniques dans analysis/examples/r52-jazz-blues/). Intent structuré no_llm. Sous les seuils : tentative non promue nommée.",
+   "files": [
+    "analysis/validation/r52_campaign_jazz_blues.py",
+    "analysis/examples/r52-jazz-blues/plan.json",
+    "analysis/examples/r52-jazz-blues/jazz-blues.mid",
+    "analysis/examples/r52-jazz-blues/jazz-blues.musicxml",
+    "analysis/examples/r52-jazz-blues/jazz-blues-mix.wav",
+    "analysis/examples/r52-jazz-blues/run-report.json",
+    "analysis/examples/r52-jazz-blues/campagne.md"
+   ],
+   "acceptance_criteria": [
+    "MIDI relu : grille 12 I7/IV7/V7 mesure par mesure sans écart plan/MIDI, walking ≥90 % temps hauteurs publiées et approaches nommés sans parallélismes interdits relus, comping 100 % des attaques déclarées hors temps",
+    "Ratios swing publiés par section sur le MIDI produit, médiane hors [0,9;1,1] si swing déclaré ; forme AABA + improvisation par transformations citées + retour du thème relus ; densités de section rythmique publiées",
+    "Mix Timidity réel sha d'entrée = MIDI committé, stems hashés ; generic_unproven corps ≤0,25 sinon tentative non promue ; suite de degrés et accords distincts publiés"
+   ],
+   "validation": [
+    "timeout 600 python3 analysis/validation/r52_campaign_jazz_blues.py --verify-only"
+   ],
+   "depends_on": [
+    "r52-moteur-roles-objectifs-harmonie",
+    "r52-concepts-profils-vocabulaire"
+   ]
+  },
+  {
+   "key": "r52-piece-rock-funk",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Pièce rock/funk reconnue : riff varié nommé, batterie complète, basse pontée, guitare idiomatique, structure chanson",
+   "objective": "Produire la pièce rock (et funk si le profil le valide séparément) via compose() routé par le profil validé : riff cellule répétée à l'identique puis variée nommément (transposition/augmentation/fragmentation, occurrences aux positions exactes, ≥80 % des mesures concernées), batterie complète kick 36/snare 38/hat fermé 42 ou ouvert 46 (et cymbales le cas échéant) en patterns distincts relus canal 9 (touche unique = échec nommé), basse pontée ostinato/octaves liée au riff (hauteurs/onsets publiés), guitare idiomatique CM-225 nommée (power chords/arpèges/étouffements avec durées relues), structure intro/couplet/refrain/bridge nommée au plan avec silences d'intro et densités relues (sources MLAN-335, MHIS-322, MLAN-233, CM-225 ; corpus pop rock témoins de formes en lecture seule).",
+   "scope": "Commande unique bornée séquentielle (timeout explicite, un worker, threads à 1, sorties sous $TMPDIR puis copies uniques dans analysis/examples/r52-rock/). Intent structuré no_llm. Sous les seuils : tentative non promue nommée.",
+   "files": [
+    "analysis/validation/r52_campaign_rock.py",
+    "analysis/examples/r52-rock/plan.json",
+    "analysis/examples/r52-rock/rock.mid",
+    "analysis/examples/r52-rock/rock.musicxml",
+    "analysis/examples/r52-rock/rock-mix.wav",
+    "analysis/examples/r52-rock/run-report.json",
+    "analysis/examples/r52-rock/campagne.md"
+   ],
+   "acceptance_criteria": [
+    "MIDI relu : riff ≥80 % mesures concernées, occurrences publiées aux positions exactes et variantes nommées retrouvées, batterie touches 36/38/42-46 distinctes canal 9, basse pontée liée au riff hauteurs/onsets publiés",
+    "Idiomatismes guitare nommés relus avec durées ; structure chanson nommée au plan et relue par section, silences d'intro et densités publiés",
+    "Mix Timidity réel sha d'entrée = MIDI committé, stems hashés ; generic_unproven corps ≤0,25 sinon tentative non promue"
+   ],
+   "validation": [
+    "timeout 600 python3 analysis/validation/r52_campaign_rock.py --verify-only"
+   ],
+   "depends_on": [
+    "r52-moteur-roles-objectifs-harmonie",
+    "r52-concepts-profils-vocabulaire"
+   ]
+  },
+  {
+   "key": "r52-piece-moderne-film-voix",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Pièces moderne, film et voix : forme chanson et solo, spotting/synchro, tessitures et relais écrits",
+   "objective": "Produire via le même moteur gouverné les spécialisations §7, chacune par son mécanisme propre : (a) pièce moderne recomposée — forme chanson instanciée, solo écrit nommé (partie seule ≥4 mesures, autres en silence vérifié ou accompagnement nommé), métriques changeantes fonctionnelles relues aux signatures ; (b) pièce film (OCOMP-490/491, OCOMP-507) — spotting/synchro nommés (points de synchro publiés en ticks/positions), mockup par pupitre à programmes distincts relu ; (c) pièce voix (OCWPR-334, OVOIC-300) — tessitures et respirations écrites (silences de respiration datés), relais entre voix relus par section. Aucune promotion par analogie : sous les seuils propres, tentative non promue nommée par spécialisation.",
+   "scope": "Commande unique bornée séquentielle par pièce (timeout explicite, un worker, threads à 1, sorties sous $TMPDIR puis copies uniques dans analysis/examples/r52-moderne-film-voix/). Intent structuré no_llm.",
+   "files": [
+    "analysis/validation/r52_campaign_moderne_film_voix.py",
+    "analysis/examples/r52-moderne-film-voix/plan.json",
+    "analysis/examples/r52-moderne-film-voix/moderne.mid",
+    "analysis/examples/r52-moderne-film-voix/moderne-mix.wav",
+    "analysis/examples/r52-moderne-film-voix/film.mid",
+    "analysis/examples/r52-moderne-film-voix/film-mix.wav",
+    "analysis/examples/r52-moderne-film-voix/voix.mid",
+    "analysis/examples/r52-moderne-film-voix/voix-mix.wav",
+    "analysis/examples/r52-moderne-film-voix/run-report.json",
+    "analysis/examples/r52-moderne-film-voix/campagne.md"
+   ],
+   "acceptance_criteria": [
+    "Moderne : forme chanson relue par section, solo ≥4 mesures (partie seule, silences des autres vérifiés par absence), signatures changeantes relues aux ticks de changement",
+    "Film : points de synchro nommés et retrouvés aux positions publiées, programmes distincts par pupitre relus au MIDI ; voix : tessitures dans les bornes écrites publiées, respirations datées-silences, relais entre voix relus",
+    "Chaque mix Timidity réel sha d'entrée = MIDI committé correspondant, stems hashés ; generic_unproven ≤0,25 du corps hors queue citée par pièce sinon tentative non promue nommée par spécialisation"
+   ],
+   "validation": [
+    "timeout 900 python3 analysis/validation/r52_campaign_moderne_film_voix.py --verify-only"
+   ],
+   "depends_on": [
+    "r52-moteur-roles-objectifs-harmonie",
+    "r52-concepts-profils-vocabulaire"
+   ]
+  },
+  {
+   "key": "r52-piece-classique-matiere",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Pièce classique/Mozart à matière gouvernée : sonate complète depuis les unités prouvées, generic_unproven ≤25 %",
+   "objective": "Produire la sonate classique/Mozart complète nommée via le même moteur gouverné : exposition (thèmes en régions tonales distinctes), développement motivique par transformations citées, réexposition, cadences aux articulations relues ; thèmes construits depuis les unités prouvées motif/cellule/phrase/région (pas de remplissage I–ii bouclé), figuration idiomatique déclarée (ligne violon continue subdivisée, piano avec articulations déclarées), modulations aux articulations. Menuet/thème-variations/nocturne seulement si gabarits présents et même gouvernance, sinon non promus nommément.",
+   "scope": "Commande unique bornée séquentielle (timeout explicite, un worker, threads à 1, sorties sous $TMPDIR puis copies uniques dans analysis/examples/r52-classique/). Intent structuré no_llm. Squelette SATB répétitif bien étiqueté = échec nommé.",
+   "files": [
+    "analysis/validation/r52_campaign_classique.py",
+    "analysis/examples/r52-classique/plan.json",
+    "analysis/examples/r52-classique/classique.mid",
+    "analysis/examples/r52-classique/classique.musicxml",
+    "analysis/examples/r52-classique/classique-mix.wav",
+    "analysis/examples/r52-classique/run-report.json",
+    "analysis/examples/r52-classique/campagne.md"
+   ],
+   "acceptance_criteria": [
+    "Forme relue section par section : exposition 2 régions, développement par transformations citées par position, réexposition (thème 1 retrouvé), cadences aux articulations relues au MIDI",
+    "generic_unproven ≤0,25 sur le corps entier hors queue citée, publié par section ; thèmes citant leurs unités prouvées par position, aucun corps en I–ii bouclé",
+    "Mix Timidity réel sha d'entrée = MIDI committé, stems hashés ; temps par étape vs budgets publiés"
+   ],
+   "validation": [
+    "timeout 900 python3 analysis/validation/r52_campaign_classique.py --verify-only"
+   ],
+   "depends_on": [
+    "r52-moteur-roles-objectifs-harmonie",
+    "r52-concepts-profils-vocabulaire"
+   ]
+  },
+  {
+   "key": "r52-gardefous-reconnaissance-anti-recyclage",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Porte r52 : reconnaissance préalable, patterns obligatoires, batterie, anti-recyclage dur, WAV sha-vérifié",
+   "objective": "Consolider la porte rejouable analysis/validation/r52_contenu_guard.py étendant r51 sans desserrement : rouge nommé si un genre est généré sans reconnaissance validée (profil/classifieur) ou malgré un refus « style non identifiable », si un pattern obligatoire de son § est absent du MIDI committé (clave/montuno, grille/walking/comping/swing, riff/batterie complète/basse, solo/formes, corps classique, synchro film, relais voix), si la batterie a une seule touche, si deux genres partagent >80 % de suite de degrés (positions relatives) ou generic_unproven >25 % du corps, ou si une pièce promue n'a pas de WAV Timidity sha-vérifié. Comparaison avant/après vs benchmark r52-benchmark-controle-avant (mêmes demandes) publiée par la porte.",
+   "scope": "Relecture indépendante depuis les octets committés (mido), aucun pattern cru sur parole : concordance mesure publiée/relecture exigée. Contre-cas rejouables (--countercase : genre sans reconnaissance, batterie une touche, squelette recyclé, WAV absent).",
+   "files": [
+    "analysis/validation/r52_contenu_guard.py",
+    "analysis/examples/r52-gardefous-anti-recyclage.md"
+   ],
+   "acceptance_criteria": [
+    "La porte relit les six pièces r52 et rend par genre promu/tentative non promue nommée avec tous les seuils du besoin (§4–§8, §10) recalculés depuis le MIDI committé",
+    "Contre-cas verts : génération sans reconnaissance refusée, batterie à une touche rouge, squelette >80 % rouge, générique >25 % rouge, WAV sans sha concordant rouge",
+    "Comparaison avant/après vs benchmark figé publiée dans le rapport de porte ; portes r44/r46/r48/r49/r50/r51 rejouées vertes sans desserrement"
+   ],
+   "validation": [
+    "timeout 900 python3 analysis/validation/r52_contenu_guard.py",
+    "timeout 900 python3 analysis/validation/r52_contenu_guard.py --countercase",
+    "timeout 300 python3 analysis/validation/r51_contenu_guard.py"
+   ],
+   "depends_on": [
+    "r52-piece-samba-bossa",
+    "r52-piece-jazz-blues",
+    "r52-piece-rock-funk",
+    "r52-piece-moderne-film-voix",
+    "r52-piece-classique-matiere",
+    "r52-classifieur-style-validation"
+   ]
+  },
+  {
+   "key": "r52-validation-ecoute-genres",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Validation d'acceptation : écoute humaine du panneau r52 (samba, jazz/blues, rock, moderne, film, voix, classique)",
+   "objective": "Soumettre les WAV committés des pièces r52 au panneau humain (verdicts enregistrés dans devagent, pas de second formulaire) avec critères perceptuels nommés par genre : samba groove/clave et montuno dissocié identifiables aux sections annoncées, couches percussives distinctes ; jazz/blues grille/comping/swing écrit et walking identifiables, section rythmique distinguée ; rock riff et batterie complète identifiables, structure chanson retrouvée ; moderne solo et métriques ; film synchro perçue aux points nommés et pupitres distincts ; voix tessiture, respirations et relais ; classique forme sonate, thèmes et cadences audibles, densité conforme aux comptes publiés. Livraison seule : aucun verdict signé par l'agent.",
+   "scope": "Tâche delivery_only : produit le panneau (WAV du dépôt + synthèse d'écoute) sans l'écouter pour valider ; bloquée ensuite en attente de la décision humaine, jamais relancée automatiquement. Aucun nouveau run musical.",
+   "files": [
+    "analysis/examples/r52-validation-ecoute-genres.md",
+    "analysis/examples/r52-samba/samba-mix.wav",
+    "analysis/examples/r52-jazz-blues/jazz-blues-mix.wav",
+    "analysis/examples/r52-rock/rock-mix.wav",
+    "analysis/examples/r52-moderne-film-voix/moderne-mix.wav",
+    "analysis/examples/r52-moderne-film-voix/film-mix.wav",
+    "analysis/examples/r52-moderne-film-voix/voix-mix.wav",
+    "analysis/examples/r52-classique/classique-mix.wav"
+   ],
+   "acceptance_criteria": [
+    "Chaque WAV listé est le mix committé de sa pièce (sha d'entrée = MIDI committé vérifié par la porte r52, durée et hash publiés dans la synthèse)",
+    "Critères perceptuels nommés par genre et par section annoncée, cases de verdict identifiable/non identifiable par pièce, aucun genre présumé promu avant verdict",
+    "Tout genre jugé non identifiable reste non promu avec motif nommé consigné au bilan de clôture suivant"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r52_contenu_guard.py"
+   ],
+   "depends_on": [
+    "r52-gardefous-reconnaissance-anti-recyclage"
+   ],
+   "human_review": {
+    "required": true,
+    "files": [
+     "analysis/examples/r52-samba/samba-mix.wav",
+     "analysis/examples/r52-jazz-blues/jazz-blues-mix.wav",
+     "analysis/examples/r52-rock/rock-mix.wav",
+     "analysis/examples/r52-moderne-film-voix/moderne-mix.wav",
+     "analysis/examples/r52-moderne-film-voix/film-mix.wav",
+     "analysis/examples/r52-moderne-film-voix/voix-mix.wav",
+     "analysis/examples/r52-classique/classique-mix.wav",
+     "analysis/examples/r52-validation-ecoute-genres.md"
+    ],
+    "criteria": [
+     "Écoute de chaque WAV committé r52 par pièce : groove identifiable (clave samba, walking/comping/swing jazz, riff/batterie rock) aux sections annoncées",
+     "Timbres et couches distincts audibles (percussions en rôles, pupitres film distincts, tessiture et relais des voix, solo moderne isolé)",
+     "Structure retrouvée à l'écoute (forme samba A/B, AABA jazz, chanson rock/moderne, synchro film aux points nommés, sonate exposition/réexposition) et densité conforme aux comptes publiés",
+     "Verdict explicite par pièce identifiable / non identifiable enregistré dans devagent ; silence ne vaut jamais approbation"
+    ]
+   },
+   "delivery_only": true
+  },
+  {
+   "key": "r52-promotion-usage-cloture",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_61bb476a, absent des specs conservées (vérifié au bilan).",
+   "chantier_id": "r52-reconnaissance-style-genres",
+   "title": "Promotion par l'usage et clôture : concepts promus sur fragment+mesure+unité, décisions nommées, pilotage par genre",
+   "objective": "Après verdicts d'écoute enregistrés, promouvoir chaque pattern instancié seulement avec fragment source exact (chemin+heading), mesure relue dans la pièce (positions/touches/hauteurs/silences publiés) et unité de vocabulaire d'accueil ; donner aux concepts non instanciables une décision nommée à motif technique précis (mains non encodées au-delà des pistes séparées, spectral/électroacoustique, doigtés non modélisés, ticks de clave traditionnelle absents des fragments). Objectif mesurable : zéro cours du périmètre des genres sans couverture nommée, zéro concept attesté sans instanciation ni décision. Mettre à jour GOAL.md, ARCHITECTURE.md, AVANCEMENT.md par genre : composé/prouvé à l'écoute (mesures anti-recyclage publiées) vs lacune nommée, sans jamais déclarer un genre non écouté comme composé.",
+   "scope": "Clôture documentaire seulement ; dépend de l'écoute humaine enregistrée (aucune promotion avant verdict). Décisions par concept listées dans analysis/examples/r52-promotion-usage.md.",
+   "files": [
+    "analysis/examples/r52-promotion-usage.md",
+    "goal.md",
+    "architecture.md",
+    "AVANCEMENT.md"
+   ],
+   "acceptance_criteria": [
+    "Chaque pattern promu cite fragment exact + mesure relue dans la pièce committée + unité d'accueil ; chaque concept non instanciable porte une décision nommée à motif technique précis",
+    "GOAL/ARCHITECTURE/AVANCEMENT mis à jour par genre avec mesures anti-recyclage publiées et verdicts d'écoute cités ; genres non identifiés nommés lacunes, jamais promus",
+    "La porte r52 reste verte sur les pièces promues et rouge synthétique sur une promotion sans preuve (fragment/mesure/unité manquants)"
+   ],
+   "validation": [
+    "timeout 900 python3 analysis/validation/r52_contenu_guard.py",
+    "timeout 300 python3 analysis/validation/r51_contenu_guard.py"
+   ],
+   "depends_on": [
+    "r52-validation-ecoute-genres"
+   ]
+  }
+ ]
+}
