@@ -8,9 +8,9 @@
       "slots": 32,
       "timings": {
         "intent_seconds": 0.0,
-        "plan_seconds": 0.104,
-        "symbolic_seconds": 1.065,
-        "critique_seconds": 0.196,
+        "plan_seconds": 0.116,
+        "symbolic_seconds": 1.205,
+        "critique_seconds": 0.111,
         "exports_seconds": 0.022
       },
       "budgets_seconds": {
@@ -37,41 +37,35 @@
         }
       },
       "apres": {
-        "generic": 4,
+        "generic": 1,
         "slots": 32,
-        "generic_share": 0.125,
+        "generic_share": 0.0312,
         "generic_positions_global": [
-          0,
-          11,
-          20,
-          22
+          20
         ],
         "pilot_units_chord": [
-          "cadence_schema_arrivee",
-          "r49_continuation_retour_contextuels",
-          "schema_predominant_dominante"
+          "accord_fonction_en_contexte",
+          "cadence_schema_arrivee"
         ],
-        "corps_prouve_total": 28,
-        "corps_generique_total": 4,
+        "corps_prouve_total": 31,
+        "corps_generique_total": 1,
         "sections": [
           {
             "section_id": "S1",
             "key": "exposition",
-            "generic": 1,
+            "generic": 0,
             "slots": 11,
-            "positions_generiques": [
-              0
-            ],
+            "positions_generiques": [],
             "labels": [
               "I",
-              "ii",
-              "V",
+              "IV",
               "I",
-              "ii",
-              "V",
               "I",
-              "ii",
-              "V",
+              "IV",
+              "I",
+              "I",
+              "IV",
+              "I",
               "I",
               "V"
             ],
@@ -80,22 +74,21 @@
           {
             "section_id": "S2",
             "key": "developpement",
-            "generic": 2,
+            "generic": 1,
             "slots": 11,
             "positions_generiques": [
-              0,
               9
             ],
             "labels": [
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "V7/II",
               "ii"
             ],
@@ -104,19 +97,17 @@
           {
             "section_id": "S3",
             "key": "reexposition",
-            "generic": 1,
+            "generic": 0,
             "slots": 10,
-            "positions_generiques": [
-              0
-            ],
+            "positions_generiques": [],
             "labels": [
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
-              "I",
+              "vi",
               "ii",
               "V",
               "I"
@@ -126,13 +117,12 @@
         ]
       },
       "unites_citees_par_position": [
+        "accord_fonction_en_contexte",
         "cadence_schema_arrivee",
         "grille_notation_metrique",
         "r49_collections_hauteurs_regions",
-        "r49_continuation_retour_contextuels",
         "r49_metrique_hierarchie_groupement",
         "r49_rythme_periodes_subdivisions",
-        "schema_predominant_dominante",
         "sonorite_classes_hauteurs"
       ],
       "corps_errors": [],
@@ -143,9 +133,9 @@
       "slots": 36,
       "timings": {
         "intent_seconds": 0.0,
-        "plan_seconds": 0.048,
-        "symbolic_seconds": 1.287,
-        "critique_seconds": 0.117,
+        "plan_seconds": 0.062,
+        "symbolic_seconds": 1.151,
+        "critique_seconds": 0.113,
         "exports_seconds": 0.019
       },
       "budgets_seconds": {
@@ -172,43 +162,35 @@
         }
       },
       "apres": {
-        "generic": 4,
+        "generic": 0,
         "slots": 36,
-        "generic_share": 0.1111,
-        "generic_positions_global": [
-          0,
-          12,
-          22,
-          24
-        ],
+        "generic_share": 0.0,
+        "generic_positions_global": [],
         "pilot_units_chord": [
-          "cadence_schema_arrivee",
-          "r49_continuation_retour_contextuels",
-          "schema_predominant_dominante"
+          "accord_fonction_en_contexte",
+          "cadence_schema_arrivee"
         ],
-        "corps_prouve_total": 32,
-        "corps_generique_total": 4,
+        "corps_prouve_total": 36,
+        "corps_generique_total": 0,
         "sections": [
           {
             "section_id": "S1",
             "key": "A",
-            "generic": 1,
+            "generic": 0,
             "slots": 12,
-            "positions_generiques": [
-              0
-            ],
+            "positions_generiques": [],
             "labels": [
               "I",
-              "ii",
-              "V",
+              "IV",
               "I",
-              "ii",
-              "V",
               "I",
-              "ii",
-              "V",
+              "IV",
               "I",
-              "ii",
+              "I",
+              "IV",
+              "I",
+              "I",
+              "IV",
               "V"
             ],
             "generic_avant": 4
@@ -216,24 +198,21 @@
           {
             "section_id": "S2",
             "key": "B",
-            "generic": 2,
+            "generic": 0,
             "slots": 12,
-            "positions_generiques": [
-              0,
-              10
-            ],
+            "positions_generiques": [],
             "labels": [
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
+              "iii",
               "ii"
             ],
             "generic_avant": 5
@@ -241,21 +220,19 @@
           {
             "section_id": "S3",
             "key": "A",
-            "generic": 1,
+            "generic": 0,
             "slots": 12,
-            "positions_generiques": [
-              0
-            ],
+            "positions_generiques": [],
             "labels": [
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
               "ii",
               "V",
               "I"
@@ -265,13 +242,12 @@
         ]
       },
       "unites_citees_par_position": [
+        "accord_fonction_en_contexte",
         "cadence_schema_arrivee",
         "grille_notation_metrique",
         "r49_collections_hauteurs_regions",
-        "r49_continuation_retour_contextuels",
         "r49_metrique_hierarchie_groupement",
         "r49_rythme_periodes_subdivisions",
-        "schema_predominant_dominante",
         "sonorite_classes_hauteurs"
       ],
       "corps_errors": [],
@@ -282,9 +258,9 @@
       "slots": 40,
       "timings": {
         "intent_seconds": 0.0,
-        "plan_seconds": 0.076,
-        "symbolic_seconds": 1.325,
-        "critique_seconds": 0.131,
+        "plan_seconds": 0.097,
+        "symbolic_seconds": 1.484,
+        "critique_seconds": 0.13,
         "exports_seconds": 0.026
       },
       "budgets_seconds": {
@@ -297,7 +273,7 @@
       "within_published_budgets": true,
       "plan_status": "proposed",
       "realisation_status": "proposed",
-      "critique_status": "ok",
+      "critique_status": "blocked",
       "avant": {
         "generic": 15,
         "slots": 40,
@@ -311,40 +287,30 @@
         }
       },
       "apres": {
-        "generic": 6,
+        "generic": 0,
         "slots": 40,
-        "generic_share": 0.15,
-        "generic_positions_global": [
-          0,
-          8,
-          16,
-          24,
-          32,
-          36
-        ],
+        "generic_share": 0.0,
+        "generic_positions_global": [],
         "pilot_units_chord": [
-          "cadence_schema_arrivee",
-          "r49_continuation_retour_contextuels",
-          "schema_predominant_dominante"
+          "accord_fonction_en_contexte",
+          "cadence_schema_arrivee"
         ],
-        "corps_prouve_total": 34,
-        "corps_generique_total": 6,
+        "corps_prouve_total": 40,
+        "corps_generique_total": 0,
         "sections": [
           {
             "section_id": "S1",
             "key": "refrain",
-            "generic": 1,
+            "generic": 0,
             "slots": 8,
-            "positions_generiques": [
-              0
-            ],
+            "positions_generiques": [],
             "labels": [
               "I",
-              "ii",
-              "V",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "I",
+              "IV",
+              "I",
               "I",
               "V"
             ],
@@ -353,18 +319,16 @@
           {
             "section_id": "S2",
             "key": "episode-1",
-            "generic": 1,
+            "generic": 0,
             "slots": 8,
-            "positions_generiques": [
-              0
-            ],
+            "positions_generiques": [],
             "labels": [
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
               "ii"
             ],
@@ -373,18 +337,16 @@
           {
             "section_id": "S3",
             "key": "refrain",
-            "generic": 1,
+            "generic": 0,
             "slots": 8,
-            "positions_generiques": [
-              0
-            ],
+            "positions_generiques": [],
             "labels": [
               "I",
-              "ii",
-              "V",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "I",
+              "IV",
+              "I",
               "I",
               "V"
             ],
@@ -393,18 +355,16 @@
           {
             "section_id": "S4",
             "key": "episode-2",
-            "generic": 1,
+            "generic": 0,
             "slots": 8,
-            "positions_generiques": [
-              0
-            ],
+            "positions_generiques": [],
             "labels": [
               "I",
-              "ii",
-              "V",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "I",
+              "IV",
+              "I",
               "I",
               "ii"
             ],
@@ -413,18 +373,15 @@
           {
             "section_id": "S5",
             "key": "refrain",
-            "generic": 2,
+            "generic": 0,
             "slots": 8,
-            "positions_generiques": [
-              0,
-              4
-            ],
+            "positions_generiques": [],
             "labels": [
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
+              "iii",
               "ii",
               "V",
               "I"
@@ -434,13 +391,12 @@
         ]
       },
       "unites_citees_par_position": [
+        "accord_fonction_en_contexte",
         "cadence_schema_arrivee",
         "grille_notation_metrique",
         "r49_collections_hauteurs_regions",
-        "r49_continuation_retour_contextuels",
         "r49_metrique_hierarchie_groupement",
         "r49_rythme_periodes_subdivisions",
-        "schema_predominant_dominante",
         "sonorite_classes_hauteurs"
       ],
       "corps_errors": [],
@@ -451,10 +407,10 @@
       "slots": 96,
       "timings": {
         "intent_seconds": 0.0,
-        "plan_seconds": 0.113,
-        "symbolic_seconds": 7.331,
-        "critique_seconds": 0.212,
-        "exports_seconds": 0.076
+        "plan_seconds": 0.146,
+        "symbolic_seconds": 8.763,
+        "critique_seconds": 0.214,
+        "exports_seconds": 0.079
       },
       "budgets_seconds": {
         "intent_seconds": null,
@@ -480,63 +436,56 @@
         }
       },
       "apres": {
-        "generic": 5,
+        "generic": 1,
         "slots": 96,
-        "generic_share": 0.0521,
+        "generic_share": 0.0104,
         "generic_positions_global": [
-          0,
-          32,
-          62,
-          64,
-          92
+          62
         ],
         "pilot_units_chord": [
-          "cadence_schema_arrivee",
-          "r49_continuation_retour_contextuels",
-          "schema_predominant_dominante"
+          "accord_fonction_en_contexte",
+          "cadence_schema_arrivee"
         ],
-        "corps_prouve_total": 91,
-        "corps_generique_total": 5,
+        "corps_prouve_total": 95,
+        "corps_generique_total": 1,
         "sections": [
           {
             "section_id": "S1",
             "key": "exposition",
-            "generic": 1,
+            "generic": 0,
             "slots": 32,
-            "positions_generiques": [
-              0
-            ],
+            "positions_generiques": [],
             "labels": [
               "I",
-              "ii",
-              "V",
+              "IV",
               "I",
-              "ii",
-              "V",
               "I",
-              "ii",
-              "V",
+              "IV",
               "I",
-              "ii",
-              "V",
               "I",
-              "ii",
-              "V",
+              "IV",
               "I",
-              "ii",
-              "V",
               "I",
-              "ii",
-              "V",
+              "IV",
               "I",
-              "ii",
-              "V",
               "I",
-              "ii",
-              "V",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "I",
+              "IV",
+              "I",
+              "I",
+              "IV",
+              "I",
+              "I",
+              "IV",
+              "I",
+              "I",
+              "IV",
+              "I",
+              "I",
+              "IV",
+              "I",
               "I",
               "V"
             ],
@@ -545,43 +494,42 @@
           {
             "section_id": "S2",
             "key": "developpement",
-            "generic": 2,
+            "generic": 1,
             "slots": 32,
             "positions_generiques": [
-              0,
               30
             ],
             "labels": [
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "I",
-              "ii",
-              "V",
+              "iii",
+              "vi",
               "V7/II",
               "ii"
             ],
@@ -590,42 +538,39 @@
           {
             "section_id": "S3",
             "key": "reexposition",
-            "generic": 2,
+            "generic": 0,
             "slots": 32,
-            "positions_generiques": [
-              0,
-              28
-            ],
+            "positions_generiques": [],
             "labels": [
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
+              "vi",
+              "IV",
               "I",
-              "ii",
-              "V",
-              "I",
-              "ii",
+              "vi",
+              "IV",
               "ii",
               "V",
               "I"
@@ -635,13 +580,12 @@
         ]
       },
       "unites_citees_par_position": [
+        "accord_fonction_en_contexte",
         "cadence_schema_arrivee",
         "grille_notation_metrique",
         "r49_collections_hauteurs_regions",
-        "r49_continuation_retour_contextuels",
         "r49_metrique_hierarchie_groupement",
         "r49_rythme_periodes_subdivisions",
-        "schema_predominant_dominante",
         "sonorite_classes_hauteurs"
       ],
       "corps_errors": [],
@@ -649,6 +593,6 @@
     }
   },
   "depasseurs_nommes": [],
-  "wall_seconds_total": 14.133,
+  "wall_seconds_total": 15.828,
   "conclusion": "baisse des generiques uniquement par cycles gouvernes et retours harmoniques verifies (check_plan_r50 vert sur chaque demande), jamais par relabeling ; metriques intra-section, silences dates, roles et gabarits retrouves par position au plan publie"
 }
