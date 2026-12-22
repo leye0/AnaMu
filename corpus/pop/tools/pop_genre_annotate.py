@@ -106,8 +106,8 @@ ASSISTANT_OUT_DEFAULT = ROOT / "genre" / "annotations-assistant.json"
 MAX_SECONDS_DEFAULT = 280
 ASSISTANT_ID = "assistant:meta/muse-ember-1.1"
 LOT_SIZE = 100
-RELECTEUR_ATTENDU = "leon (Léon Pelletier, relecteur humain)"
-DEFAULT_RELECTEUR = RELECTEUR_ATTENDU
+RELECTEUR_ATTENDU = None  # aucun relecteur nommé dans le fichier committé (spec amendée)
+DEFAULT_RELECTEUR = None
 
 FIELDS = ["identite_chanson", "genre", "sous_genre", "motif_inconnu_motive",
           "sources_precises", "methode", "annotateur", "date_annotation",
@@ -528,19 +528,18 @@ def build_taxonomy_index(taxonomy):
     return fam_subs, taxonomy_by_sub
 
 
-def assistant_annotation(ch, taxonomy_by_sub, fam_subs, jour, relecteur):
-    """Annotation complète ou refus nommé pour une chanson du résidu.
+def assistant_annotation(ch, taxonomy_by_sub, fam_subs, jour, relecteur=None):
+    """Proposition complète ou refus nommé pour une chanson du résidu.
 
-    L'assistant propose ; le relecteur humain nommé signe la décision
-    (acceptée/corrigée/rejetée). La proposition de l'assistant est
-    conservée dans desaccords_conserves quand elle est corrigée/rejetée.
+    L'assistant propose (annotateur=assistant) ; aucun relecteur nommé
+    n'apparaît dans le fichier committé (spec amendée). La proposition
+    de l'assistant est conservée telle quelle dans desaccords_conserves.
     """
-    # Le relecteur passé ici est le relecteur ATTENDU du gabarit verdict_humain
-    # (personne désignée pour signer plus tard) : il ne signe RIEN dans ce fichier.
-    # L'annotateur publié est l'assistant ; la signature humaine s'ajoutera en
-    # remplissant verdict_humain (pattern r46/r50), jamais par auto-déclaration.
-    if not relecteur or relecteur.startswith("assistant") or relecteur.startswith("regle"):
-        raise ValueError("Relecteur attendu nommé requis (distinct de l'assistant)")
+    # Spec amendée : aucun relecteur nommé dans le fichier committé.
+    # `relecteur` n'est accepté que pour compatibilité d'appel interne et
+    # doit rester None/vide ; l'annotateur publié est l'assistant.
+    if relecteur:
+        raise ValueError("Relecteur nommé interdit dans le fichier committé (spec amendée : relecteur vide)")
     ident = ch["identite"]["id"]
     tags = list(ch["etiquettes_source"]["valeur"])
     inv = list(ch["candidats_depuis_inventaire"])
@@ -625,9 +624,9 @@ def assistant_annotation(ch, taxonomy_by_sub, fam_subs, jour, relecteur):
         motif = motif_refus or "sources_imprecises_sans_criteres_observables"
         genre, sous, conf, criteres = "inconnu_motive", None, 0.30, []
         prop_token = f"refus:{motif}"
-        rev_entry = (f"proposition_relecture: relecteur_attendu={relecteur}; date_proposition={jour}; "
+        rev_entry = (f"proposition_relecture: relecteur_attendu=; date_proposition={jour}; "
                      f"decision=rejetee; proposition_assistant={prop_token}")
-        extra = (f"proposition de relecture pour {relecteur} ({jour}, À SIGNER) : proposition assistant rejetée — "
+        extra = (f"proposition de relecture ({jour}, À SIGNER) : proposition assistant rejetée — "
                  f"{prop_txt} ; refus nommé motivé : aucun critère écrit de la "
                  f"taxonomie n'est observable dans l'entrée du lot pour trancher ; "
                  f"inconnu_motive/{motif} provisoire, jamais forcé.")
@@ -648,11 +647,11 @@ def assistant_annotation(ch, taxonomy_by_sub, fam_subs, jour, relecteur):
     if decision == "corrigee":
         genre, sous, conf = fix
         prop_token = f"{genre_p}/{sous_p}"
-        rev_entry = (f"proposition_relecture: relecteur_attendu={relecteur}; date_proposition={jour}; "
+        rev_entry = (f"proposition_relecture: relecteur_attendu=; date_proposition={jour}; "
                      f"decision=corrigee; proposition_assistant={prop_token}; "
                      f"valeur_retenue={genre}/{sous}")
         criteres = taxonomy_by_sub[sous]["criteres"] + [motif_corr]
-        extra = (f"proposition de relecture pour {relecteur} ({jour}, À SIGNER) : proposition corrigée — {motif_corr} "
+        extra = (f"proposition de relecture ({jour}, À SIGNER) : proposition corrigée — {motif_corr} "
                  f"{prop_txt} conservée telle quelle.")
         ann = {
             "identite_chanson": ident,
@@ -671,12 +670,12 @@ def assistant_annotation(ch, taxonomy_by_sub, fam_subs, jour, relecteur):
     # acceptee
     genre, sous, conf = genre_p, sous_p, conf_p
     prop_token = f"{genre_p}/{sous_p}"
-    rev_entry = (f"proposition_relecture: relecteur_attendu={relecteur}; date_proposition={jour}; "
+    rev_entry = (f"proposition_relecture: relecteur_attendu=; date_proposition={jour}; "
                  f"decision=acceptee; proposition_assistant={prop_token}; "
                  f"valeur_retenue={genre}/{sous}")
-    extra = (f"proposition de relecture pour {relecteur} ({jour}, À SIGNER) : proposition assistant acceptée — "
+    extra = (f"proposition de relecture ({jour}, À SIGNER) : proposition assistant acceptée — "
              f"{prop_txt} ; justification par les critères écrits de la taxonomie "
-             f"citée ci-dessus ; en attente de signature du relecteur humain ({relecteur}), distinct de l'assistant {ASSISTANT_ID}.")
+             f"citée ci-dessus ; en attente de signature du relecteur humain (non nommé ici), distinct de l'assistant {ASSISTANT_ID}.")
     ann = {
         "identite_chanson": ident,
         "genre": genre,
@@ -727,13 +726,17 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
     if payload.get("assistant") != ASSISTANT_ID:
         err(f"assistant incorrect : {payload.get('assistant')}")
     relecteur = payload.get("relecteur")
-    if not relecteur or relecteur.startswith("assistant") or relecteur.startswith("regle"):
-        err(f"relecteur invalide : {relecteur!r}")
+    if not signe and relecteur is not None:
+        err(f"relecteur nommé interdit dans le fichier committé proposed : {relecteur!r}")
+    if signe and (not relecteur or relecteur.startswith("assistant") or relecteur.startswith("regle")):
+        err(f"relecteur invalide pour signed : {relecteur!r}")
     vh = payload.get("verdict_humain") or {}
     if set(vh.keys()) != {"relecteur", "date_relecture", "relecteur_attendu", "par_lot", "note"}:
         err(f"verdict_humain : clés hors gabarit {sorted(vh.keys())}")
     else:
-        if vh.get("relecteur_attendu") != relecteur:
+        if not signe and vh.get("relecteur_attendu") is not None:
+            err("verdict_humain.relecteur_attendu doit être null dans le fichier committé proposed")
+        if signe and vh.get("relecteur_attendu") != relecteur:
             err("verdict_humain.relecteur_attendu != relecteur racine")
         pl = vh.get("par_lot")
         if not signe:
@@ -782,20 +785,28 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
             err(f"lot {idx} : identités ≠ tranche déterministe attendue")
         if len(got) > LOT_SIZE:
             err(f"lot {idx} dépasse {LOT_SIZE}")
-        for cle in ("nombre", "acceptees", "corrigees", "rejetees"):
-            if cle not in lot:
-                err(f"lot {idx} : compteur manquant {cle}")
-        if lot.get("nombre") != len(got):
-            err(f"lot {idx} : nombre incohérent")
-        somme = (lot.get("acceptees", -1) + lot.get("corrigees", -1)
-                 + lot.get("rejetees", -1))
-        if somme != len(got):
-            err(f"lot {idx} : acceptées+corrigées+rejetées != nombre")
-        taux = lot.get("taux_correction_rejet")
-        if taux is None or not (0.0 <= taux <= 1.0):
-            err(f"lot {idx} : taux_correction_rejet absent/hors borne")
-        elif got and abs(taux - (lot["corrigees"] + lot["rejetees"]) / len(got)) > 0.0001:
-            err(f"lot {idx} : taux_correction_rejet incohérent avec les compteurs")
+        if not signe:
+            for cle in ("nombre", "propositions_en_attente_relecture", "verdicts_humains_consignes"):
+                if cle not in lot:
+                    err(f"lot {idx} : compteur manquant {cle}")
+            if "taux_correction_rejet" in lot:
+                err(f"lot {idx} : taux_correction_rejet interdit sans verdict humain (fichier committé)")
+            if lot.get("nombre") != len(got):
+                err(f"lot {idx} : nombre incohérent")
+            if lot.get("propositions_en_attente_relecture") != len(got):
+                err(f"lot {idx} : propositions_en_attente_relecture != nombre")
+            if lot.get("verdicts_humains_consignes") != 0:
+                err(f"lot {idx} : verdicts_humains_consignes doit être 0 dans le fichier committé")
+        else:
+            for cle in ("nombre", "acceptees", "corrigees", "rejetees"):
+                if cle not in lot:
+                    err(f"lot {idx} : compteur manquant {cle}")
+            if lot.get("nombre") != len(got):
+                err(f"lot {idx} : nombre incohérent")
+            somme = (lot.get("acceptees", -1) + lot.get("corrigees", -1)
+                     + lot.get("rejetees", -1))
+            if somme != len(got):
+                err(f"lot {idx} : acceptées+corrigées+rejetées != nombre")
     if sorted(vus) != sorted(residu):
         err("union des lots != résidu")
     for a in annotations:
@@ -832,6 +843,18 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
                 err(f"{ident} : sous-genre absent_lot_1_verifie attribué ({a['sous_genre']})")
             if not any(s.startswith("taxonomie ") for s in a["sources_precises"]):
                 err(f"{ident} : aucun critère de taxonomie cité")
+        # Classification spec amendée (un nom par chanson, jamais de silence) :
+        # - proposed_en_attente_relecture : valeur annotée, pas encore signée
+        # - inconnu_motive_provisoire : genre inconnu_motive + motif fermé
+        #   (le refus de proposition de l'assistant est conservé ci-dessous)
+        if not signe:
+            if a["genre"] == "inconnu_motive":
+                classe = "inconnu_motive_provisoire"
+            else:
+                classe = "proposed_en_attente_relecture"
+            if not any(x.startswith("proposition_relecture:") or "proposition assistant" in x
+                       for x in a["desaccords_conserves"]):
+                err(f"{ident} : aucune proposition conservée pour la classe {classe}")
         txt = " ".join(a["sources_precises"]) + " " + " ".join(a["desaccords_conserves"])
         if ".mid" in txt or "MIDI/" in txt:
             err(f"{ident} : MIDI source référencé dans le fichier")
@@ -848,7 +871,7 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
                           r"(?:; valeur_retenue=([^;]+))?$")
         prefixe_ligne = "relecture_humaine:"
     else:
-        pat = _re.compile(r"^proposition_relecture: relecteur_attendu=([^;]+); date_proposition=([^;]+); "
+        pat = _re.compile(r"^proposition_relecture: relecteur_attendu=([^;]*); date_proposition=([^;]+); "
                           r"decision=(acceptee|corrigee|rejetee); proposition_assistant=([^;]+)"
                           r"(?:; valeur_retenue=([^;]+))?$")
         prefixe_ligne = "proposition_relecture:"
@@ -867,8 +890,11 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
             continue
         rl, dt, dec, prop_tok, val_ret = m.groups()
         decisions_par_id[ident] = dec
-        if rl != relecteur or rl.startswith("assistant") or rl.startswith("regle"):
-            err(f"{ident} : relecteur de la ligne != relecteur racine ({rl!r})")
+        if signe:
+            if rl != relecteur or rl.startswith("assistant") or rl.startswith("regle"):
+                err(f"{ident} : relecteur de la ligne != relecteur racine ({rl!r})")
+        elif rl != "":
+            err(f"{ident} : relecteur_attendu non vide dans le fichier committé ({rl!r})")
         if signe:
             if dt != (vh.get("date_relecture") if isinstance(vh, dict) else None):
                 err(f"{ident} : date_relecture de la ligne != verdict_humain.date_relecture ({dt})")
@@ -892,7 +918,7 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
             if not any(x.startswith(base + f"refus ({a['motif_inconnu_motive']})")
                        for x in a["desaccords_conserves"]):
                 err(f"{ident} : refus assistant non conservé dans desaccords_conserves")
-    if len(decisions_par_id) == len(annotations):
+    if signe and len(decisions_par_id) == len(annotations):
         for idx, lot in enumerate(lots):
             got = lot.get("identites") or []
             rec = {"acceptee": 0, "corrigee": 0, "rejetee": 0}
@@ -903,6 +929,11 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
                     lot.get("acceptees"), lot.get("corrigees"), lot.get("rejetees")):
                 err(f"lot {idx} : compteurs != ligne de relecture recalculée {rec}")
     resume = payload.get("resume_comptages") or {}
+    if not signe:
+        if resume.get("verdicts_humains_consignes") != 0:
+            err("resume_comptages.verdicts_humains_consignes doit être 0 dans le fichier committé")
+        if resume.get("propositions_en_attente_relecture") != len(residu):
+            err("resume_comptages.propositions_en_attente_relecture incohérent")
     if resume.get("propositions_presentees_acceptees") is not None and len(decisions_par_id) == len(annotations):
         rec_tot = Counter(decisions_par_id.values())
         if (resume.get("propositions_presentees_acceptees") != rec_tot.get("acceptee", 0)
@@ -919,6 +950,8 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
 
 
 def run_assistant(sources, taxonomy, regles_payload, jour, relecteur, deadline, max_seconds):
+    if relecteur:
+        raise ValueError("Relecteur nommé interdit pour le fichier committé (spec amendée)")
     fam_subs, taxonomy_by_sub = build_taxonomy_index(taxonomy)
     by_id = {c["identite"]["id"]: c for c in sources["chansons"]}
     residu_ids = sorted(s["identite_chanson"] for s in regles_payload["chansons_sans_decision_de_cette_passe"])
@@ -932,7 +965,7 @@ def run_assistant(sources, taxonomy, regles_payload, jour, relecteur, deadline, 
         nb_acc = nb_corr = nb_rej = 0
         for ident in lot_ids:
             ann, decision, motif = assistant_annotation(
-                by_id[ident], taxonomy_by_sub, fam_subs, jour, relecteur)
+                by_id[ident], taxonomy_by_sub, fam_subs, jour, None)
             if list(ann.keys()) != FIELDS:
                 raise ValueError(f"Champs hors schéma pour {ident}")
             annotations.append(ann)
@@ -948,10 +981,8 @@ def run_assistant(sources, taxonomy, regles_payload, jour, relecteur, deadline, 
             "lot": len(lots),
             "identites": lot_ids,
             "nombre": len(lot_ids),
-            "acceptees": nb_acc,
-            "corrigees": nb_corr,
-            "rejetees": nb_rej,
-            "taux_correction_rejet": round((nb_corr + nb_rej) / len(lot_ids), 4) if lot_ids else 0.0,
+            "propositions_en_attente_relecture": len(lot_ids),
+            "verdicts_humains_consignes": 0,
         })
     annotations.sort(key=lambda a: a["identite_chanson"])
     payload = {
@@ -970,32 +1001,36 @@ def run_assistant(sources, taxonomy, regles_payload, jour, relecteur, deadline, 
                      "(annotateur=assistant, jamais signée par un humain dans ce fichier) ou un "
                      "refus de proposition nommé (inconnu_motive motivé). La signature humaine "
                      "s'enregistre dans verdict_humain (pattern r46/r50 : relecteur=None tant "
-                     "que la personne désignée n'a pas signé) ; le taux publié par lot est le "
-                     "taux de divergence des propositions, à confirmer par cette signature.",
+                     "que la personne désignée n'a pas signé ; aucun relecteur nommé ici) ; "
+                     "par lot : propositions en attente + 0 verdict humain consigné, "
+                     "sans aucun taux d'accord calculé.",
         },
         "version_taxonomie": taxonomy.get("version"),
         "date_annotation": jour,
         "assistant": ASSISTANT_ID,
-        "relecteur": relecteur,
+        "relecteur": None,
         "relecture": ("PROPOSITIONS non signées : annotateur=assistant sur les 1058 entrées ; "
-                      "chaque entrée porte une ligne structurée « proposition_relecture: "
-                      "relecteur_attendu=...; date_proposition=...; decision=acceptee|corrigee|rejetee; "
-                      "proposition_assistant=... » dans desaccords_conserves. La signature du "
-                      "relecteur humain remplit verdict_humain ci-dessous (relecteur/date à None "
-                      "validés par --check tant qu'elle n'est pas apposée)."),
+                      "aucun relecteur nommé dans ce fichier (relecteur null, lignes "
+                      "proposition_relecture sans identité). Chaque entrée porte une ligne "
+                      "« proposition_relecture: relecteur_attendu=; date_proposition=...; "
+                      "decision=acceptee|corrigee|rejetee; proposition_assistant=... ». "
+                      "Taux d'accord : aucun (0 verdict humain consigné) ; la signature "
+                      "humaine (--sign puis --merge) est hors périmètre de cette tâche."),
         "verdict_humain": {
             "relecteur": None,
             "date_relecture": None,
-            "relecteur_attendu": relecteur,
+            "relecteur_attendu": None,
             "par_lot": {str(l["lot"]): None for l in lots},
-            "note": ("à remplir uniquement par le relecteur humain désigné ("
-                     + relecteur + ") après relecture des propositions ; jamais par la commande"),
+            "note": ("à remplir uniquement par le relecteur humain désigné après "
+                     "relecture des propositions ; jamais par la commande"),
         },
         "taille_lot_max": LOT_SIZE,
         "lots": lots,
         "resume_comptages": {
             "total_residu": len(residu_ids),
             "annotations_assistant": len(annotations),
+            "propositions_en_attente_relecture": len(residu_ids),
+            "verdicts_humains_consignes": 0,
             "propositions_presentees_acceptees": compteurs["acceptee"],
             "propositions_presentees_corrigees": compteurs["corrigee"],
             "propositions_presentees_rejetees": compteurs["rejetee"],
@@ -1031,7 +1066,7 @@ def sign_payload(payload, signataire, date_signature):
         raise ValueError(f"Fichier déjà signé ou statut inattendu : {out.get('statut')!r}")
     vh = out.get("verdict_humain") or {}
     attendu = vh.get("relecteur_attendu")
-    pat_p = _re_s.compile(r"^proposition_relecture: relecteur_attendu=([^;]+); date_proposition=([^;]+); "
+    pat_p = _re_s.compile(r"^proposition_relecture: relecteur_attendu=([^;]*); date_proposition=([^;]+); "
                           r"decision=(acceptee|corrigee|rejetee); proposition_assistant=([^;]+)"
                           r"(?:; valeur_retenue=([^;]+))?$")
     for a in out["annotations"]:
@@ -1039,7 +1074,7 @@ def sign_payload(payload, signataire, date_signature):
         if len(lignes) != 1:
             raise ValueError(f"{a['identite_chanson']} : {len(lignes)} ligne(s) proposition_relecture")
         m = pat_p.match(lignes[0])
-        if not m or m.group(1) != attendu:
+        if not m or (attendu not in (None, "") and m.group(1) != attendu):
             raise ValueError(f"{a['identite_chanson']} : ligne proposition illisible ou relecteur_attendu divergent")
         dec, prop_tok, val_ret = m.group(3), m.group(4), m.group(5)
         sig = (f"relecture_humaine: relecteur={signataire}; date_relecture={date_signature}; "
@@ -1052,6 +1087,21 @@ def sign_payload(payload, signataire, date_signature):
             (s.replace("proposition de relecture pour ", "relecture signée par ")
              .replace("À SIGNER", "SIGNÉE") if s.startswith("proposition de relecture ") else s)
             for s in a["sources_precises"]]
+    # Les lots proposed (sans taux) retrouvent leurs compteurs signed,
+    # recalculés depuis les décisions signées de chaque lot.
+    par_id = {}
+    for a in out["annotations"]:
+        lignes = [x for x in a["desaccords_conserves"] if x.startswith("relecture_humaine:")]
+        par_id[a["identite_chanson"]] = lignes[0] if lignes else ""
+    for lot in out["lots"]:
+        nb = {"acceptee": 0, "corrigee": 0, "rejetee": 0}
+        for ident in lot["identites"]:
+            ligne = par_id.get(ident, "")
+            for k in nb:
+                if f"decision={k}" in ligne:
+                    nb[k] += 1
+        lot["acceptees"], lot["corrigees"], lot["rejetees"] = nb["acceptee"], nb["corrigee"], nb["rejetee"]
+        lot["taux_correction_rejet"] = round((nb["corrigee"] + nb["rejetee"]) / lot["nombre"], 4) if lot["nombre"] else 0.0
     out["relecteur"] = signataire
     out["statut"] = "signed"
     out["acceptation_humaine_revendiquee"] = True
@@ -1059,7 +1109,7 @@ def sign_payload(payload, signataire, date_signature):
     out["verdict_humain"] = {
         "relecteur": signataire,
         "date_relecture": date_signature,
-        "relecteur_attendu": attendu,
+        "relecteur_attendu": signataire,
         "par_lot": {str(l["lot"]): date_signature for l in out["lots"]},
         "note": ("signé par le relecteur humain désigné (" + signataire
                  + ") après relecture des propositions ; jamais par la commande seule"),
@@ -1300,8 +1350,8 @@ def main(argv=None):
                     help="sortie (défaut selon mode : annotations-regles.json / annotations-assistant.json)")
     ap.add_argument("--regles", default=str(REGLES_OUT_DEFAULT),
                     help="annotations-regles.json (résidu, mode assistant)")
-    ap.add_argument("--relecteur", default=DEFAULT_RELECTEUR,
-                    help="relecteur humain ATTENDU désigné dans le gabarit verdict_humain (défaut: identité complète), distinct de l'assistant ; ne signe pas dans ce fichier")
+    ap.add_argument("--relecteur", default=None,
+                    help="déprécié (spec amendée) : aucun relecteur nommé dans le fichier committé ; --sign-relecteur est requis pour signer")
     ap.add_argument("--check", default=None,
                     help="valider un fichier assistant existant sans le régénérer (mode assistant)")
     ap.add_argument("--sign", default=None, metavar="FICHIER",
@@ -1433,8 +1483,8 @@ def main(argv=None):
                   f"presentees_acceptees={r['propositions_presentees_acceptees']}, presente_corrigees={r['propositions_presentees_corrigees']}, "
                   f"presentees_rejetees={r['propositions_presentees_rejetees']})")
             return 0
-        if not args.relecteur or args.relecteur.startswith("assistant") or args.relecteur.startswith("regle"):
-            print("ERREUR: --relecteur attendu nommé requis (distinct de l'assistant)", file=sys.stderr)
+        if args.relecteur:
+            print("ERREUR: --relecteur nommé interdit pour le fichier committé (spec amendée : relecteur vide) ; utiliser --sign-relecteur pour signer", file=sys.stderr)
             return 1
         payload = run_assistant(sources, taxonomy, regles_payload, args.date,
                                 args.relecteur, deadline, args.max_seconds)
