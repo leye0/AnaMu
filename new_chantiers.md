@@ -15,10 +15,11 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
 - Fichiers (privés, hors dépôt) : `~/projects/anamu-data/pop/banque-1000/midi/`
   (1000 fichiers) et `lyrics/` associés. Manifeste des métadonnées committé :
   [`corpus/pop/genre/banque-1000-manifest.json`](corpus/pop/genre/banque-1000-manifest.json).
-- Composition : 404 complets du catalogue (classifieur interne) + 596 candidats
-  du pool du zip vérifiés un par un ; 171 titres-version (démo/live/take/
-  acoustic/instrumental/remix/suffixes `.1`/`.2`) purgés puis recomplétés par
-  déduplication sur titre de base.
+- Composition actuelle : **368 complets du catalogue + 632 candidats du pool**
+  du zip (manifeste v2, `purges_version: 171`). Les 171 titres-version
+  (démo/live/take/acoustic/instrumental/remix/suffixes `.1`/`.2`) initialement
+  présents ont été purgés puis recomplétés par déduplication sur titre de base ;
+  chaque candidat du pool a été vérifié un par un (durée + couverture paroles).
 - Zip source conservé : `~/projects/anamu-data/pop/Lyrics-MIDI-Dataset-CC-BY-NC-SA.zip`
   (7,28 Gio, 803 939 membres). Catalogue extrait à côté :
   `~/projects/anamu-data/pop/catalogue-1331/` (1292/1331 MIDI du catalogue,
@@ -41,9 +42,11 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
 ### Genres/sous-genres des 1331 chansons pop (connaissance du modèle)
 
 - État final : [`corpus/pop/genre/annotations-connaissance-v3.json`](corpus/pop/genre/annotations-connaissance-v3.json)
-  — **1285/1331 résolues** (360 premier coup + 880 recherche R2 + 45 R3), 46 restantes.
+  — **1285/1331 résolues** (360 premier coup + 880 recherche R2 + 45 R3) ;
+  les 46 restantes sont taguées `pop` par décision du propriétaire (§4.1),
+  soit 1331/1331 avec un genre nommé, dont 46 par défaut non vérifié.
 - Restes nommés : [`corpus/pop/genre/restes-apres-r3.json`](corpus/pop/genre/restes-apres-r3.json)
-  (79 hésitantes au stade R2, 46 après R3 — chaque item dit ce qui trancherait).
+  (état avant le tag pop du §4.1 ; chaque item y dit ce qui aurait tranché).
 - Échantillon de contrôle humain préparé (30 chansons, verdicts à consigner) :
   [`corpus/pop/genre/echantillon-controle-connaissance.json`](corpus/pop/genre/echantillon-controle-connaissance.json).
 - Provenance complète : tranches v1 + R2 + R3 dans `corpus/pop/genre/connaissance/`,
@@ -143,7 +146,8 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
    Le triage d'affirmations utilisé en vague 1 (sur les anciennes analyses
    dumpées, historique git) est réutilisable comme protocole.
 3. **Contrôle qualité de la banque** (optionnel mais recommandé avant usage
-   comme référence) : échantillon des 596 entrées « pool » confronté à de
+   comme référence) : échantillon des entrées « pool » de la banque (632,
+   dont 171 de recomplétion post-purge) confronté à de
    vraies durées externes pour mesurer le taux réel de complets (le classifieur
    interne vise ~95 % de précision d'après sa calibration).
 4. **39 identités du catalogue absentes du zip** (aucune taille+empreinte
