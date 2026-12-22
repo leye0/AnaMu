@@ -238,6 +238,52 @@ Couverture actuelle (24 traits L1 en données dans
    les plus proches d'un faisceau de traits, citations complètes. Le genre
    reste une métadonnée sourcée : jamais un trait détecté par le moteur.
 
+### 3.4 Ce qui manque et n'est pas encore tranché
+
+Limites moteur mesurées (session du 22 décembre, confrontation §3.2) :
+
+- **Taille de rapport** : les findings de `motif_family_context` seuls font
+  ~45 Mio sur a19/a38 (familles autonomes 27,7 Mio, contours ~1 Mio après
+  plafonnement) — au-dessus du plafond moteur de 25 Mio pour un rapport
+  complet. Les profils de production via le runner lourd ne sont pas vérifiés
+  depuis ces changements ; la taille, pas seulement le temps, doit entrer
+  dans le calibrage.
+- **Biais d'énumération des résultats partiels** : quand un budget coupe une
+  recherche, les relations émises sont celles du début de l'énumération
+  (ex. `discover_order_extents` épuise son budget sur les reversals avant les
+  permutations, qui sortent à zéro sur fichiers denses). Le statut `blocked`
+  le signale, mais pas le sens du biais.
+- **Étapes quasi vides aux budgets de production** : `segmented` n'a jamais
+  complété sur aucun fichier testé (partiels token de quelques relations) ;
+  `sparse` émet 0 relation sur a19 au plafond d'appel actuel (43 formes
+  complètes coûteraient ~1,5 s). Garder, resserrer ou remplacer ces étapes
+  est une décision ouverte.
+- **Angle mort monophonique résiduel** : les lignes récupérées gloutonneusement
+  exigent ≥45 % de couverture d'onsets ; les canaux mixtes denses (ex. piste
+  lead+guitare d'a07, couverture 18 %) et les nappes restent invisibles pour
+  `motif_family_context`. Le riff a07 y est indétectable en l'état.
+
+Décisions et vérifications manquantes :
+
+- **Seuils de confrontation non définis** : le triage soutenu/non-soutenu du
+  §3.3.2 n'a pas de critères opérationnels écrits (tolérance d'horodatage,
+  exactitude des hauteurs exigée, statut d'une sous-séquence « contour »).
+  La session a utilisé des verdicts ad hoc (±10 s, sous-séquence en fenêtre).
+- **Format du layer intermédiaire non spécifié** : les traits L1 existent en
+  données, mais les objets nommés (frontières de sections nommées, grille
+  d'accords par section, ligne de chant candidate) n'ont ni représentation ni
+  critères d'acceptation définis.
+- **Conventions d'accords non tranchées** : racine en cas d'ambiguïté,
+  inversions, extensions (7e, 9e), emprunts — à décider depuis les cours
+  (voicings jazz, tonalité) avant d'implémenter les accords nommés §3.2.
+- **Vérification moteur de bout en bout absente** : depuis les changements de
+  session, seul l'appel direct au détecteur a été mesuré ; un run complet
+  `analyse-piece` sous caps temps/taille/RAM sur a19, a38, a07 reste à faire.
+- **Coût de production par type de fichier** : les fichiers type-0 denses
+  (~3300 attaques éligibles après récupération) coûtent ~7 s pour ce seul
+  détecteur ; le budget temps d'un batch profils sur les 50 aveugles (puis la
+  banque) n'est pas encore chiffré dans ce document.
+
 ## 4. Données locales privées (hors dépôt, inventaire)
 
 - `~/projects/anamu-data/pop/Lyrics-MIDI-Dataset-CC-BY-NC-SA.zip` — zip source
