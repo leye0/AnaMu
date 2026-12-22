@@ -1490,17 +1490,123 @@ def construire_inventaire(v2_path: Path = DEFAULT_V2,
     return document, ecarts
 
 
+def verifier_fichier_lexique(path: Path) -> list[str]:
+    """Contrôle borné d'un fichier de lexique de famille (mode --check).
+
+    Schéma d'entrée (champs requis, famille fermée, mode/repli, citation
+    existante et fonction présente), relecteur nommé, formulations avec
+    effectifs humains, absence de pourcentage nu, et couverture : chaque
+    couple exposé de la famille dans l'inventaire fermé a une entrée ou un
+    repli nommé ; pour une famille à zéro couple (basse : facette v2
+    patron_basse hors couples de traits), chaque facette déclarée couverte
+    doit figurer dans les projections v2 committées avec la même structure.
+    """
+    ecarts: list[str] = []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"fichier illisible {path}: {exc}"]
+    famille = data.get("famille")
+    if famille not in FAMILLES_FERMEES:
+        ecarts.append(f"famille hors liste fermée: {famille}")
+    entrees = data.get("entrees")
+    if not isinstance(entrees, list) or not entrees:
+        ecarts.append("entrees absent ou vide")
+        return ecarts
+    vues: set = set()
+    for i, e in enumerate(entrees):
+        if not isinstance(e, dict):
+            ecarts.append(f"entree[{i}]: non-objet")
+            continue
+        cle = (e.get("kind"), e.get("detector")) if e.get("kind") else e.get("facette")
+        if cle in vues:
+            ecarts.append(f"entree[{i}]: doublon {cle}")
+        vues.add(cle)
+        if e.get("famille") != famille:
+            ecarts.append(f"entree[{i}] {cle}: famille {e.get('famille')} != {famille}")
+        for champ in ("nom_francais", "definition_courte", "sens_ecoute", "formulation_type"):
+            if not str(e.get(champ) or "").strip():
+                ecarts.append(f"entree[{i}] {cle}: champ vide {champ}")
+        if not str(e.get("relecteur") or "").strip():
+            ecarts.append(f"entree[{i}] {cle}: relecteur absent")
+        cit = e.get("citation_source") or {}
+        cpath = REPO / str(cit.get("fichier") or "")
+        if not cpath.is_file():
+            ecarts.append(f"entree[{i}] {cle}: fichier cité absent {cit.get('fichier')}")
+        elif f"def {cit.get('fonction')}(" not in cpath.read_text(encoding="utf-8", errors="ignore"):
+            ecarts.append(f"entree[{i}] {cle}: fonction {cit.get('fonction')} absente de {cit.get('fichier')}")
+        if e.get("mode") == "repli_nom_technique":
+            repli = e.get("repli") or {}
+            if repli.get("nom_technique_conserve") != f"{e.get('kind')} / {e.get('detector')}":
+                ecarts.append(f"entree[{i}] {cle}: repli.nom_technique_conserve incorrect")
+            if not str(repli.get("limite_ecrite") or "").strip():
+                ecarts.append(f"entree[{i}] {cle}: repli.limite_ecrite vide")
+        elif e.get("mode") == "traduit":
+            if "repli" in e:
+                ecarts.append(f"entree[{i}] {cle}: repli présent en mode traduit")
+        else:
+            ecarts.append(f"entree[{i}] {cle}: mode hors enum: {e.get('mode')}")
+        formulation = str(e.get("formulation_type") or "")
+        if "chansons sur" not in formulation:
+            ecarts.append(f"entree[{i}] {cle}: formulation sans effectif humain (k/N chansons)")
+        if "%" in formulation and "chansons sur" not in formulation:
+            ecarts.append(f"entree[{i}] {cle}: pourcentage sans effectif dans la formulation")
+        if e.get("vocal_dependent") and "partie chantée non validée" not in (
+                str(e.get("definition_courte") or "") + str(e.get("sens_ecoute") or "")):
+            ecarts.append(f"entree[{i}] {cle}: trait vocal sans la limite « partie chantée non validée »")
+    # Couverture de famille contre l'inventaire fermé.
+    inv_path = REPO / "corpus/pop/lexique/inventaire.json"
+    if inv_path.is_file():
+        inv = json.loads(inv_path.read_text(encoding="utf-8"))
+        exposes_famille = {(x.get("kind"), x.get("detector"))
+                             for x in inv.get("entrees") or [] if x.get("famille") == famille}
+        couverts = {(e.get("kind"), e.get("detector")) for e in entrees
+                    if isinstance(e, dict) and e.get("kind")}
+        for cle in sorted(exposes_famille - couverts):
+            ecarts.append(f"couple exposé de la famille {famille} sans entrée ni repli: {cle}")
+        for cle in sorted(couverts - exposes_famille):
+            ecarts.append(f"entrée sans couple exposé de la famille {famille}: {cle}")
+    # Familles à zéro couple : facettes v2 déclarées présentes dans le lot.
+    if famille == "basse":
+        v2_path = REPO / "corpus/pop/lot100/projections-v2.json"
+        if v2_path.is_file():
+            facettes_attendues = ["patron_basse.par_signature",
+                                  "patron_basse.partition_basse_selectionnee"]
+            presentes = {e.get("facette") for e in entrees if isinstance(e, dict)}
+            for fac in facettes_attendues:
+                if fac not in presentes:
+                    ecarts.append(f"facette v2 basse non couverte: {fac}")
+            v2 = json.loads(v2_path.read_text(encoding="utf-8"))
+            for proj in v2.get("projections") or []:
+                pb = proj.get("patron_basse")
+                if not isinstance(pb, dict) or "par_signature" not in pb \
+                        or "partition_basse_selectionnee" not in pb:
+                    ecarts.append("projection v2 sans la structure patron_basse attendue")
+                    break
+    return ecarts
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="pop_lexique",
         description="Inventaire fermé des détecteurs du lookup pop (chantier 59).")
-    parser.add_argument("--inventaire", action="store_true", required=True,
+    parser.add_argument("--inventaire", action="store_true",
                         help="Générer l'inventaire fermé des couples exposés")
-    parser.add_argument("--out", type=Path, required=True,
+    parser.add_argument("--check", type=Path,
+                        help="Vérifier un fichier de lexique de famille (schéma et couverture, sortie bornée)")
+    parser.add_argument("--out", type=Path,
                         help="Fichier inventaire.json à écrire")
     parser.add_argument("--projections-v2", type=Path, default=DEFAULT_V2)
     parser.add_argument("--projections-v1", type=Path, default=DEFAULT_V1)
     args = parser.parse_args(argv)
+    if args.check is not None:
+        ecarts = verifier_fichier_lexique(args.check)
+        resume = {"check": str(args.check), "ecarts": ecarts,
+                  "statut": "conforme" if not ecarts else "non_conforme"}
+        print(json.dumps(resume, ensure_ascii=False, indent=2))
+        return 1 if ecarts else 0
+    if not args.inventaire or args.out is None:
+        parser.error("--inventaire et --out sont requis hors --check")
     try:
         document, ecarts = construire_inventaire(
             args.projections_v2, args.projections_v1)
