@@ -3,12 +3,13 @@
 Porte rejouable `analysis/validation/r52_contenu_guard.py` (étend r51 sans
 desserrement). Commandes :
 
-- `timeout 900 python3 analysis/validation/r52_contenu_guard.py` — vert en ~15 s
-  (relecture MIDI ~11 s + rejeu séquentiel des portes précédentes) ;
+- `timeout 900 python3 analysis/validation/r52_contenu_guard.py` — vert
+  (relecture MIDI ~11 s + rejeu séquentiel des portes précédentes, dont
+  r51 nu qui rejoue r50 intégralement) ;
 - `timeout 900 python3 analysis/validation/r52_contenu_guard.py --countercase` — vert ;
-- `timeout 300 python3 analysis/validation/r51_contenu_guard.py --skip-r50` — vert
-  (voir la limite nommée r50 ci-dessous : le rejeu r50 intégré de r51 est rouge
-  de concordance préexistant sur HEAD, sans rapport avec cette porte).
+- `timeout 300 python3 analysis/validation/r51_contenu_guard.py` — vert
+  (base r51 + rejeu r50_promotion_guard intégré exit=0) ;
+- `timeout 300 python3 analysis/validation/r50_promotion_guard.py` — vert.
 
 La porte relit les **sept MIDI committés** des six campagnes r52 depuis les
 octets (`mido`), recalcule chaque pattern et exige la concordance avec la
@@ -102,32 +103,39 @@ Source « avant » : `r52-benchmark-avant-contenu.json` (relu, jamais réécrit 
 ## Portes précédentes rejouées
 
 La porte rejoue séquentiellement, en mode normal, seize portes vertes :
-`r51_contenu_guard --skip-r50` + les quinze sous-gardes r46–r50
-(r46_midi_conversion, r47_plan, r47_vocabulary, r48_consumption,
+`r51_contenu_guard` nu (qui rejoue lui-même `r50_promotion_guard`
+intégral, exit=0 au rejeu de cette reprise) + les quinze sous-gardes
+r46–r50 (r46_midi_conversion, r47_plan, r47_vocabulary, r48_consumption,
 r48_promotion, r49_body_consumption, r49_concept_proofs, r49_couverture,
 r49_vocabulary, r50_body_consumption, r50_couverture, r50_genres_proofs,
 r50_percussion, r50_rythme_percussion_proofs, r50_vocabulary) — toutes
-exit=0 au rejeu de cette tâche (walls 0,06–1,2 s chacune). Aucun seuil
-de ces portes n'est desserré par la porte r52.
+exit=0 au rejeu de cette tâche (walls 0,06–1,2 s chacune ; r51 nu ~23 s
+avec son rejeu r50 intégré). Aucun seuil de ces portes n'est desserré
+par la porte r52.
 
-**Limite nommée (préexistante sur HEAD, non masquée)** :
-`r50_promotion_guard.py` intégral reste rouge sur son contrôle [c] de
-concordance publié/rejoué, parce que les rotations r52 ont fait baisser le
-générique rejoué des demandes r50 sous les valeurs publiées à l'époque r50
-(benchmark32 1/32 relu vs 4/32 publié, trio36 0/36 vs 4/36, moderne40 0/40
-vs 6/40, sonate96 1/96 vs 5/96). C'est une amélioration (générique plus bas,
-seuil 0,25 inchangé), mais la concordance stricte exigée par r50 n'est pas
-desserrée pour autant : la régénération de l'artefact publié r50 est hors
-du périmètre fichiers de cette tâche (garde r52 + ce bilan). Conséquence
-vérifiable : `timeout 300 python3 analysis/validation/r51_contenu_guard.py`
-(avec son rejeu r50 intégré) sort en exit=1 sur la base r51 verte, alors que
-`--skip-r50` (flag propre de r51) est vert. La porte r52 rejoue donc
-`r51 --skip-r50` et les 15 sous-gardes séparément, et nomme cet écart ici
-plutôt que de le couvrir.
+**Concordance r50 restaurée (reprise)** : `r50_promotion_guard` était
+rouge sur son contrôle [c] parce que les rotations r52 avaient fait
+baisser le générique rejoué des demandes r50 sous les valeurs « après »
+publiées à l'époque r50 dans
+`r50-planificateur-corps-entier.{json,md}`. L'artefact a été **régénéré
+par son propre générateur** (`r50_body_consumption_guard.py --campaign`,
+PASS, 15,8 s) : les valeurs « avant » figées sont inchangées
+(11/32, 12/36, 15/40, 33/96), les « après » re-mesurés valent
+benchmark32 1/32 (0,0312), trio36 0/36, piece_moderne40 0/40,
+sonate96 1/96 (0,0104) — générique toujours en baisse stricte vs avant,
+corps_errors vides, budgets respectés. La concordance stricte
+publié==rejoué de [c] est conservée telle quelle (aucun desserrement,
+aucun `<=` substitué) ; rejeus vérifiés : r50 intégral exit=0 (~23 s),
+r51 nu exit=0 (~23 s, son rejeu r50 intégré exit=0). Nuance re-mesurée
+par le générateur : la critique de piece_moderne40 ressort `blocked`
+(était `ok` à l'époque r50) ; le contrôle [c] ne porte pas sur ce champ
+et la campagne reste PASS sur ses critères publiés (corps, baisse,
+budgets) — écart moteur préexistant, nommé ici plutôt que masqué.
 
-r44 n'a pas de garde lecture-seule rejouable dans le dépôt
-(`r44_benchmark_generation.py` est un générateur) ; ses budgets sont relus
-via le benchmark r52 figé (budgets publiés r43/r44/r46).
+r44 : le garde-fou budgets borné
+`r44_benchmark_generation.py --assert-budgets` a été rejoué à cette
+reprise — PASS exit=0 (7,5 s, aucune écriture au dépôt) ; ses budgets
+sont aussi relus via le benchmark r52 figé (budgets publiés r43/r44/r46).
 
 ## Limites nommées
 
