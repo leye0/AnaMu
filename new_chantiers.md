@@ -238,6 +238,27 @@ Couverture actuelle (24 traits L1 en données dans
    les plus proches d'un faisceau de traits, citations complètes. Le genre
    reste une métadonnée sourcée : jamais un trait détecté par le moteur.
 
+### Première lecture intégrée du CLI — confrontation a07/a19
+
+`analyse-piece --midi-profile gm1 --format lecture` produit désormais une
+lecture JSON localisée et un texte français en dix rubriques, depuis le vrai
+moteur. Ce parcours réutilise les observations, les familles motiviques et les
+contrats existants ; il ne passe pas par les anciens scripts traits50 et ne
+constitue pas encore le branchement déclaratif des 24 définitions L1.
+
+La [confrontation musicale et les coûts mesurés](analysis/examples/cli-musical-reading-execution.md)
+montrent les retours Ré–Mi, les registres et la rupture d'effectif d'a07, puis
+les expansions et la coda d'a19. Le lecteur ne bloque plus l'analyse pour des
+doublons de même touche/début/fin. La restitution JSON historique légère d'a07
+passe sous 2 Gio après correction des allocations de projection et d'empreinte.
+Les recherches bornées et les interprétations encore manquantes sont exposées.
+
+Ce premier rendu ne résout pas les noms de sections, les fonctions harmoniques,
+la voix chantée, le groove perçu ni le jugement critique. Les réductions et
+relations déjà calculées doivent encore être mobilisées pour ces descriptions.
+Les limites de §3.4 restent à examiner ; les données motiviques complètes
+restent volumineuses même si le format lecture évite de toutes les sérialiser.
+
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
 Limites moteur mesurées (session du 22 décembre, confrontation §3.2) :

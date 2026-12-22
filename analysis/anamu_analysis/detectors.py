@@ -15,6 +15,7 @@ from .harmonic_geometry import six_four_evidence, augmented_triad_context
 from .six_four_inventory import inventory as six_four_inventory, figure_key as six_four_figure_key
 from .modal_bass_context import modal_bass_context, confront_bass_cadence, bass_free_modal_windows, modal_borrowing_candidates
 from .tonal_relations import contextual_relations
+from .sonority_readings import CHORD_TEMPLATES, sonority_readings, named_readings
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
 from .predominant_relations import predominant_relations
@@ -148,15 +149,6 @@ def event_inventory(features):
         [0, features["end_tick"]], limits=["musical voice count", "real instrument identity", "sounding note durations"])]
 
 
-CHORD_TEMPLATES = {
-    "major_triad": (0, 4, 7), "minor_triad": (0, 3, 7), "diminished_triad": (0, 3, 6),
-    "augmented_triad": (0, 4, 8), "major_minor_seventh_pitch_set": (0, 4, 7, 10),
-    "major_seventh": (0, 4, 7, 11), "minor_seventh": (0, 3, 7, 10),
-    "half_diminished_seventh": (0, 3, 6, 10), "diminished_seventh": (0, 3, 6, 9),
-    "major_sixth": (0, 4, 7, 9), "minor_sixth": (0, 3, 7, 9),
-}
-
-
 def sonority_candidates(features):
     if features["profile_declared"] != "gm1":
         return []
@@ -177,13 +169,17 @@ def sonority_candidates(features):
             continue
         pitches = sorted({n["midi_key"] for n in active.values()})
         pcs = sorted({pitch % 12 for pitch in pitches})
-        candidates = []
-        for root in range(12):
-            relative = {(pc - root) % 12 for pc in pcs}
-            for name, template in CHORD_TEMPLATES.items():
-                if relative == set(template):
-                    candidates.append({"pitch_set_template": name, "candidate_root_pitch_class": root,
-                        "lowest_key_interval_from_candidate_root": (pitches[0] % 12 - root) % 12})
+        candidates = sonority_readings(pitches)
+        partitions = defaultdict(list)
+        for note in active.values():
+            partitions[(note["track"], note["channel"])].append(note)
+        source_readings = []
+        for (track, channel), notes in sorted(partitions.items()):
+            keys = sorted({n["midi_key"] for n in notes})
+            readings = named_readings(keys)
+            source_readings.append({"track": track, "channel_zero_based": channel,
+                "midi_keys": keys, "readings": readings,
+                "active_note_ids": sorted(n["id"] for n in notes)})
         concepts = ["harmony.sonority", "harmony.lowest_pitch"]
         if any(c["pitch_set_template"] == "augmented_triad" for c in candidates):
             concepts.append("harmony.augmented_symmetry")
@@ -192,7 +188,9 @@ def sonority_candidates(features):
         result.append(finding("sonority_candidates", "active_key_sonority", concepts,
             {"active_note_ids": sorted(active), "midi_keys": pitches, "pitch_classes": pcs,
              "lowest_active_key": pitches[0], "profile_assumption": "gm1; channel 9 excluded",
-             "time_basis": "key-down intervals; not acoustical sounding intervals"},
+             "time_basis": "key-down intervals; not acoustical sounding intervals",
+             "source_partition_readings": source_readings,
+             "note_identity_basis": "FIFO convention; same-key occupancy does not depend on which duplicate is released"},
             [tick, ticks[i + 1]], candidates=candidates,
             limits=["spelling", "established tonic", "harmonic function", "cadential function", "bass voice assignment", "perceptual fusion"]))
     return result
@@ -2584,6 +2582,12 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             continue
         ambiguous_notes = {w["kind"] for w in features["warnings"]} & {
             "unmatched_attack", "unmatched_release", "overlapping_same_key"}
+        # A balanced same-key overlap leaves the union of active keys
+        # invariant under FIFO/LIFO identity choices. Only this literal
+        # collection detector may proceed; line/duration mechanisms retain
+        # their stricter contracts, as do unmatched attacks/releases.
+        if name == "sonority_candidates":
+            ambiguous_notes = ambiguous_notes - {"overlapping_same_key"}
         if name in {"motif_direct_transposition_context", "motif_metric_context", "motif_family_context", "orchestral_texture_context", "jazz_voicing_context", "pitch_paired_context", "sonority_candidates", "maximal_recurrence_context", "exact_recurrence", "contextual_six_four", "tonal_continuation", "chromatic_context", "tonal_context", "contrapuntal_context", "cross_line_melodic", "cadential_context", "memory_context", "relational_memory_context"} and ambiguous_notes:
             execution.append({"id": name, "status": "blocked",
                 "reason": "Incomplete or ambiguous note pairing: " + ", ".join(sorted(ambiguous_notes))})

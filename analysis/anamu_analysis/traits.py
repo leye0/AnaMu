@@ -194,10 +194,37 @@ def _jsonable_slow(value: Any) -> Any:
     return str(value)
 
 
+def _canonical_chunks(value, depth=0):
+    # Split the outer report and its observation list before normalizing.
+    # The former path cloned and serialized the complete evidence graph at
+    # once, even for a light report. Two levels preserve the exact canonical
+    # bytes while bounding temporary allocations to individual subdocuments.
+    if depth < 2 and isinstance(value, dict):
+        normalized = {str(key): item for key, item in value.items()}
+        yield "{"
+        for index, key in enumerate(sorted(normalized)):
+            if index:
+                yield ","
+            yield json.dumps(key, ensure_ascii=False) + ":"
+            yield from _canonical_chunks(normalized[key], depth + 1)
+        yield "}"
+    elif depth < 2 and isinstance(value, (list, tuple)):
+        yield "["
+        for index, item in enumerate(value):
+            if index:
+                yield ","
+            yield from _canonical_chunks(item, depth + 1)
+        yield "]"
+    else:
+        yield json.dumps(_jsonable(value), ensure_ascii=False, sort_keys=True,
+                         separators=(",", ":"))
+
+
 def canonical_fingerprint(value: Any) -> str:
-    canonical = json.dumps(_jsonable(value), ensure_ascii=False, sort_keys=True,
-                           separators=(",", ":"))
-    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    digest = hashlib.sha256()
+    for chunk in _canonical_chunks(value):
+        digest.update(chunk.encode("utf-8"))
+    return "sha256:" + digest.hexdigest()
 
 
 @dataclass(frozen=True)
@@ -600,12 +627,16 @@ def trait_from_observation(observation, index=0, context: _Context | None = None
     else:
         concepts, concepts_state = (), Availability.NOT_PROVIDED
 
-    alternatives, alt_state = _list_field(obs, "candidate_interpretations")
-    limits, limits_state = _list_field(obs, "not_established")
-    if "observed" in obs:
-        observed_value, observed_state = _jsonable(obs["observed"]), Availability.AVAILABLE
-    else:
+    if evidence_level == "traits":
+        alternatives, alt_state = (), Availability.NOT_PROVIDED
         observed_value, observed_state = None, Availability.NOT_PROVIDED
+    else:
+        alternatives, alt_state = _list_field(obs, "candidate_interpretations")
+        if "observed" in obs:
+            observed_value, observed_state = _jsonable(obs["observed"]), Availability.AVAILABLE
+        else:
+            observed_value, observed_state = None, Availability.NOT_PROVIDED
+    limits, limits_state = _list_field(obs, "not_established")
 
     kind_label = kind or "unknown-kind"
     trait_id = f"trait:{fingerprint.split(':', 1)[-1][:16]}:{index:06d}:{kind_label}"
@@ -949,6 +980,8 @@ def report_from_v1(report, *, evidence_level="full") -> DoctoralAnalysisReport:
             "from the source report MIDI features for MIDI-derived observations"),
         "v1_report_unchanged": True,
     }
+    if isinstance(report.get("musical_reading"), dict):
+        provenance["musical_reading"] = _jsonable(report["musical_reading"])
     if isinstance(report.get("observations"), list) and evidence_level == "full":
         provenance["assemblage"] = _assembled_block(report, report["observations"], context)
 

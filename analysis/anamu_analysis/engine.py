@@ -94,10 +94,13 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
     if score_notation:
         score=score_notation["score"]
         overviews.append(harmonic_overview(observations,score["end_tick"],score["ticks_per_quarter"],"score_ticks"))
+    from .musical_reading import musical_reading
+    reading = musical_reading(features, observations, execution, knowledge)
     by_detector = {d["id"]: d for d in execution}
     from .scan import SCAN_VERSION, project_observations
-    scan_traits, scan_stats = project_observations(observations, features)
-    counts = Counter(c for trait in scan_traits for c in trait["concept_ids"])
+    if light_scan:
+        scan_traits, scan_stats = project_observations(observations, features)
+    counts = Counter(c for observation in observations for c in observation.get("concept_ids", []))
     known_ids = {c["id"] for c in knowledge["concepts"]}
     if not set(counts) <= known_ids:
         raise ValueError("Observation not bound to a curated concept")
@@ -138,6 +141,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         "choice_families": knowledge["choice_families"],
         "harmonic_intent": intent_report,
         "harmonic_overviews": overviews,
+        "musical_reading": reading,
         "summary": {"note_attacks": len(features["notes"]), "observations": len(observations),
             "harmonic_overviews": [summarize_overview(r) for r in overviews],
             "composite_harmony_profiles": [o["observed"] for o in observations if o["kind"]=="composite_harmony_profile"],

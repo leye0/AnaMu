@@ -314,8 +314,8 @@ def main(argv=None):
     piece.add_argument("--context", type=Path, help="Optional context file (recorded as provided but not interpreted)")
     piece.add_argument("--midi-profile", "--profile", dest="midi_profile", choices=["unknown", "gm1"], default="unknown",
                        help="Declared MIDI profile (unknown unless gm1 is explicitly declared)")
-    piece.add_argument("--format", choices=["json", "md", "both"], default="both",
-                       help="Report files to write: traits JSON, markdown report, or both (default)")
+    piece.add_argument("--format", choices=["json", "md", "both", "lecture"], default="both",
+                       help="Report files: traits JSON, doctoral markdown, both (default), or lecture (localized musical JSON + concise French reading from the same complete detector pass)")
     piece.add_argument("--evidence", choices=["traits", "full"], default="traits",
                        help="Evidence level of the traits report: 'traits' (default, light traits only, <=25 Mio targeted, no full relations/continuations/rhythmic_context) or 'full' (explicit full evidence, identical to the historical expanded reading)")
     piece.add_argument("--expand-trait", action="append", default=[], metavar="TRAIT_ID",
@@ -929,6 +929,23 @@ def main(argv=None):
             finally:
                 if heavy_lock is not None:
                     heavy_lock.release()
+            if args.format == "lecture":
+                from .musical_reading import render_reading
+                reading = v1_report["musical_reading"]
+                reading["detector_execution"] = v1_report["detector_execution"]
+                reading["implementation_sha256"] = v1_report["implementation_sha256"]
+                reading["knowledge_source_fingerprint"] = v1_report["knowledge_source_fingerprint"]
+                if args.profile_detectors:
+                    reading["detector_profile"] = v1_report["detector_profile"]
+                out = output_directory(args.out, args.repo)
+                write_json(out / "lecture.json", reading, pretty=args.pretty)
+                (out / "lecture.md").write_text(render_reading(reading), encoding="utf-8")
+                print(json.dumps({"command": "analyse-piece", "format": "lecture",
+                    "input": args.midi.name, "outputs": ["lecture.json", "lecture.md"],
+                    "out": str(out)}, ensure_ascii=False))
+                if _ws is not None:
+                    print(json.dumps({"run_workspace": _ws.close()}, ensure_ascii=False))
+                return
             level = getattr(args, "evidence", "traits") or "traits"
             targeted = bool(getattr(args, "expand_trait", None)
                             or getattr(args, "expand_detector", None)
@@ -987,6 +1004,11 @@ def main(argv=None):
                         harmonic_overviews=v1_report.get("harmonic_overviews"))
                 (out / "report.md").write_text(traits_markdown(md_report), encoding="utf-8")
                 outputs.append("report.md")
+                from .musical_reading import render_reading
+                reading = traits_report.provenance.get("musical_reading")
+                if reading is not None:
+                    (out / "lecture.md").write_text(render_reading(reading), encoding="utf-8")
+                    outputs.append("lecture.md")
             traits_summary = traits_report.summary
             assemblage = traits_report.provenance.get("assemblage") if isinstance(traits_report.provenance, dict) else None
             scales = assemblage.get("scales_attested") if isinstance(assemblage, dict) else []

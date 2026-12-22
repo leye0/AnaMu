@@ -10,6 +10,40 @@ import mido
 from .knowledge import sha256
 
 
+def _classify_duplicate_keys(notes, warnings):
+    """Keep literal duplicate events without reporting a temporal ambiguity.
+
+    Every member of an overlap component must have the same complete gate.
+    Checking the whole component avoids hiding a staggered third note behind
+    a pair of identical notes. Incomplete gates remain ambiguous.
+    """
+    by_key = defaultdict(list)
+    for note in notes:
+        by_key[(note["track"], note["channel"], note["midi_key"])].append(note)
+    duplicates = set()
+
+    def finish(component):
+        if (len(component) > 1 and component[0]["release_tick"] is not None
+                and len({(n["onset_tick"], n["release_tick"]) for n in component}) == 1):
+            duplicates.update(n["id"] for n in component)
+
+    for rows in by_key.values():
+        component, end = [], -1
+        for note in rows:  # The reader retains chronological source order per key.
+            if note["onset_tick"] >= end:
+                finish(component)
+                component = []
+            component.append(note)
+            release = note["release_tick"]
+            end = max(end, release if release is not None else float("inf"))
+        finish(component)
+    for warning in warnings:
+        if warning["kind"] == "overlapping_same_key" and warning["event_id"] in duplicates:
+            warning["kind"] = "simultaneous_duplicate_key"
+            warning["meaning"] = ("Distinct source events have identical key, onset and release; "
+                                  "multiplicity retained, no temporal pairing ambiguity")
+
+
 def read_midi(path: Path, profile: str = "unknown") -> dict:
     if profile not in {"unknown", "gm1"}:
         raise ValueError("Supported profiles: unknown or an explicitly declared gm1")
@@ -94,6 +128,7 @@ def read_midi(path: Path, profile: str = "unknown") -> dict:
         tracks.append({"index": ti, "name": track.name, "event_count": len(track), "end_tick": tick,
                        "channels": sorted(channels)})
     shared = defaultdict(set)
+    _classify_duplicate_keys(notes, warnings)
     for track in tracks:
         for channel in track["channels"]:
             shared[channel].add(track["index"])
