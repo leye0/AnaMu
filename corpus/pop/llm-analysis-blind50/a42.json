@@ -1,26 +1,26 @@
 {
  "code": "a42",
- "midi_sha256": "d84f00b100dcf8a69e0576d40805b7986ca8a1e05da1b508833596aa04bef976",
+ "midi_sha256": "c448544b618a06963f86659a9c0db634a918e9f7ce7e67d61f1797731aa0dc39",
  "model": "google/gemini-4-carbon",
  "prompt": "aveugle_sans_titre_ni_artiste_ni_metadonnees",
- "elapsed_s": 89.0,
- "chars": 12255,
+ "elapsed_s": 106.9,
+ "chars": 8805,
  "usage": {
-  "prompt_tokens": 11989,
-  "completion_tokens": 3984,
-  "total_tokens": 15973,
-  "cost": 0.127636,
+  "prompt_tokens": 7013,
+  "completion_tokens": 2674,
+  "total_tokens": 9687,
+  "cost": 0.081532,
   "is_byok": false,
   "prompt_tokens_details": {
    "cached_tokens": 0,
    "cache_write_tokens": 0,
-   "audio_tokens": 10751,
+   "audio_tokens": 6087,
    "video_tokens": 0
   },
   "cost_details": {
-   "upstream_inference_cost": 0.127636,
-   "upstream_inference_prompt_cost": 0.047956,
-   "upstream_inference_completions_cost": 0.07968
+   "upstream_inference_cost": 0.081532,
+   "upstream_inference_prompt_cost": 0.028052,
+   "upstream_inference_completions_cost": 0.05348
   },
   "completion_tokens_details": {
    "reasoning_tokens": 0,

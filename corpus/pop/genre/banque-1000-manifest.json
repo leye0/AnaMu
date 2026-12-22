@@ -1,5 +1,6 @@
 {
  "total": 1000,
+ "purges_version": 171,
  "items": [
   {
    "source": "catalogue",
@@ -159,12 +160,6 @@
   },
   {
    "source": "catalogue",
-   "id": "becausetake1instrumental-bc2e5e5528e8",
-   "secondes": 1023.996,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "beginagain-71c89395d58e",
    "secondes": 246.801,
    "couverture_paroles": 1.964
@@ -179,18 +174,6 @@
    "source": "catalogue",
    "id": "bestsongever-0339db33e11a",
    "secondes": 196.188,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "betheonedemo-f65025426b06",
-   "secondes": 179.866,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "betterthanrevengetaylorsversion-c5b07a9cb5f4",
-   "secondes": 210.821,
    "couverture_paroles": null
   },
   {
@@ -261,12 +244,6 @@
   },
   {
    "source": "catalogue",
-   "id": "californiagurlsdemo-201d3b8999a5",
-   "secondes": 296.585,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "californiakingbed-39850a9228f3",
    "secondes": 255.36,
    "couverture_paroles": 1.025
@@ -291,12 +268,6 @@
   },
   {
    "source": "catalogue",
-   "id": "cantbetameddemo-dfb33c690588",
-   "secondes": 179.455,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "cantremembertoforgetyou-16f8fae4b22d",
    "secondes": 205.218,
    "couverture_paroles": 0.95
@@ -311,12 +282,6 @@
    "source": "catalogue",
    "id": "chasinyou-5557c83f0cb3",
    "secondes": 198.639,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "cherishextendedversion-62c45c82e31f",
-   "secondes": 296.219,
    "couverture_paroles": null
   },
   {
@@ -423,12 +388,6 @@
   },
   {
    "source": "catalogue",
-   "id": "deliriousradioedit-a5a5e7877d54",
-   "secondes": 184.673,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "demons-e9c7cd4c0ed7",
    "secondes": 163.2,
    "couverture_paroles": null
@@ -461,12 +420,6 @@
    "source": "catalogue",
    "id": "dieyoung-2b16dd41cfad",
    "secondes": 211.875,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "domebabydemo-e32a037955a5",
-   "secondes": 218.915,
    "couverture_paroles": null
   },
   {
@@ -527,12 +480,6 @@
    "source": "catalogue",
    "id": "earfquake-ebf7ae1613b2",
    "secondes": 258.533,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "empirestateofmindlive-42974b606017",
-   "secondes": 278.621,
    "couverture_paroles": null
   },
   {
@@ -645,12 +592,6 @@
   },
   {
    "source": "catalogue",
-   "id": "frozendemo-e74f2a76c934",
-   "secondes": 341.44,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "gangnamstyle-9738e3afb1df",
    "secondes": 227.569,
    "couverture_paroles": null
@@ -683,12 +624,6 @@
    "source": "catalogue",
    "id": "giveyourheartabreak-efb7114279b1",
    "secondes": 204.554,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "glassofwaterlive-0e4f039cac0b",
-   "secondes": 267.48,
    "couverture_paroles": null
   },
   {
@@ -735,12 +670,6 @@
   },
   {
    "source": "catalogue",
-   "id": "grenadeacoustic-39eb5853eaac",
-   "secondes": 154.44,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "guiltyconscience2-aa0b0adf96f5",
    "secondes": 198.967,
    "couverture_paroles": null
@@ -755,12 +684,6 @@
    "source": "catalogue",
    "id": "happy-dddfa7cce942",
    "secondes": 184.501,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "hardertobreathedemo-0c4703bbfd8d",
-   "secondes": 170.753,
    "couverture_paroles": null
   },
   {
@@ -897,20 +820,8 @@
   },
   {
    "source": "catalogue",
-   "id": "ifeelforyouacousticdemo-81c3bc23f643",
-   "secondes": 359.161,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "ifeelitcoming-75e22c71e694",
    "secondes": 254.074,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "ifyouwannademo-d910d3bef650",
-   "secondes": 272.977,
    "couverture_paroles": null
   },
   {
@@ -1017,12 +928,6 @@
   },
   {
    "source": "catalogue",
-   "id": "jesusbornonthisdaydemo-81acc63b8573",
-   "secondes": 220.106,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "jumpsuit-b1d4cd2c926e",
    "secondes": 218.976,
    "couverture_paroles": null
@@ -1049,12 +954,6 @@
    "source": "catalogue",
    "id": "kmt-100ca2865d77",
    "secondes": 160.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "laislabonitalive-138111a401b2",
-   "secondes": 237.6,
    "couverture_paroles": null
   },
   {
@@ -1155,33 +1054,15 @@
   },
   {
    "source": "catalogue",
-   "id": "littlestardemo-1f38654263b1",
-   "secondes": 284.568,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "littlethings-e1712502a91c",
    "secondes": 218.182,
    "couverture_paroles": null
   },
   {
    "source": "catalogue",
-   "id": "livewhilewereyoung-408eb2677ce9",
-   "secondes": 200.708,
-   "couverture_paroles": 1.122
-  },
-  {
-   "source": "catalogue",
    "id": "lockedoutofheaven-5013c8747334",
    "secondes": 233.75,
    "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "longlivetaylorsversion-0ba45825648a",
-   "secondes": 313.088,
-   "couverture_paroles": 0.994
   },
   {
    "source": "catalogue",
@@ -1193,12 +1074,6 @@
    "source": "catalogue",
    "id": "losesomebody-9ffc463873bf",
    "secondes": 185.126,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "loseyourselforiginaldemoversion-3ddb2580342e",
-   "secondes": 191.914,
    "couverture_paroles": null
   },
   {
@@ -1443,12 +1318,6 @@
   },
   {
    "source": "catalogue",
-   "id": "neverforgetyouradioedit-37fe957d798e",
-   "secondes": 243.742,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "nevergonnaleavethisbed-d2362abc768f",
    "secondes": 195.254,
    "couverture_paroles": null
@@ -1469,12 +1338,6 @@
    "source": "catalogue",
    "id": "nightmare-78af5f685274",
    "secondes": 242.007,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "nomorelonelynightsextendedversion-819f9115308a",
-   "secondes": 265.382,
    "couverture_paroles": null
   },
   {
@@ -1509,12 +1372,6 @@
   },
   {
    "source": "catalogue",
-   "id": "ohdarlingtake4-8d25fd0bce23",
-   "secondes": 207.133,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "ohmygod-97865aa899a0",
    "secondes": 226.364,
    "couverture_paroles": null
@@ -1545,12 +1402,6 @@
   },
   {
    "source": "catalogue",
-   "id": "paparazzidemo-8dd5be6463eb",
-   "secondes": 213.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "paperrings-4075246b950a",
    "secondes": 202.413,
    "couverture_paroles": null
@@ -1571,12 +1422,6 @@
    "source": "catalogue",
    "id": "perfume-0006bcef86ce",
    "secondes": 184.014,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "picturetoburnoriginalversion-3754cce83282",
-   "secondes": 177.652,
    "couverture_paroles": null
   },
   {
@@ -1602,12 +1447,6 @@
    "id": "princessofchina-cd74de79c5cb",
    "secondes": 241.408,
    "couverture_paroles": 1.032
-  },
-  {
-   "source": "catalogue",
-   "id": "promqueeninstrumental-345bab3c5032",
-   "secondes": 220.138,
-   "couverture_paroles": null
   },
   {
    "source": "catalogue",
@@ -1667,12 +1506,6 @@
    "source": "catalogue",
    "id": "ride-07912ccad953",
    "secondes": 171.896,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "rolemodeldemo-823d2b091720",
-   "secondes": 200.868,
    "couverture_paroles": null
   },
   {
@@ -1773,12 +1606,6 @@
   },
   {
    "source": "catalogue",
-   "id": "secretdemo-7d18d6cf9693",
-   "secondes": 234.782,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "sendmylovetoyournewlover-96a575a53e2c",
    "secondes": 220.976,
    "couverture_paroles": null
@@ -1817,18 +1644,6 @@
    "source": "catalogue",
    "id": "sheknows-d28c1b59b00c",
    "secondes": 186.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "shewillbeloveddemo-80549152250b",
-   "secondes": 256.633,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "shiverdemo-e38de1394f49",
-   "secondes": 177.907,
    "couverture_paroles": null
   },
   {
@@ -1941,12 +1756,6 @@
   },
   {
    "source": "catalogue",
-   "id": "speaknowtaylorsversion-acc766a72dc2",
-   "secondes": 222.005,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "standbyme-49a6f805c9c3",
    "secondes": 237.714,
    "couverture_paroles": null
@@ -1995,12 +1804,6 @@
   },
   {
    "source": "catalogue",
-   "id": "sweetestgoodbyedemo-37cc9d198cc0",
-   "secondes": 216.841,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "swimmingpoolsdrank-b260681eb1c2",
    "secondes": 213.346,
    "couverture_paroles": null
@@ -2039,12 +1842,6 @@
    "source": "catalogue",
    "id": "talesofdominica-c46a1168614d",
    "secondes": 152.615,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "teardropsonmyguitaralternatedemo-0b2adbe3ac79",
-   "secondes": 184.421,
    "couverture_paroles": null
   },
   {
@@ -2147,12 +1944,6 @@
    "source": "catalogue",
    "id": "toosweet-fe1b7f8c12c5",
    "secondes": 246.164,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
-   "id": "truebluelive-08936148c721",
-   "secondes": 266.217,
    "couverture_paroles": null
   },
   {
@@ -2349,12 +2140,6 @@
   },
   {
    "source": "catalogue",
-   "id": "yeahinstrumentalversion-14a389061621",
-   "secondes": 230.887,
-   "couverture_paroles": null
-  },
-  {
-   "source": "catalogue",
    "id": "yikes-6202ef3a39dd",
    "secondes": 188.276,
    "couverture_paroles": null
@@ -2445,15 +2230,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-hey-jude-8-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Hey Jude.8 --- The Beatles --- 5fbd41e1c4ce00c8dc6c3699fd2294d1.mid",
-   "titre": "Hey Jude.8",
-   "artiste": "The Beatles",
-   "secondes": 1305.7,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-hey-jude8-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Normalized/Hey Jude8 --- The Beatles --- 5fbd41e1c4ce00c8dc6c3699fd2294d1.mid",
    "titre": "Hey Jude8",
@@ -2472,24 +2248,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-hey-jude-4-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Hey Jude.4 --- The Beatles --- 5fbd41e1c4ce00c8dc6c3699fd2294d1.mid",
-   "titre": "Hey Jude.4",
-   "artiste": "The Beatles",
-   "secondes": 1107.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-hey-jude-5-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Hey Jude.5 --- The Beatles --- 5fbd41e1c4ce00c8dc6c3699fd2294d1.mid",
-   "titre": "Hey Jude.5",
-   "artiste": "The Beatles",
-   "secondes": 1107.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-hey-jude5-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Normalized/Hey Jude5 --- The Beatles --- 5fbd41e1c4ce00c8dc6c3699fd2294d1.mid",
    "titre": "Hey Jude5",
@@ -2499,45 +2257,9 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-this-used-to-be-my-playground--madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/This Used To Be My Playground.5 --- Madonna --- 71249f4ed343be811549f827b81671e7.mid",
-   "titre": "This Used To Be My Playground.5",
-   "artiste": "Madonna",
-   "secondes": 1077.9,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-because-1-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Because.1 --- The Beatles --- 8624ae75b2a1bce2055047b3adab46b0.mid",
-   "titre": "Because.1",
-   "artiste": "The Beatles",
-   "secondes": 1024.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-strawberry-fields-forever-4-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Strawberry Fields Forever.4 --- The Beatles --- d78490fe92beddfd12791b79178d1977.mid",
-   "titre": "Strawberry Fields Forever.4",
-   "artiste": "The Beatles",
-   "secondes": 854.7,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-eleanor-rigby9-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Deduped/Eleanor Rigby9 --- The Beatles --- ce9750c79b8d147cb07fe232b93b9b99.mid",
    "titre": "Eleanor Rigby9",
-   "artiste": "The Beatles",
-   "secondes": 845.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-eleanor-rigby-9-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Eleanor Rigby.9 --- The Beatles --- ce9750c79b8d147cb07fe232b93b9b99.mid",
-   "titre": "Eleanor Rigby.9",
    "artiste": "The Beatles",
    "secondes": 845.8,
    "couverture_paroles": null
@@ -2562,24 +2284,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-the-fool-on-the-hill-love-vers-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/The Fool On The Hill Love Version --- The Beatles --- ccdf5e8815b9b9bf65dc1cd438a5d3a5.mid",
-   "titre": "The Fool On The Hill Love Version",
-   "artiste": "The Beatles",
-   "secondes": 819.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-the-fool-on-the-hill-1-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/The Fool On The Hill.1 --- The Beatles --- e71f0ba8449281bbd3646137923a6942.mid",
-   "titre": "The Fool On The Hill.1",
-   "artiste": "The Beatles",
-   "secondes": 819.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-the-fool-on-the-hill1-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Normalized/The Fool On The Hill1 --- The Beatles --- e71f0ba8449281bbd3646137923a6942.mid",
    "titre": "The Fool On The Hill1",
@@ -2594,24 +2298,6 @@
    "titre": "Lady Madonna5",
    "artiste": "The Beatles",
    "secondes": 731.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-lady-madonna-5-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Lady Madonna.5 --- The Beatles --- 10d939c3e108c2b61de985d03300c3e5.mid",
-   "titre": "Lady Madonna.5",
-   "artiste": "The Beatles",
-   "secondes": 731.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-penny-lane-3-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Penny Lane.3 --- The Beatles --- 2371e250b92aa246943e14dc3e5a2733.mid",
-   "titre": "Penny Lane.3",
-   "artiste": "The Beatles",
-   "secondes": 725.0,
    "couverture_paroles": null
   },
   {
@@ -2637,15 +2323,6 @@
    "id": "pool-i-will-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Normalized/I Will --- The Beatles --- 48cdaa3403b5960a36b60da1c5eafbfc.mid",
    "titre": "I Will",
-   "artiste": "The Beatles",
-   "secondes": 682.7,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-i-will-1-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/I Will.1 --- The Beatles --- 7b049cc3822bb18fa5a3937f3316e890.mid",
-   "titre": "I Will.1",
    "artiste": "The Beatles",
    "secondes": 682.7,
    "couverture_paroles": null
@@ -2679,15 +2356,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-get-back-5-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Get Back.5 --- The Beatles --- 1a1c6bdc6bbd3b78dd0ba89c0c74b097.mid",
-   "titre": "Get Back.5",
-   "artiste": "The Beatles",
-   "secondes": 630.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-get-back5-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Normalized/Get Back5 --- The Beatles --- 1a1c6bdc6bbd3b78dd0ba89c0c74b097.mid",
    "titre": "Get Back5",
@@ -2697,45 +2365,9 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-all-too-well--10-minute-versio-taylor-swift",
-   "membre_zip": "MIDIs and Lyrics/Raw/Sourdough Large/All Too Well (10 Minute Version) (Taylor'S Version) (From The Vault) --- Taylor Swift --- 195073363b13e280c68d102fa92872c9.mid",
-   "titre": "All Too Well (10 Minute Version) (Taylor'S Version) (From The Vault)",
-   "artiste": "Taylor Swift",
-   "secondes": 607.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-all-too-well--10-minute-versio-taylor-swift-2",
-   "membre_zip": "MIDIs and Lyrics/Raw/Sourdough Large/All Too Well (10 Minute Version) (The Short Film) --- Taylor Swift --- bdf095251ff657d8ae85e904b2b8695a.mid",
-   "titre": "All Too Well (10 Minute Version) (The Short Film)",
-   "artiste": "Taylor Swift",
-   "secondes": 607.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-all-too-well--taylor-s-version-taylor-swift",
-   "membre_zip": "MIDIs and Lyrics/Raw/Sourdough Large/All Too Well (Taylor'S Version) --- Taylor Swift --- ccc19f9d57c4fbbb31197871d2bf1e5a.mid",
-   "titre": "All Too Well (Taylor'S Version)",
-   "artiste": "Taylor Swift",
-   "secondes": 607.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-honey-pie6-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Deduped/Honey Pie6 --- The Beatles --- de660a82f8f2c5b7d3515a6847e77da1.mid",
    "titre": "Honey Pie6",
-   "artiste": "The Beatles",
-   "secondes": 579.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-honey-pie-6-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Honey Pie.6 --- The Beatles --- de660a82f8f2c5b7d3515a6847e77da1.mid",
-   "titre": "Honey Pie.6",
    "artiste": "The Beatles",
    "secondes": 579.0,
    "couverture_paroles": null
@@ -2754,15 +2386,6 @@
    "id": "pool-paperback-writer-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Deduped/Paperback Writer --- The Beatles --- 7cde5091a7d91c7db3290b6725292638.mid",
    "titre": "Paperback Writer",
-   "artiste": "The Beatles",
-   "secondes": 546.1,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-paperback-writer-3-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Paperback Writer.3 --- The Beatles --- 29ee5fc52dd50dad72071788e31c0235.mid",
-   "titre": "Paperback Writer.3",
    "artiste": "The Beatles",
    "secondes": 546.1,
    "couverture_paroles": null
@@ -2792,15 +2415,6 @@
    "titre": "We All Fall In Love Sometimes",
    "artiste": "Elton John",
    "secondes": 528.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-purple-rain-2-prince",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Purple Rain.2 --- Prince --- fd19e68c1b5293daf8ad015128e6f1ee.mid",
-   "titre": "Purple Rain.2",
-   "artiste": "Prince",
-   "secondes": 522.0,
    "couverture_paroles": null
   },
   {
@@ -2841,15 +2455,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-material-girl-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Material Girl.1 --- Madonna --- 2aa90f52ddd21733b50c12f687949e6e.mid",
-   "titre": "Material Girl.1",
-   "artiste": "Madonna",
-   "secondes": 510.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-material-girl1-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Material Girl1 --- Madonna --- 2aa90f52ddd21733b50c12f687949e6e.mid",
    "titre": "Material Girl1",
@@ -2864,24 +2469,6 @@
    "titre": "I Want You (She'S So Heavy)",
    "artiste": "The Beatles",
    "secondes": 478.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-i-want-you--she-s-so-heavy-1-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/I Want You (She'S So Heavy).1 --- The Beatles --- 0bb0e47ed7369be01c89fa76bc902e36.mid",
-   "titre": "I Want You (She'S So Heavy).1",
-   "artiste": "The Beatles",
-   "secondes": 474.7,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-i-want-you--she-s-so-heavy-2-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/I Want You (She'S So Heavy).2 --- The Beatles --- 0bb0e47ed7369be01c89fa76bc902e36.mid",
-   "titre": "I Want You (She'S So Heavy).2",
-   "artiste": "The Beatles",
-   "secondes": 474.7,
    "couverture_paroles": null
   },
   {
@@ -2916,15 +2503,6 @@
    "id": "pool-i-feel-fine-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Deduped/I Feel Fine --- The Beatles --- eeb0c422b6ae1622cbcf69504287e75b.mid",
    "titre": "I Feel Fine",
-   "artiste": "The Beatles",
-   "secondes": 455.1,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-i-feel-fine-4-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/I Feel Fine.4 --- The Beatles --- 94c9781963adcb75f38a59b4f8a421e2.mid",
-   "titre": "I Feel Fine.4",
    "artiste": "The Beatles",
    "secondes": 455.1,
    "couverture_paroles": null
@@ -2976,15 +2554,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-like-a-prayer-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Like A Prayer.2 --- Madonna --- a58dd68236fd1485ef5569efcb070ac2.mid",
-   "titre": "Like A Prayer.2",
-   "artiste": "Madonna",
-   "secondes": 428.6,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-like-a-prayer2-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Like A Prayer2 --- Madonna --- a58dd68236fd1485ef5569efcb070ac2.mid",
    "titre": "Like A Prayer2",
@@ -2999,33 +2568,6 @@
    "titre": "Vogue4",
    "artiste": "Madonna",
    "secondes": 428.3,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-vogue-4-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Vogue.4 --- Madonna --- 76f5363805d3f16e2a7f66b85e82ec93.mid",
-   "titre": "Vogue.4",
-   "artiste": "Madonna",
-   "secondes": 428.3,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-like-a-prayer-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Like A Prayer.1 --- Madonna --- a58dd68236fd1485ef5569efcb070ac2.mid",
-   "titre": "Like A Prayer.1",
-   "artiste": "Madonna",
-   "secondes": 424.3,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-like-a-prayer-4-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Like A Prayer.4 --- Madonna --- a58dd68236fd1485ef5569efcb070ac2.mid",
-   "titre": "Like A Prayer.4",
-   "artiste": "Madonna",
-   "secondes": 424.3,
    "couverture_paroles": null
   },
   {
@@ -3057,24 +2599,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-the-way-you-make-me-feel-7-ver-michael-jackson",
-   "membre_zip": "MIDIs and Lyrics/Deduped/The Way You Make Me Feel 7 Version --- Michael Jackson --- 6ece08bef0851401282b838c8d8aadd1.mid",
-   "titre": "The Way You Make Me Feel 7 Version",
-   "artiste": "Michael Jackson",
-   "secondes": 414.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-the-way-you-make-me-feel---sin-michael-jackson",
-   "membre_zip": "MIDIs and Lyrics/Normalized/The Way You Make Me Feel - Single Version --- Michael Jackson --- af6b8d6fed4e8bfbddc8dc667d927785.mid",
-   "titre": "The Way You Make Me Feel - Single Version",
-   "artiste": "Michael Jackson",
-   "secondes": 414.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-the-way-you-make-me-feel-michael-jackson",
    "membre_zip": "MIDIs and Lyrics/Normalized/The Way You Make Me Feel --- Michael Jackson --- 18c9846e505e3e1d594c9de1f6218d09.mid",
    "titre": "The Way You Make Me Feel",
@@ -3096,15 +2620,6 @@
    "id": "pool-purple-rain-prince",
    "membre_zip": "MIDIs and Lyrics/Raw/Lakh/Purple Rain --- Prince --- fd19e68c1b5293daf8ad015128e6f1ee.mid",
    "titre": "Purple Rain",
-   "artiste": "Prince",
-   "secondes": 409.7,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-purple-rain-1-prince",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Purple Rain.1 --- Prince --- fd19e68c1b5293daf8ad015128e6f1ee.mid",
-   "titre": "Purple Rain.1",
    "artiste": "Prince",
    "secondes": 409.7,
    "couverture_paroles": null
@@ -3210,39 +2725,12 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-frozen-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Frozen.1 --- Madonna --- acec7eb61d8c4af9636cb52ed3d6acef.mid",
-   "titre": "Frozen.1",
-   "artiste": "Madonna",
-   "secondes": 381.7,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-frozen3-madonna",
    "membre_zip": "MIDIs and Lyrics/Deduped/Frozen3 --- Madonna --- acec7eb61d8c4af9636cb52ed3d6acef.mid",
    "titre": "Frozen3",
    "artiste": "Madonna",
    "secondes": 381.7,
    "couverture_paroles": 1.033
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-frozen-3-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Frozen.3 --- Madonna --- acec7eb61d8c4af9636cb52ed3d6acef.mid",
-   "titre": "Frozen.3",
-   "artiste": "Madonna",
-   "secondes": 381.7,
-   "couverture_paroles": 1.033
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-1999-2-prince",
-   "membre_zip": "MIDIs and Lyrics/Deduped/1999.2 --- Prince --- f8aca0e93114045d0bab0306ba2e961c.mid",
-   "titre": "1999.2",
-   "artiste": "Prince",
-   "secondes": 381.2,
-   "couverture_paroles": null
   },
   {
    "source": "pool_zip",
@@ -3278,15 +2766,6 @@
    "titre": "Diary Of A Madman",
    "artiste": "Ozzy Osbourne",
    "secondes": 378.3,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-vogue-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Vogue.1 --- Madonna --- 76f5363805d3f16e2a7f66b85e82ec93.mid",
-   "titre": "Vogue.1",
-   "artiste": "Madonna",
-   "secondes": 375.9,
    "couverture_paroles": null
   },
   {
@@ -3381,38 +2860,11 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-eleanor-rigby-5-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Eleanor Rigby.5 --- The Beatles --- ce9750c79b8d147cb07fe232b93b9b99.mid",
-   "titre": "Eleanor Rigby.5",
-   "artiste": "The Beatles",
-   "secondes": 366.3,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-eleanor-rigby-2-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Eleanor Rigby.2 --- The Beatles --- ce9750c79b8d147cb07fe232b93b9b99.mid",
-   "titre": "Eleanor Rigby.2",
-   "artiste": "The Beatles",
-   "secondes": 365.3,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-eleanor-rigby2-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Normalized/Eleanor Rigby2 --- The Beatles --- ce9750c79b8d147cb07fe232b93b9b99.mid",
    "titre": "Eleanor Rigby2",
    "artiste": "The Beatles",
    "secondes": 365.3,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-don-t-cry-for-me-argentina---r-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Don'T Cry For Me Argentina - Radio Edit --- Madonna --- 5a682ae383bc37032290e1cdfec5ddb3.mid",
-   "titre": "Don'T Cry For Me Argentina - Radio Edit",
-   "artiste": "Madonna",
-   "secondes": 365.1,
    "couverture_paroles": null
   },
   {
@@ -3453,42 +2905,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-frozen-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Frozen.2 --- Madonna --- acec7eb61d8c4af9636cb52ed3d6acef.mid",
-   "titre": "Frozen.2",
-   "artiste": "Madonna",
-   "secondes": 364.4,
-   "couverture_paroles": 0.984
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-wanna-be-startin-somethin-long-michael-jackson",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Wanna Be Startin Somethin Long Version --- Michael Jackson --- 3010bedd25ee18621547d621daa0ffd2.mid",
-   "titre": "Wanna Be Startin Somethin Long Version",
-   "artiste": "Michael Jackson",
-   "secondes": 361.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-wanna-be-startin--somethin-----michael-jackson",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Wanna Be Startin' Somethin' - Immortal Version --- Michael Jackson --- 2a362d8df8aaa50319a10a5444513543.mid",
-   "titre": "Wanna Be Startin' Somethin' - Immortal Version",
-   "artiste": "Michael Jackson",
-   "secondes": 361.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-wanna-be-startin--somethin-----michael-jackson-2",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Wanna Be Startin' Somethin' - Single Version --- Michael Jackson --- b28ac5ded2f3fec5ba52de5ff9e7fc14.mid",
-   "titre": "Wanna Be Startin' Somethin' - Single Version",
-   "artiste": "Michael Jackson",
-   "secondes": 361.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-fade-into-darkness-edit-avicii",
    "membre_zip": "MIDIs and Lyrics/Raw/Meta MIDI/Fade Into Darkness Edit --- Avicii --- 03476b8823d2bb4241d6d6cb321c345a.mid",
    "titre": "Fade Into Darkness Edit",
@@ -3516,24 +2932,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-this-used-to-be-my-playground--madonna-2",
-   "membre_zip": "MIDIs and Lyrics/Normalized/This Used To Be My Playground Long Version --- Madonna --- e6e0bb88a24a231e3e3ef59e65f73200.mid",
-   "titre": "This Used To Be My Playground Long Version",
-   "artiste": "Madonna",
-   "secondes": 359.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-this-used-to-be-my-playground--madonna-3",
-   "membre_zip": "MIDIs and Lyrics/Normalized/This Used To Be My Playground.3 --- Madonna --- 71249f4ed343be811549f827b81671e7.mid",
-   "titre": "This Used To Be My Playground.3",
-   "artiste": "Madonna",
-   "secondes": 359.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-i-feel-for-you-prince",
    "membre_zip": "MIDIs and Lyrics/Deduped/I Feel For You --- Prince --- cd1336bb7c91c756dcb194381613a949.mid",
    "titre": "I Feel For You",
@@ -3548,15 +2946,6 @@
    "titre": "Ive Seen That Movie Too",
    "artiste": "Elton John",
    "secondes": 359.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-golden-slumbers-1-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Golden Slumbers.1 --- The Beatles --- c65e46db7f216919b119b5a96ed2d9c0.mid",
-   "titre": "Golden Slumbers.1",
-   "artiste": "The Beatles",
-   "secondes": 356.7,
    "couverture_paroles": null
   },
   {
@@ -3597,15 +2986,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-this-used-to-be-my-playground--madonna-4",
-   "membre_zip": "MIDIs and Lyrics/Deduped/This Used To Be My Playground.4 --- Madonna --- 71249f4ed343be811549f827b81671e7.mid",
-   "titre": "This Used To Be My Playground.4",
-   "artiste": "Madonna",
-   "secondes": 354.5,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-this-used-to-be-my-playground4-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/This Used To Be My Playground4 --- Madonna --- 71249f4ed343be811549f827b81671e7.mid",
    "titre": "This Used To Be My Playground4",
@@ -3633,15 +3013,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-hey-jude-10-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Hey Jude.10 --- The Beatles --- 5fbd41e1c4ce00c8dc6c3699fd2294d1.mid",
-   "titre": "Hey Jude.10",
-   "artiste": "The Beatles",
-   "secondes": 353.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-hey-jude1-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Normalized/Hey Jude1 --- The Beatles --- 5fbd41e1c4ce00c8dc6c3699fd2294d1.mid",
    "titre": "Hey Jude1",
@@ -3656,15 +3027,6 @@
    "titre": "Captain Fantastic And The Brown Dirt Cowboy",
    "artiste": "Elton John",
    "secondes": 351.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-frozen-4-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Frozen.4 --- Madonna --- acec7eb61d8c4af9636cb52ed3d6acef.mid",
-   "titre": "Frozen.4",
-   "artiste": "Madonna",
-   "secondes": 350.7,
    "couverture_paroles": null
   },
   {
@@ -3795,15 +3157,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-deeper-and-deeper-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Deeper And Deeper.2 --- Madonna --- 89a30f02fcd8336ec39f4e976ea94951.mid",
-   "titre": "Deeper And Deeper.2",
-   "artiste": "Madonna",
-   "secondes": 346.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-deeper-and-deeper2-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Deeper And Deeper2 --- Madonna --- 89a30f02fcd8336ec39f4e976ea94951.mid",
    "titre": "Deeper And Deeper2",
@@ -3858,15 +3211,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-deeper-and-deeper-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Deeper And Deeper.1 --- Madonna --- 89a30f02fcd8336ec39f4e976ea94951.mid",
-   "titre": "Deeper And Deeper.1",
-   "artiste": "Madonna",
-   "secondes": 344.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-over-drake",
    "membre_zip": "MIDIs and Lyrics/Deduped/Over --- Drake --- 3f073a6f2e93cd131c5eba3a994cd126.mid",
    "titre": "Over",
@@ -3881,15 +3225,6 @@
    "titre": "Over My Dead Body",
    "artiste": "Drake",
    "secondes": 344.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-when-doves-cry-1-prince",
-   "membre_zip": "MIDIs and Lyrics/Deduped/When Doves Cry.1 --- Prince --- 40fee5902affcdba1519ad58c9501406.mid",
-   "titre": "When Doves Cry.1",
-   "artiste": "Prince",
-   "secondes": 343.8,
    "couverture_paroles": null
   },
   {
@@ -3917,24 +3252,6 @@
    "titre": "Golden Slumbers",
    "artiste": "The Beatles",
    "secondes": 343.3,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-like-a-prayer-7-version-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Like A Prayer 7 Version --- Madonna --- a6b660701a4dfe3584722b4f6d7ff319.mid",
-   "titre": "Like A Prayer 7 Version",
-   "artiste": "Madonna",
-   "secondes": 343.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-like-a-prayer-3-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Like A Prayer.3 --- Madonna --- a58dd68236fd1485ef5569efcb070ac2.mid",
-   "titre": "Like A Prayer.3",
-   "artiste": "Madonna",
-   "secondes": 343.2,
    "couverture_paroles": null
   },
   {
@@ -4101,15 +3418,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-into-the-groove-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Into The Groove.1 --- Madonna --- c1b4b6af2dec8a7d9e17c0942b5a1c57.mid",
-   "titre": "Into The Groove.1",
-   "artiste": "Madonna",
-   "secondes": 331.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-into-the-groove1-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Into The Groove1 --- Madonna --- c1b4b6af2dec8a7d9e17c0942b5a1c57.mid",
    "titre": "Into The Groove1",
@@ -4124,24 +3432,6 @@
    "titre": "Just The Lonely Talking Again",
    "artiste": "Whitney Houston",
    "secondes": 330.7,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-into-the-groove-dub-version-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Into The Groove Dub Version --- Madonna --- e78bc3276e5814fee04d072853400014.mid",
-   "titre": "Into The Groove Dub Version",
-   "artiste": "Madonna",
-   "secondes": 330.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-into-the-groove-3-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Into The Groove.3 --- Madonna --- c1b4b6af2dec8a7d9e17c0942b5a1c57.mid",
-   "titre": "Into The Groove.3",
-   "artiste": "Madonna",
-   "secondes": 330.2,
    "couverture_paroles": null
   },
   {
@@ -4167,15 +3457,6 @@
    "id": "pool-bad-girl-edit-madonna",
    "membre_zip": "MIDIs and Lyrics/Deduped/Bad Girl Edit --- Madonna --- 21e174339ee39708e772e5d9b99ae246.mid",
    "titre": "Bad Girl Edit",
-   "artiste": "Madonna",
-   "secondes": 330.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-bad-girl-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Bad Girl.1 --- Madonna --- 37bfdbb571ba90731648765b78ae2693.mid",
-   "titre": "Bad Girl.1",
    "artiste": "Madonna",
    "secondes": 330.0,
    "couverture_paroles": null
@@ -4209,29 +3490,11 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-bad-girl-3-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Bad Girl.3 --- Madonna --- 37bfdbb571ba90731648765b78ae2693.mid",
-   "titre": "Bad Girl.3",
-   "artiste": "Madonna",
-   "secondes": 328.1,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-bad-girl3-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Bad Girl3 --- Madonna --- 37bfdbb571ba90731648765b78ae2693.mid",
    "titre": "Bad Girl3",
    "artiste": "Madonna",
    "secondes": 328.1,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-into-the-groove-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Into The Groove.2 --- Madonna --- c1b4b6af2dec8a7d9e17c0942b5a1c57.mid",
-   "titre": "Into The Groove.2",
-   "artiste": "Madonna",
-   "secondes": 328.0,
    "couverture_paroles": null
   },
   {
@@ -4272,15 +3535,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-take-a-bow--1995-5-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Take A Bow (1995).5 --- Madonna --- d0f956e18215c578e55589176566dfbf.mid",
-   "titre": "Take A Bow (1995).5",
-   "artiste": "Madonna",
-   "secondes": 327.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-take-a-bow-1995-madonna",
    "membre_zip": "MIDIs and Lyrics/Raw/Lakh/Take A Bow 1995 --- Madonna --- d0f956e18215c578e55589176566dfbf.mid",
    "titre": "Take A Bow 1995",
@@ -4311,15 +3565,6 @@
    "id": "pool-nothing-compares-2-u---edit-prince",
    "membre_zip": "MIDIs and Lyrics/Normalized/Nothing Compares 2 U - Edit --- Prince --- 72d6947e939271cfd689409fccb0c473.mid",
    "titre": "Nothing Compares 2 U - Edit",
-   "artiste": "Prince",
-   "secondes": 326.6,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-nothing-compares-2-u-1-prince",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Nothing Compares 2 U.1 --- Prince --- bee1aa0d76272e82b50ab9eec06443b9.mid",
-   "titre": "Nothing Compares 2 U.1",
    "artiste": "Prince",
    "secondes": 326.6,
    "couverture_paroles": null
@@ -4425,30 +3670,12 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-take-a-bow--1995-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Take A Bow (1995).1 --- Madonna --- d0f956e18215c578e55589176566dfbf.mid",
-   "titre": "Take A Bow (1995).1",
-   "artiste": "Madonna",
-   "secondes": 323.9,
-   "couverture_paroles": 0.739
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-take-a-bow--1995-madonna",
    "membre_zip": "MIDIs and Lyrics/Deduped/Take A Bow (1995) --- Madonna --- d0f956e18215c578e55589176566dfbf.mid",
    "titre": "Take A Bow (1995)",
    "artiste": "Madonna",
    "secondes": 323.7,
    "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-take-a-bow--1995-4-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Take A Bow (1995).4 --- Madonna --- d0f956e18215c578e55589176566dfbf.mid",
-   "titre": "Take A Bow (1995).4",
-   "artiste": "Madonna",
-   "secondes": 323.7,
-   "couverture_paroles": 0.515
   },
   {
    "source": "pool_zip",
@@ -4470,24 +3697,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-take-a-bow--1995-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Take A Bow (1995).2 --- Madonna --- d0f956e18215c578e55589176566dfbf.mid",
-   "titre": "Take A Bow (1995).2",
-   "artiste": "Madonna",
-   "secondes": 323.7,
-   "couverture_paroles": 0.664
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-take-a-bow--1995-6-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Take A Bow (1995).6 --- Madonna --- d0f956e18215c578e55589176566dfbf.mid",
-   "titre": "Take A Bow (1995).6",
-   "artiste": "Madonna",
-   "secondes": 323.7,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-take-a-bow-199-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Take A Bow 199 --- Madonna --- d0f956e18215c578e55589176566dfbf.mid",
    "titre": "Take A Bow 199",
@@ -4500,15 +3709,6 @@
    "id": "pool-someday-mariah-carey",
    "membre_zip": "MIDIs and Lyrics/Deduped/Someday --- Mariah Carey --- 6061b6c054542a4ed62c613285ba9908.mid",
    "titre": "Someday",
-   "artiste": "Mariah Carey",
-   "secondes": 322.6,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-someday-1-mariah-carey",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Someday.1 --- Mariah Carey --- 6061b6c054542a4ed62c613285ba9908.mid",
-   "titre": "Someday.1",
    "artiste": "Mariah Carey",
    "secondes": 322.6,
    "couverture_paroles": null
@@ -4623,36 +3823,9 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-ray-of-light--radio-edit-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Ray Of Light [Radio Edit] --- Madonna --- d0b45a4fdcddc5b77419fcb6b52377ef.mid",
-   "titre": "Ray Of Light [Radio Edit]",
-   "artiste": "Madonna",
-   "secondes": 319.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-ray-of-light-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized Extras/Ray of Light.1 --- Madonna --- a3a77aa1992113b8fad69819d895f583.mid",
-   "titre": "Ray of Light.1",
-   "artiste": "Madonna",
-   "secondes": 319.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-erotica-madonna",
    "membre_zip": "MIDIs and Lyrics/Deduped/Erotica --- Madonna --- 1667250e221193b96fa081b880b26bd0.mid",
    "titre": "Erotica",
-   "artiste": "Madonna",
-   "secondes": 319.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-erotica--radio-edit-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Erotica [Radio Edit] --- Madonna --- fa8c30ae3ebad8d2949d8c7f2f00567c.mid",
-   "titre": "Erotica [Radio Edit]",
    "artiste": "Madonna",
    "secondes": 319.2,
    "couverture_paroles": null
@@ -4682,33 +3855,6 @@
    "titre": "Rain5",
    "artiste": "Madonna",
    "secondes": 317.6,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-rain-5-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Rain.5 --- Madonna --- be080636f1207bab7ba62fbd72b4088c.mid",
-   "titre": "Rain.5",
-   "artiste": "Madonna",
-   "secondes": 317.6,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-rain-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Rain.2 --- Madonna --- be080636f1207bab7ba62fbd72b4088c.mid",
-   "titre": "Rain.2",
-   "artiste": "Madonna",
-   "secondes": 317.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-rain-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Rain.1 --- Madonna --- be080636f1207bab7ba62fbd72b4088c.mid",
-   "titre": "Rain.1",
-   "artiste": "Madonna",
-   "secondes": 317.4,
    "couverture_paroles": null
   },
   {
@@ -4746,15 +3892,6 @@
    "artiste": "Mariah Carey",
    "secondes": 316.8,
    "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-this-used-to-be-my-playground--madonna-5",
-   "membre_zip": "MIDIs and Lyrics/Deduped/This Used To Be My Playground.1 --- Madonna --- 71249f4ed343be811549f827b81671e7.mid",
-   "titre": "This Used To Be My Playground.1",
-   "artiste": "Madonna",
-   "secondes": 316.8,
-   "couverture_paroles": 0.938
   },
   {
    "source": "pool_zip",
@@ -4808,24 +3945,6 @@
    "titre": "The Roof [Mobb Deep Mix]",
    "artiste": "Mariah Carey",
    "secondes": 316.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-greatest-love-of-all-2-whitney-houston",
-   "membre_zip": "MIDIs and Lyrics/Normalized Extras/Greatest Love of All.2 --- Whitney Houston --- 2ba62f2a0dd323c0fad5b50779ea7065.mid",
-   "titre": "Greatest Love of All.2",
-   "artiste": "Whitney Houston",
-   "secondes": 316.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-make-it-happen-3-mariah-carey",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Make It Happen.3 --- Mariah Carey --- 6ee000e875649b39acaf959778b45bee.mid",
-   "titre": "Make It Happen.3",
-   "artiste": "Mariah Carey",
-   "secondes": 315.6,
    "couverture_paroles": null
   },
   {
@@ -4956,15 +4075,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-rescue-me-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Rescue Me.2 --- Madonna --- b1fca7fd40ad75c758c8faa447b501c7.mid",
-   "titre": "Rescue Me.2",
-   "artiste": "Madonna",
-   "secondes": 314.5,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-rescue-me2-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Rescue Me2 --- Madonna --- b1fca7fd40ad75c758c8faa447b501c7.mid",
    "titre": "Rescue Me2",
@@ -4979,15 +4089,6 @@
    "titre": "Borderline 2",
    "artiste": "Madonna",
    "secondes": 314.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-make-it-happen-2-mariah-carey",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Make It Happen.2 --- Mariah Carey --- 6ee000e875649b39acaf959778b45bee.mid",
-   "titre": "Make It Happen.2",
-   "artiste": "Mariah Carey",
-   "secondes": 313.3,
    "couverture_paroles": null
   },
   {
@@ -5037,47 +4138,11 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-this-used-to-be-my-playground--madonna-6",
-   "membre_zip": "MIDIs and Lyrics/Normalized/This Used To Be My Playground.2 --- Madonna --- 71249f4ed343be811549f827b81671e7.mid",
-   "titre": "This Used To Be My Playground.2",
-   "artiste": "Madonna",
-   "secondes": 312.1,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-rescue-me-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Rescue Me.1 --- Madonna --- b1fca7fd40ad75c758c8faa447b501c7.mid",
-   "titre": "Rescue Me.1",
-   "artiste": "Madonna",
-   "secondes": 311.5,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-i-have-nothing-whitney-houston",
    "membre_zip": "MIDIs and Lyrics/Deduped/I Have Nothing --- Whitney Houston --- 72e1b361cfdf9f60b020803730e50494.mid",
    "titre": "I Have Nothing",
    "artiste": "Whitney Houston",
    "secondes": 311.3,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-cherish-5-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Cherish.5 --- Madonna --- 57e6a8e6a6bdbcef414b7983ab16604a.mid",
-   "titre": "Cherish.5",
-   "artiste": "Madonna",
-   "secondes": 311.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-rain-3-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Rain.3 --- Madonna --- be080636f1207bab7ba62fbd72b4088c.mid",
-   "titre": "Rain.3",
-   "artiste": "Madonna",
-   "secondes": 311.2,
    "couverture_paroles": null
   },
   {
@@ -5091,29 +4156,11 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-rain-6-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Rain.6 --- Madonna --- be080636f1207bab7ba62fbd72b4088c.mid",
-   "titre": "Rain.6",
-   "artiste": "Madonna",
-   "secondes": 311.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-rain3-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Rain3 --- Madonna --- be080636f1207bab7ba62fbd72b4088c.mid",
    "titre": "Rain3",
    "artiste": "Madonna",
    "secondes": 311.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-make-it-happen-1-mariah-carey",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Make It Happen.1 --- Mariah Carey --- 6ee000e875649b39acaf959778b45bee.mid",
-   "titre": "Make It Happen.1",
-   "artiste": "Mariah Carey",
-   "secondes": 311.1,
    "couverture_paroles": null
   },
   {
@@ -5208,29 +4255,11 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-there-s-got-to-be-a-way--album-mariah-carey",
-   "membre_zip": "MIDIs and Lyrics/Normalized Extras/There's Got To Be A Way (album version) --- Mariah Carey --- 91e785a3ff5793c50a6078d05c392554.mid",
-   "titre": "There's Got To Be A Way (album version)",
-   "artiste": "Mariah Carey",
-   "secondes": 309.9,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-goodbye-ozzy-osbourne",
    "membre_zip": "MIDIs and Lyrics/Normalized/Goodbye --- Ozzy Osbourne --- a0c99748a19c661c9a35a53b03d9a7d1.mid",
    "titre": "Goodbye",
    "artiste": "Ozzy Osbourne",
    "secondes": 309.1,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-rain-7-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Rain.7 --- Madonna --- be080636f1207bab7ba62fbd72b4088c.mid",
-   "titre": "Rain.7",
-   "artiste": "Madonna",
-   "secondes": 308.9,
    "couverture_paroles": null
   },
   {
@@ -5276,15 +4305,6 @@
    "titre": "Mona Lisas And Mad Hatters",
    "artiste": "Elton John",
    "secondes": 306.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-holiday-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Holiday.2 --- Madonna --- 47b3f12a6b50b77247e5089fe9b8313b.mid",
-   "titre": "Holiday.2",
-   "artiste": "Madonna",
-   "secondes": 305.6,
    "couverture_paroles": null
   },
   {
@@ -5406,15 +4426,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-fever-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Fever.1 --- Madonna --- bf75fbf9d767cb08da496b797c96f200.mid",
-   "titre": "Fever.1",
-   "artiste": "Madonna",
-   "secondes": 304.7,
-   "couverture_paroles": 0.997
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-the-voice-within-christina-aguilera",
    "membre_zip": "MIDIs and Lyrics/Deduped/The Voice Within --- Christina Aguilera --- 5098f048926093947b19a7aa5d10dbba.mid",
    "titre": "The Voice Within",
@@ -5430,15 +4441,6 @@
    "artiste": "Usher",
    "secondes": 304.5,
    "couverture_paroles": 1.042
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-keep-it-together-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Keep It Together.2 --- Madonna --- e1928e86b2a0b9647855838ea1f76b65.mid",
-   "titre": "Keep It Together.2",
-   "artiste": "Madonna",
-   "secondes": 304.5,
-   "couverture_paroles": null
   },
   {
    "source": "pool_zip",
@@ -5518,15 +4520,6 @@
    "membre_zip": "MIDIs and Lyrics/Deduped/Southern Hospitality (Featuring Pharrell) --- Ludacris --- 5a23877d5fea210457c21f7d3a579492.mid",
    "titre": "Southern Hospitality (Featuring Pharrell)",
    "artiste": "Ludacris",
-   "secondes": 303.1,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-a-day-in-the-life--version-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/A Day In The Life [Version] --- The Beatles --- c4ae891054ddc02eb6a58101f0076528.mid",
-   "titre": "A Day In The Life [Version]",
-   "artiste": "The Beatles",
    "secondes": 303.1,
    "couverture_paroles": null
   },
@@ -5640,15 +4633,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-what-s-the-new-mary-jane-1-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/What'S The New Mary Jane_.1 --- The Beatles --- 7f098a5d05fe1dac37f9f5613da9f10e.mid",
-   "titre": "What'S The New Mary Jane_.1",
-   "artiste": "The Beatles",
-   "secondes": 300.3,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-whats-the-new-mary-jane1-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Normalized/Whats The New Mary Jane1 --- The Beatles --- 7f098a5d05fe1dac37f9f5613da9f10e.mid",
    "titre": "Whats The New Mary Jane1",
@@ -5673,15 +4657,6 @@
    "artiste": "Elton John",
    "secondes": 299.6,
    "couverture_paroles": 1.626
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-honey-2-mariah-carey",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Honey.2 --- Mariah Carey --- 15bb909ab0f49c71691d6200b941968c.mid",
-   "titre": "Honey.2",
-   "artiste": "Mariah Carey",
-   "secondes": 299.4,
-   "couverture_paroles": null
   },
   {
    "source": "pool_zip",
@@ -5748,15 +4723,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-someone-for-me-1-whitney-houston",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Someone For Me.1 --- Whitney Houston --- db272e9a6c798711c1cf50edd3357f61.mid",
-   "titre": "Someone For Me.1",
-   "artiste": "Whitney Houston",
-   "secondes": 298.5,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-someone-for-me1-whitney-houston",
    "membre_zip": "MIDIs and Lyrics/Normalized/Someone For Me1 --- Whitney Houston --- db272e9a6c798711c1cf50edd3357f61.mid",
    "titre": "Someone For Me1",
@@ -5787,15 +4753,6 @@
    "id": "pool-from-the-bottom-of-my-broken-h-britney-spears",
    "membre_zip": "MIDIs and Lyrics/Deduped/From The Bottom Of My Broken Heart --- Britney Spears --- 06c5869f4909dad55cf48400dffb6dc5.mid",
    "titre": "From The Bottom Of My Broken Heart",
-   "artiste": "Britney Spears",
-   "secondes": 298.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-from-the-bottom-of-my-broken-h-britney-spears-2",
-   "membre_zip": "MIDIs and Lyrics/Deduped/From The Bottom Of My Broken Heart Radio Edit --- Britney Spears --- 5ac762fff66257121020d584820a5d89.mid",
-   "titre": "From The Bottom Of My Broken Heart Radio Edit",
    "artiste": "Britney Spears",
    "secondes": 298.2,
    "couverture_paroles": null
@@ -5892,15 +4849,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-california-gurls-solo-version-katy-perry",
-   "membre_zip": "MIDIs and Lyrics/Normalized/California Gurls Solo Version --- Katy Perry --- d50e5cfd30fde50c9aa8e0770e0c4654.mid",
-   "titre": "California Gurls Solo Version",
-   "artiste": "Katy Perry",
-   "secondes": 296.6,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-shiver--jo-whiley-lunchtime-so-coldplay",
    "membre_zip": "MIDIs and Lyrics/Raw/Sourdough Large/Shiver (Jo Whiley Lunchtime Social) --- Coldplay --- b808e17dc79718761ac083ee9dec99c8.mid",
    "titre": "Shiver (Jo Whiley Lunchtime Social)",
@@ -5928,27 +4876,9 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-cherish-4-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Cherish.4 --- Madonna --- 57e6a8e6a6bdbcef414b7983ab16604a.mid",
-   "titre": "Cherish.4",
-   "artiste": "Madonna",
-   "secondes": 296.2,
-   "couverture_paroles": 0.794
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-cherish2-madonna",
    "membre_zip": "MIDIs and Lyrics/Deduped/Cherish2 --- Madonna --- 57e6a8e6a6bdbcef414b7983ab16604a.mid",
    "titre": "Cherish2",
-   "artiste": "Madonna",
-   "secondes": 296.2,
-   "couverture_paroles": 0.837
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-cherish-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Cherish.2 --- Madonna --- 57e6a8e6a6bdbcef414b7983ab16604a.mid",
-   "titre": "Cherish.2",
    "artiste": "Madonna",
    "secondes": 296.2,
    "couverture_paroles": 0.837
@@ -6000,15 +4930,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-i-have-nothing---film-version-whitney-houston",
-   "membre_zip": "MIDIs and Lyrics/Deduped/I Have Nothing - Film Version --- Whitney Houston --- 58cefb6a8e7395366b7c85d432f75915.mid",
-   "titre": "I Have Nothing - Film Version",
-   "artiste": "Whitney Houston",
-   "secondes": 295.7,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-legacy-eminem",
    "membre_zip": "MIDIs and Lyrics/Deduped/Legacy --- Eminem --- 03e08996dcca8f893d93dda28dfd4919.mid",
    "titre": "Legacy",
@@ -6036,15 +4957,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-lucky-star-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Lucky Star.1 --- Madonna --- d167b64cfa57625c6b985c261677d71a.mid",
-   "titre": "Lucky Star.1",
-   "artiste": "Madonna",
-   "secondes": 295.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-lucky-star1-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Lucky Star1 --- Madonna --- d167b64cfa57625c6b985c261677d71a.mid",
    "titre": "Lucky Star1",
@@ -6060,15 +4972,6 @@
    "artiste": "John Legend",
    "secondes": 295.3,
    "couverture_paroles": 1.179
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-bedtime-story-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized Extras/Bedtime Story.1 --- Madonna --- b8bf8f0567c3d08cc17f750c65cdb927.mid",
-   "titre": "Bedtime Story.1",
-   "artiste": "Madonna",
-   "secondes": 295.0,
-   "couverture_paroles": null
   },
   {
    "source": "pool_zip",
@@ -6360,24 +5263,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-fever-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Fever.2 --- Madonna --- bf75fbf9d767cb08da496b797c96f200.mid",
-   "titre": "Fever.2",
-   "artiste": "Madonna",
-   "secondes": 291.9,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-fever-3-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Fever.3 --- Madonna --- bf75fbf9d767cb08da496b797c96f200.mid",
-   "titre": "Fever.3",
-   "artiste": "Madonna",
-   "secondes": 291.9,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-tidal-wave-owl-city",
    "membre_zip": "MIDIs and Lyrics/Deduped/Tidal Wave --- Owl City --- b07174bd0ffb3d197693717d8f532b32.mid",
    "titre": "Tidal Wave",
@@ -6441,27 +5326,9 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-through-the-rain--album-versio-mariah-carey",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Through The Rain [Album Version] --- Mariah Carey --- 33656b1a413d147d4101c15fb15e7eb7.mid",
-   "titre": "Through The Rain [Album Version]",
-   "artiste": "Mariah Carey",
-   "secondes": 291.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-through-the-rain-mariah-carey",
    "membre_zip": "MIDIs and Lyrics/Normalized/Through The Rain --- Mariah Carey --- 734a2262bbbbe9f511c6ceac5ab82664.mid",
    "titre": "Through The Rain",
-   "artiste": "Mariah Carey",
-   "secondes": 291.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-through-the-rain-radio-edit-mariah-carey",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Through The Rain Radio Edit --- Mariah Carey --- 96ca77b4c0934ba5f9814dfd7fc10839.mid",
-   "titre": "Through The Rain Radio Edit",
    "artiste": "Mariah Carey",
    "secondes": 291.4,
    "couverture_paroles": null
@@ -6482,15 +5349,6 @@
    "titre": "Outside",
    "artiste": "Mariah Carey",
    "secondes": 291.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-power--edited-version-kanye-west",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Power [Edited Version] --- Kanye West --- 3895ea1fb59b56add01cec4f5e858212.mid",
-   "titre": "Power [Edited Version]",
-   "artiste": "Kanye West",
-   "secondes": 290.9,
    "couverture_paroles": null
   },
   {
@@ -6527,33 +5385,6 @@
    "titre": "Bad Girl2",
    "artiste": "Madonna",
    "secondes": 290.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-bad-girl-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Bad Girl.2 --- Madonna --- 37bfdbb571ba90731648765b78ae2693.mid",
-   "titre": "Bad Girl.2",
-   "artiste": "Madonna",
-   "secondes": 290.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-you-never-give-me-your-money-2-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/You Never Give Me Your Money.2 --- The Beatles --- c194e116ea2ec52ad4fb2c11915067b9.mid",
-   "titre": "You Never Give Me Your Money.2",
-   "artiste": "The Beatles",
-   "secondes": 290.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-you-never-give-me-your-money-5-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/You Never Give Me Your Money.5 --- The Beatles --- c194e116ea2ec52ad4fb2c11915067b9.mid",
-   "titre": "You Never Give Me Your Money.5",
-   "artiste": "The Beatles",
-   "secondes": 290.2,
    "couverture_paroles": null
   },
   {
@@ -6633,15 +5464,6 @@
    "id": "pool-oh-father-edit-madonna",
    "membre_zip": "MIDIs and Lyrics/Raw/Meta MIDI/Oh Father Edit --- Madonna --- b296b13b96d0061abd4c6627bebc3512.mid",
    "titre": "Oh Father Edit",
-   "artiste": "Madonna",
-   "secondes": 288.6,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-oh-father-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Oh Father.2 --- Madonna --- 7cc49a730359ffbac6cac15dba66ed8b.mid",
-   "titre": "Oh Father.2",
    "artiste": "Madonna",
    "secondes": 288.6,
    "couverture_paroles": null
@@ -6774,15 +5596,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-keep-it-together-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Keep It Together.1 --- Madonna --- e1928e86b2a0b9647855838ea1f76b65.mid",
-   "titre": "Keep It Together.1",
-   "artiste": "Madonna",
-   "secondes": 287.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-keep-it-together1-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Keep It Together1 --- Madonna --- e1928e86b2a0b9647855838ea1f76b65.mid",
    "titre": "Keep It Together1",
@@ -6833,24 +5646,6 @@
    "titre": "Can'T Buy Me Love",
    "artiste": "The Beatles",
    "secondes": 286.6,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-honey-1-mariah-carey",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Honey.1 --- Mariah Carey --- 15bb909ab0f49c71691d6200b941968c.mid",
-   "titre": "Honey.1",
-   "artiste": "Mariah Carey",
-   "secondes": 286.6,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-oh-father-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Oh Father.1 --- Madonna --- 7cc49a730359ffbac6cac15dba66ed8b.mid",
-   "titre": "Oh Father.1",
-   "artiste": "Madonna",
-   "secondes": 286.2,
    "couverture_paroles": null
   },
   {
@@ -6954,15 +5749,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-always-be-my-baby-1-mariah-carey",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Always Be My Baby.1 --- Mariah Carey --- 577bd90bba08df9bbbb7aaeab7d14c06.mid",
-   "titre": "Always Be My Baby.1",
-   "artiste": "Mariah Carey",
-   "secondes": 285.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-how-will-i-know-whitney-houston",
    "membre_zip": "MIDIs and Lyrics/Raw/Sourdough Large/How Will I Know --- Whitney Houston --- cfb240684f25adce093da0c7cee456be.mid",
    "titre": "How Will I Know",
@@ -6977,15 +5763,6 @@
    "titre": "A Message",
    "artiste": "Coldplay",
    "secondes": 285.1,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-i-m-your-baby-tonight-1-whitney-houston",
-   "membre_zip": "MIDIs and Lyrics/Normalized Extras/I'm Your Baby Tonight.1 --- Whitney Houston --- b8cc154cfd3e2f6d7658e2e8069f9f04.mid",
-   "titre": "I'm Your Baby Tonight.1",
-   "artiste": "Whitney Houston",
-   "secondes": 285.0,
    "couverture_paroles": null
   },
   {
@@ -7062,15 +5839,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-causing-a-commotion-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Causing A Commotion.2 --- Madonna --- 9ccd30df7d84042fa4d12fc480c30233.mid",
-   "titre": "Causing A Commotion.2",
-   "artiste": "Madonna",
-   "secondes": 284.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-causing-a-commotion2-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Causing A Commotion2 --- Madonna --- 9ccd30df7d84042fa4d12fc480c30233.mid",
    "titre": "Causing A Commotion2",
@@ -7089,27 +5857,9 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-express-yourself-3-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Express Yourself.3 --- Madonna --- fc327aeaff6dd0080831fcd625d81fc7.mid",
-   "titre": "Express Yourself.3",
-   "artiste": "Madonna",
-   "secondes": 283.9,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-express-yourself3-madonna",
    "membre_zip": "MIDIs and Lyrics/Normalized/Express Yourself3 --- Madonna --- fc327aeaff6dd0080831fcd625d81fc7.mid",
    "titre": "Express Yourself3",
-   "artiste": "Madonna",
-   "secondes": 283.9,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-skin-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Skin.1 --- Madonna --- 258ffa5cb19ae36dd77ce3b203bc8a1c.mid",
-   "titre": "Skin.1",
    "artiste": "Madonna",
    "secondes": 283.9,
    "couverture_paroles": null
@@ -7188,15 +5938,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-hey-jude-1-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Hey Jude.1 --- The Beatles --- 5fbd41e1c4ce00c8dc6c3699fd2294d1.mid",
-   "titre": "Hey Jude.1",
-   "artiste": "The Beatles",
-   "secondes": 282.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-square-one-coldplay",
    "membre_zip": "MIDIs and Lyrics/Deduped/Square One --- Coldplay --- e296333a39a597cdcf58af5f00343f8c.mid",
    "titre": "Square One",
@@ -7224,15 +5965,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-take-a-bow--1995-9-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Take A Bow (1995).9 --- Madonna --- d0f956e18215c578e55589176566dfbf.mid",
-   "titre": "Take A Bow (1995).9",
-   "artiste": "Madonna",
-   "secondes": 281.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-umbrella-rihanna",
    "membre_zip": "MIDIs and Lyrics/Deduped/Umbrella --- Rihanna --- 3d591b5226d64688120502c90c90cdf2.mid",
    "titre": "Umbrella",
@@ -7245,24 +5977,6 @@
    "id": "pool-what-it-feels-like-for-a-girl-madonna",
    "membre_zip": "MIDIs and Lyrics/Deduped/What It Feels Like For A Girl --- Madonna --- ad372fc7c05cb2c01417ef7c42fbb24a.mid",
    "titre": "What It Feels Like For A Girl",
-   "artiste": "Madonna",
-   "secondes": 281.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-what-it-feels-like-for-a-girl--madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/What It Feels Like For A Girl - Radio Edit --- Madonna --- bdbe9a07945a86bf56fd67c7561bb149.mid",
-   "titre": "What It Feels Like For A Girl - Radio Edit",
-   "artiste": "Madonna",
-   "secondes": 281.2,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-what-it-feels-like-for-a-girl--madonna-2",
-   "membre_zip": "MIDIs and Lyrics/Normalized/What It Feels Like For A Girl Radio Edit --- Madonna --- e3ab59c23f94717c485f0627f9c206c6.mid",
-   "titre": "What It Feels Like For A Girl Radio Edit",
    "artiste": "Madonna",
    "secondes": 281.2,
    "couverture_paroles": null
@@ -7326,15 +6040,6 @@
    "id": "pool-anytime-you-need-a-friend-cc-d-mariah-carey",
    "membre_zip": "MIDIs and Lyrics/Deduped/Anytime You Need A Friend Cc Dub --- Mariah Carey --- fa96e1ec98540dca17c94978ec6298b9.mid",
    "titre": "Anytime You Need A Friend Cc Dub",
-   "artiste": "Mariah Carey",
-   "secondes": 280.6,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-anytime-you-need-a-friend-3-mariah-carey",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Anytime You Need A Friend.3 --- Mariah Carey --- 8df7c4ef7aa85f624438a5deabdbb236.mid",
-   "titre": "Anytime You Need A Friend.3",
    "artiste": "Mariah Carey",
    "secondes": 280.6,
    "couverture_paroles": null
@@ -7503,66 +6208,12 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-little-red-corvette-2-prince",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Little Red Corvette.2 --- Prince --- 7361c555ca05c0187eb30ff156a4ab76.mid",
-   "titre": "Little Red Corvette.2",
-   "artiste": "Prince",
-   "secondes": 280.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-vogue-2-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Vogue.2 --- Madonna --- 76f5363805d3f16e2a7f66b85e82ec93.mid",
-   "titre": "Vogue.2",
-   "artiste": "Madonna",
-   "secondes": 280.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-vogue-3-madonna",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Vogue.3 --- Madonna --- 76f5363805d3f16e2a7f66b85e82ec93.mid",
-   "titre": "Vogue.3",
-   "artiste": "Madonna",
-   "secondes": 280.0,
-   "couverture_paroles": 0.827
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-causing-a-commotion-1-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Causing A Commotion.1 --- Madonna --- 9ccd30df7d84042fa4d12fc480c30233.mid",
-   "titre": "Causing A Commotion.1",
-   "artiste": "Madonna",
-   "secondes": 280.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-little-red-corvette-1-prince",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Little Red Corvette.1 --- Prince --- 7361c555ca05c0187eb30ff156a4ab76.mid",
-   "titre": "Little Red Corvette.1",
-   "artiste": "Prince",
-   "secondes": 280.0,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-little-red-corvette1-prince",
    "membre_zip": "MIDIs and Lyrics/Normalized/Little Red Corvette1 --- Prince --- 7361c555ca05c0187eb30ff156a4ab76.mid",
    "titre": "Little Red Corvette1",
    "artiste": "Prince",
    "secondes": 280.0,
    "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-vogue-12-version-madonna",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Vogue 12 Version --- Madonna --- 5e95b16c5dae15d89dd064492167ae0c.mid",
-   "titre": "Vogue 12 Version",
-   "artiste": "Madonna",
-   "secondes": 280.0,
-   "couverture_paroles": 0.592
   },
   {
    "source": "pool_zip",
@@ -7611,24 +6262,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-a-day-in-the-life-2-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/A Day In The Life.2 --- The Beatles --- cec03625dd9943ba26c43892e94f225c.mid",
-   "titre": "A Day In The Life.2",
-   "artiste": "The Beatles",
-   "secondes": 279.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-a-day-in-the-life-3-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/A Day In The Life.3 --- The Beatles --- cec03625dd9943ba26c43892e94f225c.mid",
-   "titre": "A Day In The Life.3",
-   "artiste": "The Beatles",
-   "secondes": 279.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-a-day-in-the-life3-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Normalized/A Day In The Life3 --- The Beatles --- cec03625dd9943ba26c43892e94f225c.mid",
    "titre": "A Day In The Life3",
@@ -7656,24 +6289,6 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-i-am-the-walrus-3-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/I Am The Walrus.3 --- The Beatles --- a53dfda63bb8d90790b28bdac6b92ef8.mid",
-   "titre": "I Am The Walrus.3",
-   "artiste": "The Beatles",
-   "secondes": 279.1,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-i-am-the-walrus-1-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/I Am The Walrus.1 --- The Beatles --- a53dfda63bb8d90790b28bdac6b92ef8.mid",
-   "titre": "I Am The Walrus.1",
-   "artiste": "The Beatles",
-   "secondes": 279.1,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-i-am-the-walrus3-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Normalized/I Am The Walrus3 --- The Beatles --- a53dfda63bb8d90790b28bdac6b92ef8.mid",
    "titre": "I Am The Walrus3",
@@ -7683,36 +6298,9 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-and-i-love-her-6-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/And I Love Her.6 --- The Beatles --- 7018cc00ae2842553b0e2679c3820918.mid",
-   "titre": "And I Love Her.6",
-   "artiste": "The Beatles",
-   "secondes": 278.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-come-together-the-beatles",
    "membre_zip": "MIDIs and Lyrics/Normalized/Come Together --- The Beatles --- 18ff7bd6da4682e7597a1f32999ea23d.mid",
    "titre": "Come Together",
-   "artiste": "The Beatles",
-   "secondes": 278.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-come-together-5-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Deduped/Come Together.5 --- The Beatles --- 18ff7bd6da4682e7597a1f32999ea23d.mid",
-   "titre": "Come Together.5",
-   "artiste": "The Beatles",
-   "secondes": 278.8,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-come-together--version-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Come Together [Version] --- The Beatles --- 90319359e10e87c3afb923f17349c6ea.mid",
-   "titre": "Come Together [Version]",
    "artiste": "The Beatles",
    "secondes": 278.8,
    "couverture_paroles": null
@@ -7746,29 +6334,11 @@
   },
   {
    "source": "pool_zip",
-   "id": "pool-within-you-without-you-1-the-beatles",
-   "membre_zip": "MIDIs and Lyrics/Normalized/Within You Without You.1 --- The Beatles --- d6e16119465cab53878b60e06e76852e.mid",
-   "titre": "Within You Without You.1",
-   "artiste": "The Beatles",
-   "secondes": 278.5,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
    "id": "pool-the-scientist-3-coldplay",
    "membre_zip": "MIDIs and Lyrics/Normalized Extras/The Scientist 3 --- Coldplay --- fcd7d6297dcb3db2b2b994ea8626800d.mid",
    "titre": "The Scientist 3",
    "artiste": "Coldplay",
    "secondes": 278.4,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-where-do-broken-hearts-go-2-whitney-houston",
-   "membre_zip": "MIDIs and Lyrics/Normalized Extras/Where Do Broken Hearts Go.2 --- Whitney Houston --- dd47d255b99821ee279e5dac5b6eaf73.mid",
-   "titre": "Where Do Broken Hearts Go.2",
-   "artiste": "Whitney Houston",
-   "secondes": 278.1,
    "couverture_paroles": null
   },
   {
@@ -7787,6 +6357,1545 @@
    "titre": "Fuzzy Blue Lights",
    "artiste": "Owl City",
    "secondes": 278.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-1-nelly",
+   "membre_zip": "MIDIs and Lyrics/Deduped/#1 --- Nelly --- 572e96df72457ce3e10152ece0e5903a.mid",
+   "titre": "#1",
+   "artiste": "Nelly",
+   "secondes": 266.8,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-a-word-in-spanish-elton-john",
+   "membre_zip": "MIDIs and Lyrics/Deduped/A Word In Spanish --- Elton John --- 35b41c93ebe409a81b8fb55cfdf252f2.mid",
+   "titre": "A Word In Spanish",
+   "artiste": "Elton John",
+   "secondes": 273.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-addicted-enrique-iglesias",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Addicted --- Enrique Iglesias --- 5f302c93899b9f11f61df6123a671498.mid",
+   "titre": "Addicted",
+   "artiste": "Enrique Iglesias",
+   "secondes": 276.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-adicto-enrique-iglesias",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Adicto --- Enrique Iglesias --- f4caef565c95b0b0ca2e74b75e41de38.mid",
+   "titre": "Adicto",
+   "artiste": "Enrique Iglesias",
+   "secondes": 276.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-always-be-my-baby-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Always Be My Baby --- Mariah Carey --- 577bd90bba08df9bbbb7aaeab7d14c06.mid",
+   "titre": "Always Be My Baby",
+   "artiste": "Mariah Carey",
+   "secondes": 265.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-amazes-me-elton-john",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Amazes Me --- Elton John --- b57e6e54fefe44ef458ad7cfbe00f48f.mid",
+   "titre": "Amazes Me",
+   "artiste": "Elton John",
+   "secondes": 275.8,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-american-pie-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/American Pie --- Madonna --- b535266abc610a4d4b04b20d54b6c4b7.mid",
+   "titre": "American Pie",
+   "artiste": "Madonna",
+   "secondes": 273.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-and-you-dont-remember-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/And You Dont Remember --- Mariah Carey --- 7b70b7918544581d2a8de9a5e3ca9fda.mid",
+   "titre": "And You Dont Remember",
+   "artiste": "Mariah Carey",
+   "secondes": 263.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-anytime-you-need-a-friend1-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Anytime You Need A Friend1 --- Mariah Carey --- 8df7c4ef7aa85f624438a5deabdbb236.mid",
+   "titre": "Anytime You Need A Friend1",
+   "artiste": "Mariah Carey",
+   "secondes": 265.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-ass-like-that-eminem",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Ass Like That --- Eminem --- 23df0169156ce25189bc32ce0f46c767.mid",
+   "titre": "Ass Like That",
+   "artiste": "Eminem",
+   "secondes": 261.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-baby-i-love-u-jennifer-lopez",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Baby I Love U! --- Jennifer Lopez --- 29f716f08d0f5c725456b89499d84aab.mid",
+   "titre": "Baby I Love U!",
+   "artiste": "Jennifer Lopez",
+   "secondes": 272.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-beautiful-disaster-kelly-clarkson",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Beautiful Disaster --- Kelly Clarkson --- 01b6064aca3266973cd532dee038e3e7.mid",
+   "titre": "Beautiful Disaster",
+   "artiste": "Kelly Clarkson",
+   "secondes": 271.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-beautiful-monster-ne-yo",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Beautiful Monster --- Ne-Yo --- 35357298102780f0982e7a2cd51ef0a9.mid",
+   "titre": "Beautiful Monster",
+   "artiste": "Ne-Yo",
+   "secondes": 274.2,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-best-for-last-adele",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Best For Last --- Adele --- 6959341d01639a985e0093bdaeda43a5.mid",
+   "titre": "Best For Last",
+   "artiste": "Adele",
+   "secondes": 276.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-blue-avenue-elton-john",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Blue Avenue --- Elton John --- 6527e9f01a84ecfad744b8c8958d73e9.mid",
+   "titre": "Blue Avenue",
+   "artiste": "Elton John",
+   "secondes": 262.2,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-blue-jay-way-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Blue Jay Way --- The Beatles --- 6b19ee175446accd90fe36ea75099945.mid",
+   "titre": "Blue Jay Way",
+   "artiste": "The Beatles",
+   "secondes": 263.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-bringin--on-the-heartbreak-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Bringin' On The Heartbreak --- Mariah Carey --- 9107b05e1701032f2bc3936d53e7ff03.mid",
+   "titre": "Bringin' On The Heartbreak",
+   "artiste": "Mariah Carey",
+   "secondes": 271.8,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-broken-hearted-girl-beyonce",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Broken-Hearted Girl --- Beyonce --- 4ce3edb2c52e490d04f1aca531ec774b.mid",
+   "titre": "Broken-Hearted Girl",
+   "artiste": "Beyonce",
+   "secondes": 269.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-butterfly-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Butterfly --- Mariah Carey --- 5ea6ca0e789a4fb5e4d3608da7485d4a.mid",
+   "titre": "Butterfly",
+   "artiste": "Mariah Carey",
+   "secondes": 267.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-butterfly1-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Butterfly1 --- Mariah Carey --- 5ea6ca0e789a4fb5e4d3608da7485d4a.mid",
+   "titre": "Butterfly1",
+   "artiste": "Mariah Carey",
+   "secondes": 263.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-butterfly2-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Butterfly2 --- Mariah Carey --- 5ea6ca0e789a4fb5e4d3608da7485d4a.mid",
+   "titre": "Butterfly2",
+   "artiste": "Mariah Carey",
+   "secondes": 263.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-c-moon-paul-mccartney",
+   "membre_zip": "MIDIs and Lyrics/Deduped/C Moon --- Paul Mccartney --- 6e9e062456e2e9b36603d9e100633642.mid",
+   "titre": "C Moon",
+   "artiste": "Paul Mccartney",
+   "secondes": 276.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-car-radio-twenty-one-pilots",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Car Radio --- Twenty One Pilots --- cc82bcf5959d85c9ea9f9f120aa669c5.mid",
+   "titre": "Car Radio",
+   "artiste": "Twenty One Pilots",
+   "secondes": 270.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-cherish1-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Cherish1 --- Madonna --- 57e6a8e6a6bdbcef414b7983ab16604a.mid",
+   "titre": "Cherish1",
+   "artiste": "Madonna",
+   "secondes": 263.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-chlorine--mexico-city-twenty-one-pilots",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Chlorine (Mexico City) --- Twenty One Pilots --- d1e6e72015a66599f9db0e115f012a25.mid",
+   "titre": "Chlorine (Mexico City)",
+   "artiste": "Twenty One Pilots",
+   "secondes": 277.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-close-my-eyes-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Close My Eyes --- Mariah Carey --- 06fbba1406c74a2f7b1acf6161b6df66.mid",
+   "titre": "Close My Eyes",
+   "artiste": "Mariah Carey",
+   "secondes": 261.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-club-at-the-end-of-the-street-elton-john",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Club At The End Of The Street --- Elton John --- dea2e9c37df20f8fed43fc9de98fe749.mid",
+   "titre": "Club At The End Of The Street",
+   "artiste": "Elton John",
+   "secondes": 269.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-come-hang-out-ajr",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Come Hang Out --- Ajr --- 43a4e68c04af02fed6a3ec0a4632e58c.mid",
+   "titre": "Come Hang Out",
+   "artiste": "Ajr",
+   "secondes": 262.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-could-i-have-this-kiss-forever-enrique-iglesias",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Could I Have This Kiss Forever --- Enrique Iglesias --- 103ecef18d39737082d1441bc9bd9cd6.mid",
+   "titre": "Could I Have This Kiss Forever",
+   "artiste": "Enrique Iglesias",
+   "secondes": 266.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-crazy-for-you-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Crazy For You --- Madonna --- 82a977b534cb302511d4b7c62359c631.mid",
+   "titre": "Crazy For You",
+   "artiste": "Madonna",
+   "secondes": 247.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-crazy-for-you5-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Crazy For You5 --- Madonna --- 1b703c2460ada129264a2f95a9551213.mid",
+   "titre": "Crazy For You5",
+   "artiste": "Madonna",
+   "secondes": 262.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-cream-prince",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Cream --- Prince --- 69b7956eee144898699f52748e56a8c5.mid",
+   "titre": "Cream",
+   "artiste": "Prince",
+   "secondes": 261.2,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-cream1-prince",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Cream1 --- Prince --- 69b7956eee144898699f52748e56a8c5.mid",
+   "titre": "Cream1",
+   "artiste": "Prince",
+   "secondes": 261.2,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-cream2-prince",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Cream2 --- Prince --- 69b7956eee144898699f52748e56a8c5.mid",
+   "titre": "Cream2",
+   "artiste": "Prince",
+   "secondes": 268.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-do-you-know---the-ping-pong-so-enrique-iglesias",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Do You Know_ (The Ping Pong Song) --- Enrique Iglesias --- 491d8a77fd0b9d40dcb05520d9647a80.mid",
+   "titre": "Do You Know_ (The Ping Pong Song)",
+   "artiste": "Enrique Iglesias",
+   "secondes": 277.8,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-don-t-cry-for-me-argentina-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Don'T Cry For Me Argentina --- Madonna --- 6fbe7afaf63eb1b32fe9f248f9f08387.mid",
+   "titre": "Don'T Cry For Me Argentina",
+   "artiste": "Madonna",
+   "secondes": 272.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-don-t-stop--til-you-get-enough-michael-jackson",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Don'T Stop 'Til You Get Enough - 2003 Edit --- Michael Jackson --- 5d3b693f9e3d8fc1e5fe70820cb526b1.mid",
+   "titre": "Don'T Stop 'Til You Get Enough - 2003 Edit",
+   "artiste": "Michael Jackson",
+   "secondes": 272.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-don-t-stop--til-you-get-enough-michael-jackson-2",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Don'T Stop 'Til You Get Enough - 2003 Edit --- Michael Jackson --- 5d3b693f9e3d8fc1e5fe70820cb526b1.mid",
+   "titre": "Don'T Stop 'Til You Get Enough - 2003 Edit",
+   "artiste": "Michael Jackson",
+   "secondes": 272.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-dont-stop-the-music-rihanna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Dont Stop The Music --- Rihanna --- 8e474a4a1bebd7df12bd05532139c6f7.mid",
+   "titre": "Dont Stop The Music",
+   "artiste": "Rihanna",
+   "secondes": 264.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-dont-stop-til-you-get-enough-michael-jackson",
+   "membre_zip": "MIDIs and Lyrics/Raw/Meta MIDI/Dont Stop Til You Get Enough --- Michael Jackson --- 1b1745ae576b6b209450acac5fae663d.mid",
+   "titre": "Dont Stop Til You Get Enough",
+   "artiste": "Michael Jackson",
+   "secondes": 274.2,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-drop-it-like-it-s-hot-snoop-dogg",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Drop It Like It'S Hot --- Snoop Dogg --- ca5988376bfd71f00b0991f67dcb663e.mid",
+   "titre": "Drop It Like It'S Hot",
+   "artiste": "Snoop Dogg",
+   "secondes": 266.8,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-emotions---12--club-mix-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Emotions - 12_ Club Mix --- Mariah Carey --- a73f5b955b7f96a79ff3c73434c4fe6c.mid",
+   "titre": "Emotions - 12_ Club Mix",
+   "artiste": "Mariah Carey",
+   "secondes": 265.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-emotions-12-club-mix-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Emotions 12 Club Mix --- Mariah Carey --- fe92eaea0a0096d39fa4968855d33729.mid",
+   "titre": "Emotions 12 Club Mix",
+   "artiste": "Mariah Carey",
+   "secondes": 265.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-emotions-cc-12-club-mix-no--1--mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Emotions Cc 12 Club Mix No. 1 Mix --- Mariah Carey --- 991bffacb76dee0a5e846c74ecf01a2b.mid",
+   "titre": "Emotions Cc 12 Club Mix No. 1 Mix",
+   "artiste": "Mariah Carey",
+   "secondes": 265.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-express-yourself-2-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Express Yourself.2 --- Madonna --- fc327aeaff6dd0080831fcd625d81fc7.mid",
+   "titre": "Express Yourself.2",
+   "artiste": "Madonna",
+   "secondes": 234.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-facing-hell-ozzy-osbourne",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Facing Hell --- Ozzy Osbourne --- 656fab04fd07b6fcc020aa593a8bd7a7.mid",
+   "titre": "Facing Hell",
+   "artiste": "Ozzy Osbourne",
+   "secondes": 267.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-fever-2-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Fever.2 --- Madonna --- bf75fbf9d767cb08da496b797c96f200.mid",
+   "titre": "Fever.2",
+   "artiste": "Madonna",
+   "secondes": 291.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-frances-farmer-will-have-her-r-post-malone",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Frances Farmer Will Have Her Revenge On Seattle --- Post Malone --- 33a13bac54c2590089a5c5e1d57c154c.mid",
+   "titre": "Frances Farmer Will Have Her Revenge On Seattle",
+   "artiste": "Post Malone",
+   "secondes": 263.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-free-as-a-bird-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Free As A Bird --- The Beatles --- 52f8d40c7c862635f57504259848947a.mid",
+   "titre": "Free As A Bird",
+   "artiste": "The Beatles",
+   "secondes": 269.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-free-as-a-bird1-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Free As A Bird1 --- The Beatles --- 52f8d40c7c862635f57504259848947a.mid",
+   "titre": "Free As A Bird1",
+   "artiste": "The Beatles",
+   "secondes": 268.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-free-as-a-bird3-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Free As A Bird3 --- The Beatles --- 52f8d40c7c862635f57504259848947a.mid",
+   "titre": "Free As A Bird3",
+   "artiste": "The Beatles",
+   "secondes": 268.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-gett-off-prince",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Gett Off --- Prince --- d7965dc2c3727f2878f40932611eef24.mid",
+   "titre": "Gett Off",
+   "artiste": "Prince",
+   "secondes": 275.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-glass-of-water-coldplay",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Glass Of Water --- Coldplay --- 7cf59a0663590579019cf2a920d2c4d6.mid",
+   "titre": "Glass Of Water",
+   "artiste": "Coldplay",
+   "secondes": 267.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-happier-than-ever---edit-billie-eilish",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Happier Than Ever - Edit --- Billie Eilish --- cbba656d346dc6bd278b3952444538f9.mid",
+   "titre": "Happier Than Ever - Edit",
+   "artiste": "Billie Eilish",
+   "secondes": 261.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-hatin-on-the-club-rihanna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Hatin On The Club --- Rihanna --- 0b6ae29a0d09354df05cc7569b956138.mid",
+   "titre": "Hatin On The Club",
+   "artiste": "Rihanna",
+   "secondes": 266.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-healing-hands-elton-john",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Healing Hands --- Elton John --- ecb4906369bef233403aa3e0638025a8.mid",
+   "titre": "Healing Hands",
+   "artiste": "Elton John",
+   "secondes": 270.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-helter-skelter-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Helter Skelter --- The Beatles --- 11e3c5bd0b1865cac73010ed402e9d3c.mid",
+   "titre": "Helter Skelter",
+   "artiste": "The Beatles",
+   "secondes": 190.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-helter-skelter1-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Helter Skelter1 --- The Beatles --- 11e3c5bd0b1865cac73010ed402e9d3c.mid",
+   "titre": "Helter Skelter1",
+   "artiste": "The Beatles",
+   "secondes": 273.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-hero-enrique-iglesias",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Hero --- Enrique Iglesias --- d9d7132b6e7b5fcf6816c51510fa0111.mid",
+   "titre": "Hero",
+   "artiste": "Enrique Iglesias",
+   "secondes": 263.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-hey-jude-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Hey Jude --- The Beatles --- 14727fbf3d7bbf1ebdc93a3eea76286d.mid",
+   "titre": "Hey Jude",
+   "artiste": "The Beatles",
+   "secondes": 227.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-hey-jude2-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Hey Jude2 --- The Beatles --- 5fbd41e1c4ce00c8dc6c3699fd2294d1.mid",
+   "titre": "Hey Jude2",
+   "artiste": "The Beatles",
+   "secondes": 275.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-hey-jude7-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Hey Jude7 --- The Beatles --- 5fbd41e1c4ce00c8dc6c3699fd2294d1.mid",
+   "titre": "Hey Jude7",
+   "artiste": "The Beatles",
+   "secondes": 275.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-hey-jude9-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Hey Jude9 --- The Beatles --- 5fbd41e1c4ce00c8dc6c3699fd2294d1.mid",
+   "titre": "Hey Jude9",
+   "artiste": "The Beatles",
+   "secondes": 275.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-hold-you-down--feat--fat-joe-jennifer-lopez",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Hold You Down (Feat. Fat Joe) --- Jennifer Lopez --- 030b9c5de2a05532130eb4ff1c8118f3.mid",
+   "titre": "Hold You Down (Feat. Fat Joe)",
+   "artiste": "Jennifer Lopez",
+   "secondes": 272.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-holiday-2-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Holiday 2 --- Madonna --- 47b3f12a6b50b77247e5089fe9b8313b.mid",
+   "titre": "Holiday 2",
+   "artiste": "Madonna",
+   "secondes": 269.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-holiday-edit-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Holiday Edit --- Madonna --- 83e41da6458f0fd8e0058731383f2dca.mid",
+   "titre": "Holiday Edit",
+   "artiste": "Madonna",
+   "secondes": 271.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-holiday4-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Holiday4 --- Madonna --- 47b3f12a6b50b77247e5089fe9b8313b.mid",
+   "titre": "Holiday4",
+   "artiste": "Madonna",
+   "secondes": 273.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-holiday5-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Holiday5 --- Madonna --- 47b3f12a6b50b77247e5089fe9b8313b.mid",
+   "titre": "Holiday5",
+   "artiste": "Madonna",
+   "secondes": 273.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-holiday6-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Holiday6 --- Madonna --- 47b3f12a6b50b77247e5089fe9b8313b.mid",
+   "titre": "Holiday6",
+   "artiste": "Madonna",
+   "secondes": 273.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-hollywood-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Hollywood --- Madonna --- 433e42d3576d85c3b4d115c2ab24d2ac.mid",
+   "titre": "Hollywood",
+   "artiste": "Madonna",
+   "secondes": 260.2,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-hometown-glory-adele",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Hometown Glory --- Adele --- 40ace1b93f4379d68618782319aaef67.mid",
+   "titre": "Hometown Glory",
+   "artiste": "Adele",
+   "secondes": 275.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-honey-dean-martin",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Honey --- Dean Martin --- d5e10610456d6ca4f6f1a0e0dde7edad.mid",
+   "titre": "Honey",
+   "artiste": "Dean Martin",
+   "secondes": 266.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-human-nature-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Human Nature --- Madonna --- 983ed93651881a47f581c332fb8e1a41.mid",
+   "titre": "Human Nature",
+   "artiste": "Madonna",
+   "secondes": 268.8,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-i-cant-get-no-satisfaction-britney-spears",
+   "membre_zip": "MIDIs and Lyrics/Deduped/I Cant Get No Satisfaction --- Britney Spears --- 0f12db38bbf3dbbfb3293cd376eecb04.mid",
+   "titre": "I Cant Get No Satisfaction",
+   "artiste": "Britney Spears",
+   "secondes": 268.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-i-know-him-so-well-whitney-houston",
+   "membre_zip": "MIDIs and Lyrics/Deduped/I Know Him So Well --- Whitney Houston --- d4426be8a907ecc553c7c94f0c73a777.mid",
+   "titre": "I Know Him So Well",
+   "artiste": "Whitney Houston",
+   "secondes": 266.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-i-run-to-you-lady-antebellum",
+   "membre_zip": "MIDIs and Lyrics/Deduped/I Run To You --- Lady Antebellum --- c9385234de68172d13b2167e0c3d5104.mid",
+   "titre": "I Run To You",
+   "artiste": "Lady Antebellum",
+   "secondes": 263.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-if-beyonce",
+   "membre_zip": "MIDIs and Lyrics/Normalized/If --- Beyonce --- c1f71fdb69541cef70756d75859d8895.mid",
+   "titre": "If",
+   "artiste": "Beyonce",
+   "secondes": 262.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-if-i-were-a-boy-beyonce",
+   "membre_zip": "MIDIs and Lyrics/Normalized/If I Were A Boy --- Beyonce --- 03d752ec5bd5b3b501d44240663b9e0b.mid",
+   "titre": "If I Were A Boy",
+   "artiste": "Beyonce",
+   "secondes": 262.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-if-it-s-over-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Normalized/If It'S Over --- Mariah Carey --- 435862713c95c41fbf7169f662646dbe.mid",
+   "titre": "If It'S Over",
+   "artiste": "Mariah Carey",
+   "secondes": 265.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-if-its-over-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/If Its Over --- Mariah Carey --- 33c4b59c52ba9c6296b7343932afc21f.mid",
+   "titre": "If Its Over",
+   "artiste": "Mariah Carey",
+   "secondes": 265.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-if-you-had-my-love-jennifer-lopez",
+   "membre_zip": "MIDIs and Lyrics/Raw/Meta MIDI/If You Had My Love --- Jennifer Lopez --- 69dcc95b7089ecde750f6bbca4680a96.mid",
+   "titre": "If You Had My Love",
+   "artiste": "Jennifer Lopez",
+   "secondes": 270.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-if-you-wanna-paul-mccartney",
+   "membre_zip": "MIDIs and Lyrics/Normalized Extras/If You Wanna --- Paul McCartney --- c0f5a0bb6a10f247205d71d52eec763a.mid",
+   "titre": "If You Wanna",
+   "artiste": "Paul McCartney",
+   "secondes": 273.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-junior-s-farm---dj-edit-paul-mccartney",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Junior'S Farm - Dj Edit --- Paul Mccartney --- 7369e6edba9f95c06f6fcd1ab4609319.mid",
+   "titre": "Junior'S Farm - Dj Edit",
+   "artiste": "Paul Mccartney",
+   "secondes": 260.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-languishing--the-interlude-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Languishing (The Interlude) --- Mariah Carey --- 8ce173c148afcb2e29059bc2552b99a8.mid",
+   "titre": "Languishing (The Interlude)",
+   "artiste": "Mariah Carey",
+   "secondes": 266.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-last-night-justin-timberlake",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Last Night --- Justin Timberlake --- bb642569c7f584686e8d585aa87cc52a.mid",
+   "titre": "Last Night",
+   "artiste": "Justin Timberlake",
+   "secondes": 276.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-let-her-go--feat--ed-sheeran---passenger",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Let Her Go (Feat. Ed Sheeran) (Anniversary Edition) --- Passenger --- 427e9b6a350643870a397260ceff7619.mid",
+   "titre": "Let Her Go (Feat. Ed Sheeran) (Anniversary Edition)",
+   "artiste": "Passenger",
+   "secondes": 121.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-like-a-prayer-2-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Like A Prayer.2 --- Madonna --- a58dd68236fd1485ef5569efcb070ac2.mid",
+   "titre": "Like A Prayer.2",
+   "artiste": "Madonna",
+   "secondes": 428.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-like-i-love-you-justin-timberlake",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Like I Love You --- Justin Timberlake --- 604130a80a32b747cbc10679b5f6ef6a.mid",
+   "titre": "Like I Love You",
+   "artiste": "Justin Timberlake",
+   "secondes": 272.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-like-toy-soldiers-eminem",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Like Toy Soldiers --- Eminem --- 733baabc5b89c26b75cbd4335e21897d.mid",
+   "titre": "Like Toy Soldiers",
+   "artiste": "Eminem",
+   "secondes": 273.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-littlest-things-lily-allen",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Littlest Things --- Lily Allen --- 0bbfeff3d003fb661cb35939b9080139.mid",
+   "titre": "Littlest Things",
+   "artiste": "Lily Allen",
+   "secondes": 263.8,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-lluvia-cae-enrique-iglesias",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Lluvia Cae --- Enrique Iglesias --- 1fbfbbf26f6ce43f4d8da1f12f8fab06.mid",
+   "titre": "Lluvia Cae",
+   "artiste": "Enrique Iglesias",
+   "secondes": 261.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-love-the-way-you-lie--feat--ri-eminem",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Love The Way You Lie (Feat. Rihanna) --- Eminem --- 9425827f6a216872aeb660754c5e70c5.mid",
+   "titre": "Love The Way You Lie (Feat. Rihanna)",
+   "artiste": "Eminem",
+   "secondes": 263.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-made-in-england-elton-john",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Made In England --- Elton John --- f654b9a3f1db87d5bae2a71c135eb992.mid",
+   "titre": "Made In England",
+   "artiste": "Elton John",
+   "secondes": 258.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-mean-mr--mustard-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Mean Mr. Mustard --- The Beatles --- c2032c97aa8763ba3c29c711c1436823.mid",
+   "titre": "Mean Mr. Mustard",
+   "artiste": "The Beatles",
+   "secondes": 262.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-mean-mr-mustard-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Mean Mr Mustard --- The Beatles --- aa4077bf427328aaf924fad4d6bb0a4a.mid",
+   "titre": "Mean Mr Mustard",
+   "artiste": "The Beatles",
+   "secondes": 262.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-miss-you--feat--jadakiss-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Miss You (Feat. Jadakiss) --- Mariah Carey --- e0d79481e35ce5584c199edf3a4bd3f5.mid",
+   "titre": "Miss You (Feat. Jadakiss)",
+   "artiste": "Mariah Carey",
+   "secondes": 272.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-miss-you-most--at-christmas-ti-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Miss You Most (At Christmas Time) --- Mariah Carey --- c518ff154cb58cee62ab1b907d6e602d.mid",
+   "titre": "Miss You Most (At Christmas Time)",
+   "artiste": "Mariah Carey",
+   "secondes": 272.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-miss-you-most-at-christmas-tim-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Miss You Most At Christmas Time --- Mariah Carey --- c518ff154cb58cee62ab1b907d6e602d.mid",
+   "titre": "Miss You Most At Christmas Time",
+   "artiste": "Mariah Carey",
+   "secondes": 272.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-my-love--feat--bobby-brown-whitney-houston",
+   "membre_zip": "MIDIs and Lyrics/Normalized/My Love (Feat. Bobby Brown) --- Whitney Houston --- de33f459dde7f5c7e9bd4300359845eb.mid",
+   "titre": "My Love (Feat. Bobby Brown)",
+   "artiste": "Whitney Houston",
+   "secondes": 260.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-nearly-witches--ever-since-we--panic--at-the-disco",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Nearly Witches (Ever Since We Met...) --- Panic! At The Disco --- 65c8a83a96f9ee0e8135b4c3441bcbea.mid",
+   "titre": "Nearly Witches (Ever Since We Met...)",
+   "artiste": "Panic! At The Disco",
+   "secondes": 264.2,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-no-more-lonely-nights-paul-mccartney",
+   "membre_zip": "MIDIs and Lyrics/Deduped/No More Lonely Nights --- Paul Mccartney --- 1fae3b4538321e9726a72acaad1ec0ae.mid",
+   "titre": "No More Lonely Nights",
+   "artiste": "Paul Mccartney",
+   "secondes": 266.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-not-fair-lily-allen",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Not Fair --- Lily Allen --- 6c9f1d11b44a9d9072552ed23d5e13b2.mid",
+   "titre": "Not Fair",
+   "artiste": "Lily Allen",
+   "secondes": 265.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-nothing-fails--nevins-mix-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Nothing Fails (Nevins Mix) --- Madonna --- f58eca5c485f06edd81c39ab8419306a.mid",
+   "titre": "Nothing Fails (Nevins Mix)",
+   "artiste": "Madonna",
+   "secondes": 276.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-nothing-fails-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Nothing Fails --- Madonna --- 1d5858eed5813dcd3dce9bb96bcf7433.mid",
+   "titre": "Nothing Fails",
+   "artiste": "Madonna",
+   "secondes": 276.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-nothing-really-matters-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Nothing Really Matters --- Madonna --- ab17659205248cebd1f2da30364191c0.mid",
+   "titre": "Nothing Really Matters",
+   "artiste": "Madonna",
+   "secondes": 255.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-nothing-really-matters1-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Nothing Really Matters1 --- Madonna --- 10e704548105d87a440237c0cf6d5324.mid",
+   "titre": "Nothing Really Matters1",
+   "artiste": "Madonna",
+   "secondes": 264.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-nothing-really-matters2-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Nothing Really Matters2 --- Madonna --- 10e704548105d87a440237c0cf6d5324.mid",
+   "titre": "Nothing Really Matters2",
+   "artiste": "Madonna",
+   "secondes": 264.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-one-sweet-day-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/One Sweet Day --- Mariah Carey --- a8ccfcae02a703e7bd4ae88361c4635c.mid",
+   "titre": "One Sweet Day",
+   "artiste": "Mariah Carey",
+   "secondes": 269.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-open-arms-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Open Arms --- Mariah Carey --- 06834da615a1026d165a12df12ba4df3.mid",
+   "titre": "Open Arms",
+   "artiste": "Mariah Carey",
+   "secondes": 266.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-over-and-over-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Over And Over --- Madonna --- 156833626529542dd1e050f65a151664.mid",
+   "titre": "Over And Over",
+   "artiste": "Madonna",
+   "secondes": 268.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-over-and-over1-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Over And Over1 --- Madonna --- adc5945acb85c2911fa2bb84d1489bc8.mid",
+   "titre": "Over And Over1",
+   "artiste": "Madonna",
+   "secondes": 268.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-papa-dont-preach-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Papa Dont Preach --- Madonna --- 4e72b113b4750748eda798bdf643ee9e.mid",
+   "titre": "Papa Dont Preach",
+   "artiste": "Madonna",
+   "secondes": 253.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-papa-dont-preach1-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Papa Dont Preach1 --- Madonna --- da6a86193d8187f7fd6b5cd584720678.mid",
+   "titre": "Papa Dont Preach1",
+   "artiste": "Madonna",
+   "secondes": 272.2,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-paper-gangsta-lady-gaga",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Paper Gangsta --- Lady Gaga --- 71a9287d992626d6b41187b840b4ab30.mid",
+   "titre": "Paper Gangsta",
+   "artiste": "Lady Gaga",
+   "secondes": 256.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-princess-elton-john",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Princess --- Elton John --- a29bc51cba90dd626bf58d608f313364.mid",
+   "titre": "Princess",
+   "artiste": "Elton John",
+   "secondes": 274.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-right-above-it-lil-wayne",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Right Above It --- Lil Wayne --- 31ebeccf06757b64f44d8e5e58e4b2f4.mid",
+   "titre": "Right Above It",
+   "artiste": "Lil Wayne",
+   "secondes": 268.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-rock-with-you-michael-jackson",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Rock With You --- Michael Jackson --- 477771479d619ab57e5026e346c68ff0.mid",
+   "titre": "Rock With You",
+   "artiste": "Michael Jackson",
+   "secondes": 224.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-rock-your-body-justin-timberlake",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Rock Your Body --- Justin Timberlake --- aa784a0dd5c5251d29a0f1c70ae50886.mid",
+   "titre": "Rock Your Body",
+   "artiste": "Justin Timberlake",
+   "secondes": 270.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-rocket-man--i-think-it-s-going-elton-john",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Rocket Man (I Think It'S Going To Be A Long, Long Time) --- Elton John --- e04a7ba564f20200afd1b31e4f720441.mid",
+   "titre": "Rocket Man (I Think It'S Going To Be A Long, Long Time)",
+   "artiste": "Elton John",
+   "secondes": 264.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-rollout--my-business-ludacris",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Rollout (My Business) --- Ludacris --- a6a14b2484d99c4afccdd7d03d332819.mid",
+   "titre": "Rollout (My Business)",
+   "artiste": "Ludacris",
+   "secondes": 260.8,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-run-to-you-whitney-houston",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Run To You --- Whitney Houston --- 3b5d9165e3e73537ed7d1a78d18fc39e.mid",
+   "titre": "Run To You",
+   "artiste": "Whitney Houston",
+   "secondes": 271.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-secret---edit-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Secret - Edit --- Madonna --- 009c00e5750335aed0c343657ef97898.mid",
+   "titre": "Secret - Edit",
+   "artiste": "Madonna",
+   "secondes": 264.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-secret-edit-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Secret Edit --- Madonna --- d22883072d991751888a02fedc83ccff.mid",
+   "titre": "Secret Edit",
+   "artiste": "Madonna",
+   "secondes": 250.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-secret-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Secret --- Madonna --- 01e9bc9f01c087b5c503bb8df15cf192.mid",
+   "titre": "Secret",
+   "artiste": "Madonna",
+   "secondes": 237.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-secret1-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Secret1 --- Madonna --- 01e9bc9f01c087b5c503bb8df15cf192.mid",
+   "titre": "Secret1",
+   "artiste": "Madonna",
+   "secondes": 264.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-secret3-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Secret3 --- Madonna --- 01e9bc9f01c087b5c503bb8df15cf192.mid",
+   "titre": "Secret3",
+   "artiste": "Madonna",
+   "secondes": 264.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-shanti-ashtangi-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Shanti-Ashtangi --- Madonna --- 50e8f230dc10391952d7308ef4e052d2.mid",
+   "titre": "Shanti-Ashtangi",
+   "artiste": "Madonna",
+   "secondes": 264.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-shantiashtangi-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Shantiashtangi --- Madonna --- 778403139dd3e1c3068f747550b06925.mid",
+   "titre": "Shantiashtangi",
+   "artiste": "Madonna",
+   "secondes": 264.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-shes-leaving-home-the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Shes Leaving Home --- The Beatles --- f4330b3f1798f154118bc6fdee8da53a.mid",
+   "titre": "Shes Leaving Home",
+   "artiste": "The Beatles",
+   "secondes": 273.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-sparks-fly-taylor-swift",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Sparks Fly --- Taylor Swift --- 27107d636e492b1ed5909b20d3eedb73.mid",
+   "titre": "Sparks Fly",
+   "artiste": "Taylor Swift",
+   "secondes": 259.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-speechless-lady-gaga",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Speechless --- Lady Gaga --- c07a75e7e2925866bddfd978ca002c01.mid",
+   "titre": "Speechless",
+   "artiste": "Lady Gaga",
+   "secondes": 274.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-speechless-michael-jackson",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Speechless --- Michael Jackson --- 12e4b22388c2c61bd5799078ea6abd26.mid",
+   "titre": "Speechless",
+   "artiste": "Michael Jackson",
+   "secondes": 270.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-speed-of-sound-2-coldplay",
+   "membre_zip": "MIDIs and Lyrics/Normalized Extras/Speed Of Sound 2 --- Coldplay --- 60311e82632189b18be32688ef2eb2df.mid",
+   "titre": "Speed Of Sound 2",
+   "artiste": "Coldplay",
+   "secondes": 271.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-speed-of-sound-coldplay",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Speed Of Sound --- Coldplay --- 0ad418619bf89211fc484fc4877aa0ac.mid",
+   "titre": "Speed Of Sound",
+   "artiste": "Coldplay",
+   "secondes": 271.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-step-into-christmas-elton-john",
+   "membre_zip": "MIDIs and Lyrics/Raw/Sourdough Large/Step Into Christmas --- Elton John --- 745131ae56bb6eed28a3236d14fbe09b.mid",
+   "titre": "Step Into Christmas",
+   "artiste": "Elton John",
+   "secondes": 273.8,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-stone-cold-demi-lovato",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Stone Cold --- Demi Lovato --- 1a634e600b2b0400156be32e72561d34.mid",
+   "titre": "Stone Cold",
+   "artiste": "Demi Lovato",
+   "secondes": 266.2,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-summertime-sadness-lana-del-rey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Summertime Sadness --- Lana Del Rey --- 03426205edd627eaa487a8c6da42ec7d.mid",
+   "titre": "Summertime Sadness",
+   "artiste": "Lana Del Rey",
+   "secondes": 270.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-take-a-bow---edit-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Take A Bow - Edit --- Madonna --- e038c8cb4e24d0f44e88d46128c49d6f.mid",
+   "titre": "Take A Bow - Edit",
+   "artiste": "Madonna",
+   "secondes": 145.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-take-a-bow-19953-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Take A Bow 19953 --- Madonna --- d0f956e18215c578e55589176566dfbf.mid",
+   "titre": "Take A Bow 19953",
+   "artiste": "Madonna",
+   "secondes": 271.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-take-a-bow-19957-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Take A Bow 19957 --- Madonna --- d0f956e18215c578e55589176566dfbf.mid",
+   "titre": "Take A Bow 19957",
+   "artiste": "Madonna",
+   "secondes": 269.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-take-a-bow-edit-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Take A Bow Edit --- Madonna --- 1213ef647cb8f34dba6d87dc49c46fc1.mid",
+   "titre": "Take A Bow Edit",
+   "artiste": "Madonna",
+   "secondes": 145.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-take-it-away-paul-mccartney",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Take It Away --- Paul Mccartney --- e6818cf329509c04f4900c8184a49a64.mid",
+   "titre": "Take It Away",
+   "artiste": "Paul Mccartney",
+   "secondes": 264.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-thank-god-i-found-you--celebra-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Thank God I Found You [Celebratory Mix] --- Mariah Carey --- 1a5d82d6182088f8ec7cd0e2f755e827.mid",
+   "titre": "Thank God I Found You [Celebratory Mix]",
+   "artiste": "Mariah Carey",
+   "secondes": 266.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-thank-god-i-found-you-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Thank God I Found You --- Mariah Carey --- 654369ec642ca22a041ffd8337e54d5e.mid",
+   "titre": "Thank God I Found You",
+   "artiste": "Mariah Carey",
+   "secondes": 266.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-thank-god-i-found-you1-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Thank God I Found You1 --- Mariah Carey --- 1a5d82d6182088f8ec7cd0e2f755e827.mid",
+   "titre": "Thank God I Found You1",
+   "artiste": "Mariah Carey",
+   "secondes": 266.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-the-lady-in-my-life-michael-jackson",
+   "membre_zip": "MIDIs and Lyrics/Deduped/The Lady In My Life --- Michael Jackson --- cdd8208b3a25a8b1b6d17688d12ad1b3.mid",
+   "titre": "The Lady In My Life",
+   "artiste": "Michael Jackson",
+   "secondes": 272.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-the-most-beautiful-girl-in-the-prince",
+   "membre_zip": "MIDIs and Lyrics/Deduped/The Most Beautiful Girl In The World --- Prince --- 0680253057b41a5d6bbdd81b36ff7fc5.mid",
+   "titre": "The Most Beautiful Girl In The World",
+   "artiste": "Prince",
+   "secondes": 254.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-the-only-exception-paramore",
+   "membre_zip": "MIDIs and Lyrics/Deduped/The Only Exception --- Paramore --- de9dd87acca0aae9a2ecdda39b427cab.mid",
+   "titre": "The Only Exception",
+   "artiste": "Paramore",
+   "secondes": 268.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-the-real-slim-shady-eminem",
+   "membre_zip": "MIDIs and Lyrics/Deduped/The Real Slim Shady --- Eminem --- 963b61f823753abddad2a0125e657307.mid",
+   "titre": "The Real Slim Shady",
+   "artiste": "Eminem",
+   "secondes": 267.4,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-they-dont-care-about-us-michael-jackson",
+   "membre_zip": "MIDIs and Lyrics/Normalized/They Dont Care About Us --- Michael Jackson --- 3c5f8543ec36ea1f9fa08a03b7b9b44f.mid",
+   "titre": "They Dont Care About Us",
+   "artiste": "Michael Jackson",
+   "secondes": 274.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-to-be-around-you-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/To Be Around You --- Mariah Carey --- 16c3cd36f09ece53b5a3f46cdbd16a25.mid",
+   "titre": "To Be Around You",
+   "artiste": "Mariah Carey",
+   "secondes": 263.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-trees-twenty-one-pilots",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Trees --- Twenty One Pilots --- bc7ccdae746c81aac7ed25226ebd4b7b.mid",
+   "titre": "Trees",
+   "artiste": "Twenty One Pilots",
+   "secondes": 265.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-true-blue-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/True Blue --- Madonna --- 8258759a968a77596667dca66eb020be.mid",
+   "titre": "True Blue",
+   "artiste": "Madonna",
+   "secondes": 251.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-turning-out-ajr",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Turning Out --- Ajr --- 0f9e02f95bfe78d30ec883b80709d001.mid",
+   "titre": "Turning Out",
+   "artiste": "Ajr",
+   "secondes": 263.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-twenty-flight-rock-paul-mccartney",
+   "membre_zip": "MIDIs and Lyrics/Normalized Extras/Twenty Flight Rock --- Paul McCartney --- d405801091e802414fb79460ed7e1c61.mid",
+   "titre": "Twenty Flight Rock",
+   "artiste": "Paul McCartney",
+   "secondes": 272.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-vanishing-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Vanishing --- Mariah Carey --- 17c4153aa210e8190c11e8b1006cda86.mid",
+   "titre": "Vanishing",
+   "artiste": "Mariah Carey",
+   "secondes": 266.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-viva-la-vida-coldplay",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Viva La Vida --- Coldplay --- 743420af7883f779c93ea870aebd71ce.mid",
+   "titre": "Viva La Vida",
+   "artiste": "Coldplay",
+   "secondes": 268.5,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-vogue5-madonna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Vogue5 --- Madonna --- 76f5363805d3f16e2a7f66b85e82ec93.mid",
+   "titre": "Vogue5",
+   "artiste": "Madonna",
+   "secondes": 268.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-what-s-my-name-rihanna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/What'S My Name_ --- Rihanna --- 3d217c01aee237adc1782be931ddd96c.mid",
+   "titre": "What'S My Name_",
+   "artiste": "Rihanna",
+   "secondes": 276.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-whats-my-name-rihanna",
+   "membre_zip": "MIDIs and Lyrics/Normalized/Whats My Name_ --- Rihanna --- c402b2067e96d4dd445807927b3a42e6.mid",
+   "titre": "Whats My Name_",
+   "artiste": "Rihanna",
+   "secondes": 276.3,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-whenever-you-call-mariah-carey",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Whenever You Call --- Mariah Carey --- 8354870ccfb280e779292318549d3b64.mid",
+   "titre": "Whenever You Call",
+   "artiste": "Mariah Carey",
+   "secondes": 141.6,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-where-are-you-now-britney-spears",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Where Are You Now --- Britney Spears --- 3c1dd3884e001dbec02b46e50b2a4552.mid",
+   "titre": "Where Are You Now",
+   "artiste": "Britney Spears",
+   "secondes": 266.0,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-while-my-guitar-gently-weeps---the-beatles",
+   "membre_zip": "MIDIs and Lyrics/Deduped/While My Guitar Gently Weeps - 2018 Mix --- The Beatles --- 020044d93657d95bb3116228f160919a.mid",
+   "titre": "While My Guitar Gently Weeps - 2018 Mix",
+   "artiste": "The Beatles",
+   "secondes": 271.9,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-without-question-elton-john",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Without Question --- Elton John --- 5f24e80e6b552eb1b0d5a7d88034047f.mid",
+   "titre": "Without Question",
+   "artiste": "Elton John",
+   "secondes": 275.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-written-in-the-stars-elton-john",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Written In The Stars --- Elton John --- 5337382ee85e5c034390f618035d409e.mid",
+   "titre": "Written In The Stars",
+   "artiste": "Elton John",
+   "secondes": 274.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-x-y-coldplay",
+   "membre_zip": "MIDIs and Lyrics/Deduped/X&Y --- Coldplay --- 7d7d140161d628adfc99c7fcd93376e3.mid",
+   "titre": "X&Y",
+   "artiste": "Coldplay",
+   "secondes": 271.2,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-yellow-3-coldplay",
+   "membre_zip": "MIDIs and Lyrics/Normalized Extras/Yellow 3 --- Coldplay --- 655880da8df530d991bd680f81bab14c.mid",
+   "titre": "Yellow 3",
+   "artiste": "Coldplay",
+   "secondes": 262.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-yellow-coldplay",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Yellow --- Coldplay --- 4a30f47629a06400ceffa55b4c88b574.mid",
+   "titre": "Yellow",
+   "artiste": "Coldplay",
+   "secondes": 269.1,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-youll-see-edit-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Youll See Edit --- Madonna --- 7952ac32ab2db60b9abbed8a0b6b8742.mid",
+   "titre": "Youll See Edit",
+   "artiste": "Madonna",
+   "secondes": 268.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-youll-see-madonna",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Youll See --- Madonna --- 6d5ba45eeb0d1c02bbb76f5f67b23922.mid",
+   "titre": "Youll See",
+   "artiste": "Madonna",
+   "secondes": 268.7,
+   "couverture_paroles": null
+  },
+  {
+   "source": "pool_zip",
+   "id": "pool-amsterdam-coldplay",
+   "membre_zip": "MIDIs and Lyrics/Deduped/Amsterdam --- Coldplay --- 87572e23303388aeb5cf9b3378e98db1.mid",
+   "titre": "Amsterdam",
+   "artiste": "Coldplay",
+   "secondes": 400.0,
    "couverture_paroles": null
   }
  ]

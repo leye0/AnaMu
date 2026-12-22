@@ -54,7 +54,7 @@ def sha256_fichier(p):
 
 
 def traiter(cle, i, total, chanson):
-    code = f"{PREFIX}{i+OFFSET:02d}"
+    code = chanson.get("code") or f"{PREFIX}{i+OFFSET:02d}"
     midi_path = BANQUE / f"{chanson['id']}.mid"
     if not midi_path.exists():
         print(f"[{code}] MIDI_ABSENT", flush=True)
@@ -139,7 +139,7 @@ def main():
     if MAPPING.exists():
         mapping = json.loads(MAPPING.read_text(encoding="utf-8"))
     for i, chanson in enumerate(selection, 1):
-        mapping[f"{PREFIX}{i+OFFSET:02d}"] = {"source_id": chanson["id"], "source": chanson.get("source"),
+        mapping[chanson.get("code") or f"{PREFIX}{i+OFFSET:02d}"] = {"source_id": chanson["id"], "source": chanson.get("source"),
                                       "titre": chanson.get("titre_reel") or chanson.get("titre"),
                                       "artiste": chanson.get("artiste_reel") or chanson.get("artiste")}
     MAPPING.write_text(json.dumps(mapping, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -147,7 +147,7 @@ def main():
     total = len(selection)
     a_faire = []
     for i, chanson in enumerate(selection, 1):
-        code = f"{PREFIX}{i+OFFSET:02d}"
+        code = chanson.get("code") or f"{PREFIX}{i+OFFSET:02d}"
         md = SORTIE / f"{code}.md"
         js = SORTIE / f"{code}.json"
         if md.exists() and md.stat().st_size > 0 and js.exists():

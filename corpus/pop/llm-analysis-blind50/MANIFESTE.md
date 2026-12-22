@@ -2,9 +2,10 @@
 
 Les prompts envoyés au modèle ne contenaient NI titre NI artiste NI métadonnées.
 Ce manifeste, tenu de notre côté après coup, relie chaque code anonyme aNN au morceau analysé :
-titre, artiste, album (champ album de l'infobox Wikipédia de la chanson quand il existe, sinon « — »),
+titre, artiste, album (champ album de l'infobox Wikipédia quand il existe, sinon « — »),
 durée du MIDI de la banque en secondes, source (catalogue ou pool du zip).
 Les fichiers aNN.md sont les analyses brutes du modèle, sans aucun titre dedans.
+Note du 22 déc. : 11 codes ont été régénérés après purge des titres-version (démo/live/instrumental/.N) de la banque.
 
 - **a01** — Gotti · 6ix9ine · album : [[Day69 · durée MIDI banque : 168 s · source : catalogue
 - **a02** — Days Of Wine And Roses · Andy Williams · album : — · durée MIDI banque : 288 s · source : pool_zip
@@ -26,10 +27,10 @@ Les fichiers aNN.md sont les analyses brutes du modèle, sans aucun titre dedans
 - **a18** — California Gurls · Katy Perry · album : — · durée MIDI banque : 297 s · source : pool_zip
 - **a19** — Alejandro · Lady Gaga · album : — · durée MIDI banque : 280 s · source : pool_zip
 - **a20** — Noticed · Lil Mosey · album : [[Northsbest]] · durée MIDI banque : 162 s · source : catalogue
-- **a21** — Bad Girl.2 · Madonna · album : — · durée MIDI banque : 290 s · source : pool_zip
+- **a21** — 7 Rings · Ariana Grande · album : — · durée MIDI banque : 201 s · source : catalogue
 - **a22** — Causing A Commotion2 · Madonna · album : — · durée MIDI banque : 284 s · source : pool_zip
-- **a23** — Always Be My Baby.1 · Mariah Carey · album : — · durée MIDI banque : 285 s · source : pool_zip
-- **a24** — Honey.2 · Mariah Carey · album : — · durée MIDI banque : 299 s · source : pool_zip
+- **a23** — abcdefu · GAYLE · album : — · durée MIDI banque : 169 s · source : catalogue
+- **a24** — Afterglow · Ed Sheeran · album : — · durée MIDI banque : 153 s · source : catalogue
 - **a25** — Billie Jean 2 · Michael Jackson · album : — · durée MIDI banque : 292 s · source : pool_zip
 - **a26** — Youll Never Know · Nat "King" Cole · album : — · durée MIDI banque : 225 s · source : catalogue
 - **a27** — History · One Direction · album : — · durée MIDI banque : 186 s · source : catalogue
@@ -40,15 +41,15 @@ Les fichiers aNN.md sont les analyses brutes du modèle, sans aucun titre dedans
 - **a32** — Anyone · Justin Bieber · album : — · durée MIDI banque : 191 s · source : catalogue_C
 - **a33** — Yikes · Kanye West · album : [[Ye (album) · durée MIDI banque : 188 s · source : catalogue_C
 - **a34** — I Hate U · SZA · album : [[SOS (SZA album) · durée MIDI banque : 171 s · source : catalogue_C
-- **a35** — Glass Of Water Live · Coldplay · album : — · durée MIDI banque : 267 s · source : catalogue_C
-- **a36** — Role Model Demo · Eminem · album : — · durée MIDI banque : 201 s · source : catalogue_C
+- **a35** — A L I E N S · Coldplay · album : — · durée MIDI banque : 284 s · source : catalogue
+- **a36** — Alive · Sia · album : — · durée MIDI banque : 258 s · source : catalogue
 - **a37** — Walking the Wire · Imagine Dragons · album : [[Evolve (Imagine Dragons album) · durée MIDI banque : 238 s · source : catalogue_C
-- **a38** — Prom Queen instrumental · Lil Wayne · album : — · durée MIDI banque : 220 s · source : catalogue_C
-- **a39** — Jesus Born On This Day Demo · Mariah Carey · album : — · durée MIDI banque : 220 s · source : catalogue_C
-- **a40** — Secret Demo · Maroon 5 · album : — · durée MIDI banque : 235 s · source : catalogue_C
-- **a41** — If You Wanna Demo · Paul McCartney · album : — · durée MIDI banque : 273 s · source : catalogue_C
-- **a42** — I Feel For You Acoustic Demo · Prince · album : — · durée MIDI banque : 359 s · source : catalogue_C
-- **a43** — Yeah Instrumental Version · Usher · album : — · durée MIDI banque : 231 s · source : catalogue_C
+- **a38** — All About That Bass · Meghan Trainor · album : — · durée MIDI banque : 189 s · source : catalogue
+- **a39** — All I Ask · Adele · album : — · durée MIDI banque : 166 s · source : catalogue
+- **a40** — All Of Me · John Legend · album : — · durée MIDI banque : 271 s · source : catalogue
+- **a41** — Animals · Maroon 5 · album : — · durée MIDI banque : 240 s · source : catalogue
+- **a42** — Army of One · Coldplay · album : — · durée MIDI banque : 199 s · source : catalogue
+- **a43** — A Sky Full Of Stars · Coldplay · album : — · durée MIDI banque : 265 s · source : catalogue
 - **a44** — Happy · Pharrell Williams · album : — · durée MIDI banque : 185 s · source : catalogue_restauree
 - **a45** — Havana · Camila Cabello Featuring Young Thug · album : [[Camila (album) · durée MIDI banque : 213 s · source : catalogue_restauree
 - **a46** — Hello · Adele · album : — · durée MIDI banque : 288 s · source : catalogue_restauree
