@@ -1,0 +1,826 @@
+{
+  "checks": [
+    {
+      "check": "worker_ok",
+      "detail": "exit=0 wall=5.362 stderr= payload={'status': 'blocked', 'error': None, 'out_dir': '/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r53-campagne-piece-alternative/piece', 'timing_only': False}",
+      "ok": true
+    },
+    {
+      "check": "etapes_ok_dans_budgets",
+      "detail": "sym=ok/True crit=blocked depasseurs=[] err=None",
+      "ok": true
+    },
+    {
+      "check": "critique_statut_publie_sans_promotion",
+      "detail": "critique=blocked (blocked = ecarts nommes au run-report, jamais promu proposed par cette campagne)",
+      "ok": true
+    },
+    {
+      "check": "conversions_dans_budget_20s",
+      "detail": "depassees=[] n=5",
+      "ok": true
+    },
+    {
+      "check": "gate_sections_nommees_completes",
+      "detail": "sections_nommees_completes=True",
+      "ok": true
+    },
+    {
+      "check": "gate_metriques_plan_conformes",
+      "detail": "metriques_plan_conformes=True",
+      "ok": true
+    },
+    {
+      "check": "gate_signatures_midi_par_section",
+      "detail": "signatures_midi_par_section=True",
+      "ok": true
+    },
+    {
+      "check": "gate_changements_metrique_midi",
+      "detail": "changements_metrique_midi=True",
+      "ok": true
+    },
+    {
+      "check": "gate_ruptures_metrique_relu_midi",
+      "detail": "ruptures_metrique_relu_midi=True",
+      "ok": true
+    },
+    {
+      "check": "gate_rupture_fill_relu_midi",
+      "detail": "rupture_fill_relu_midi=True",
+      "ok": true
+    },
+    {
+      "check": "gate_densites_publiees_par_section",
+      "detail": "densites_publiees_par_section=True",
+      "ok": true
+    },
+    {
+      "check": "gate_midi_type1",
+      "detail": "midi_type1=True",
+      "ok": true
+    },
+    {
+      "check": "gate_batterie_canal9_touches",
+      "detail": "batterie_canal9_touches=True",
+      "ok": true
+    },
+    {
+      "check": "gate_velocites_non_uniformes",
+      "detail": "velocites_non_uniformes=True",
+      "ok": true
+    },
+    {
+      "check": "contre_cas_rouges_nommes",
+      "detail": "{'detecte': True, 'erreurs_nommees': {'section_sans_nom': [\"STRUCTURE_SECTION_MANQUANTE: 'solo' absente de ['intro', 'couplet', 'refrain', 'bridge', '', 'outro'] (intro/couplet/refrain/bridge/solo/outro exigés)\", 'STRUCTURE_SECTION_SANS_NOM: S5'], 'section_exigee_absente': [\"STRUCTURE_SECTION_MANQUANTE: 'solo' absente de ['intro', 'couplet', 'refrain', 'bridge', 'couplet', 'outro'] (intro/couplet/refrain/bridge/solo/outro exigés)\"], 'rupture_metrique_fantome': [\"STRUCTURE_RUPTURE_METRIQUE_FANTOME: S2 rupture 'metrique' annoncée sans changement de métrique\"], 'structure_absente': ['STRUCTURE_ALTERNATIVE_ABSENTE: bloc structure_alternative_r53 inactif/absent (forme alternative jamais nommée au plan)'], 'budget_depasse_nomme': ['symbolic: 99.0s > budget 5.0s']}}",
+      "ok": true
+    },
+    {
+      "check": "midi_commite_sha_egale_generation",
+      "detail": "commite=sha256:cffc7c1341ef9509b4bc5a49b84b80b0afd70100d9eed9bb0af190d6ca565ed7 genere=sha256:cffc7c1341ef9509b4bc5a49b84b80b0afd70100d9eed9bb0af190d6ca565ed7",
+      "ok": true
+    },
+    {
+      "check": "mix_sha_entree_egale_midi",
+      "detail": "mix_entree=cffc7c1341ef9509b4bc5a49b84b80b0afd70100d9eed9bb0af190d6ca565ed7 midi=cffc7c1341ef9509b4bc5a49b84b80b0afd70100d9eed9bb0af190d6ca565ed7",
+      "ok": true
+    }
+  ],
+  "commande": "timeout 900 python3 analysis/validation/r53_campaign_piece_alternative.py",
+  "contre_cas": {
+    "detecte": true,
+    "erreurs_nommees": {
+      "budget_depasse_nomme": [
+        "symbolic: 99.0s > budget 5.0s"
+      ],
+      "rupture_metrique_fantome": [
+        "STRUCTURE_RUPTURE_METRIQUE_FANTOME: S2 rupture 'metrique' annoncée sans changement de métrique"
+      ],
+      "section_exigee_absente": [
+        "STRUCTURE_SECTION_MANQUANTE: 'solo' absente de ['intro', 'couplet', 'refrain', 'bridge', 'couplet', 'outro'] (intro/couplet/refrain/bridge/solo/outro exigés)"
+      ],
+      "section_sans_nom": [
+        "STRUCTURE_SECTION_MANQUANTE: 'solo' absente de ['intro', 'couplet', 'refrain', 'bridge', '', 'outro'] (intro/couplet/refrain/bridge/solo/outro exigés)",
+        "STRUCTURE_SECTION_SANS_NOM: S5"
+      ],
+      "structure_absente": [
+        "STRUCTURE_ALTERNATIVE_ABSENTE: bloc structure_alternative_r53 inactif/absent (forme alternative jamais nommée au plan)"
+      ]
+    }
+  },
+  "conversions": [
+    {
+      "budget_secondes": 20.0,
+      "label": "stem:double_bass_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.464
+    },
+    {
+      "budget_secondes": 20.0,
+      "label": "stem:drums_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.48
+    },
+    {
+      "budget_secondes": 20.0,
+      "label": "stem:guitar_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.496
+    },
+    {
+      "budget_secondes": 20.0,
+      "label": "stem:voice_soprano_1",
+      "statut": "converti",
+      "temps_mural_secondes": 0.537
+    },
+    {
+      "budget_secondes": 20.0,
+      "label": "mix",
+      "statut": "converti",
+      "temps_mural_secondes": 0.994
+    }
+  ],
+  "conversions_depassees_nommees": [],
+  "depasseurs_budget_nommes": [],
+  "enveloppe": "un run lourd a la fois (worker sequentiel), threads bornes a 1, timeout explicite 600 s ; enveloppe <=50 % RAM/CPU chantier 42/43 par construction",
+  "failures": [],
+  "mode": "complet",
+  "published": {
+    "piece-alternative-mix.wav": {
+      "octets": 8511424,
+      "sha256": "930039c9b5f8ef7246ca2c694b0ef814fe24175d794967ed35436a6a67413387"
+    },
+    "piece-alternative.mid": {
+      "octets": 6814,
+      "sha256": "cffc7c1341ef9509b4bc5a49b84b80b0afd70100d9eed9bb0af190d6ca565ed7"
+    },
+    "piece-alternative.musicxml": {
+      "octets": 39622,
+      "sha256": "716a5619de89d4b95a48b11f2a490b1245b2fb492bc553548ec0ac68b7b6d3d8"
+    },
+    "plan.json": {
+      "octets": 1031253,
+      "sha256": "b7230ff36a3e19669c154d89646b31ae9c25b179d7959f1ef4e1fc439d23682e"
+    }
+  },
+  "relecture": {
+    "changements_metrique_midi": [
+      {
+        "meter": [
+          3,
+          4
+        ],
+        "tick": 23040
+      },
+      {
+        "meter": [
+          6,
+          8
+        ],
+        "tick": 28800
+      },
+      {
+        "meter": [
+          4,
+          4
+        ],
+        "tick": 34560
+      }
+    ],
+    "densites_declarees": {
+      "S1": "sparse",
+      "S2": "moderate",
+      "S3": "dense",
+      "S4": "sparse",
+      "S5": "dense",
+      "S6": "moderate"
+    },
+    "densites_par_section": {
+      "S1": {
+        "bornes_ticks": [
+          0,
+          7680
+        ],
+        "densite_par_mesure": 35.25,
+        "mesures": 4,
+        "note_on_par_partie": {
+          "double_bass_1": 16,
+          "drums_1": 49,
+          "guitar_1": 52,
+          "voice_soprano_1": 24
+        },
+        "note_on_total": 141
+      },
+      "S2": {
+        "bornes_ticks": [
+          7680,
+          15360
+        ],
+        "densite_par_mesure": 39.25,
+        "mesures": 4,
+        "note_on_par_partie": {
+          "double_bass_1": 16,
+          "drums_1": 65,
+          "guitar_1": 52,
+          "voice_soprano_1": 24
+        },
+        "note_on_total": 157
+      },
+      "S3": {
+        "bornes_ticks": [
+          15360,
+          23040
+        ],
+        "densite_par_mesure": 36.25,
+        "mesures": 4,
+        "note_on_par_partie": {
+          "double_bass_1": 32,
+          "drums_1": 65,
+          "guitar_1": 32,
+          "voice_soprano_1": 16
+        },
+        "note_on_total": 145
+      },
+      "S4": {
+        "bornes_ticks": [
+          23040,
+          28800
+        ],
+        "densite_par_mesure": 37.25,
+        "mesures": 4,
+        "note_on_par_partie": {
+          "double_bass_1": 12,
+          "drums_1": 69,
+          "guitar_1": 52,
+          "voice_soprano_1": 16
+        },
+        "note_on_total": 149
+      },
+      "S5": {
+        "bornes_ticks": [
+          28800,
+          34560
+        ],
+        "densite_par_mesure": 19.25,
+        "mesures": 4,
+        "note_on_par_partie": {
+          "double_bass_1": 12,
+          "drums_1": 65,
+          "guitar_1": 0,
+          "voice_soprano_1": 0
+        },
+        "note_on_total": 77
+      },
+      "S6": {
+        "bornes_ticks": [
+          34560,
+          42240
+        ],
+        "densite_par_mesure": 34.25,
+        "mesures": 4,
+        "note_on_par_partie": {
+          "double_bass_1": 16,
+          "drums_1": 45,
+          "guitar_1": 52,
+          "voice_soprano_1": 24
+        },
+        "note_on_total": 137
+      }
+    },
+    "depasseurs_budget_nommes": [],
+    "gates": {
+      "batterie_canal9_touches": true,
+      "changements_metrique_midi": true,
+      "densites_publiees_par_section": true,
+      "metriques_plan_conformes": true,
+      "midi_type1": true,
+      "rupture_fill_relu_midi": true,
+      "ruptures_metrique_relu_midi": true,
+      "sections_nommees_completes": true,
+      "signatures_midi_par_section": true,
+      "velocites_non_uniformes": true
+    },
+    "metriques_plan": {
+      "S1": [
+        4,
+        4
+      ],
+      "S2": [
+        4,
+        4
+      ],
+      "S3": [
+        4,
+        4
+      ],
+      "S4": [
+        3,
+        4
+      ],
+      "S5": [
+        6,
+        8
+      ],
+      "S6": [
+        4,
+        4
+      ]
+    },
+    "midi_relu": {
+      "octets": 6814,
+      "sha256": "sha256:cffc7c1341ef9509b4bc5a49b84b80b0afd70100d9eed9bb0af190d6ca565ed7",
+      "type": 1
+    },
+    "noms_sections": [
+      "intro",
+      "couplet",
+      "refrain",
+      "bridge",
+      "solo",
+      "outro"
+    ],
+    "pistes": [
+      {
+        "canaux": [
+          0
+        ],
+        "nom": "double_bass_1",
+        "touches": [
+          35,
+          40,
+          42,
+          43,
+          45,
+          47,
+          48,
+          50,
+          52,
+          54,
+          55
+        ]
+      },
+      {
+        "canaux": [
+          9
+        ],
+        "nom": "drums_1",
+        "touches": [
+          36,
+          38,
+          41,
+          42,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52
+        ]
+      },
+      {
+        "canaux": [
+          1
+        ],
+        "nom": "guitar_1",
+        "touches": [
+          42,
+          43,
+          45,
+          47,
+          48,
+          50,
+          51,
+          52,
+          54,
+          55,
+          57,
+          59,
+          60,
+          64
+        ]
+      },
+      {
+        "canaux": [
+          2
+        ],
+        "nom": "voice_soprano_1",
+        "touches": [
+          60,
+          62,
+          64,
+          66,
+          67,
+          69,
+          71,
+          72,
+          74,
+          75,
+          76
+        ]
+      }
+    ],
+    "ruptures_publiees": [
+      {
+        "from_section_id": "S1",
+        "meter_changed": false,
+        "meter_from": {
+          "denominator": 4,
+          "numerator": 4
+        },
+        "meter_to": {
+          "denominator": 4,
+          "numerator": 4
+        },
+        "nom_from": "intro",
+        "nom_to": "couplet",
+        "position_in_section": 0,
+        "rupture_declaree": null,
+        "rupture_metrique": null,
+        "section_id": "S2"
+      },
+      {
+        "from_section_id": "S2",
+        "meter_changed": false,
+        "meter_from": {
+          "denominator": 4,
+          "numerator": 4
+        },
+        "meter_to": {
+          "denominator": 4,
+          "numerator": 4
+        },
+        "nom_from": "couplet",
+        "nom_to": "refrain",
+        "position_in_section": 0,
+        "rupture_declaree": "fill",
+        "rupture_metrique": null,
+        "section_id": "S3"
+      },
+      {
+        "from_section_id": "S3",
+        "meter_changed": true,
+        "meter_from": {
+          "denominator": 4,
+          "numerator": 4
+        },
+        "meter_to": {
+          "denominator": 4,
+          "numerator": 3
+        },
+        "nom_from": "refrain",
+        "nom_to": "bridge",
+        "position_in_section": 0,
+        "rupture_declaree": "metrique",
+        "rupture_metrique": "metrique",
+        "section_id": "S4"
+      },
+      {
+        "from_section_id": "S4",
+        "meter_changed": true,
+        "meter_from": {
+          "denominator": 4,
+          "numerator": 3
+        },
+        "meter_to": {
+          "denominator": 8,
+          "numerator": 6
+        },
+        "nom_from": "bridge",
+        "nom_to": "solo",
+        "position_in_section": 0,
+        "rupture_declaree": "metrique",
+        "rupture_metrique": "metrique",
+        "section_id": "S5"
+      },
+      {
+        "from_section_id": "S5",
+        "meter_changed": true,
+        "meter_from": {
+          "denominator": 8,
+          "numerator": 6
+        },
+        "meter_to": {
+          "denominator": 4,
+          "numerator": 4
+        },
+        "nom_from": "solo",
+        "nom_to": "outro",
+        "position_in_section": 0,
+        "rupture_declaree": "metrique",
+        "rupture_metrique": "metrique",
+        "section_id": "S6"
+      }
+    ],
+    "ruptures_relu_midi": [
+      {
+        "from_section_id": "S1",
+        "nom_from": "intro",
+        "nom_to": "couplet",
+        "rupture_declaree": null,
+        "section_id": "S2"
+      },
+      {
+        "fill_toms_derniere_mesure_precedente": [
+          41,
+          42,
+          46,
+          47,
+          48,
+          50
+        ],
+        "from_section_id": "S2",
+        "nom_from": "couplet",
+        "nom_to": "refrain",
+        "rupture_declaree": "fill",
+        "rupture_fill_relu_midi": true,
+        "section_id": "S3"
+      },
+      {
+        "from_section_id": "S3",
+        "nom_from": "refrain",
+        "nom_to": "bridge",
+        "rupture_declaree": "metrique",
+        "rupture_metrique_relu_midi": true,
+        "section_id": "S4",
+        "signature_midi": [
+          3,
+          4
+        ],
+        "signature_midi_tick": 23040
+      },
+      {
+        "from_section_id": "S4",
+        "nom_from": "bridge",
+        "nom_to": "solo",
+        "rupture_declaree": "metrique",
+        "rupture_metrique_relu_midi": true,
+        "section_id": "S5",
+        "signature_midi": [
+          6,
+          8
+        ],
+        "signature_midi_tick": 28800
+      },
+      {
+        "from_section_id": "S5",
+        "nom_from": "solo",
+        "nom_to": "outro",
+        "rupture_declaree": "metrique",
+        "rupture_metrique_relu_midi": true,
+        "section_id": "S6",
+        "signature_midi": [
+          4,
+          4
+        ],
+        "signature_midi_tick": 34560
+      }
+    ],
+    "signatures_midi": [
+      {
+        "denominator": 4,
+        "numerator": 4,
+        "tick": 0
+      },
+      {
+        "denominator": 4,
+        "numerator": 3,
+        "tick": 23040
+      },
+      {
+        "denominator": 8,
+        "numerator": 6,
+        "tick": 28800
+      },
+      {
+        "denominator": 4,
+        "numerator": 4,
+        "tick": 34560
+      }
+    ],
+    "signatures_midi_par_section": {
+      "S1": [
+        4,
+        4
+      ],
+      "S2": [
+        4,
+        4
+      ],
+      "S3": [
+        4,
+        4
+      ],
+      "S4": [
+        3,
+        4
+      ],
+      "S5": [
+        6,
+        8
+      ],
+      "S6": [
+        4,
+        4
+      ]
+    },
+    "timings": {
+      "audio": {
+        "budget_seconds": 20.0,
+        "status": "ok",
+        "wall_seconds": 3.294,
+        "within_budget": true
+      },
+      "critique": {
+        "budget_seconds": 30.0,
+        "status": "blocked",
+        "wall_seconds": 0.168,
+        "within_budget": true
+      },
+      "facade": {
+        "budget_seconds": 60.0,
+        "status": "skipped",
+        "wall_seconds": 0.011,
+        "within_budget": true
+      },
+      "intent": {
+        "budget_seconds": null,
+        "status": "ok",
+        "wall_seconds": 0.001,
+        "within_budget": null
+      },
+      "plan": {
+        "budget_seconds": 10.0,
+        "status": "ok",
+        "wall_seconds": 0.123,
+        "within_budget": true
+      },
+      "reanalyse": {
+        "budget_seconds": null,
+        "status": "skipped",
+        "wall_seconds": 0.0,
+        "within_budget": null
+      },
+      "review": {
+        "budget_seconds": null,
+        "status": "skipped",
+        "wall_seconds": 0.0,
+        "within_budget": null
+      },
+      "symbolic": {
+        "budget_seconds": 5.0,
+        "status": "ok",
+        "wall_seconds": 1.275,
+        "within_budget": true
+      },
+      "traits": {
+        "budget_seconds": null,
+        "status": "skipped",
+        "wall_seconds": 0.008,
+        "within_budget": null
+      }
+    },
+    "velocites_par_partie": {
+      "double_bass_1": {
+        "ecart_type": 6.8457,
+        "max": 106,
+        "mediane": 93.0,
+        "min": 84,
+        "n": 104
+      },
+      "drums_1": {
+        "ecart_type": 20.2064,
+        "max": 110,
+        "mediane": 70.0,
+        "min": 30,
+        "n": 358
+      },
+      "guitar_1": {
+        "ecart_type": 5.0331,
+        "max": 88,
+        "mediane": 81.0,
+        "min": 70,
+        "n": 240
+      },
+      "voice_soprano_1": {
+        "ecart_type": 3.6293,
+        "max": 95,
+        "mediane": 91.0,
+        "min": 83,
+        "n": 104
+      }
+    }
+  },
+  "run_status": "blocked",
+  "seed": 53,
+  "task": "r53-piece-alternative",
+  "time_budgets": {
+    "audio": "plafond déterministe publié, hors budget symbolique",
+    "audio_seconds": 20.0,
+    "critique_seconds": 30.0,
+    "excluded_from_symbolic": [
+      "intent_llm_network",
+      "reanalyse",
+      "audio"
+    ],
+    "facade_seconds": 60.0,
+    "llm": {
+      "excluded_from_symbolic": true,
+      "timeout_default_seconds": 30.0,
+      "timeout_max_seconds": 120.0
+    },
+    "plan_seconds": 10.0,
+    "reanalyse": "chantier 43 : ≤60 s, ≤25 Mio, enveloppe 50 %, hors budget symbolique",
+    "reanalyse_seconds": 60.0,
+    "symbolic": {
+      "17-32_slots_seconds": 5.0,
+      "33-64_slots_seconds": 5.0,
+      "65-120_slots_seconds": 16.0,
+      "<=16_slots_seconds": 2.0,
+      "benchmark_provenance": {
+        "envelope": "un worker sequentiel a la fois, threads bornes a 1, reanalyse bornee chantier 42/43 interne",
+        "formula": "ceil(mur_mesure x 1,5 x 2) / 2",
+        "machine": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39, python 3.14.6, 4 cpus, numpy 2.5.5",
+        "max_proven_slots": 120,
+        "measured": {
+          "120_slots_wall_seconds": 10.589,
+          "64_slots_wall_seconds": 3.158
+        },
+        "source": "analysis/examples/r46-benchmark-echelle.md"
+      },
+      "max_slots": 120,
+      "published_budget_seconds": 5.0,
+      "slots": 24
+    },
+    "version": "anamu.composition-time-budgets/2"
+  },
+  "timings": {
+    "audio": {
+      "budget_seconds": 20.0,
+      "status": "ok",
+      "wall_seconds": 3.294,
+      "within_budget": true
+    },
+    "critique": {
+      "budget_seconds": 30.0,
+      "status": "blocked",
+      "wall_seconds": 0.168,
+      "within_budget": true
+    },
+    "facade": {
+      "budget_seconds": 60.0,
+      "status": "skipped",
+      "wall_seconds": 0.011,
+      "within_budget": true
+    },
+    "intent": {
+      "budget_seconds": null,
+      "status": "ok",
+      "wall_seconds": 0.001,
+      "within_budget": null
+    },
+    "plan": {
+      "budget_seconds": 10.0,
+      "status": "ok",
+      "wall_seconds": 0.123,
+      "within_budget": true
+    },
+    "reanalyse": {
+      "budget_seconds": null,
+      "status": "skipped",
+      "wall_seconds": 0.0,
+      "within_budget": null
+    },
+    "review": {
+      "budget_seconds": null,
+      "status": "skipped",
+      "wall_seconds": 0.0,
+      "within_budget": null
+    },
+    "symbolic": {
+      "budget_seconds": 5.0,
+      "status": "ok",
+      "wall_seconds": 1.275,
+      "within_budget": true
+    },
+    "traits": {
+      "budget_seconds": null,
+      "status": "skipped",
+      "wall_seconds": 0.008,
+      "within_budget": null
+    }
+  },
+  "wall_seconds": 5.362,
+  "wall_seconds_total": 5.477,
+  "worker": {
+    "exit_code": 0,
+    "payload": {
+      "error": null,
+      "out_dir": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/tmp/r53-campagne-piece-alternative/piece",
+      "status": "blocked",
+      "timing_only": false
+    },
+    "stderr_tail": "",
+    "worker_ok": true
+  }
+}

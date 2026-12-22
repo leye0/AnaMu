@@ -137,6 +137,12 @@ FORM_SECTIONS: dict[str, tuple[tuple[str, str, str], ...]] = {
     "minuet": (("menuet", "exposition", "open"), ("trio", "developpement", "middle"), ("menuet", "reprise", "final")),
     "rondo": (("refrain", "refrain", "open"), ("episode-1", "episode", "middle"), ("refrain", "refrain", "open"), ("episode-2", "episode", "middle"), ("refrain", "refrain", "final")),
     "song": (("intro", "intro", "open"), ("couplet", "couplet", "middle"), ("refrain", "refrain", "middle"), ("bridge", "pont", "middle"), ("refrain", "refrain", "final")),
+    # r53 : forme contemporaine alternative complète (6 sections nommées
+    # intro/couplet/refrain/bridge/solo/outro). Additif : les anciennes
+    # formes restent disponibles (gabarit classique song inchangé).
+    "song_alternative": (("intro", "intro", "open"), ("couplet", "couplet", "middle"),
+                         ("refrain", "refrain", "middle"), ("bridge", "pont", "middle"),
+                         ("solo", "solo", "middle"), ("outro", "outro", "final")),
     "sonata": (("exposition", "exposition", "open"), ("developpement", "developpement", "middle"), ("reexposition", "reprise", "final")),
     "strophic": (("couplet-1", "couplet", "middle"), ("couplet-2", "couplet", "middle"), ("couplet-3", "couplet", "final")),
     "ternary": (("A", "exposition", "open"), ("B", "developpement", "middle"), ("A", "reprise", "final")),
@@ -198,6 +204,13 @@ PARAMETER_SPECS: dict[str, dict[str, Any]] = {
     # réalise à l'identique. La voix est une ligne chantable guide (GM) :
     # la synthèse vocale chantée réelle reste une limite nommée.
     "lead_roles_by_section": {"type": "lead_roles_by_section", "default": None},
+    # r53 structure alternative : {section: {nom, densite?, rupture?}}
+    # (jamais de notes) ; impose la forme contemporaine alternative nommée
+    # (intro/couplet/refrain/bridge/solo/outro) sur les sections de l'Intent,
+    # publie métrique par section (meter_by_section/plan) et densités par
+    # section relues au MIDI, et nomme les ruptures aux frontières (fill/
+    # crash/métrique/entrée-sortie) relues aux signatures/positions MIDI.
+    "structure_alternative": {"type": "alternative_structure", "default": None},
 }
 
 # Gabarits de corps entier r51 (paramètre de plan, jamais de notes, jamais de
@@ -216,6 +229,48 @@ GENRE_TEMPLATE_KINDS = ("moderne_chanson", "sonate_classique")
 GENRE_SONG_SECTION_NAMES = ("intro", "couplet", "refrain", "bridge", "outro")
 GENRE_SOLO_MODES = ("silence_autres", "accompagnement_nommes")
 GENRE_THEME_REGIONS = ("tonique", "dominante", "developpement")
+
+# --- r53 : structure contemporaine alternative nommée, commande unique ----- #
+#: Noms de sections de la forme contemporaine alternative (ou équivalent
+#: prouvé cité par fragment exact ci-dessous). ``solo`` est ici une section
+#: nommée — pas seulement un attribut porté par un patron de section.
+ALTERNATIVE_SECTION_NAMES = ("intro", "couplet", "refrain", "bridge", "solo", "outro")
+#: Ruptures nommées admises aux frontières de section ; chacune est relue
+#: au MIDI (signature de temps, fill/crash, entrée/sortie, ou silence écrit).
+ALTERNATIVE_RUPTURES = ("metrique", "fill", "crash", "entree", "sortie",
+                        "silence_ecrit", "aucune")
+#: Sources exactes (chemin + heading) attestant les noms/du programme :
+#: MHIS-322 (forme couplet/refrain, entrées, changements de mesure), MLAN-335
+#: (développements instrumentaux, changements de mesure), OPIAN-300 (rôles
+#: alternés au programme), OMPRD-386 (fills et structure de chanson, leçon 11),
+#: OPERC-160 (hiérarchie dynamique des touches batterie). La preuve de forme
+#: reste un gabarit déclaré, jamais une section détectée.
+ALTERNATIVE_SOURCES: tuple[dict[str, str], ...] = (
+    {"concept_id": "form.song_structure_couplet_refrain",
+     "path": "docs/courses/berklee/MHIS-322.md",
+     "heading": "Apprentissage attesté : History of Rock Music"},
+    {"concept_id": "form.song_structure_developpements_changements_mesure",
+     "path": "docs/courses/berklee/MLAN-335.md",
+     "heading": "Apprentissage — Analysis of Progressive Rock Music"},
+    {"concept_id": "orchestration.reciprocal_exchange",
+     "path": "docs/courses/berklee-online/OPIAN-300.md",
+     "heading": "Entendre deux couches dans une même guitare"},
+    {"concept_id": "percussion.fill_position_destination",
+     "path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "Apprentissage C — un fill doit avoir une position et une destination"},
+    {"concept_id": "percussion.attack_layout",
+     "path": "docs/courses/berklee-online/OPERC-160.md",
+     "heading": "Apprentissage A — ghost notes comme hiérarchie dynamique, pas nouveau coup de grosse caisse"},
+)
+ALTERNATIVE_NOM_A_ROUTE = {
+    "intro": "intro", "introduction": "intro",
+    "verse": "couplet", "couplet": "couplet",
+    "chorus": "refrain", "refrain": "refrain",
+    "bridge": "bridge", "pont": "bridge",
+    "solo": "solo", "instrumental": "solo", "developpement_instrumental": "solo",
+    "outro": "outro", "final": "outro",
+}
+ALTERNATIVE_REQUIRED = ("intro", "couplet", "refrain", "bridge", "solo", "outro")
 
 # --- Routage par reconnaissance validée (r52, chantier 52) ------------------- #
 #: Genres dont le profil mesuré a été promu en concept ``style.*`` prouvé-de-
@@ -588,7 +643,29 @@ def compute_bass_governing_line(sections: Sequence[Mapping[str, Any]], *,
             else:
                 seventh_pc = pcs[3] if len(pcs) > 3 else (root_pc + 10) % 12
                 approach_pitch = _bass_pitch_near(seventh_pc, contour[-1] + 1, registre)
+            # r53 structure : en mesure courte (3 temps, ex. 6/8 après
+            # changement de métrique), la note d'approche finale pouvait
+            # sauter de >7 demi-tons depuis le son précédent (constat :
+            # marche S5-1 [40, 43, 52], pas [3, 9]) — l'idiomatisme la
+            # nommait BASSE_WALKING_NON_CONJOINTE et le plan devenait
+            # conflicted. Correction ciblée : seulement si un pas dépasse
+            # 7 demi-tons, on remplace la dernière hauteur par le ton
+            # d'accord conjoint (±7 du son précédent, hors racine suivante,
+            # le plus proche de la racine suivante) ; toute ligne déjà
+            # conjointe reste bit-identique (chemin historique inchangé).
             pitches = contour[:beats - 1] + [int(approach_pitch)]
+            if pitches and any(abs(b - a) > 7 for a, b in zip(pitches, pitches[1:])) and len(pitches) >= 2:
+                _prev_pitch = int(pitches[-2])
+                _jcands = [p for p in range(max(int(registre[0]), _prev_pitch - 7),
+                                            min(int(registre[1]), _prev_pitch + 7) + 1)
+                           if p % 12 in pcs and (next_root_pc is None or p % 12 != next_root_pc)]
+                if _jcands:
+                    def _jdist(_p: int) -> int:
+                        if next_root_pc is None:
+                            return 0
+                        _d = (int(_p) - int(next_root_pc)) % 12
+                        return min(_d, 12 - _d)
+                    pitches[-1] = int(min(_jcands, key=lambda p: (_jdist(p), abs(p - _prev_pitch), p)))
             subdivisions = 1
         else:  # pulse
             pitches = [root_pitch if _i % 2 == 0 else octave_pitch for _i in range(beats)]
@@ -1194,6 +1271,124 @@ def lead_role_line_errors(block: Mapping[str, Any]) -> list[str]:
     elif int(solo.get("mesures") or 0) < 4:
         errors.append(f"SOLO_ECRIT_TROP_COURT: {solo.get('mesures')} mesures "
                       "(>= 4 exigées pour le solo écrit)")
+    return errors
+
+
+def _alternative_structure_problem(value: Any, intent: Any) -> Optional[str]:
+    """Contrôle structurel de la forme contemporaine alternative (aucune note).
+
+    Exige une entrée par section de la forme Intent (S1.. ou clés), un nom
+    routé vers intro/couplet/refrain/bridge/solo/outro, une densité déclarée
+    nommée facultative (sparse/moderate/dense — la densité relue au MIDI est
+    publiée par section, jamais recopiée), et une rupture nommée facultative
+    par section (frontière entrante). La forme complète (les six noms) est
+    exigée : une structure sans solo ou sans outro nommé est refusée, pas
+    publiée tronquée.
+    """
+    if not isinstance(value, Mapping) or not value:
+        return ("structure_alternative : objet non vide "
+                "{section_id|section_key: {nom, densite?, rupture?}} attendu (aucune note)")
+    template = FORM_SECTIONS.get(str(getattr(intent, "form", "") or ""))
+    if template is None:
+        return "structure_alternative : forme Intent sans gabarit de sections"
+    if len(template) < 6:
+        return (f"structure_alternative : forme contemporaine alternative "
+                f"(intro/couplet/refrain/bridge/solo/outro) requiert >= 6 sections "
+                f"Intent, reçu {len(template)} ({intent.form!r} = "
+                f"{[t[0] for t in template]}) ; refus nommé, jamais six noms plaqués "
+                "sur moins de sections")
+    seen: dict[str, str] = {}
+    names_seen: list[str] = []
+    for section_key, entry in value.items():
+        if not isinstance(section_key, str) or not section_key.strip():
+            return f"structure_alternative : clé de section illisible {section_key!r}"
+        if not isinstance(entry, Mapping) or not entry or set(entry) - {"nom", "densite", "rupture"}:
+            return (f"structure_alternative.{section_key} : objet "
+                    "{nom, densite?, rupture?} exactement attendu (aucune note)")
+        nom_raw = entry.get("nom")
+        if not isinstance(nom_raw, str) or not nom_raw.strip():
+            return f"structure_alternative.{section_key}.nom : nom de section non vide attendu"
+        nom = ALTERNATIVE_NOM_A_ROUTE.get(nom_raw.strip().lower())
+        if nom is None:
+            return (f"structure_alternative.{section_key}.nom : {nom_raw!r} hors noms "
+                    f"de forme alternative {list(ALTERNATIVE_SECTION_NAMES)} "
+                    "(ou équivalent prouvé cité ci-dessus)")
+        densite = entry.get("densite")
+        if densite is not None and densite not in ("sparse", "moderate", "dense"):
+            return (f"structure_alternative.{section_key}.densite : {densite!r} hors "
+                    "densités nommées [sparse, moderate, dense]")
+        rupture = entry.get("rupture")
+        if rupture is not None and rupture not in ALTERNATIVE_RUPTURES:
+            return (f"structure_alternative.{section_key}.rupture : {rupture!r} hors "
+                    f"ruptures nommées {list(ALTERNATIVE_RUPTURES)}")
+        norm = section_key.strip()
+        if norm in {t[0] for t in template}:
+            norm = f"S{[t[0] for t in template].index(norm) + 1}"
+        if not re.fullmatch(r"S\d+", norm) or not (1 <= int(norm[1:]) <= len(template)):
+            return (f"structure_alternative.{section_key} : section hors gabarit "
+                    f"{[t[0] for t in template]} de la forme {intent.form}")
+        if norm in seen:
+            return f"structure_alternative.{section_key} : section {norm} dupliquée"
+        seen[norm] = nom
+        names_seen.append(nom)
+    missing = [f"S{i + 1}" for i in range(len(template)) if f"S{i + 1}" not in seen]
+    if missing:
+        return (f"structure_alternative : section(s) {missing} sans nom — une entrée "
+                "par section exigée (forme alternative complète nommée au plan), "
+                "jamais une section sans nom par omission")
+    for required in ALTERNATIVE_REQUIRED:
+        if required not in names_seen:
+            return (f"structure_alternative : section {required!r} absente des noms "
+                    f"déclarés {names_seen} (forme intro/couplet/refrain/bridge/"
+                    "solo/outro incomplète, refus nommé)")
+    return None
+
+
+def alternative_structure_errors(block: Mapping[str, Any],
+                                 sections: Sequence[Mapping[str, Any]]) -> list[str]:
+    """Relit le bloc structure alternative publié (gardes + contre-cas).
+
+    Erreurs nommées si une section est sans nom, si un nom exigé manque, si
+    les densités publiées sont absentes, ou si une rupture annoncée ne
+    correspond à aucun changement de métrique publié aux frontières.
+    """
+    errors: list[str] = []
+    if not block or not block.get("actif"):
+        return ["STRUCTURE_ALTERNATIVE_ABSENTE: bloc structure_alternative_r53 "
+                "inactif/absent (forme alternative jamais nommée au plan)"]
+    rows = list(block.get("sections") or [])
+    if len(rows) != len(sections):
+        errors.append(f"STRUCTURE_SECTIONS_INCOMPLETES: {len(rows)} sections publiées "
+                      f"!= {len(sections)} sections du plan")
+    names = [str(r.get("nom") or "") for r in rows]
+    for required in ALTERNATIVE_REQUIRED:
+        if required not in names:
+            errors.append(f"STRUCTURE_SECTION_MANQUANTE: {required!r} absente de "
+                          f"{names} (intro/couplet/refrain/bridge/solo/outro exigés)")
+    for r in rows:
+        if not r.get("nom"):
+            errors.append(f"STRUCTURE_SECTION_SANS_NOM: {r.get('section_id')}")
+        if r.get("densite_declaree") not in ("sparse", "moderate", "dense", None):
+            errors.append(f"STRUCTURE_DENSITE_SANS_NOM: {r.get('section_id')} "
+                          f"densite={r.get('densite_declaree')!r}")
+        if r.get("rupture") not in ALTERNATIVE_RUPTURES + (None,):
+            errors.append(f"STRUCTURE_RUPTURE_SANS_NOM: {r.get('section_id')} "
+                          f"rupture={r.get('rupture')!r}")
+    # ruptures métriques aux frontières : concordance au plan des sections
+    for idx, sec in enumerate(sections):
+        row = rows[idx] if idx < len(rows) else {}
+        meter = (sec.get("meter") or {}) if isinstance(sec.get("meter"), Mapping) else {}
+        if row.get("meter") and meter:
+            if (int(row["meter"].get("numerator") or 0) != int(meter.get("numerator") or 0)
+                    or int(row["meter"].get("denominator") or 0) != int(meter.get("denominator") or 0)):
+                errors.append(f"STRUCTURE_METRIQUE_DIVERGENTE: {row.get('section_id')}")
+        if idx > 0 and rows and row.get("rupture") == "metrique":
+            prev_meter = (sections[idx - 1].get("meter") or {})
+            cur_meter = meter
+            if (prev_meter.get("numerator"), prev_meter.get("denominator")) == \
+                    (cur_meter.get("numerator"), cur_meter.get("denominator")):
+                errors.append(f"STRUCTURE_RUPTURE_METRIQUE_FANTOME: {row.get('section_id')} "
+                              "rupture 'metrique' annoncée sans changement de métrique")
     return errors
 
 
@@ -1942,6 +2137,23 @@ def validate_plan_parameters(candidate: Any, intent: Any) -> tuple[dict[str, Any
                             "partie": str(_entry["solo"].get("partie") or "").strip().lower(),
                             "mode": str(_entry["solo"].get("mode") or "")}
                     _normalized[_sid] = _seat_all
+                accepted[key] = _normalized
+        elif kind == "alternative_structure":
+            problem = _alternative_structure_problem(value, intent)
+            if problem:
+                reject(problem)
+            else:
+                _template = FORM_SECTIONS.get(str(intent.form), ())
+                _keys = [t[0] for t in _template]
+                _normalized = {}
+                for _sk, _entry in dict(value).items():
+                    _sid = f"S{_keys.index(str(_sk).strip()) + 1}" if str(_sk).strip() in _keys else str(_sk).strip()
+                    _seat = {"nom": ALTERNATIVE_NOM_A_ROUTE[str(_entry["nom"]).strip().lower()]}
+                    if _entry.get("densite") is not None:
+                        _seat["densite"] = str(_entry["densite"])
+                    if _entry.get("rupture") is not None:
+                        _seat["rupture"] = str(_entry["rupture"])
+                    _normalized[_sid] = _seat
                 accepted[key] = _normalized
         elif kind == "melodic_objectives":
             problem = _melodic_objectives_problem(value)
@@ -3919,6 +4131,12 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
         raise PlanRejected(
             f"voix/guitares rôles invalides : {_bad_lead.get('reason')}")
     _lead_roles_raw = accepted.get("lead_roles_by_section") or {}
+    if any(p.get("parameter") == "structure_alternative" for p in rejected_params):
+        _bad_alt = next((p for p in rejected_params
+                         if p.get("parameter") == "structure_alternative"), {})
+        raise PlanRejected(
+            f"structure alternative invalide : {_bad_alt.get('reason')}")
+    _alternative_raw = accepted.get("structure_alternative") or {}
     if _bass_governing_raw:
         _bass_parts = [str(i).strip().lower() for i in (intent.instrumentation or ())
                        if str(i).strip().lower() in BASS_PARTS]
@@ -5485,6 +5703,94 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                       "une soprano SATB renommée : tessiture, respirations et "
                       "contour publiés) ; synthèse vocale chantée réelle = limite "
                       "nommée au bloc, jamais présentée comme livrée.")
+    # --- r53 : structure contemporaine alternative nommée ------------------- #
+    _alt_raw = accepted.get("structure_alternative") or {}
+    _alt_block: dict[str, Any] = {
+        "actif": bool(_alt_raw),
+        "concepts": [str(_s["concept_id"]) for _s in ALTERNATIVE_SOURCES],
+        "sources": [dict(_s) for _s in ALTERNATIVE_SOURCES],
+        "sections": [],
+        "ruptures": [],
+        "densites_publiees": {},
+        "politique": ("forme contemporaine alternative nommée au plan "
+                      "(intro/couplet/refrain/bridge/solo/outro) sur les "
+                      "sections de l'Intent ; métrique par section publiée "
+                      "(meter_by_section) et relue aux signatures MIDI ; "
+                      "ruptures nommées aux frontières (métrique/fill/crash/"
+                      "entrée/sortie/silence écrit) relues aux positions MIDI ; "
+                      "densités par section publiées par la génération et "
+                      "recalculées depuis les octets, jamais recopiées du plan"),
+        "limites": ["forme déclarée au plan, jamais une forme détectée promue ; "
+                    "le gabarit classique (song) reste disponible hors de cette pièce"],
+    }
+    if _alt_raw:
+        _alt_sections: list[dict[str, Any]] = []
+        _alt_ruptures: list[dict[str, Any]] = []
+        for _idx, _s in enumerate(sections):
+            _sid = str(_s.get("section_id"))
+            _entry = _alt_raw.get(_sid) or {}
+            _meter_s = (_s.get("meter") or {}) if isinstance(_s.get("meter"), Mapping) else {}
+            _row = {
+                "section_id": _sid,
+                "key": _s.get("key"),
+                "nom": _entry.get("nom"),
+                "role": _s.get("role"),
+                "closing": _s.get("closing"),
+                "bars": int(_s.get("bars") or 0),
+                "meter": {"numerator": int(_meter_s.get("numerator") or params["meter_numerator"]),
+                          "denominator": int(_meter_s.get("denominator") or params["meter_denominator"]),
+                          "source": (_meter_s.get("source") or "plan_default")},
+                "densite_declaree": _entry.get("densite"),
+                "rupture": _entry.get("rupture"),
+                "chord_labels": list(_s.get("chord_labels") or []),
+            }
+            _alt_sections.append(_row)
+            _s["structure_alternative"] = dict(_row)
+            if _idx > 0:
+                _prev_meter = (sections[_idx - 1].get("meter") or {})
+                _cur_meter = _meter_s
+                _meter_changed = (
+                    (int(_prev_meter.get("numerator") or 0), int(_prev_meter.get("denominator") or 0))
+                    != (int(_cur_meter.get("numerator") or 0), int(_cur_meter.get("denominator") or 0)))
+                _declared_rupture = _entry.get("rupture")
+                _alt_ruptures.append({
+                    "section_id": _sid,
+                    "from_section_id": str(sections[_idx - 1].get("section_id")),
+                    "nom_from": _alt_raw.get(str(sections[_idx - 1].get("section_id")), {}).get("nom"),
+                    "nom_to": _entry.get("nom"),
+                    "rupture_declaree": _declared_rupture,
+                    "rupture_metrique": "metrique" if _meter_changed else None,
+                    "meter_from": {"numerator": int(_prev_meter.get("numerator") or 0),
+                                   "denominator": int(_prev_meter.get("denominator") or 0)},
+                    "meter_to": {"numerator": int(_cur_meter.get("numerator") or 0),
+                                 "denominator": int(_cur_meter.get("denominator") or 0)},
+                    "meter_changed": bool(_meter_changed),
+                    "position_in_section": 0,
+                })
+        _alt_block["sections"] = _alt_sections
+        _alt_block["ruptures"] = _alt_ruptures
+        _alt_errors = alternative_structure_errors(_alt_block, sections)
+        if _alt_errors:
+            conflicts.append({"kind": "alternative_structure_not_conforme",
+                              "detail": "; ".join(_alt_errors[:4]),
+                              "sources": [param_source("structure_alternative")]})
+        add_decision("structure_alternative_r53",
+                     f"structure contemporaine alternative nommée : sections "
+                     f"{[(_r.get('section_id'), _r.get('nom')) for _r in _alt_sections]} "
+                     f"(métriques {[(_r.get('meter') or {}).get('numerator') for _r in _alt_sections]}"
+                     f"/{[_r.get('meter', {}).get('denominator') for _r in _alt_sections]}, "
+                     f"densités déclarées {[(_r.get('section_id'), _r.get('densite_declaree')) for _r in _alt_sections]}, "
+                     f"ruptures aux frontières {[(_r.get('section_id'), _r.get('rupture_declaree') or _r.get('rupture_metrique')) for _r in _alt_ruptures]}) ; "
+                     f"sources citées par fragment exact avant instanciation "
+                     f"{_alt_block['concepts']} ; densités relues au MIDI publiées "
+                     "par la génération",
+                     [param_source("structure_alternative"), _intent_source("form")],
+                     "declared", structure_alternative=dict(_alt_block))
+        limits.append("structure alternative r53 : forme intro/couplet/refrain/"
+                      "bridge/solo/outro nommée au plan (paramètre additif "
+                      "structure_alternative, jamais de notes) ; changements de "
+                      "métrique et ruptures relus aux signatures/positions MIDI ; "
+                      "densités par section publiées par mesure depuis les octets.")
     conflicts = list({json.dumps(c, sort_keys=True, ensure_ascii=False): c for c in conflicts}.values())
     status = "conflicted" if conflicts else "proposed"
     plan = CompositionPlan(
@@ -5500,6 +5806,7 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                              "genre_r52": dict(_r52_block),
                              "bass_gouvernante": dict(_bass_block),
                              "voix_guitares_roles": dict(_lead_block),
+                             "structure_alternative_r53": dict(_alt_block),
                              "instanciation_hv_piece": _hv_piece},
         motifs=tuple(motifs), rhythm=rhythm, texture=texture,
         constraints_block=constraints_block, preferences=tuple(preferences),
