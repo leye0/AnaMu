@@ -88,6 +88,17 @@ RETURN_CONCEPT = "form.harmonic_return_context"
 RETURN_COMBINATOIRE = "retour_dominante_tonique"
 PRED_CONCEPT = "harmony.predominant_path"
 DOM_CONCEPT = "harmony.dominant_continuation"
+# r52 rotations depuis unités prouvées (même extension stricte que r48) :
+# admises sur la tête seulement si la section publie harmony_rotation
+# prouvée congruente ; l'exigence « cycle intérieur prédominant→dominant »
+# (CORPS_SANS_CYCLE_INTERIEUR) est satisfaite par une rotation prouvée
+# publiée — jamais par un renommage silencieux.
+ROTATION_UNIT = "accord_fonction_en_contexte"
+ROTATION_CONCEPT = "harmony.functional_unit_candidate"
+ROTATION_NAMES = (
+    "prolongation_tonique", "descente_tierces", "retour_sous_mediante",
+    "ouverture_sous_mediante", "predominant_dominant_preterminal",
+)
 EXTENDED_BODY_UNITS = {
     "r49_collections_hauteurs_regions",
     "r49_metrique_hierarchie_groupement",
@@ -262,6 +273,21 @@ def check_corps(plan: dict, vocab) -> list[str]:
                                   and prv_label == roles.get("dominant"))
                     if not prv_ok:
                         incongruent("aucune dominante gouvernée ne précède immédiatement le retour")
+                elif unit_id == ROTATION_UNIT and concept_id == ROTATION_CONCEPT:
+                    rot = section.get("harmony_rotation") or {}
+                    rot_name = str(rot.get("nom") or "")
+                    if rot_name not in ROTATION_NAMES or rot.get("statut") != "prouvee" \
+                            or rot.get("unite") != ROTATION_UNIT or not rot.get("rotation_degrees"):
+                        incongruent("rotation r52 non prouvée publiée par la section "
+                                      "(harmony_rotation congruente requise)")
+                    elif comb != f"harmonie_depuis_unites_{rot_name}":
+                        errors.append(f"CORPS_COMBINATOIRE_SANS_PREUVE: section {sid} position {pos} "
+                                      f"combinatoire_gouvernante={comb!r} != "
+                                      f"'harmonie_depuis_unites_{rot_name}'")
+                    elif pos >= head_len:
+                        incongruent("rotation r52 seulement sur la tête (queue = cadence_schema)")
+                    elif pos < head_len - 1:
+                        interior_cycle_ok = True
                 elif unit_id == CADENCE_UNIT:
                     if comb != "queue_de_cadence":
                         errors.append(f"CORPS_COMBINATOIRE_SANS_PREUVE: section {sid} position {pos} "
@@ -337,16 +363,17 @@ def _countercases(plan: dict, vocab) -> dict[str, list[str]]:
     #    (position 0) repeinte predominant_path avec preuve valide.
     bad = copy.deepcopy(plan)
     sec = bad["sections"][0]
-    gen = sec.get("generic_unproven_slots") or []
-    if gen:
-        i = int(gen[0])
+    # r52 : rotations prouvées sans slot générique — repeinte
+    # inconditionnelle de la position 0 (ancre sans adjacence gouvernée).
+    i = 0
+    if sec.get("label_origins"):
         sec["label_origins"][i] = {
             "origin": "vocabulary", "unit_id": SCHEMA_UNIT,
             "concept_id": PRED_CONCEPT,
             "evidence_ref": {"path": "analysis/examples/aug6-witnesses-execution.md",
                              "line": 23, "concept_id": PRED_CONCEPT},
             "combinatoire_gouvernante": "adjacence_predominant_dominant"}
-        sec["generic_unproven_slots"] = [g for g in sec["generic_unproven_slots"] if g != i]
+        sec["generic_unproven_slots"] = [g for g in (sec.get("generic_unproven_slots") or []) if g != i]
         sec["corps_par_position"][i]["statut_etiquette"] = "prouve"
         sec["corps_par_position"][i]["combinatoire_gouvernante"] = "adjacence_predominant_dominant"
         sec["corps_par_position"][i]["motif_generique"] = None
@@ -365,10 +392,16 @@ def _countercases(plan: dict, vocab) -> dict[str, list[str]]:
     # 3. Motif de zone générique effacé (corps + journal).
     bad = copy.deepcopy(plan)
     sec = bad["sections"][0]
-    if sec.get("generic_unproven_slots"):
-        i = int(sec["generic_unproven_slots"][0])
-        sec["corps_par_position"][i]["motif_generique"] = None
+    # r52 : aucun slot générique au défaut — injecter un générique explicite
+    # (origine + motif publiés) puis l'effacer : CORPS_MOTIF_MANQUANT exigé.
+    i = 0
+    if sec.get("label_origins") and sec.get("corps_par_position"):
+        sec["label_origins"][i] = {"origin": "generic_unproven"}
+        sec["generic_unproven_slots"] = sorted(set(list(sec.get("generic_unproven_slots") or [])) | {i})
+        sec["corps_par_position"][i]["statut_etiquette"] = "generic_unproven"
+        sec["corps_par_position"][i]["motif_generique"] = "zone injectée pour contre-cas motif effacé"
         sec["instanciation_hv"]["corps_par_position"] = sec["corps_par_position"]
+        sec["corps_par_position"][i]["motif_generique"] = None
         for d in bad.get("decisions") or []:
             if d.get("section_id") == sec.get("section_id") and isinstance(d.get("generic_unproven_motifs"), dict):
                 d["generic_unproven_motifs"].pop(str(i), None)

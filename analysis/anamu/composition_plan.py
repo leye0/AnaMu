@@ -3405,8 +3405,9 @@ def build_composition_plan(intent: Any, search_result: Any = None, llm_parameter
                                                 "fill_detail": _vocab_fill_detail(
                                                     list(prior.get("generic_unproven_slots") or []),
                                                     len(labels), vocab_obj is not None),
-                                                "corps_par_position": list(prior.get("corps_par_position") or []),
-                                                "figuration": _figuration_block,
+                                              "corps_par_position": list(prior.get("corps_par_position") or []),
+                                              "harmony_rotation": dict(prior.get("harmony_rotation") or {}),
+                                              "figuration": _figuration_block,
                                                 "meter_at_slot": prior.get("meter_at_slot"),
                                                  "silences_dates": list(prior.get("silences_dates") or []),
                                                  "roles_by_section": prior.get("roles_by_section"),
