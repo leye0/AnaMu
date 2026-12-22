@@ -1,0 +1,730 @@
+{
+  "titre": "Échantillon témoin de contrôle — relecture humaine des propositions genre pop",
+  "tache": "r57-annotation-assistant-relue",
+  "statut": "proposed",
+  "acceptation_humaine_revendiquee": false,
+  "mode": "assistant",
+  "portee": {
+    "entree": "corpus/pop/genre/annotations-assistant.json (propositions non signées)",
+    "note": "Tirage déterministe stratifié (lot × décision proposée, ≤1 par strate, seed 20261222 publié). Les verdicts sont vides : le taux d'accord sera publié après relecture par la personne désignée, jamais calculé ici."
+  },
+  "seed_tirage": 20261222,
+  "date_generation": "2026-12-22",
+  "relecteur_attendu": "leon (Léon Pelletier, relecteur humain)",
+  "resume_comptages": {
+    "temoins": 33,
+    "par_lot": {
+      "0": 3,
+      "1": 3,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 3,
+      "6": 3,
+      "7": 3,
+      "8": 3,
+      "9": 3,
+      "10": 3
+    },
+    "par_decision_proposee": {
+      "acceptee": 11,
+      "corrigee": 11,
+      "rejetee": 11
+    }
+  },
+  "temoins": [
+    {
+      "identite_chanson": "babyyoumakemecrazy-23f2eb695f30",
+      "lot": 0,
+      "strate_decision_proposee": "acceptee",
+      "titre": "Baby You Make Me Crazy",
+      "artiste": "Sam Smith",
+      "proposition_assistant": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "confiance": 0.5,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "anyolbarstool-3eacca82d057",
+      "lot": 0,
+      "strate_decision_proposee": "corrigee",
+      "titre": "Any Ol' Barstool",
+      "artiste": "Jason Aldean",
+      "proposition_assistant": {
+        "genre": "country",
+        "sous_genre": "country_pop",
+        "motif_inconnu_motive": null,
+        "confiance": 0.45,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "afterglow-1b94b0e84b77",
+      "lot": 0,
+      "strate_decision_proposee": "rejetee",
+      "titre": "Afterglow",
+      "artiste": "Ed Sheeran",
+      "proposition_assistant": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "confiance": 0.3,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "charliebrown-f88fd4b1d395",
+      "lot": 1,
+      "strate_decision_proposee": "acceptee",
+      "titre": "Charlie Brown",
+      "artiste": "Coldplay",
+      "proposition_assistant": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "confiance": 0.55,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "breakfree-9e6d10fd0686",
+      "lot": 1,
+      "strate_decision_proposee": "corrigee",
+      "titre": "Break Free",
+      "artiste": "Ariana Grande Featuring Zedd",
+      "proposition_assistant": {
+        "genre": "dance_electronique",
+        "sous_genre": "edm_festival",
+        "motif_inconnu_motive": null,
+        "confiance": 0.45,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "calloutmyname-6d242fafde6e",
+      "lot": 1,
+      "strate_decision_proposee": "rejetee",
+      "titre": "Call Out My Name",
+      "artiste": "The Weeknd",
+      "proposition_assistant": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "confiance": 0.3,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "everglow-37ad2ab749b9",
+      "lot": 2,
+      "strate_decision_proposee": "acceptee",
+      "titre": "Everglow",
+      "artiste": "Coldplay",
+      "proposition_assistant": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "confiance": 0.5,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "flashbackinstrumentalmix-faf6057e2ca2",
+      "lot": 2,
+      "strate_decision_proposee": "corrigee",
+      "titre": "Flashback instrumental mix",
+      "artiste": "Calvin Harris",
+      "proposition_assistant": {
+        "genre": "dance_electronique",
+        "sous_genre": "edm_festival",
+        "motif_inconnu_motive": null,
+        "confiance": 0.45,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "dontstopcoloronthewalls-c09b67961e6f",
+      "lot": 2,
+      "strate_decision_proposee": "rejetee",
+      "titre": "Don't Stop (Color On The Walls)",
+      "artiste": "Foster The People",
+      "proposition_assistant": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "cas_limite_non_tranche_par_les_regles_v1",
+        "confiance": 0.3,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "heyporsche-7881911fc187",
+      "lot": 3,
+      "strate_decision_proposee": "acceptee",
+      "titre": "Hey Porsche",
+      "artiste": "Nelly",
+      "proposition_assistant": {
+        "genre": "rap_hiphop",
+        "sous_genre": "rap_rock",
+        "motif_inconnu_motive": null,
+        "confiance": 0.5,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "heyheyhey-aecaadf949c2",
+      "lot": 3,
+      "strate_decision_proposee": "corrigee",
+      "titre": "Hey Hey Hey",
+      "artiste": "Katy Perry",
+      "proposition_assistant": {
+        "genre": "dance_electronique",
+        "sous_genre": "edm_festival",
+        "motif_inconnu_motive": null,
+        "confiance": 0.45,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "givemeeverything-385e027c60db",
+      "lot": 3,
+      "strate_decision_proposee": "rejetee",
+      "titre": "Give Me Everything",
+      "artiste": "Pitbull Featuring Ne-Yo, Afrojack & Nayer",
+      "proposition_assistant": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "confiance": 0.3,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "laymedown-c9e145bc9b9e",
+      "lot": 4,
+      "strate_decision_proposee": "acceptee",
+      "titre": "Lay Me Down",
+      "artiste": "Sam Smith",
+      "proposition_assistant": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "confiance": 0.5,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "inspired-c73950458f9f",
+      "lot": 4,
+      "strate_decision_proposee": "corrigee",
+      "titre": "Inspired",
+      "artiste": "Miley Cyrus",
+      "proposition_assistant": {
+        "genre": "country",
+        "sous_genre": "country_pop",
+        "motif_inconnu_motive": null,
+        "confiance": 0.45,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "iwantyoutoknow-243e7eafd2fa",
+      "lot": 4,
+      "strate_decision_proposee": "rejetee",
+      "titre": "I Want You To Know",
+      "artiste": "Zedd Featuring Selena Gomez",
+      "proposition_assistant": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "cas_limite_non_tranche_par_les_regles_v1",
+        "confiance": 0.3,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "mirrors-013d139d0ac3",
+      "lot": 5,
+      "strate_decision_proposee": "acceptee",
+      "titre": "Mirrors",
+      "artiste": "Justin Timberlake",
+      "proposition_assistant": {
+        "genre": "pop",
+        "sous_genre": "pop_rock",
+        "motif_inconnu_motive": null,
+        "confiance": 0.4,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "mrknowitall-99619b9d7d95",
+      "lot": 5,
+      "strate_decision_proposee": "corrigee",
+      "titre": "Mr. Know It All",
+      "artiste": "Kelly Clarkson",
+      "proposition_assistant": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "confiance": 0.5,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "lights-3a42d5d1ac3a",
+      "lot": 5,
+      "strate_decision_proposee": "rejetee",
+      "titre": "Lights",
+      "artiste": "Ellie Goulding",
+      "proposition_assistant": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "confiance": 0.3,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "playhard-8f11c3b9027d",
+      "lot": 6,
+      "strate_decision_proposee": "acceptee",
+      "titre": "Play Hard",
+      "artiste": "David Guetta Featuring Ne-Yo & Akon",
+      "proposition_assistant": {
+        "genre": "dance_electronique",
+        "sous_genre": "edm_festival",
+        "motif_inconnu_motive": null,
+        "confiance": 0.5,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "partyrockanthem-c9956e958f60",
+      "lot": 6,
+      "strate_decision_proposee": "corrigee",
+      "titre": "Party Rock Anthem",
+      "artiste": "LMFAO Featuring Lauren Bennett & GoonRock",
+      "proposition_assistant": {
+        "genre": "dance_electronique",
+        "sous_genre": "edm_festival",
+        "motif_inconnu_motive": null,
+        "confiance": 0.45,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "notimetodie-529b890576e6",
+      "lot": 6,
+      "strate_decision_proposee": "rejetee",
+      "titre": "No Time To Die",
+      "artiste": "Billie Eilish",
+      "proposition_assistant": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "confiance": 0.3,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "shutupanddance-67180e013f66",
+      "lot": 7,
+      "strate_decision_proposee": "acceptee",
+      "titre": "Shut Up And Dance",
+      "artiste": "WALK THE MOON",
+      "proposition_assistant": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "confiance": 0.55,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "runawaybaby-eca16ccf1a6e",
+      "lot": 7,
+      "strate_decision_proposee": "corrigee",
+      "titre": "Runaway Baby",
+      "artiste": "Bruno Mars",
+      "proposition_assistant": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "confiance": 0.5,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "pumpedupkicks-3bbc3682723f",
+      "lot": 7,
+      "strate_decision_proposee": "rejetee",
+      "titre": "Pumped Up Kicks",
+      "artiste": "Foster The People",
+      "proposition_assistant": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "confiance": 0.3,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "swalla-a586ca2b22c6",
+      "lot": 8,
+      "strate_decision_proposee": "acceptee",
+      "titre": "Swalla",
+      "artiste": "Jason Derulo Featuring Nicki Minaj & Ty Dolla $ign",
+      "proposition_assistant": {
+        "genre": "dance_electronique",
+        "sous_genre": "edm_festival",
+        "motif_inconnu_motive": null,
+        "confiance": 0.5,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "spacecowboy-083de352e82b",
+      "lot": 8,
+      "strate_decision_proposee": "corrigee",
+      "titre": "Space Cowboy",
+      "artiste": "Kacey Musgraves",
+      "proposition_assistant": {
+        "genre": "country",
+        "sous_genre": "country_pop",
+        "motif_inconnu_motive": null,
+        "confiance": 0.45,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "stay-36419e7eeff8",
+      "lot": 8,
+      "strate_decision_proposee": "rejetee",
+      "titre": "Stay",
+      "artiste": "Rihanna Featuring Mikky Ekko",
+      "proposition_assistant": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "confiance": 0.3,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "weareyoung-5e787616048e",
+      "lot": 9,
+      "strate_decision_proposee": "acceptee",
+      "titre": "We Are Young",
+      "artiste": "fun. Featuring Janelle Monae",
+      "proposition_assistant": {
+        "genre": "pop",
+        "sous_genre": "pop_ballade",
+        "motif_inconnu_motive": null,
+        "confiance": 0.5,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "thisishowwedo-bc6448efb02b",
+      "lot": 9,
+      "strate_decision_proposee": "corrigee",
+      "titre": "This Is How We Do",
+      "artiste": "Katy Perry",
+      "proposition_assistant": {
+        "genre": "dance_electronique",
+        "sous_genre": "edm_festival",
+        "motif_inconnu_motive": null,
+        "confiance": 0.45,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "whereverigo-97fe43eee0b4",
+      "lot": 9,
+      "strate_decision_proposee": "rejetee",
+      "titre": "Wherever I Go",
+      "artiste": "OneRepublic",
+      "proposition_assistant": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "sources_imprecises_sans_criteres_observables",
+        "confiance": 0.3,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "whilemyguitargentlyweepsacousticversiontake2-d8c5097b5be7",
+      "lot": 10,
+      "strate_decision_proposee": "acceptee",
+      "titre": "While My Guitar Gently Weeps Acoustic Version / Take 2",
+      "artiste": "The Beatles",
+      "proposition_assistant": {
+        "genre": "rock",
+        "sous_genre": "rock_pop",
+        "motif_inconnu_motive": null,
+        "confiance": 0.55,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "youshouldbesad-87281ab822a8",
+      "lot": 10,
+      "strate_decision_proposee": "corrigee",
+      "titre": "You Should Be Sad",
+      "artiste": "Halsey",
+      "proposition_assistant": {
+        "genre": "country",
+        "sous_genre": "country_pop",
+        "motif_inconnu_motive": null,
+        "confiance": 0.45,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    },
+    {
+      "identite_chanson": "wishyouweregay-be074bba191c",
+      "lot": 10,
+      "strate_decision_proposee": "rejetee",
+      "titre": "Wish You Were Gay",
+      "artiste": "Billie Eilish",
+      "proposition_assistant": {
+        "genre": "inconnu_motive",
+        "sous_genre": null,
+        "motif_inconnu_motive": "catalogue_muet_criteres_non_observables",
+        "confiance": 0.3,
+        "annotateur": "assistant:meta/muse-ember-1.1"
+      },
+      "verdict_humain": {
+        "relecteur": null,
+        "date_relecture": null,
+        "accord": null,
+        "valeur_humaine": null,
+        "note": "à remplir uniquement par le relecteur humain désigné après relecture de cette chanson ; jamais par la commande"
+      }
+    }
+  ]
+}

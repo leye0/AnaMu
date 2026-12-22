@@ -1172,6 +1172,125 @@ def validate_merged_payload(payload, sources, taxonomy, regles_payload, assistan
     return erreurs
 
 
+
+SAMPLE_SEED = 20261222
+
+
+def build_sample_payload(assistant_payload, sources, jour):
+    """Échantillon témoin stratifié (lot × décision proposée) pour relecture
+    humaine indépendante : la personne désignée rend un verdict par témoin
+    (accord/desaccord + valeur retenue), d'où un taux d'accord réel publié —
+    distinct du taux de divergence interne des propositions.
+
+    Tirage déterministe publié : seed fixe, strates triées (lot, décision),
+    ≤1 témoin par strate, choix par random.Random(seed).choice sur la liste
+    triée des identités de la strate. Gabarit verdict_humain vide : l'outil
+    ne remplit AUCUN verdict (relecteur/date/valeur_humaine à null).
+    """
+    import random as _random
+    chansons = {c["identite"]["id"]: c for c in sources["chansons"]}
+    ann = {a["identite_chanson"]: a for a in assistant_payload["annotations"]}
+    rng = _random.Random(SAMPLE_SEED)
+    temoins = []
+    for lot in assistant_payload["lots"]:
+        par_decision = {}
+        for ident in lot["identites"]:
+            a = ann[ident]
+            lignes = [x for x in a["desaccords_conserves"]
+                      if x.startswith("proposition_relecture:") or x.startswith("relecture_humaine:")]
+            if len(lignes) != 1:
+                raise ValueError(f"{ident} : ligne de proposition illisible pour l'échantillon")
+            if "decision=acceptee" in lignes[0]:
+                kind = "acceptee"
+            elif "decision=corrigee" in lignes[0]:
+                kind = "corrigee"
+            else:
+                kind = "rejetee"
+            par_decision.setdefault(kind, []).append(ident)
+        for kind in ("acceptee", "corrigee", "rejetee"):
+            pool = sorted(par_decision.get(kind, []))
+            if not pool:
+                continue
+            ident = rng.choice(pool)
+            a = ann[ident]
+            ch = chansons[ident]
+            temoins.append({
+                "identite_chanson": ident,
+                "lot": lot["lot"],
+                "strate_decision_proposee": kind,
+                "titre": ch["identite"]["titre"],
+                "artiste": ch["identite"]["artiste"],
+                "proposition_assistant": {
+                    "genre": a["genre"], "sous_genre": a["sous_genre"],
+                    "motif_inconnu_motive": a["motif_inconnu_motive"],
+                    "confiance": a["confiance"], "annotateur": a["annotateur"],
+                },
+                "verdict_humain": {
+                    "relecteur": None,
+                    "date_relecture": None,
+                    "accord": None,
+                    "valeur_humaine": None,
+                    "note": ("à remplir uniquement par le relecteur humain désigné après "
+                             "relecture de cette chanson ; jamais par la commande"),
+                },
+            })
+    temoins.sort(key=lambda x: (x["lot"], x["strate_decision_proposee"], x["identite_chanson"]))
+    return {
+        "titre": "Échantillon témoin de contrôle — relecture humaine des propositions genre pop",
+        "tache": "r57-annotation-assistant-relue",
+        "statut": "proposed",
+        "acceptation_humaine_revendiquee": False,
+        "mode": "assistant",
+        "portee": {
+            "entree": "corpus/pop/genre/annotations-assistant.json (propositions non signées)",
+            "note": "Tirage déterministe stratifié (lot × décision proposée, ≤1 par strate, "
+                     f"seed {SAMPLE_SEED} publié). Les verdicts sont vides : le taux d'accord "
+                     "sera publié après relecture par la personne désignée, jamais calculé ici.",
+        },
+        "seed_tirage": SAMPLE_SEED,
+        "date_generation": jour,
+        "relecteur_attendu": assistant_payload.get("relecteur"),
+        "resume_comptages": {
+            "temoins": len(temoins),
+            "par_lot": {str(k): v for k, v in sorted(Counter(x["lot"] for x in temoins).items())},
+            "par_decision_proposee": {str(k): v for k, v in sorted(Counter(x["strate_decision_proposee"] for x in temoins).items())},
+        },
+        "temoins": temoins,
+    }
+
+
+def validate_sample_payload(payload, assistant_payload, sources):
+    """Contrôle fermé de l'échantillon : tirage reproductible, verdicts vides."""
+    import random as _random
+    erreurs = []
+    def err(msg):
+        erreurs.append(msg)
+    if payload.get("mode") != "assistant" or payload.get("statut") != "proposed" \
+            or payload.get("acceptation_humaine_revendiquee") is not False:
+        err("mode/statut/acceptation de l'échantillon incohérents (assistant/proposed/false exigés)")
+    if payload.get("seed_tirage") != SAMPLE_SEED:
+        err(f"seed_tirage incorrect : {payload.get('seed_tirage')!r}")
+    recon = build_sample_payload(assistant_payload, sources, payload.get("date_generation") or "2026-12-22")
+    attendus = {(x["identite_chanson"], x["lot"], x["strate_decision_proposee"]) for x in (recon.get("temoins") or [])}
+    got = payload.get("temoins") or []
+    if attendus:
+        rec = {(x["identite_chanson"], x["lot"], x["strate_decision_proposee"]) for x in got}
+        if rec != attendus:
+            err(f"tirage non reproductible : {len(rec)} témoins vs {len(attendus)} attendus")
+    ids = [x["identite_chanson"] for x in got]
+    if len(set(ids)) != len(ids):
+        err("échantillon : identités en double")
+    strates = {(x["lot"], x["strate_decision_proposee"]) for x in got}
+    if len(strates) != len(got):
+        err("échantillon : plus d'un témoin par strate lot×décision")
+    for x in got:
+        v = x.get("verdict_humain") or {}
+        if v.get("relecteur") is not None or v.get("date_relecture") is not None \
+                or v.get("accord") is not None or v.get("valeur_humaine") is not None:
+            err(f"{x.get('identite_chanson')} : verdict pré-rempli (l'outil ne verdict jamais)")
+    return erreurs
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--mode", choices=["regles", "assistant"], required=True)
@@ -1191,6 +1310,8 @@ def main(argv=None):
                     help="identité complète du signataire humain (requise avec --sign ; jamais par défaut)")
     ap.add_argument("--sign-confirm", default=None,
                     help="confirmation explicite requise avec --sign : la valeur exacte « je signe »")
+    ap.add_argument("--sample", action="store_true",
+                    help="génère l'échantillon témoin stratifié de relecture humaine (corpus/pop/genre/echantillon-controle.json) ; verdicts vides")
     ap.add_argument("--merge", default=None, metavar="FICHIER_ASSISTANT_SIGNE",
                     help="fusionne annotations-regles.json + le fichier assistant SIGNÉ (statut=signed) -> annotations.json (1331) ; refuse tout assistant non signé")
     ap.add_argument("--date", default=date.today().isoformat(),
@@ -1204,6 +1325,26 @@ def main(argv=None):
 
     if args.mode == "assistant":
         regles_payload = json.loads(Path(args.regles).read_text(encoding="utf-8"))
+        if args.sample:
+            assistant_path = Path(args.out) if False else ASSISTANT_OUT_DEFAULT
+            asg = json.loads(assistant_path.read_text(encoding="utf-8"))
+            erreurs_asg = validate_assistant_payload(asg, sources, taxonomy, regles_payload)
+            if erreurs_asg:
+                print(f"ERREUR: assistant invalide avant échantillon : {erreurs_asg[0]}", file=sys.stderr)
+                return 1
+            ech = build_sample_payload(asg, sources, args.date)
+            erreurs = validate_sample_payload(ech, asg, sources)
+            if erreurs:
+                for e in erreurs[:10]:
+                    print(f"ERREUR: {e}", file=sys.stderr)
+                return 1
+            out_path = Path(args.out) if args.out else (ROOT / "genre" / "echantillon-controle.json")
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            texte = json.dumps(ech, ensure_ascii=False, indent=2) + "\n"
+            out_path.write_text(texte, encoding="utf-8")
+            r = ech["resume_comptages"]
+            print(f"ECHANTILLON : {r['temoins']} témoins (verdicts vides, seed {SAMPLE_SEED}) -> {out_path} ({len(texte)} octets)")
+            return 0
         if args.merge:
             merge_src = Path(args.merge)
             if not merge_src.exists():
@@ -1268,6 +1409,17 @@ def main(argv=None):
                 print(f"ERREUR: fichier à vérifier introuvable : {check_path}", file=sys.stderr)
                 return 1
             payload = json.loads(check_path.read_text(encoding="utf-8"))
+            if "temoins" in payload:
+                asg = json.loads(ASSISTANT_OUT_DEFAULT.read_text(encoding="utf-8"))
+                erreurs = validate_sample_payload(payload, asg, sources)
+                if erreurs:
+                    for e in erreurs[:20]:
+                        print(f"ERREUR: {e}", file=sys.stderr)
+                    print(f"ECHEC: {len(erreurs)} erreur(s) de validation échantillon", file=sys.stderr)
+                    return 1
+                r = payload["resume_comptages"]
+                print(f"OK: échantillon témoin {r['temoins']} témoins (verdicts vides) -> {check_path}")
+                return 0
             erreurs = validate_assistant_payload(payload, sources, taxonomy, regles_payload)
             if erreurs:
                 for e in erreurs[:20]:
