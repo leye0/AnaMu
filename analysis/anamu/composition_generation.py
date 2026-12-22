@@ -50,7 +50,7 @@ from typing import Any, Mapping, Optional, Sequence
 
 from anamu.application.model import MusicalDocument
 from anamu.composition_intent import SCHEMA_VERSION as INTENT_SCHEMA_VERSION
-from anamu.composition_plan import PLAN_SCHEMA_VERSION, R51_DECISION_MAINS, R51_PATTERN_SOURCES, CompositionPlan
+from anamu.composition_plan import BASS_PARTS, PLAN_SCHEMA_VERSION, R51_DECISION_MAINS, R51_PATTERN_SOURCES, CompositionPlan
 from anamu.integration.adaptateurs import (
     DEFAULT_CLOCK,
     DEFAULT_TICKS_PER_QUARTER,
@@ -1366,6 +1366,24 @@ def generate_realisation(
                     _silence_slot_keys.add((str(_sid), str(_d.get("part") or ""),
                                             int(_d.get("position") or 0)))
 
+        _bass_gov_plan: dict[str, Any] = {}
+        if isinstance(plan.harmonic_trajectory, Mapping):
+            _bg = plan.harmonic_trajectory.get("bass_gouvernante")
+            if isinstance(_bg, Mapping):
+                _bass_gov_plan = json.loads(json.dumps(dict(_bg), ensure_ascii=False, default=str))
+        _bass_gov_by_slot: dict[str, Any] = {
+            str(_m.get("slot_id")): _m for _m in (_bass_gov_plan.get("mesures") or [])
+            if isinstance(_m, Mapping)}
+        _bass_gov_realised: list[dict[str, Any]] = []
+        if _bass_gov_plan.get("actif"):
+            _bass_part_keys = [str(_p.get("instrument_key") or "") for _p in declared_parts
+                               if isinstance(_p, Mapping)]
+            if not any(_k in BASS_PARTS for _k in _bass_part_keys):
+                conflicts.append({
+                    "kind": "bass_gouvernante_sans_partie_basse",
+                    "detail": "basse gouvernante publiée au plan mais aucune partie basse "
+                              f"{sorted(BASS_PARTS)} déclarée { _bass_part_keys} ; refus nommé"})
+
         for index, (slot, voicing) in enumerate(zip(slots, voicings_by_slot)):
             label = str(slot["chord_label"])
             _section_fig = _fig_by_section.get(str(slot.get("section_id"))) or {}
@@ -1417,6 +1435,89 @@ def generate_realisation(
                     })
                     _partition_expected.pop(
                         (str(slot["slot_id"]), _part["part_id"], voice_name), None)
+                    continue
+                _gov = _bass_gov_by_slot.get(str(slot["slot_id"])) \
+                    if (voice_name == "bass"
+                        and str(_part["instrument_key"]) in BASS_PARTS) else None
+                if _gov is not None:
+                    _gov_role = str(_gov.get("role") or "")
+                    if _gov_role == "silence_ecrit":
+                        _rests.append({
+                            "section_id": str(slot.get("section_id")),
+                            "slot_id": str(slot["slot_id"]),
+                            "part_id": str(_part["part_id"]),
+                            "instrument_key": str(_part["instrument_key"]),
+                            "voice": voice_name,
+                            "start": [_slot_start.numerator, _slot_start.denominator],
+                            "duration": ([_slot_duration.numerator, _slot_duration.denominator]
+                                         if _slot_duration is not None else slot.get("duration")),
+                            "pattern": "silence",
+                            "fine": False,
+                            "position": _pos_in_section,
+                            "silence_nom": _gov.get("silence_nom"),
+                            "bass_gouvernante_role": _gov_role,
+                        })
+                        _partition_expected.pop(
+                            (str(slot["slot_id"]), _part["part_id"], voice_name), None)
+                        _bass_gov_realised.append({
+                            "slot_id": str(slot["slot_id"]), "role": _gov_role,
+                            "motif": _gov.get("motif"), "pitches": [],
+                            "part_id": str(_part["part_id"]),
+                            "silence_nom": _gov.get("silence_nom")})
+                        continue
+                    _gov_pitches = [int(p) for p in (_gov.get("pitches") or [])]
+                    if _slot_duration is None or not _gov_pitches:
+                        conflicts.append({
+                            "kind": "bass_gouvernante_unrealisable",
+                            "slot_id": slot["slot_id"], "part_id": _part["part_id"],
+                            "detail": "ligne gouvernante sans durée de créneau ou sans "
+                                      "hauteur publiée ; refus nommé, jamais une hauteur inventée"})
+                        continue
+                    _gov_sub = _slot_duration / len(_gov_pitches)
+                    _gov_realised_pitches: list[int] = []
+                    for _gj, _gpitch in enumerate(_gov_pitches):
+                        _gstart = _slot_start + _gov_sub * _gj
+                        _gspelling = "unknown"
+                        if not modal:
+                            _gspelling = _produced_spelling(
+                                _spell_key, _slot_roman_cache[(_spell_key, label)], int(_gpitch))
+                        _gskeleton_id = f"gen-r{revision}-{index}-{voice_name}"
+                        events.append({
+                            "id": _gskeleton_id if _gj == 0 else f"{_gskeleton_id}-bassgov{_gj}",
+                            "pitch": int(_gpitch),
+                            "start": [_gstart.numerator, _gstart.denominator],
+                            "duration": [_gov_sub.numerator, _gov_sub.denominator],
+                            "voice": voice_name,
+                            "spelling": _gspelling,
+                            "clock_id": DEFAULT_CLOCK,
+                            "source": "composition_generation",
+                            "derived_from_slot": slot["slot_id"],
+                            "roman": label,
+                            "generation_revision": revision,
+                            "part_id": _part["part_id"],
+                            "instrument_key": _part["instrument_key"],
+                            "figuration_pattern": {
+                                "pulse": "pulsation", "walking": "walking_bass",
+                                "ostinato_riff": "basse_pontee", "pedale": "pulsation",
+                            }.get(_gov_role, "none"),
+                            "figuration_role": "skeleton" if _gj == 0 else "figure",
+                            "skeleton_event_id": _gskeleton_id,
+                            "bass_gouvernante": {
+                                "role": _gov_role, "motif": _gov.get("motif"),
+                                "registre": list(_gov.get("registre") or []),
+                                "transition": dict(_gov.get("transition") or {}),
+                                "measure_index": _gov.get("measure_index"),
+                            },
+                            **({"spelling_unknown": True} if _gspelling == "unknown" else {}),
+                        })
+                        _partition_sums[(str(slot["slot_id"]), _part["part_id"], voice_name)] = \
+                            _partition_sums.get((str(slot["slot_id"]), _part["part_id"], voice_name),
+                                                Fraction(0)) + _gov_sub
+                        _gov_realised_pitches.append(int(_gpitch))
+                    _bass_gov_realised.append({
+                        "slot_id": str(slot["slot_id"]), "role": _gov_role,
+                        "motif": _gov.get("motif"), "pitches": _gov_realised_pitches,
+                        "part_id": str(_part["part_id"])})
                     continue
                 if _pattern == "passage" and modal:
                     conflicts.append({
@@ -1749,6 +1850,30 @@ def generate_realisation(
         # mesurees sur les evenements emis (ticks PPQ), motif theme/retour.
         generation_metrics["walking_bass_by_section"] = _walking_by_section
         generation_metrics["comping_by_section"] = _comping_by_section
+        _bass_gov_plan_pitches = [
+            {"slot_id": str(_m.get("slot_id")), "role": str(_m.get("role") or ""),
+             "motif": str(_m.get("motif") or ""),
+             "pitches": [int(p) for p in (_m.get("pitches") or [])]}
+            for _m in (_bass_gov_plan.get("mesures") or []) if isinstance(_m, Mapping)]
+        _bass_gov_concordant = [
+            {"slot_id": str(_r.get("slot_id")), "role": str(_r.get("role") or ""),
+             "motif": str(_r.get("motif") or ""),
+             "pitches": [int(p) for p in (_r.get("pitches") or [])]}
+            for _r in _bass_gov_realised] == _bass_gov_plan_pitches
+        generation_metrics["bass_gouvernante_r53"] = {
+            "plan": json.loads(json.dumps(_bass_gov_plan, ensure_ascii=False, default=str)),
+            "mesures_realisees": _bass_gov_realised,
+            "concordant_plan": bool(_bass_gov_concordant),
+            "politique": ("run-report : la ligne publiée au plan est reprise "
+                          "intégralement (plan) et confrontée aux hauteurs réellement "
+                          "émises par mesure (mesures_realisees) ; les autres parties "
+                          "se conforment à la ligne, jamais l'inverse"),
+        }
+        if _bass_gov_plan.get("actif") and not _bass_gov_concordant:
+            conflicts.append({
+                "kind": "bass_gouvernante_non_conforme",
+                "detail": "hauteurs de basse réellement émises != ligne publiée au plan "
+                          "(par mesure) ; refus nommé, la ligne publiée gouverne"})
         _slot_section = {str(_s.get("slot_id")): str(_s.get("section_id")) for _s in slots}
         _onsets_by_section: dict[str, set[Fraction]] = {}
         _soprano_by_section: dict[str, list[int]] = {}
@@ -2073,6 +2198,7 @@ def generate_realisation(
                         "drum_patterns": generation_metrics.get("drum_patterns") or {},
                         "rock_patterns": generation_metrics.get("rock_patterns") or {},
                         "walking_bass_by_section": generation_metrics.get("walking_bass_by_section") or {},
+                        "bass_gouvernante_r53": generation_metrics.get("bass_gouvernante_r53") or {},
                         "comping_by_section": generation_metrics.get("comping_by_section") or {},
                         "swing_written": generation_metrics.get("swing_written") or {},
                         "jazz_blues_motifs": generation_metrics.get("jazz_blues_motifs") or []},
