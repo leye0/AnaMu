@@ -76,9 +76,17 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
   `README.md`, `exemples/` (primitive tempo, trait backbeat, résultat).
 - **24 définitions de traits L1** en données : `analysis/knowledge/language/traits/`
   (+ `SELECTION.md` : familles, écarts, validation 24/24 contre le schéma).
-- Registre de concepts source : `analysis/knowledge/concepts.json` (238 concepts).
+- Registre de concepts source : `analysis/knowledge/concepts.json` (239 concepts).
 - **Non encore fait** : aucun consommateur des traits dans le moteur, aucune
   génération d'analyse humaine depuis les traits.
+- Session moteur du 22 décembre (détail dans `avancement.md`) :
+  `motif_family_context` ramenée de ~45 s à ~5 s sur a19 (optimisations à sortie
+  identique + budgets d'appel), émissions partielles sur dépassement de budget
+  désormais partout dans ce détecteur et dans `discover_families`, lignes de
+  mélodie récupérées prudemment des canaux polyphoniques (confiné à ce
+  détecteur), et nouvelle étape **familles de contour** (concept
+  `motif.contour_families`, MUTH-304 : le contour génère des candidats, des
+  appuis exacts vérifient).
 
 ## 2. Invariants toujours valides
 
@@ -106,32 +114,126 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
 - Budgets machine inchangés (un run lourd à la fois pour le moteur d'analyse ;
   les peeks et appels API parallèles sont bornés par leurs compteurs).
 
-## 3. Ce qui reste à faire
+## 3. Objectif : détecter toute la matière abordée dans les analyses Gemini
 
-Objectif initial (rappel) : un langage qui fait le pont connaissances
-académiques → éléments détectables → description humaine, sans hardcoder un
-module par concept. Les genres sont clos (1285 résolues + 46 taguées `pop` par
-décision, §1) et la banque de 1000 MIDI complets est constituée. Il reste :
+Les 50 analyses aveugles (§1) ne sont pas seulement une référence de
+confrontation : elles définissent **la matière complète que notre système doit
+viser à détecter**, affirmation par affirmation. Elles emploient un vocabulaire
+musical riche — noms de sections, tessitures, hooks, rôles d'instruments,
+mélodie, **accords**, parlando, climax — qui recouvre en grande partie la
+matière de nos cours universitaires. Deux couches manquent pour y arriver
+(§3.3) : un **layer intermédiaire** qui transforme les traits en objets nommés
+dans ce vocabulaire, et un **layer humain** qui génère une analyse comparable
+à celles de Gemini. La boucle de travail est la confrontation : chaque famille
+d'affirmations non soutenue définit le prochain trait ou concept à ajouter
+(ou la décision nommée qui l'exclut : audio-requis, contextuel…).
 
-1. **Génération de l'analyse humaine depuis les traits (L2).** Brancher les
-   24 définitions de `analysis/knowledge/language/traits/` au moteur
-   d'analyse, produire pour des chansons de la banque une analyse en langage
-   humain **depuis les traits seuls**, puis la confronter aux 50 analyses
-   aveugles du dépôt (référence propre : MIDI complets, aucun titre fourni au
-   modèle). Protocole de confrontation : triage des affirmations en
-   soutenues/non soutenues par les traits, precision avant rappel — le même
-   protocole que celui appliqué en vague 1 aux anciennes analyses (historique
-   git avant `66bc381e`).
-2. **Extension fermée aux 238 concepts.** Pour chaque concept de
-   `analysis/knowledge/concepts.json` au-delà des 24 déjà encodés : soit une
-   définition L1 dans le même format (donnée, pas de nouveau module ; nouvel
-   opérateur seulement s'il sert ≥3 traits), soit une décision nommée
-   (déclaré sans opérateur / audio-requis / contextuel / fusionné avec un
-   identifiant explicite). Les 17 concepts sans détecteur connus partent en
-   décision par défaut sauf promotion justifiée par une preuve d'exécution.
-3. **Requêtes genre ↔ traits sur la banque.** Détecter les traits encodés
-   (points 1–2) sur les 1000 MIDI de la banque, puis répondre aux questions de
-   mémoire empirique par genre/sous-genre (annotations v3 + tag pop) :
+### 3.1 Le gabarit et le lexique des 50 analyses (inventaire mesuré)
+
+Le gabarit est quasi constant (10 sections, fréquences sur 50 fichiers) :
+1. Identification (49) ; 2. Structure / section par section (49) ;
+3. Mélodie principale (~35 titres explicites, vocabulaire mélodique partout) ;
+4. Harmonie / par section (50) ; 5. Rythme et groove (50) ;
+6. Orchestration du rendu MIDI (45+) ; 7. Dynamique, texture et climax (~47) ;
+8. Paroles (50) ; 9. Synthèse critique (50) ; 10. Niveau de certitude /
+limites (~45).
+
+Lexique par famille (fichiers contenant le terme, sur 50) :
+
+- **Structure** : intro 46, couplet 48, refrain 48, pont 45, outro 44,
+  retour 46, pré-refrain 30, montée 31, relance 33, hook 22, verse 19,
+  coda 18, breakdown 12, double refrain 6 ; climax 50 (partout).
+- **Harmonie et accords** : accord 50 (accords nommés du type « Do majeur »
+  dans 49 fichiers), tonalité 50, progression 43, cadence 47, degrés 47,
+  modulation 43, mineur/majeur 48, arpège 34, plaqué 33, emprunt 19,
+  boucle harmonique 14, septième 11, grille harmonique 6.
+- **Mélodie** : motif 50, contour 50, registre 50, ambitus 48, tessiture 46,
+  culminant 46, conjoint 45, saut 30, arche 29, phrasé 24, chromatique 22,
+  broderie 22, point culminant 17, syllabique 13, note pivot 3.
+- **Rythme et groove** : tempo, bpm, mesure, croche, groove, pulsation 50,
+  syncope 45, ostinato 29, backbeat 14, swing 10, anacrouse 9, double-croche 8.
+- **Timbre et orchestration** : piste 50, synthé 49, basse 50, batterie 50,
+  piano 39, guitare 38, percussion 37, doublé 33, cordes 28, flûte 23,
+  cuivres 18, saxophone 13, clavinet 11 ; artefact GM/TiMidity 50,
+  souffle 16, clap 8, cymbale inversée (récurrent).
+- **Texture et dynamique** : densité 49, tension 39, relance 33, crescendo 21,
+  superposition 18, soustraction 8, empilement 8, relâchement 5.
+- **Voix et paroles** : chant, voix, paroles 50, lead 41, chœur 18,
+  syllabique 13, parlé-chanté/parlando ~8.
+- **Identification et jugement** : caractère 50, durée 50, style 16, genre 5 ;
+  certitude/probable/limite 49–50 (chaque analyse note ses degrés).
+
+Formulations types : tessiture chiffrée datée par section (« de Fa#3 à Mi5 »),
+motif hook nommé par ses hauteurs et ses instants (« Do#4–La3–Fa#3 à 00:01,
+01:12, 02:09 »), progression en degrés romains par section, « note pivot »,
+« point culminant mélodique », présence/absence d'instruments par section,
+artefacts du rendu GM signalés comme tels (jamais décrits comme des timbres).
+
+### 3.2 Cartographie sur notre existant
+
+Couverture actuelle (24 traits L1 en données dans
+`analysis/knowledge/language/traits/`, 41 détecteurs moteur) :
+
+- **Identification** : couverte par `meta.*` (durée, tempo écrit, signatures
+  métriques). Genre/style relèvent des connaissances (§1), jamais du moteur.
+- **Structure** : `forme.sections_repetees_mespans` + retours de
+  `formal_context` existent ; **nommer** couplet/refrain/hook/pont (retours +
+  harmonie + paroles + densité) est un travail de layer intermédiaire, pas un
+  détecteur de plus.
+- **Mélodie** : la famille la mieux couverte — traits `melodie.*` (contour,
+  culminant, motifs répété/transposé), `hauteur.ambitus_tessiture_canal_declare`,
+  détecteurs `motif_*` (familles exactes, contour, variantes à insertions,
+  transpositions, rétrogrades, réseau). Confrontation déjà menée sur 13
+  fichiers : motifs littéraux datés retrouvés en famille ou en contour dans la
+  majorité des cas ; les contours de phrase du LLM restent partiellement hors
+  de portée (voir avancement).
+- **Harmonie et accords** : `hauteur.grille_accords_repetee`, notes étrangères,
+  classes de sonorité + `tonal_context`, `pitch_collection_context`,
+  `sonority_candidates`, `cadential_context` détectent la matière, mais
+  **aucune sortie « accord nommé par section »** n'existe — c'est le chantier
+  intermédiaire prioritaire n°1 (affirmation présente dans 49/50 analyses).
+- **Rythme et groove** : traits `rythme.*` (backbeat, attaques hors temps
+  forts, subdivisions par section) + `rhythmic_context`, `pulse_context`,
+  `clock_context` ; le branchement par section reste à faire.
+- **Texture et dynamique** : traits `texture.*` et
+  `forme.climax_mesure_densite_registre` ; densité/climax par section
+  dérivables des traits existants une fois branchés.
+- **Timbre et orchestration** : `event_inventory` (pistes, canaux, programmes,
+  vélocités) et traits `texture.*` (effectif actif, doublages) ; la
+  présence/absence d'instrument **par section** et l'identification de la
+  « piste chant supposée » sont des décisions de layer intermédiaire.
+  Les artefacts GM se signalent via commandes de vélocité/sustain et se
+  décrivent comme artefacts, jamais comme timbres.
+- **Voix et paroles** : paroles intégrées au MIDI (événements texte) +
+  trait `texture.paroles_alignees` ; le chant intelligible n'existe pas dans
+  ces rendus (instrumental), ce que le layer humain doit dire explicitement.
+- **Synthèse critique et certitude** : layer humain uniquement — jugement
+  argumenté depuis les traits, degrés de certitude par affirmation.
+
+### 3.3 Les deux couches à construire, dans l'ordre
+
+1. **Layer intermédiaire (traits → objets nommés).** Brancher les 24 traits au
+   moteur, puis ajouter par famille prioritaire les objets nommés du lexique
+   §3.1 : accords nommés par section d'abord, puis sections nommées
+   (couplet/refrain/hook), rôle chant, densité/climax par section, parlando
+   syllabique. Règle inchangée : définitions en données dans le format L1
+   existant, pas de module par concept ; nouvel opérateur seulement s'il sert
+   ≥3 traits. Chaque objet intermédiaire cite ses traits sources.
+2. **Layer humain (L2).** Générer une analyse au gabarit Gemini (10 sections
+   du §3.1) **depuis les traits seuls**, chaque phrase sourcée, incertitudes
+   explicites, artefacts GM signalés. Confronter affirmation par affirmation
+   aux 50 aveugles (protocole vague 1 : triage soutenu/non-soutenu,
+   **précision avant rappel**, jamais de pourcentage inventé) — **par famille
+   de termes** : le score qui guide le travail est la liste des familles non
+   soutenues, qui définit le prochain trait.
+3. **Extension fermée aux 239 concepts.** Pour chaque concept de
+   `analysis/knowledge/concepts.json` au-delà des 24+1 déjà encodés : soit une
+   définition L1 dans le même format, soit une décision nommée (déclaré sans
+   opérateur / audio-requis / contextuel / fusionné avec identifiant
+   explicite).
+4. **Requêtes genre ↔ traits sur la banque.** Détecter les traits encodés
+   (points 1–3) sur les 1000 MIDI de la banque, puis répondre aux questions
+   de mémoire empirique par genre/sous-genre (annotations v3 + tag pop) :
    distributions et cooccurrences avec effectifs et dénominateurs, chansons
    les plus proches d'un faisceau de traits, citations complètes. Le genre
    reste une métadonnée sourcée : jamais un trait détecté par le moteur.
