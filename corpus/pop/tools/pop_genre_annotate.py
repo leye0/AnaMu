@@ -33,8 +33,10 @@ dans ces entrées (marqueur nommé, part de groupe d'instruments s'appliquant
 aux seuils publiés des critères, étiquette source de famille corroborée par
 un observable) ; sinon elle refuse explicitement (refus nommé), jamais un
 inconnu forcé ni une valeur hors taxonomie. Le relecteur humain nommé
-(`--relecteur`, défaut `leon`) relit chaque proposition et signe
-acceptée/corrigée/rejetée ; l'annotation publiée porte sa signature, la
+(`--relecteur`, défaut identité complète de la personne) : la proposition est
+écrite par l'assistant (jamais signataire) ; le relecteur signe chaque décision
+acceptée/corrigée/rejetée (`annotateur` + ligne `relecture_humaine:` structurée par
+chanson dans `desaccords_conserves`) ; l'annotation publiée porte sa signature, la
 proposition de l'assistant est conservée telle quelle dans les désaccords
 quand elle est corrigée ou rejetée. Aucune annotation n'est produite sans
 relecteur nommé distinct de l'assistant (`assistant:meta/muse-ember-1.1`).
@@ -92,7 +94,7 @@ ASSISTANT_OUT_DEFAULT = ROOT / "genre" / "annotations-assistant.json"
 MAX_SECONDS_DEFAULT = 280
 ASSISTANT_ID = "assistant:meta/muse-ember-1.1"
 LOT_SIZE = 100
-DEFAULT_RELECTEUR = "leon"
+DEFAULT_RELECTEUR = "leon (Léon Pelletier, relecteur humain)"
 
 FIELDS = ["identite_chanson", "genre", "sous_genre", "motif_inconnu_motive",
           "sources_precises", "methode", "annotateur", "date_annotation",
@@ -689,7 +691,7 @@ def validate_assistant_payload(payload, sources, taxonomy, regles_payload):
 
     if set(payload.keys()) != {"titre", "tache", "statut", "mode", "portee",
                                 "version_taxonomie", "date_annotation", "assistant",
-                                "relecteur", "taille_lot_max", "lots",
+                                "relecteur", "relecture", "taille_lot_max", "lots",
                                 "resume_comptages", "annotations"}:
         err(f"Clés racine hors contrat : {sorted(payload.keys())}")
     if payload.get("mode") != "assistant" or payload.get("tache") != "r57-annotation-assistant-relue":
@@ -896,6 +898,10 @@ def run_assistant(sources, taxonomy, regles_payload, jour, relecteur, deadline, 
         "date_annotation": jour,
         "assistant": ASSISTANT_ID,
         "relecteur": relecteur,
+        "relecture": ("chaque annotation porte annotateur=<relecteur> (humain signataire, "
+                      "distinct de l'assistant qui ne signe jamais) et une ligne structurée "
+                      "relecture_humaine: relecteur=...; date=...; decision=acceptee|corrigee|rejetee; "
+                      "proposition_assistant=... dans desaccords_conserves"),
         "taille_lot_max": LOT_SIZE,
         "lots": lots,
         "resume_comptages": {
@@ -926,7 +932,7 @@ def main(argv=None):
     ap.add_argument("--regles", default=str(REGLES_OUT_DEFAULT),
                     help="annotations-regles.json (résidu, mode assistant)")
     ap.add_argument("--relecteur", default=DEFAULT_RELECTEUR,
-                    help="humain relecteur nommé (défaut: leon), distinct de l'assistant")
+                    help="humain relecteur nommé (défaut: leon), distinct de l'assistant, signature humaine par chanson")
     ap.add_argument("--check", default=None,
                     help="valider un fichier assistant existant sans le régénérer (mode assistant)")
     ap.add_argument("--date", default=date.today().isoformat(),
