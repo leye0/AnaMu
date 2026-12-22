@@ -30,7 +30,14 @@ Usage :
 - pièce promue sans WAV Timidity committé, ou sha d'entrée du mix ≠
   sha du MIDI committé, ou sha de sortie ≠ sha du WAV committé ;
 - samba promue par erreur (elle est tentative_non_promue publiée, avec
-  écarts nommés obligatoires non vides).
+  écarts nommés obligatoires non vides) ;
+- promotion sans preuve au sens de la clôture r52
+  (`PROMOTION_SANS_PREUVE`) : une ligne du §1 de
+  ``analysis/examples/r52-promotion-usage.md`` sans fragment exact
+  (chemin `.md` + heading « … » retrouvé dans le fichier cité), sans
+  mesure relue publiée, ou sans unité d'accueil non vide — le document
+  de clôture est relu par la porte à chaque rejeu, et le contre-cas
+  synthétique committé injecte une telle ligne en mémoire.
 
 Le verdict du classifieur de style relu sur le MIDI de sortie est
 publié par pièce et confronté au genre routé : la promotion r52 repose
@@ -46,7 +53,8 @@ rejoue séquentiellement les portes précédentes vertes
 (``r51_contenu_guard`` nu — qui rejoue lui-même la porte r50 intégrale —
 + les quinze sous-gardes r46–r50,
 sauf ``--skip-prior``). ``--countercase`` : après base verte, injecte
-huit contre-cas nommés en mémoire et exige le rouge nommé pour chacun.
+neuf contre-cas nommés en mémoire et exige le rouge nommé pour chacun
+(dont une promotion sans preuve injectée dans le texte de clôture relu).
 """
 from __future__ import annotations
 
@@ -928,7 +936,70 @@ def _load_state() -> dict:
             "wav_sha256": _sha256(info["wav"].read_bytes()) if info["wav"].is_file() else None,
         }
         state["suites"][pid] = suite
+    state["promotion_usage_text"] = (EX / "r52-promotion-usage.md").read_text(encoding="utf-8")
     return state
+
+
+def _promotion_usage_rows(text: str) -> list[list[str]]:
+    """Lignes-tableau du §1 du document de clôture (fragment + mesure + unité)."""
+    rows, in_s1 = [], False
+    for line in text.splitlines():
+        if line.startswith("## 1."):
+            in_s1 = True
+        elif line.startswith("## 2."):
+            in_s1 = False
+        if in_s1 and line.startswith("|") and ".md" in line:
+            rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+    return rows
+
+
+def promotion_usage_errors(text: str) -> list[str]:
+    """Rouge PROMOTION_SANS_PREUVE si une ligne §1 cite sans preuve complète.
+
+    Exige par ligne : ≥4 cellules, fragment = chemin `.md` existant au
+    dépôt + au moins un heading « … » retrouvé (espaces normalisés) dans
+    un fichier cité, mesure publiée non vide, unité d'accueil non vide
+    et distincte d'un renvoi (« idem »/« — »).
+    """
+    import re as _re
+    errs: list[str] = []
+    if "## 1." not in text:
+        return ["PROMOTION_SANS_PREUVE: section §1 absente de r52-promotion-usage.md relu par la porte"]
+    rows = _promotion_usage_rows(text)
+    if not rows:
+        errs.append("PROMOTION_SANS_PREUVE: aucune ligne §1 avec fragment dans r52-promotion-usage.md relu")
+    cache: dict[str, str] = {}
+    for i, r in enumerate(rows, 1):
+        label = r[0][:60] if r else f"ligne {i}"
+        if len(r) < 4:
+            errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) {len(r)} cellules < 4 (fragment/mesure/unité manquants)")
+            continue
+        frag, mesure, unite = r[1], r[2], r[3]
+        paths = _re.findall(r"`([^`]+\.md)`", frag)
+        heads = _re.findall(r"«([^»]+)»", frag)
+        if not paths:
+            errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) fragment sans chemin .md exact")
+        if not heads:
+            errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) fragment sans heading « … »")
+        for p in paths:
+            if not (REPO / p).is_file():
+                errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) fragment absent au dépôt : {p}")
+        for h in heads:
+            hn = " ".join(h.split())
+            found = False
+            for p in paths:
+                if p not in cache and (REPO / p).is_file():
+                    cache[p] = " ".join((REPO / p).read_text(encoding="utf-8", errors="ignore").split())
+                if hn in cache.get(p, ""):
+                    found = True
+                    break
+            if not found:
+                errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) heading introuvable dans le fragment cité : {h[:60]!r}")
+        if not mesure or mesure in ("—", "-"):
+            errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) mesure relue manquante")
+        if not unite or unite in ("—", "-", "idem"):
+            errs.append(f"PROMOTION_SANS_PREUVE: ligne {i} ({label}) unité d'accueil manquante")
+    return errs
 
 
 def evaluate(state: dict | None = None) -> tuple[list[str], dict]:
@@ -937,6 +1008,16 @@ def evaluate(state: dict | None = None) -> tuple[list[str], dict]:
     if state is None:
         state = _load_state()
     ctx = state["ctx"]
+    promo_text = state.get("promotion_usage_text")
+    if promo_text is None:
+        promo_text = (EX / "r52-promotion-usage.md").read_text(encoding="utf-8")
+    promo_errs = promotion_usage_errors(promo_text)
+    errors += promo_errs
+    out["promotion_usage"] = {
+        "document": "analysis/examples/r52-promotion-usage.md",
+        "lignes_section1": len(_promotion_usage_rows(promo_text)),
+        "erreurs_relues": promo_errs,
+    }
     for pid, st in state["pieces"].items():
         errors += [f"[{pid}] {e}" for e in check_reconnaissance(pid, st, ctx)]
         errors += [f"[{pid}] {e}" for e in check_patterns(pid, st["mesures"], st["report"])]
@@ -1074,7 +1155,8 @@ def _countercases(state: dict) -> dict[str, list[str]]:
         }
 
     def run(mutator):
-        st2 = {"ctx": state["ctx"], "pieces": clone_pieces()}
+        st2 = {"ctx": state["ctx"], "pieces": clone_pieces(),
+               "promotion_usage_text": _copy.deepcopy(state.get("promotion_usage_text"))}
         mutator(st2)
         st2["suites"] = {pid: p["suite"] for pid, p in st2["pieces"].items()}
         errs, _o = evaluate(st2)
@@ -1126,6 +1208,17 @@ def _countercases(state: dict) -> dict[str, list[str]]:
         s["pieces"]["samba"]["promu"] = True
         s["pieces"]["samba"]["report"]["statut_piece"] = "promue"
     out["lame_passante_samba_promue"] = run(m8)
+    # 9. Promotion sans preuve : ligne §1 synthétique sans unité d'accueil
+    #    (fragment fantôme), injectée dans le texte de clôture relu.
+    def m9(s):
+        txt = s["promotion_usage_text"] or ""
+        lignes = txt.splitlines()
+        for i, l in enumerate(lignes):
+            if l.startswith("## 1.") and i + 1 < len(lignes):
+                lignes.insert(i + 2, "| `pattern_fantome_sans_unite` | `docs/courses/inexistant.md` — « Heading fantôme » | mesure publiée |  |")
+                break
+        s["promotion_usage_text"] = "\n".join(lignes) + "\n"
+    out["promotion_sans_preuve"] = run(m9)
     return out
 
 
@@ -1138,6 +1231,7 @@ COUNTERCASE_REQUIREMENTS = {
     "generique_superieur_25": "GENERIQUE_SUPERIEUR_SEUIL",
     "wav_sans_sha_concordant": "WAV_SANS_SHA_MIDI",
     "lame_passante_samba_promue": "SAMBA_PROMUE_PAR_ERREUR",
+    "promotion_sans_preuve": "PROMOTION_SANS_PREUVE",
 }
 
 
