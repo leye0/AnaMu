@@ -701,7 +701,18 @@ def compose(*, intent_data: Optional[Mapping[str, Any]] = None,
         # de CE fichier complet qui produira le mix de reference. Le chemin
         # historique sans parties reste celui du mode numpy explicite.
         try:
-            midi_parts = _declared_parts(parts_data, intent_doc)
+            _realised_parts = list((realisation.metrics or {}).get("declared_parts") or [])
+            if parts_data is None and _realised_parts:
+                midi_parts = [
+                    {"part_id": str(p.get("part_id")),
+                     "instrument_key": str(p.get("instrument_key") or ""),
+                     "voices": [str(v) for v in (p.get("voices") or [])]}
+                    for p in _realised_parts if isinstance(p, Mapping) and p.get("part_id")
+                ]
+                if not midi_parts:
+                    midi_parts = _declared_parts(parts_data, intent_doc)
+            else:
+                midi_parts = _declared_parts(parts_data, intent_doc)
         except ProductRejected as exc:
             error = str(exc)
             steps.append(_step("symbolic", "failed", started=t0, detail=error))

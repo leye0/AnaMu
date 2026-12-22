@@ -46,6 +46,7 @@ ENV_NAMES = (ENV_PROVIDER, ENV_MODEL, ENV_BASE_URL, ENV_API_KEY, ENV_API_VERSION
 
 FORMS = frozenset({
     "aba", "aaba", "binary", "free", "fugue", "minuet", "rondo", "sonata", "song",
+    "song_alternative",
     "strophic", "ternary", "theme_and_variations", "through_composed",
     "samba_intro_theme_variation_retour",
 })
