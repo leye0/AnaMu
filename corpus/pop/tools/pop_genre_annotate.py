@@ -1067,6 +1067,111 @@ def sign_payload(payload, signataire, date_signature):
     return out
 
 
+
+def build_merged_payload(regles_payload, assistant_payload):
+    """Fusionne annotations-regles (273) + annotations-assistant signées (1058)
+    en la couverture fermée des 1331 identités (annotations.json).
+
+    Refuse toute fusion incohérente : assistant non signé (statut != signed),
+    chevauchement, trou, identité inconnue des sources, valeur hors taxonomie
+    (contrôlée par validate_assistant_payload côté assistant).
+    Le fichier fusionné n'existe qu'après signature humaine (--sign) :
+    ce n'est pas un livrable committé tant que verdict_humain est à null.
+    """
+    if assistant_payload.get("statut") != "signed":
+        raise ValueError("Fusion refusée : annotations-assistant non signées "
+                         f"(statut={assistant_payload.get('statut')!r} ; signer d'abord via --sign)")
+    vh = assistant_payload.get("verdict_humain") or {}
+    signataire = vh.get("relecteur")
+    if not signataire or signataire.startswith("assistant"):
+        raise ValueError(f"Fusion refusée : signataire absent/invalide ({signataire!r})")
+    reg_ids = [a["identite_chanson"] for a in regles_payload["annotations"]]
+    asg_ids = [a["identite_chanson"] for a in assistant_payload["annotations"]]
+    if set(reg_ids) & set(asg_ids):
+        raise ValueError(f"Fusion refusée : chevauchement {sorted(set(reg_ids) & set(asg_ids))[:5]}")
+    toutes = sorted(set(reg_ids) | set(asg_ids))
+    if len(toutes) != len(reg_ids) + len(asg_ids):
+        raise ValueError("Fusion refusée : identités en double entre les deux passes")
+    annotations = sorted(regles_payload["annotations"] + assistant_payload["annotations"],
+                         key=lambda a: a["identite_chanson"])
+    valeurs = {}
+    comptes = Counter()
+    for a in annotations:
+        valeurs[a["identite_chanson"]] = {
+            "genre": a["genre"], "sous_genre": a["sous_genre"],
+            "motif_inconnu_motive": a["motif_inconnu_motive"],
+            "methode": a["methode"], "confiance": a["confiance"],
+        }
+        comptes[(a["genre"], a["sous_genre"], a["methode"])] += 1
+    return {
+        "titre": "Annotations genre/sous-genre fusionnées (règles + assistant relu humain) — corpus pop",
+        "tache": "r57-annotation-assistant-relue",
+        "statut": "signed",
+        "acceptation_humaine_revendiquee": True,
+        "delivery_only": False,
+        "mode": "fusionne",
+        "portee": {
+            "entree": "corpus/pop/genre/annotations-regles.json (273) + corpus/pop/genre/annotations-assistant.json signées (1058)",
+            "taxonomie": "corpus/pop/genre-taxonomie.json, schéma fermé à 11 champs",
+            "note": "Couverture fermée des 1331 identités du catalogue : 273 annotations par règles "
+                     "déterministes + 1058 annotations assistant signées par le relecteur humain "
+                     "(signataire ci-dessous). Aucune valeur ne circule sans sa preuve dans son passe.",
+        },
+        "version_taxonomie": assistant_payload.get("version_taxonomie"),
+        "date_annotation": vh.get("date_relecture"),
+        "assistant": assistant_payload.get("assistant"),
+        "signataire": signataire,
+        "verdict_humain": vh,
+        "resume_comptages": {
+            "total_chansons": len(annotations),
+            "annotations_par_regles": len(reg_ids),
+            "annotations_assistant_signees": len(asg_ids),
+            "somme_verifiee": len(annotations),
+            "par_genre_sous_genre_methode": [
+                {"genre": g, "sous_genre": sg, "methode": me, "nombre": n}
+                for (g, sg, me), n in sorted(comptes.items())],
+        },
+        "annotations": annotations,
+        "index_valeurs": valeurs,
+    }
+
+
+def validate_merged_payload(payload, sources, taxonomy, regles_payload, assistant_payload):
+    """Contrôle fermé de la fusion : couverture 1331, valeurs = passes sources."""
+    erreurs = []
+    def err(msg):
+        erreurs.append(msg)
+    if payload.get("mode") != "fusionne" or payload.get("statut") != "signed":
+        err(f"mode/statut fusion incorrects : {payload.get('mode')!r}/{payload.get('statut')!r}")
+    ids_sources = {c["identite"]["id"] for c in sources["chansons"]}
+    ann = payload.get("annotations") or []
+    ids = [a["identite_chanson"] for a in ann]
+    if set(ids) != ids_sources or len(ids) != len(ids_sources):
+        err(f"couverture fusion : {len(ids)} annotations pour {len(ids_sources)} identités sources")
+    if ids != sorted(set(ids)):
+        err("ordre fusion non déterministe (identité croissante)")
+    attendues = {}
+    for src in (regles_payload, assistant_payload):
+        for a in src.get("annotations") or []:
+            attendues[a["identite_chanson"]] = (
+                a["genre"], a["sous_genre"], a["motif_inconnu_motive"], a["methode"])
+    for a in ann:
+        ident = a["identite_chanson"]
+        got = (a["genre"], a["sous_genre"], a["motif_inconnu_motive"], a["methode"])
+        if attendues.get(ident) != got:
+            err(f"{ident} : valeur fusionnée != passe source {attendues.get(ident)!r} vs {got!r}")
+    r = payload.get("resume_comptages") or {}
+    if r.get("total_chansons") != len(ids_sources):
+        err("resume_comptages.total_chansons incohérent")
+    if (r.get("annotations_par_regles", -1) + r.get("annotations_assistant_signees", -1)
+            != r.get("somme_verifiee", -2)):
+        err("resume_comptages : somme incohérente")
+    idx = payload.get("index_valeurs") or {}
+    if set(idx.keys()) != set(ids):
+        err("index_valeurs : couverture divergente des annotations")
+    return erreurs
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--mode", choices=["regles", "assistant"], required=True)
@@ -1086,6 +1191,8 @@ def main(argv=None):
                     help="identité complète du signataire humain (requise avec --sign ; jamais par défaut)")
     ap.add_argument("--sign-confirm", default=None,
                     help="confirmation explicite requise avec --sign : la valeur exacte « je signe »")
+    ap.add_argument("--merge", default=None, metavar="FICHIER_ASSISTANT_SIGNE",
+                    help="fusionne annotations-regles.json + le fichier assistant SIGNÉ (statut=signed) -> annotations.json (1331) ; refuse tout assistant non signé")
     ap.add_argument("--date", default=date.today().isoformat(),
                     help="date_annotation ISO (défaut: aujourd'hui)")
     ap.add_argument("--max-seconds", type=int, default=MAX_SECONDS_DEFAULT)
@@ -1097,6 +1204,39 @@ def main(argv=None):
 
     if args.mode == "assistant":
         regles_payload = json.loads(Path(args.regles).read_text(encoding="utf-8"))
+        if args.merge:
+            merge_src = Path(args.merge)
+            if not merge_src.exists():
+                print(f"ERREUR: fichier assistant à fusionner introuvable : {merge_src}", file=sys.stderr)
+                return 1
+            asg = json.loads(merge_src.read_text(encoding="utf-8"))
+            # L'assistant doit d'abord être un fichier signé valide en soi.
+            erreurs_asg = validate_assistant_payload(asg, sources, taxonomy, regles_payload)
+            if erreurs_asg:
+                for e in erreurs_asg[:10]:
+                    print(f"ERREUR: assistant invalide avant fusion : {e}", file=sys.stderr)
+                print("ECHEC: fusion refusée (assistant invalide, rien écrit)", file=sys.stderr)
+                return 1
+            try:
+                fusion = build_merged_payload(regles_payload, asg)
+            except ValueError as exc:
+                print(f"ERREUR: {exc}", file=sys.stderr)
+                print("ECHEC: fusion refusée (rien écrit)", file=sys.stderr)
+                return 1
+            erreurs = validate_merged_payload(fusion, sources, taxonomy, regles_payload, asg)
+            if erreurs:
+                for e in erreurs[:10]:
+                    print(f"ERREUR: {e}", file=sys.stderr)
+                print("ECHEC: fusion refusée (fusionnée invalide, rien écrit)", file=sys.stderr)
+                return 1
+            out_path = Path(args.out) if args.out else (ROOT / "genre" / "annotations.json")
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            texte = json.dumps(fusion, ensure_ascii=False, indent=2) + "\n"
+            out_path.write_text(texte, encoding="utf-8")
+            r = fusion["resume_comptages"]
+            print(f"FUSIONNE : {r['total_chansons']} annotations (regles={r['annotations_par_regles']}, "
+                  f"assistant signees={r['annotations_assistant_signees']}) -> {out_path} ({len(texte)} octets)")
+            return 0
         if args.sign:
             if not args.sign_relecteur or args.sign_relecteur.startswith("assistant") \
                     or args.sign_relecteur.startswith("regle"):
