@@ -1,0 +1,79 @@
+{
+  "type_document": "trait",
+  "trait_id": "rythme.backbeat_caisse_claire",
+  "concept_refs": ["percussion.attack_layout", "rhythm.subdivision_alternatives", "rhythm.interlayer_timing"],
+  "nom_fr": "backbeat de caisse claire sur les temps 2 et 4",
+  "question": "La caisse claire marque-t-elle les temps 2 et 4 de façon systématique ?",
+  "requires": ["midi"],
+  "sources": [
+    {
+      "path": "docs/courses/berklee-online/OMPRD-386.md",
+      "heading": "Apprentissage A — quantification n'est pas microtiming : quatre traitements distincts"
+    },
+    {
+      "path": "docs/courses/berklee-online/OPERC-160.md",
+      "heading": "Apprentissage B — half-time shuffle et placement du backbeat"
+    }
+  ],
+  "portee": {
+    "piste": {
+      "canal_zero_based": 9,
+      "statut_identification": "canal_9",
+      "description": "Attaques de percussion au canal 9 déclaré (GM1), touches 38/40 relues comme candidates caisse claire au sens du détecteur; canal 9 seul ne prouve pas une batterie effective."
+    },
+    "fenetre": "mesure",
+    "publication_temps": {"ticks": true, "secondes": true}
+  },
+  "operateur": {
+    "operateur_id": "ratio",
+    "detecteurs_source": ["rhythmic_context"],
+    "parametres": {
+      "signature_explicite": "4/4 uniquement (mesures complètes écrites)",
+      "profil_declared": "gm1 requis par backbeat_contexts (detectors.py: production de backbeat_placement_context)",
+      "touches_candidates": [38, 40],
+      "support_vitesse": "tier strict de vélocité intra-source ou positions d'attaque exclusives (backbeat_candidates), aucun seuil de vélocité fixe"
+    }
+  },
+  "quantification": {
+    "metrique": "ratio_mesures_avec_backbeat",
+    "numerateur": "mesures explicites 4/4 complètes où un candidat backbeat_2_4 est produit (paire dominante à deux noires d'écart aux phases 2 et 4, ou singleton half_time_3)",
+    "denominateur": "mesures_avec_batterie: mesures explicites 4/4 complètes contenant au moins une attaque de caisse claire candidate (touches 38/40 au canal 9) sous profil GM1 déclaré"
+  },
+  "seuil": {
+    "type": "absolu",
+    "valeur": 0.8,
+    "comparaison": "ge",
+    "justification": "Convention du registre §3.3: présence backbeat >= 0,5 mesurée sur les témoins rock/funk r52 (style.backbeat_rock); 0,8 retient le « systématique » de la question du trait (au moins 4 mesures éligibles sur 5). Publié avant tout run de phase A; tout ajustement ultérieur sera consigné avec date et version du trait."
+  },
+  "statuts": ["present", "absent", "indetermine"],
+  "preuve": {
+    "spans_ticks": true,
+    "spans_secondes": true,
+    "effectifs": true,
+    "medianes": true,
+    "exemple_temoin": "Témoins pédagogiques r52 cités par style.backbeat_rock (OMPRD-386/backbeat-deplacement-tension-retour backbeat=0.5 GM38=2; OPERC-160/deplacement-backbeat-ab 0.5/2): le présent exemple est une définition, pas une mesure sur ces fichiers."
+  },
+  "rendu_fr": {
+    "lexique_ref": "corpus/pop/lexique/inventaire.json",
+    "kind_detecteur": {"kind": "backbeat_placement_context", "detector": "rhythmic_context"},
+    "gabarit": "Backbeat de caisse claire sur les temps 2 et 4 dans {mesures_avec_backbeat} mesures sur {mesures_avec_batterie} éligibles (ratio {ratio} >= 0,8), spans ticks {span_debut_ticks}-{span_fin_ticks} (secondes {span_debut_secondes}-{span_fin_secondes} s par tempo écrit au fichier) (backbeat_placement_context / rhythmic_context)",
+    "slots": [
+      {"nom": "mesures_avec_backbeat", "type": "effectif"},
+      {"nom": "mesures_avec_batterie", "type": "denominateur"},
+      {"nom": "ratio", "type": "nombre", "unite": "ratio"},
+      {"nom": "span_debut_ticks", "type": "span_ticks"},
+      {"nom": "span_fin_ticks", "type": "span_ticks"},
+      {"nom": "span_debut_secondes", "type": "span_secondes", "unite": "secondes"},
+      {"nom": "span_fin_secondes", "type": "span_secondes", "unite": "secondes"}
+    ]
+  },
+  "limites": [
+    "Géométrie et tier de vélocité encodés seulement: aucun accent perçu, aucune tension, aucun style (rock/funk) n'est déduit du ratio (backbeat_relations: perceived_accent=None, style=None).",
+    "Profil GM1 déclaré et signature 4/4 explicite requis; hors ces conditions le trait rend indetermine, jamais absent.",
+    "Canal 9 et touches 38/40 sont des déclarations du fichier: ils nomment des candidates caisse claire au sens du détecteur, pas une batterie effective prouvée.",
+    "Le backbeat mesuré n'est pas le funk stylistique prouvé (limite r52 déjà consignée dans style.backbeat_rock).",
+    "Le couple (backbeat_placement_context, rhythmic_context) n'a pas d'entrée dans l'inventaire fermé des 44 couples du lexique r59: la phrase L2 ci-dessus est un gabarit proposé, pas une entrée de lexique committée; il faudra ajouter le couple au lexique (phase A/B) avant de le publier comme formulation r59."
+  ],
+  "version": "0.1.0",
+  "date_version": "2026-12-22"
+}

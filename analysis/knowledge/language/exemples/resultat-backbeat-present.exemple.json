@@ -1,0 +1,45 @@
+{
+  "type_document": "resultat_trait",
+  "trait_id": "rythme.backbeat_caisse_claire",
+  "version": "0.1.0",
+  "statut": "present",
+  "chanson": {
+    "identifiant": "exemple-temoin-pedagogique-backbeat (définition illustrée, pas une mesure commise sur un fichier tiers)",
+    "titre": "Témoin pédagogique de backbeat (exemple de format)",
+    "artiste": "non applicable (exemple de format)"
+  },
+  "valeur": {
+    "metrique": "ratio_mesures_avec_backbeat",
+    "nombre": 0.83,
+    "unite": "ratio"
+  },
+  "spans": {
+    "spans_ticks": [[0, 1920], [1920, 3840], [3840, 5760], [5760, 7680], [7680, 9600], [9600, 11520]],
+    "spans_secondes": [[0.0, 2.0], [2.0, 4.0], [4.0, 6.0], [6.0, 8.0], [8.0, 10.0], [10.0, 12.0]],
+    "conversion": {
+      "regle": "tempo_ecrit_fichier",
+      "detail": "480 ticks par noire, tempo écrit 120 bpm (500000 microsecondes/noire): 1920 ticks = 2,0 s."
+    }
+  },
+  "effectifs": {
+    "numerateur": 5,
+    "denominateur": 6,
+    "fenetres_eligibles": 6,
+    "detail": {
+      "mesures_avec_backbeat": 5,
+      "mesures_avec_batterie": 6,
+      "mesures_4_4_explicites": 6,
+      "frappe_gm38_mediane": 2
+    }
+  },
+  "pistes_declarees_concernees": [
+    {
+      "canal_zero_based": 9,
+      "statut_identification": "canal_9",
+      "description": "Attaques canal 9 déclarées, touches 38/40 candidates; identification limitée à la déclaration du fichier."
+    }
+  ],
+  "rendu_fr": {
+    "phrase": "Backbeat de caisse claire sur les temps 2 et 4 dans 5 mesures sur 6 éligibles (ratio 0.83 >= 0,8), spans ticks 0-11520 (secondes 0.0-12.0 s par tempo écrit au fichier) (backbeat_placement_context / rhythmic_context)"
+  }
+}
