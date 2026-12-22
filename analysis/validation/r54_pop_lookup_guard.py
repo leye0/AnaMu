@@ -8,8 +8,10 @@ de traits avec distances, refus nommés à faible effectif, citations
 systématiques et limites. Sortie bornée sur stdout ; code retour explicite.
 """
 import copy
+import hashlib
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -26,6 +28,80 @@ from anamu.trait_index import (  # noqa: E402
 )
 
 FAILURES = []
+
+LOT_DIR = "corpus/pop/lot100"
+LOT_WHITELIST = {
+    f"{LOT_DIR}/selection.json", f"{LOT_DIR}/selection.md",
+    f"{LOT_DIR}/mesure.json", f"{LOT_DIR}/mesure.md",
+    f"{LOT_DIR}/projections.json", f"{LOT_DIR}/enveloppe.md",
+    f"{LOT_DIR}/lookup.md", f"{LOT_DIR}/rejeu.md",
+}
+FORBIDDEN_BASENAMES = {"score.mid", "lyrics.txt", "lyrics-timed.tsv"}
+
+
+def lot_forbidden(paths):
+    """Chemins du dossier du lot hors liste blanche (contrôle borné au lot)."""
+    bad = []
+    for raw in paths or []:
+        p = str(raw).replace("\\", "/").lstrip("./")
+        if not p.startswith(LOT_DIR + "/"):
+            continue
+        if Path(p).name in FORBIDDEN_BASENAMES or p not in LOT_WHITELIST:
+            bad.append(p)
+    return bad
+
+
+def collect_citations(resp):
+    cits = []
+    if isinstance(resp.get("citations"), list):
+        cits.extend(resp["citations"])
+    for song in resp.get("chansons") or []:
+        if isinstance(song, dict) and isinstance(song.get("citation"), dict):
+            cits.append(song["citation"])
+    for agg in (resp.get("artistes_proches") or []) + (resp.get("genres_proches") or []):
+        if isinstance(agg, dict):
+            cits.extend(agg.get("citations") or [])
+    return cits
+
+
+def validate_answer(resp):
+    """Violations structurelles d'une réponse : effectif, citation, limite."""
+    violations = []
+    if not isinstance(resp, dict):
+        return ["reponse_non_dict"]
+    eff = resp.get("effectifs")
+    if not isinstance(eff, dict) or not eff.get("n_chansons_lot"):
+        violations.append("effectif_manquant")
+    cits = collect_citations(resp)
+    if not cits:
+        violations.append("citation_manquante")
+    for cit in cits:
+        ev = cit.get("preuve_billboard") or cit.get("billboard_evidence") or {}
+        if not (cit.get("titre") and cit.get("artiste") and cit.get("midi_sha256")
+                and ev.get("date") and isinstance(ev.get("rank"), int)):
+            violations.append("citation_incomplete")
+            break
+    joined = " ".join(resp.get("limites") or []).lower()
+    if "genre source non vérifié" not in joined:
+        violations.append("limite_manquante:genre_source_non_verifie")
+    if "vocal" not in joined:
+        violations.append("limite_manquante:vocal_non_valide")
+    if "biais du lot" not in joined:
+        violations.append("limite_manquante:biais_du_lot")
+    if CHART_YEAR_LABEL not in json.dumps(resp.get("query") or {}, ensure_ascii=False) \
+            and CHART_YEAR_LABEL not in joined:
+        violations.append("limite_manquante:annee_de_classement")
+    seen = []
+    for v in violations:
+        if v not in seen:
+            seen.append(v)
+    return seen
+
+
+def canonical_hash(resp):
+    blob = json.dumps(resp, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
 
 
 def check(label, condition, detail=""):
@@ -243,6 +319,103 @@ def main():
     check("sous-genre inféré publié comme inféré quand la projection le porte",
           resp_synth2.get("status") == "ok"
           and resp_synth2["query"].get("genre_statut") == "infere")
+
+    # --- Rejeu 54 (validation) : projections committées seules, garde-fou
+    # d'absence de données sources, échecs nommés 54.4/54.5 toujours présents.
+    rejeu_path = ROOT / "corpus/pop/lot100/rejeu.md"
+    mesure = json.loads((ROOT / "corpus/pop/lot100/mesure.json").read_text(encoding="utf-8"))
+    check("rejeu: mesure 54.4 rejouee (100 sha-conformes, 0 discordance)",
+          mesure.get("sha_conforme", {}).get("count") == 100
+          and mesure.get("sha_conforme", {}).get("exclus") == []
+          and mesure.get("classes_totals") == {"ok": 255, "manquant": 0,
+                                               "mismatch": 0, "extra": 0}
+          and mesure.get("discordances") == [])
+    refus_545 = data.get("refus_nommes") or []
+    check("rejeu: refus nomme 54.5 toujours present (timeout_enveloppe_60s)",
+          len(refus_545) == 1
+          and refus_545[0].get("refus") == "timeout_enveloppe_60s"
+          and refus_545[0].get("catalogue_id") == "livewhilewereyoung-408eb2677ce9"
+          and all(p.get("piece_id") != "livewhilewereyoung-408eb2677ce9"
+                  for p in index.pieces))
+    check("rejeu: garde-fou ne lit aucune source privee hors depot",
+          ("anamu" + "-data") not in Path(__file__).read_text(encoding="utf-8"))
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "--cached", "--others",
+             "--exclude-standard", "--", LOT_DIR],
+            capture_output=True, text=True, timeout=60, check=False)
+        tracked = [ln for ln in proc.stdout.splitlines() if ln.strip()] \
+            if proc.returncode == 0 else []
+    except Exception:
+        tracked = []
+    if not tracked:
+        tracked = [str(p.relative_to(ROOT)).replace("\\", "/")
+                   for p in (ROOT / LOT_DIR).rglob("*") if p.is_file()]
+    check("rejeu: aucun MIDI/parole/rapport complet du lot dans l'arbre committe",
+          lot_forbidden(tracked) == [], str(lot_forbidden(tracked)[:5]))
+    synthetic_paths = [
+        f"{LOT_DIR}/x/score.mid", f"{LOT_DIR}/x/lyrics.txt",
+        f"{LOT_DIR}/x/lyrics-timed.tsv", f"{LOT_DIR}/rapport-complet.json",
+        "corpus/opera/items/exemple/score.mid",
+    ]
+    check("rejeu contre-cas: chemins interdits du lot rejetes, opera hors lot ignore",
+          lot_forbidden(synthetic_paths) == synthetic_paths[:4],
+          str(lot_forbidden(synthetic_paths)))
+    canon = {
+        "periode_annee_2011": lookup_by_chart_year(index, 2011, limit=10),
+        "periode_plage_2018_2019": lookup_by_chart_year(
+            index, chart_year_min=2018, chart_year_max=2019, limit=10),
+        "artiste_taylor_swift": lookup_by_artist(index, "Taylor Swift", limit=10),
+        "genre_pop": lookup_by_genre(index, "pop", limit=5),
+        "faisceau_declared_timing_recurrence": lookup_by_trait_bundle(
+            index, ["declared_timing", "source_partition_recurrence"], limit=10),
+        "refus_artiste_bruno_mars": lookup_by_artist(index, "Bruno Mars"),
+        "refus_genre_rock": lookup_by_genre(index, "rock"),
+        "refus_annee_2018": lookup_by_chart_year(index, 2018),
+    }
+    for label, answer in canon.items():
+        violations = validate_answer(answer)
+        check(f"rejeu: reponse canonique {label} complete (effectif/citation/limite)",
+              violations == [], str(violations))
+    doctored = copy.deepcopy(canon["periode_annee_2011"])
+    doctored.pop("effectifs", None)
+    check("rejeu contre-cas: reponse sans effectif rejetee",
+          "effectif_manquant" in validate_answer(doctored)
+          and bool(validate_answer(doctored)))
+    doctored = copy.deepcopy(canon["periode_annee_2011"])
+    doctored.pop("citations", None)
+    check("rejeu contre-cas: reponse sans citation rejetee",
+          "citation_manquante" in validate_answer(doctored))
+    doctored = copy.deepcopy(canon["periode_annee_2011"])
+    doctored.pop("limites", None)
+    check("rejeu contre-cas: reponse sans limite rejetee",
+          any(v.startswith("limite_manquante") for v in validate_answer(doctored)))
+    doctored = copy.deepcopy(canon["faisceau_declared_timing_recurrence"])
+    doctored["chansons"] = []
+    doctored["artistes_proches"] = []
+    doctored["genres_proches"] = []
+    check("rejeu contre-cas: faisceau sans citation rejete",
+          "citation_manquante" in validate_answer(doctored))
+    rejeu_ok = rejeu_path.is_file()
+    check("rejeu: rejeu.md publie existe", rejeu_ok, str(rejeu_path))
+    if rejeu_ok:
+        rejeu_text = rejeu_path.read_text(encoding="utf-8")
+        for label, answer in canon.items():
+            check(f"rejeu: empreinte canonique {label} reproduite a l'identique",
+                  canonical_hash(answer) in rejeu_text)
+        totaux = data.get("totaux") or {}
+        check("rejeu: echec nomme 54.5 cite dans rejeu.md avec sha",
+              "timeout_enveloppe_60s" in rejeu_text
+              and "livewhilewereyoung-408eb2677ce9" in rejeu_text
+              and str((refus_545[0] or {}).get("midi_sha256") or "") in rejeu_text)
+        check("rejeu: mesures 54.4/54.5 citees pour la decision d'extension",
+              "100/100" in rejeu_text and "255" in rejeu_text
+              and str(totaux.get("wall_seconds_caller_median_sur_projections")) in rejeu_text
+              and str(totaux.get("wall_seconds_caller_total_sur_projections")) in rejeu_text
+              and str(totaux.get("report_bytes_max_sur_projections")) in rejeu_text
+              and "26214400" in rejeu_text
+              and ("extension conditionnelle" in rejeu_text.lower()
+                   or "extension" in rejeu_text.lower()))
 
     print(f"garde r54_pop_lookup: {len(FAILURES)} échec(s)")
     return 1 if FAILURES else 0
