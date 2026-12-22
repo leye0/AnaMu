@@ -43,7 +43,8 @@ r48) est relu et comparé avant/après dans le rapport de porte.
 
 Mode normal : relit les sept MIDI r52 committés (six campagnes),
 rejoue séquentiellement les portes précédentes vertes
-(``r51_contenu_guard --skip-r50`` + les quinze sous-gardes r46–r50,
+(``r51_contenu_guard`` nu — qui rejoue lui-même la porte r50 intégrale —
++ les quinze sous-gardes r46–r50,
 sauf ``--skip-prior``). ``--countercase`` : après base verte, injecte
 huit contre-cas nommés en mémoire et exige le rouge nommé pour chacun.
 """
@@ -158,11 +159,11 @@ BATTERIE_EXIGEE = {
 }
 
 # Portes précédentes rejouées séquentiellement en mode normal : la porte
-# contenu r51 (rejeu r50 intégré désactivé par son propre --skip-r50, voir
-# la limite nommée dans le bilan de porte) et les quinze sous-gardes
+# contenu r51 nu (son rejeu r50 intégré fait partie de la chaîne) et les
+# quinze sous-gardes
 # r46–r50 que r50_promotion_guard rejoue lui-même.
 PRIOR_GUARDS = [
-    ("r51_contenu_guard(--skip-r50)", ["analysis/validation/r51_contenu_guard.py", "--skip-r50"]),
+    ("r51_contenu_guard", ["analysis/validation/r51_contenu_guard.py"]),
     ("r46_midi_conversion_guard", ["analysis/validation/r46_midi_conversion_guard.py"]),
     ("r47_plan_guard", ["analysis/validation/r47_plan_guard.py"]),
     ("r47_vocabulary_guard", ["analysis/validation/r47_vocabulary_guard.py"]),
@@ -1239,7 +1240,7 @@ def main(argv=None) -> int:
                     print(" -", e)
                 return 1
             print(f"VERT rejeu portes précédentes : {len(prior_results)} portes vertes "
-                  f"(r51 --skip-r50 + sous-gardes r46-r50 ; wall total précedent "
+                  f"(r51 nu + sous-gardes r46-r50 ; wall total "
                   f"{round(time.monotonic() - started, 3)}s)")
         _write_json()
         return 0
