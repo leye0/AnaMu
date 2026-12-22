@@ -36,10 +36,20 @@ Validation bornée (lecture seule, sorties bornées dans le fichier ``--out``) :
     timeout 300 python3 corpus/pop/tools/pop_lexique.py --inventaire \
         --out corpus/pop/lexique/inventaire.json
 
+    timeout 300 python3 corpus/pop/tools/pop_lexique.py --check \
+        corpus/pop/lexique/rythme-metrique.json
+
 Code retour 0 seulement si l'inventaire est fermé (0 couple exposé sans
 entrée ni repli, 0 entrée sans couple exposé, 0 doublon) et si chaque entrée
 respecte ``corpus/pop/lexique/schema.json``. Tout écart est nommé sur stdout
 et le code retour est 1 — jamais un inventaire tronqué présenté comme clos.
+
+``--check FILE`` valide un lexique de famille committé (une famille fermée,
+p. ex. ``rythme-metrique.json``) contre ``inventaire.json`` du même dossier :
+couverture exacte des couples de la famille, schéma d'entrée, citations de
+fichiers détecteurs existantes, limite vocale quand ``vocal_dependent``,
+formulations-types en unités humaines k/N sans pourcentage sans effectif, et
+aucune nomination couplet/refrain comme vérité dans les entrées.
 """
 
 from __future__ import annotations
@@ -1490,17 +1500,97 @@ def construire_inventaire(v2_path: Path = DEFAULT_V2,
     return document, ecarts
 
 
+def _verifier_lexique_famille(path: Path) -> list[str]:
+    """Valide un lexique de famille (--check) contre l'inventaire fermé."""
+    ecarts: list[str] = []
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return [f"lexique illisible: {type(exc).__name__}: {exc}"]
+    entrees = doc.get("entrees")
+    if not isinstance(entrees, list) or not entrees:
+        return ["lexique sans entrees[] non vide"]
+    inv_path = path.parent / "inventaire.json"
+    if not inv_path.is_file():
+        return [f"inventaire absent à côté du lexique: {inv_path}"]
+    try:
+        inv = json.loads(inv_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return [f"inventaire illisible: {type(exc).__name__}: {exc}"]
+    familles = set(doc.get("compte_par_famille") or {})
+    if len(familles) != 1:
+        ecarts.append("lexique mono-famille requis (compte_par_famille à une clé)")
+    famille = next(iter(familles), None)
+    attendus = {(e["kind"], e["detector"]): e for e in inv.get("entrees") or []
+                if e.get("famille") == famille}
+    vus: dict[tuple[str, str], dict] = {}
+    for e in entrees:
+        cle = (str(e.get("kind") or ""), str(e.get("detector") or ""))
+        if cle in vus:
+            ecarts.append(f"doublon de couple dans le lexique: {cle}")
+        vus[cle] = e
+        if e.get("famille") != famille:
+            ecarts.append(f"{cle}: famille hors lexique mono-famille: {e.get('famille')}")
+        for champ in ("nom_francais", "definition_courte", "sens_ecoute", "formulation_type"):
+            if not str(e.get(champ) or "").strip():
+                ecarts.append(f"{cle}: champ vide {champ}")
+        cit = e.get("citation_source") or {}
+        src = REPO / str(cit.get("fichier") or "")
+        if not src.is_file():
+            ecarts.append(f"{cle}: fichier cité absent {cit.get('fichier')}")
+        elif cit.get("fonction") and f"def {cit['fonction']}(" not in src.read_text(encoding="utf-8", errors="ignore"):
+            ecarts.append(f"{cle}: fonction {cit['fonction']} introuvable dans {cit.get('fichier')}")
+        texte = " ".join(str(e.get(c) or "") for c in
+                         ("nom_francais", "definition_courte", "sens_ecoute", "formulation_type")).lower()
+        for mot in ("couplet", "refrain"):
+            if mot in texte:
+                ecarts.append(f"{cle}: nomination formelle interdite: {mot}")
+        form = str(e.get("formulation_type") or "")
+        if "chansons sur" not in form:
+            ecarts.append(f"{cle}: formulation-type sans effectif humain '… chansons sur …'")
+        if "%" in form and not any(c.isdigit() for c in form):
+            ecarts.append(f"{cle}: pourcentage sans effectif dans formulation_type")
+        if e.get("vocal_dependent") is True:
+            if "partie chantée non validée" not in texte:
+                ecarts.append(f"{cle}: vocal_dependent sans limite 'partie chantée non validée'")
+        if e.get("mode") == "repli_nom_technique":
+            repli = e.get("repli") or {}
+            if repli.get("nom_technique_conserve") != f"{cle[0]} / {cle[1]}":
+                ecarts.append(f"{cle}: repli.nom_technique_conserve incorrect")
+            if not str(repli.get("limite_ecrite") or "").strip():
+                ecarts.append(f"{cle}: repli.limite_ecrite vide")
+        elif e.get("mode") == "traduit":
+            if "repli" in e:
+                ecarts.append(f"{cle}: repli présent en mode traduit")
+        else:
+            ecarts.append(f"{cle}: mode hors enum: {e.get('mode')}")
+    for cle in sorted(set(attendus) - set(vus)):
+        ecarts.append(f"couple exposé de la famille sans entrée ni repli: {cle[0]} / {cle[1]}")
+    for cle in sorted(set(vus) - set(attendus)):
+        ecarts.append(f"entrée de lexique sans couple exposé de la famille: {cle[0]} / {cle[1]}")
+    return ecarts
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="pop_lexique",
         description="Inventaire fermé des détecteurs du lookup pop (chantier 59).")
-    parser.add_argument("--inventaire", action="store_true", required=True,
+    parser.add_argument("--inventaire", action="store_true",
                         help="Générer l'inventaire fermé des couples exposés")
-    parser.add_argument("--out", type=Path, required=True,
+    parser.add_argument("--check", type=Path, metavar="LEXIQUE",
+                        help="Valider un lexique de famille committé contre inventaire.json")
+    parser.add_argument("--out", type=Path,
                         help="Fichier inventaire.json à écrire")
     parser.add_argument("--projections-v2", type=Path, default=DEFAULT_V2)
     parser.add_argument("--projections-v1", type=Path, default=DEFAULT_V1)
     args = parser.parse_args(argv)
+    if args.check is not None:
+        ecarts = _verifier_lexique_famille(args.check)
+        print(json.dumps({"check": str(args.check), "statut": "OK" if not ecarts else "ECARTS",
+                          "ecarts": ecarts}, ensure_ascii=False, indent=2))
+        return 1 if ecarts else 0
+    if not args.inventaire or args.out is None:
+        parser.error("--inventaire et --out sont requis sans --check")
     try:
         document, ecarts = construire_inventaire(
             args.projections_v2, args.projections_v1)

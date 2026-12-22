@@ -1,0 +1,822 @@
+{
+  "schema": "anamu-pop-lexique-famille/v1",
+  "tache": "r59-lexique-rythme-metrique",
+  "famille": "rythme_metrique",
+  "schema_entree_ref": "corpus/pop/lexique/schema.json (r59-lexique-schema-inventaire)",
+  "inventaire_ref": "corpus/pop/lexique/inventaire.json",
+  "sources_inventaire": {
+    "projections_v2": "corpus/pop/lot100/projections-v2.json",
+    "projections_v2_schema": "anamu-pop-lot100-projections-v2",
+    "projections_v2_n": 96,
+    "projections_v2_refus_nommes": 4,
+    "projections_v1": "corpus/pop/lot100/projections.json",
+    "projections_v1_n": 99,
+    "lookup": "analysis/anamu/pop_lookup.py + analysis/anamu/trait_index.py",
+    "schema_lexique": "corpus/pop/lexique/schema.json"
+  },
+  "statut": "lexique de famille clos sur l'inventaire committé",
+  "compte_total_couples_exposes": 32,
+  "compte_par_famille": {
+    "rythme_metrique": 32
+  },
+  "compte_par_mode": {
+    "traduit": 30,
+    "repli_nom_technique": 2
+  },
+  "relecteur": "rédaction relue contre le code des détecteurs cités (fichier + fonction + ligne_min) ; voir citation_source par entrée",
+  "limites": [
+    "Couverture fermée sur l'inventaire committé (44 couples) : 32 couples de la famille rythme_metrique, 30 traduits + 2 replis nommés (contextual_pulse_grid, floating_pulse_run).",
+    "Aucun couple de la famille n'est vocal_dependent dans le lot committé (vocal_dependent=false partout) : la limite « partie chantée non validée » ne s'applique à aucune entrée de cette famille sur ce lot ; elle reste requise dès qu'un couple vocal paraît dans une tâche ultérieure.",
+    "Les répétitions mesurées dans cette famille ne sont jamais nommées couplet/refrain : aucune entrée ne nomme de section formelle.",
+    "Formulations-types : unités humaines k/N chansons, bpm, secondes, mesures, ticks ; aucun pourcentage sans effectif.",
+    "Chaque définition est bornée par les limites publiées dans le code relu (docstrings, champs limits/perceived_*=None) ; aucune perception (swing entendu, accent perçu, groove, pulsation perçue) n'est affirmée."
+  ],
+  "couverture": {
+    "exposes_sans_entree_ni_repli": 0,
+    "entrees_sans_couple_expose": 0
+  },
+  "entrees": [
+    {
+      "kind": "agogic_context_contrast",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.local_spacing_contrast"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "contraste d'espacements d'attaques à phase égale",
+      "definition_courte": "Groupes de hauteurs répétés à la même phase métrique encodée : comparaison des contextes d'attaque complet (espacements voisins dans l'horloge, portes de touche, notes tenues, autres couches actives littérales). Fonction harmonique et articulation acoustique restent indéterminées ; ce n'est ni une preuve de rubato ni d'accent perçu.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/agogic_relations.py",
+        "fonction": "agogic_observations",
+        "ligne_min": 65
+      },
+      "sens_ecoute": "À l'écoute : le même groupe de notes à la même place dans la mesure peut être entouré d'espacements différents. Le trait compare les contextes encodés, pas une intention expressive.",
+      "formulation_type": "« Même groupe à la même phase, espacements contrastés (… secondes avant, … après), dans … chansons sur … » (agogic_context_contrast / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 49,
+        "chansons_v1": 52,
+        "traits_v2_total": 3143
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "contextual_phase_change",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.contextual_pulse_evidence"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "changement de phase de grille entre mesures adjacentes",
+      "definition_courte": "Entre deux mesures adjacentes de même signature et même ancre métrique, comparaison des phases soutenues à période égale dans une couche : la phase retenue change-t-elle entre les deux fenêtres ? Seules les phases effectivement soutenues sont comparées ; rien n'est inféré sur une mesure manquante ni sur un tempo physique.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/pulse_contextual.py",
+        "fonction": "contextual_pulse_observations",
+        "ligne_min": 203
+      },
+      "sens_ecoute": "À l'écoute : les attaques régulières d'une couche peuvent sembler se décaler d'une mesure à l'autre. Le trait mesure le décalage des dates encodées, pas un déphasage entendu.",
+      "formulation_type": "« Phase de grille changée entre mesures adjacentes dans … chansons sur … » (contextual_phase_change / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 49,
+        "chansons_v1": 52,
+        "traits_v2_total": 949
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "contextual_pulse_grid",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.contextual_pulse_evidence"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "repli_nom_technique",
+      "nom_francais": "grilles de pulsation compatibles par couche",
+      "definition_courte": "Pour une mesure, réseaux de dates entières (période, phase) que les attaques de chaque couche rendent compatibles, complètes ou partielles, avec les phases maximales au même période comparées sans vote majoritaire. L'inclusion d'ensembles observés ne désigne aucune pulsation préférée ni perçue ; une mesure manquante n'autorise aucune inférence de tempo physique.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/pulse_contextual.py",
+        "fonction": "contextual_pulse_observations",
+        "ligne_min": 203
+      },
+      "sens_ecoute": "À l'écoute : des attaques alignées sur une grille régulière dans le temps encodé. Le trait ne dit pas quelle grille est entendue comme pulsation.",
+      "formulation_type": "« Grille régulière compatible avec les attaques : période …, phase …, dans … chansons sur … » (contextual_pulse_grid / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 94,
+        "chansons_v1": 97,
+        "traits_v2_total": 3575
+      },
+      "vocal_dependent": false,
+      "repli": {
+        "nom_technique_conserve": "contextual_pulse_grid / rhythmic_context",
+        "limite_ecrite": "Le détecteur compare des réseaux de dates entières conditionnels à des fenêtres métriques déclarées complètes et refuse explicitement toute préférence perçue : aucune traduction française honnête par « pulsation » ou « temps fort » n'existe. Le nom technique est conservé ; la formulation-type ci-dessus décrit la seule géométrie mesurée."
+      }
+    },
+    {
+      "kind": "cross_boundary_pulse",
+      "detector": "pulse_context",
+      "concepts": [
+        "rhythm.cross_boundary_cycle"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "pulsation régulière traversant une frontière de mesure",
+      "definition_courte": "Suite régulière de dates d'attaques qui traverse une frontière de mesure par rapport à l'ancre métrique déclarée, ou relations concurrentes de deux cycles sur leur recouvrement observé. Ni mètre perçu, ni phase intentionnelle ou réduction, ni identification stylistique ne sont établis.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/pulse_observations.py",
+        "fonction": "pulse_observations",
+        "ligne_min": 17
+      },
+      "sens_ecoute": "À l'écoute : des attaques à intervalles égaux qui continuent au-delà de la barre de mesure. Le trait ne prouve pas une pulsation continue entendue à travers la frontière.",
+      "formulation_type": "« Suite régulière traversant la frontière de mesure (période … ticks), dans … chansons sur … » (cross_boundary_pulse / pulse_context)",
+      "effectifs_lot": {
+        "chansons_v2": 55,
+        "chansons_v1": 57,
+        "traits_v2_total": 863
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "declared_clock_trajectory",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.metric_clock_relation"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "trajectoire dirigée des tempos déclarés",
+      "definition_courte": "Suites maximales de changements de tempo déclaré dans le même sens (ralentissement ou accélération des valeurs déclarées), avec les points de tempo et le nombre de changements. Aucune courbe continue n'est établie entre les points déclarés.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/temporal_expression.py",
+        "fonction": "clock_trajectories",
+        "ligne_min": 218
+      },
+      "sens_ecoute": "À l'écoute : le tempo nominal peut monter ou descendre par paliers déclarés. Le trait ne prouve pas un accelerando ou un ritardando continu entendu.",
+      "formulation_type": "« Tempos déclarés en ralentissement/accélération par paliers (… changements), dans … chansons sur … » (declared_clock_trajectory / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 14,
+        "chansons_v1": 14,
+        "traits_v2_total": 24
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "declared_timing",
+      "detector": "notated_timing",
+      "concepts": [
+        "rhythm.notated_grid"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "tempo et mesure déclarés dans le fichier",
+      "definition_courte": "Recopie des événements tempo (microsecondes par noire) et des signatures métriques déclarés dans le fichier MIDI, avec leurs conflits simultanés éventuels. Un tempo absent n'est pas remplacé par le défaut SMF et une mesure absente n'est jamais lue comme un 4/4 : les deux politiques sont publiées telles quelles.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/detectors.py",
+        "fonction": "notated_timing",
+        "ligne_min": 253
+      },
+      "sens_ecoute": "À l'écoute : le tempo déclaré, s'il existe, donne la vitesse nominalement prévue ; il ne prouve ni la pulsation perçue ni les groupements d'accents, et un tempo non déclaré ne dit rien de la vitesse réelle.",
+      "formulation_type": "« Tempo déclaré dans le fichier : médiane … bpm (… chansons sur …), aucun tempo déclaré dans … chansons » (declared_timing / notated_timing)",
+      "effectifs_lot": {
+        "chansons_v2": 96,
+        "chansons_v1": 99,
+        "traits_v2_total": 96
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "floating_pulse_run",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.contextual_pulse_evidence"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "repli_nom_technique",
+      "nom_francais": "suite d'attaques régulières sans mesure complète de référence",
+      "definition_courte": "Suite de dates d'attaques régulièrement espacées (au moins deux positions sur une même grille entière) dans une couche, pouvant parcourir plusieurs mesures sans que la période soit la longueur de mesure. La phase absolue se répète toutes les mesures selon le pgcd période/mesure ; aucune pulsation perçue n'est établie.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/pulse_contextual.py",
+        "fonction": "contextual_pulse_observations",
+        "ligne_min": 203
+      },
+      "sens_ecoute": "À l'écoute : une suite d'attaques à intervalles égaux qui ne coïncide pas nécessairement avec les barres de mesure. Le trait ne dit pas si elle est entendue comme une pulsation.",
+      "formulation_type": "« Suite d'attaques à intervalles égaux (période … ticks), indépendamment des mesures, dans … chansons sur … » (floating_pulse_run / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 54,
+        "chansons_v1": 56,
+        "traits_v2_total": 491
+      },
+      "vocal_dependent": false,
+      "repli": {
+        "nom_technique_conserve": "floating_pulse_run / rhythmic_context",
+        "limite_ecrite": "« Floating » signale que la grille n'est ancrée à aucune mesure déclarée : traduire par « pulsation » ou « rythme flottant » promettrait une perception que le détecteur refuse d'établir (metrics conditionnelles, aucune préférence). Nom technique conservé, géométrie seule décrite."
+      }
+    },
+    {
+      "kind": "hypermetric_competing_groupings",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.measure_period_recurrence"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "groupements supra-métriques concurrents sur mesures",
+      "definition_courte": "Deux cycles de mesures soutenus (périodes 2, 3 ou 4) dont les phases ou périodes entrent en concurrence sur leur support observé commun, avec leurs indices de rencontre publiés. Aucun vainqueur n'est désigné et l'hypermesure perçue reste indéterminée.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/hypermeter.py",
+        "fonction": "hypermetric_observations",
+        "ligne_min": 85
+      },
+      "sens_ecoute": "À l'écoute : deux découpages possibles des mesures en groupes de deux, trois ou quatre. Le trait ne dit pas lequel est entendu.",
+      "formulation_type": "« Groupements de mesures concurrents (périodes … et …), dans … chansons sur … » (hypermetric_competing_groupings / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 46,
+        "chansons_v1": 49,
+        "traits_v2_total": 1691
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "hypermetric_grouping_change",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.measure_period_recurrence"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "espacements entre occurrences de mesure qui changent",
+      "definition_courte": "Distances littérales entre occurrences d'un même profil de mesure : une anomalie unique est distinguée d'un nouveau run à un autre pas. Le changement de groupement supra-métrique reste une lecture des dates encodées ; aucune mesure forte perçue n'est établie.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/hypermeter.py",
+        "fonction": "hypermetric_observations",
+        "ligne_min": 85
+      },
+      "sens_ecoute": "À l'écoute : le retour d'un profil de mesure peut se resserrer ou s'espacer après quelques cycles. Le trait mesure les pas encodés entre occurrences.",
+      "formulation_type": "« Pas entre occurrences de mesure changé (… mesures), dans … chansons sur … » (hypermetric_grouping_change / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 40,
+        "chansons_v1": 43,
+        "traits_v2_total": 295
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "hypermetric_section_contrast",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.measure_period_recurrence"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "période de mesures différente entre sections séparées par des mesures vides",
+      "definition_courte": "De part et d'autre d'une barrière de mesures vides (aucune attaque dans l'ensemble), le même profil soutient une période de mesures différente (période ou phase changée). Les mesures vides intermédiaires ne sont jamais comptées comme des événements de cycle observés.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/hypermeter.py",
+        "fonction": "hypermetric_observations",
+        "ligne_min": 85
+      },
+      "sens_ecoute": "À l'écoute : après un silence de mesures, le retour du même profil peut sembler regroupé autrement. Le trait compare les périodes encodées de chaque section.",
+      "formulation_type": "« Période de mesures différente après des mesures vides (… mesures avant, … après), dans … chansons sur … » (hypermetric_section_contrast / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 2,
+        "chansons_v1": 2,
+        "traits_v2_total": 15
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "layer_pulse_relation",
+      "detector": "pulse_context",
+      "concepts": [
+        "rhythm.layer_pulse_relation"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "relation de pulsation entre deux couches dans une mesure",
+      "definition_courte": "Profils de grille rythmique de deux couches dans la même mesure, comparés par leurs dates relatives d'attaques (relation de pulsation entre les deux couches, changement de distribution éventuel d'une mesure à l'autre). Les couches sont des partitions source piste/canal ; aucune identité d'instrument ni pulsation perçue n'est établie.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/pulse_observations.py",
+        "fonction": "pulse_observations",
+        "ligne_min": 17
+      },
+      "sens_ecoute": "À l'écoute : deux couches peuvent partager la même grille d'attaques ou s'y opposer dans la mesure. Le trait compare les dates encodées, pas un couplage entendu.",
+      "formulation_type": "« Relation de pulsation entre deux couches dans la mesure : …, dans … chansons sur … » (layer_pulse_relation / pulse_context)",
+      "effectifs_lot": {
+        "chansons_v2": 77,
+        "chansons_v1": 80,
+        "traits_v2_total": 4938
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "layer_timing_change",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.interlayer_timing"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "relations de dates entre couches modifiées",
+      "definition_courte": "Entre mesures complètes, comparaison des dates d'attaques ordonnées de deux couches sources : décalage commun à toutes les couches ou décalage propre à une couche, multiplicités égales requises à chaque date. Aucune identité de geste, de hauteur ou de vélocité entre occurrences n'est affirmée ; ni groove perçu ni intention ne sont inférés.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/interlayer_timing.py",
+        "fonction": "interlayer_observations",
+        "ligne_min": 57
+      },
+      "sens_ecoute": "À l'écoute : une couche peut sembler arriver un peu avant ou après une autre, puis changer. Le trait compare les dates encodées, pas un couplage entendu entre interprètes.",
+      "formulation_type": "« Relations de dates entre couches modifiées entre mesures dans … chansons sur … » (layer_timing_change / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 10,
+        "chansons_v1": 12,
+        "traits_v2_total": 17
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "layer_timing_return",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.interlayer_timing"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "relations de dates entre couches revenues à un état antérieur",
+      "definition_courte": "L'état des relations de dates entre couches (décalages ordonnés) revient, après un changement, à un état déjà vu dans la même région. La correspondance est ordinale et conditionnelle aux mesures complètes ; aucun geste commun ni résolution formelle n'est inféré.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/interlayer_timing.py",
+        "fonction": "interlayer_observations",
+        "ligne_min": 57
+      },
+      "sens_ecoute": "À l'écoute : l'écart entre couches revient à son dessin initial. Le trait constate le retour des dates encodées, pas une résolution entendue.",
+      "formulation_type": "« Écart entre couches revenu à un état antérieur dans … chansons sur … » (layer_timing_return / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 36,
+        "chansons_v1": 39,
+        "traits_v2_total": 475
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "layer_translation_context",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.interlayer_timing"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "géométrie d'attaques d'une couche translatée ou déformée",
+      "definition_courte": "Entre mesures complètes de référence, géométrie des dates d'attaques d'une couche comparée à elle-même : translation uniforme (toutes les dates décalées du même nombre de ticks), déformation temporelle, ou support partiel. Les classes de translation conservent tous les décalages inter-couches conditionnels ; aucune identité de geste n'est affirmée.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/layer_translation.py",
+        "fonction": "translation_contexts",
+        "ligne_min": 155
+      },
+      "sens_ecoute": "À l'écoute : le même dessin d'attaques peut revenir décalé dans la mesure. Le trait mesure le décalage des dates, pas un glissement entendu ni une intention.",
+      "formulation_type": "« Dessin d'attaques d'une couche translaté de … ticks dans … chansons sur … » (layer_translation_context / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 94,
+        "chansons_v1": 97,
+        "traits_v2_total": 7566
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "local_clock_placement_contrast",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.interlayer_timing"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "même groupe, durée totale égale mais placement différent",
+      "definition_courte": "Groupes de hauteurs ordonnés répétés : même durée physique totale mais répartition différente entre l'effet de l'horloge déclarée et le placement des attaques à l'intérieur. La décomposition horloge/placement est publiée ; l'intention de rubato reste indéterminée.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/temporal_expression.py",
+        "fonction": "local_clock_contrasts",
+        "ligne_min": 199
+      },
+      "sens_ecoute": "À l'écoute : le même petit groupe peut occuper la même durée totale mais avec des attaques internes déplacées. Le trait décompose l'écart mesuré, sans prouver un geste expressif.",
+      "formulation_type": "« Même groupe, durée égale, placement interne changé (écart … ticks), dans … chansons sur … » (local_clock_placement_contrast / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 15,
+        "chansons_v1": 15,
+        "traits_v2_total": 25
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "local_spacing_contrast",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.local_spacing_contrast"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "espacements locaux contrastés entre notes répétées",
+      "definition_courte": "Groupes de hauteurs répétés à la même phase métrique et sous horloge constante : comparaison des quatre axes mesurés de la note médiane (espacements avant/après en ticks et en durée physique, porte de touche, intervalle signé avant l'attaque suivante). Ni accents perçus ni arrangement environnant invariant ne sont établis.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/temporal_expression.py",
+        "fonction": "spacing_contrasts",
+        "ligne_min": 11
+      },
+      "sens_ecoute": "À l'écoute : le même petit groupe de notes peut être espacé différemment d'une occurrence à l'autre. Le trait mesure les espacements encodés, pas un rallentissement entendu.",
+      "formulation_type": "« Espacements différents pour le même groupe répété (avant … ticks, après … ticks), dans … chansons sur … » (local_spacing_contrast / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 48,
+        "chansons_v1": 51,
+        "traits_v2_total": 1846
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "metric_clock_change",
+      "detector": "clock_context",
+      "concepts": [
+        "rhythm.metric_clock_relation"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "changement d'horloge tempo/métrique déclaré",
+      "definition_courte": "Points où l'horloge déclarée change : nouvelle valeur de tempo ou de signature métrique, avec la relation entre l'ancienne et la nouvelle mesure nominale (la durée de mesure nominale suppose un tempo local constant). Ni pulsation perçue, ni modulation métrique choisie, ni temps acoustique réel ne sont établis.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/tempo_observations.py",
+        "fonction": "clock_observations",
+        "ligne_min": 27
+      },
+      "sens_ecoute": "À l'écoute : un changement de vitesse ou de mesure nominale peut s'entendre comme un nouveau tempo ou une nouvelle mesure, mais le trait ne prouve ni l'un ni l'autre tel que perçu.",
+      "formulation_type": "« Changement d'horloge déclarée : … changements de tempo/métrique dans … chansons sur … » (metric_clock_change / clock_context)",
+      "effectifs_lot": {
+        "chansons_v2": 40,
+        "chansons_v1": 40,
+        "traits_v2_total": 110
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "metric_displacement_context",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.metric_hierarchy"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "déplacement des attaques dans la hiérarchie métrique",
+      "definition_courte": "Pour une hiérarchie métrique explicitement proposée sur des mesures complètes déclarées, rang métrique des attaques (et notes tenues traversant une frontière) dans une partition source, avec le contraste de vélocités associé quand il existe. Une attaque sur un temps faible n'est pas à elle seule une syncope, et aucun accent perçu n'est établi.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/metric_displacement.py",
+        "fonction": "displacement_observations",
+        "ligne_min": 97
+      },
+      "sens_ecoute": "À l'écoute : des attaques placées sur des positions métriquement faibles — ce qui peut donner un effet de déplacement, sans que le trait prouve une syncope ni un accent entendu.",
+      "formulation_type": "« Attaques en position métrique faible : … dans … chansons sur … » (metric_displacement_context / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 94,
+        "chansons_v1": 97,
+        "traits_v2_total": 20232
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "metric_grouping_change",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.metric_grouping_change"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "changement de lectures de groupement à une frontière",
+      "definition_courte": "À une frontière de mesure, comparaison des lectures de groupement soutenues avant et après : lectures conservées, alternatives changées, soutien gagné ou perdu, échange binaire/ternaire possible. Le même nom de fichier MIDI et les mêmes dates ne prouvent ni une égalité de tempo physique ni une hémiole notée ou perçue.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/grouping_transitions.py",
+        "fonction": "metric_grouping_observations",
+        "ligne_min": 101
+      },
+      "sens_ecoute": "À l'écoute : après une frontière, les attaques encodées soutiennent un autre découpage de la mesure. Le trait ne prouve pas que l'auditeur regroupe effectivement la mesure.",
+      "formulation_type": "« Lectures de groupement changées à la mesure … : … dans … chansons sur … » (metric_grouping_change / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 11,
+        "chansons_v1": 12,
+        "traits_v2_total": 104
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "metric_grouping_context",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.metric_grouping_change"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "groupements métriques comparés entre couches",
+      "definition_courte": "Pour une même fenêtre, lectures de groupement soutenues par les positions d'attaques et les niveaux de vélocité par couche source, comparées entre couches (lecture commune, emboîtée, disjointe). Une couche sans groupement soutenu n'est pas une couche en conflit ; aucune perception de groupement n'est établie.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/grouping_transitions.py",
+        "fonction": "metric_grouping_context",
+        "ligne_min": 115
+      },
+      "sens_ecoute": "À l'écoute : des couches qui semblent découper la mesure de la même façon, ou différemment. Le trait compare des soutiens encodés, pas des groupements entendus.",
+      "formulation_type": "« Groupements de mesure comparés entre couches : relation …, dans … chansons sur … » (metric_grouping_context / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 23,
+        "chansons_v1": 26,
+        "traits_v2_total": 351
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "multiaxis_accent_context",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.local_spacing_contrast",
+        "rhythm.metric_grouping_change",
+        "rhythm.metric_hierarchy"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "accents encodés selon plusieurs axes",
+      "definition_courte": "Pour chaque découpage d'une hiérarchie métrique proposée, comparaison stricte des plages de vélocité et des occupations d'attaques entre positions fortes et faibles, axe par axe, sans vote pondéré : un axe peut soutenir, contredire ou rester indécis. Aucun accent perçu n'est établi ; une position vide n'est pas une attaque faible.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/accent_evidence.py",
+        "fonction": "accent_contexts",
+        "ligne_min": 74
+      },
+      "sens_ecoute": "À l'écoute : des indices convergents (vélocités plus élevées, attaques présentes) sur certaines positions de la mesure. Le trait ne prouve pas que ces positions sont entendues accentuées.",
+      "formulation_type": "« Indices d'accent encodé convergents sur … positions, dans … chansons sur … (accent perçu non établi) » (multiaxis_accent_context / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 64,
+        "chansons_v1": 67,
+        "traits_v2_total": 2347
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "ordered_layer_lag",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.interlayer_timing"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "retard ordonné entre couches appariées",
+      "definition_courte": "Correspondance ordonnée conditionnelle entre les dates d'attaques de deux couches de même nombre de groupes : décalages signés date à date. Dates et multiplicités seulement — ni hauteurs, ni vélocités, ni identité de geste entre couches ne sont établies.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/interlayer_timing.py",
+        "fonction": "interlayer_observations",
+        "ligne_min": 57
+      },
+      "sens_ecoute": "À l'écoute : une couche peut arriver systématiquement un peu avant ou après une autre. Le trait mesure les écarts de dates encodées, pas un retard entendu entre interprètes.",
+      "formulation_type": "« Retard ordonné entre deux couches : décalages mesurés …, dans … chansons sur … » (ordered_layer_lag / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 92,
+        "chansons_v1": 95,
+        "traits_v2_total": 7737
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "partial_layer_correspondence",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.interlayer_timing"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "correspondances partielles de dates entre couches",
+      "definition_courte": "À l'intérieur de mesures complètes, appariements monotones optimaux entre groupes de dates de deux couches, bornés par un retard maximal explicite : arêtes possibles et arêtes forcées dans tous les optima sont distinguées. Un groupe de dates partagé n'apparie pas les notes d'accords individuellement ; ni synchronisation causale ni groove perçu ne sont inférés.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/partial_layer_timing.py",
+        "fonction": "partial_layer_contexts",
+        "ligne_min": 182
+      },
+      "sens_ecoute": "À l'écoute : certaines attaques de deux couches tombent ensemble ou presque, d'autres non. Le trait énumère les appariements possibles des dates, pas des gestes communs.",
+      "formulation_type": "« Dates partagées entre deux couches : … dates communes, … appariements possibles dans … chansons sur … » (partial_layer_correspondence / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 94,
+        "chansons_v1": 97,
+        "traits_v2_total": 126967
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "performance_timing_profile",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.performance_timing_profile"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "profil temporel des attaques par rapport à une grille fine",
+      "definition_courte": "Distribution des écarts entre les dates d'attaques et leur emplacement le plus proche sur une grille en seizièmes explicitement /4, sans quantifier les événements. L'assignation au slot le plus proche est une correspondance géométrique, pas une notation intentionnelle ; un slot partagé n'est pas une simultanéité, et les assignations ambiguës sont exclues des statistiques.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/performance_timing.py",
+        "fonction": "performance_timing_observations",
+        "ligne_min": 103
+      },
+      "sens_ecoute": "À l'écoute : des attaques légèrement en avance ou en retard sur la grille fine. Le trait mesure les écarts encodés, sans dire s'ils sont joués ainsi ni entendus comme tels.",
+      "formulation_type": "« Écarts médians des attaques à la grille en seizièmes : …, dans … chansons sur … (notation intentionnelle non établie) » (performance_timing_profile / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 93,
+        "chansons_v1": 96,
+        "traits_v2_total": 961
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "rational_subdivision_context",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.subdivision_alternatives"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "subdivisions possibles des temps",
+      "definition_courte": "Positions d'attaques dans des cellules égales explicites comparées à plusieurs subdivisions rationnelles (2, 3, 4, 5, 6, 8) et à des groupements additifs observés, sans quantification. Une attaque à l'origine n'est pas une preuve de subdivision ; aucune écriture en triolets ni aucun swing entendu ne sont établis.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/subdivision_relations.py",
+        "fonction": "subdivision_contexts",
+        "ligne_min": 191
+      },
+      "sens_ecoute": "À l'écoute : des attaques qui tombent en moitiés, en tiers ou d'autres parts égales du temps. Le trait décrit la géométrie des positions, pas la subdivision telle qu'entendue ni notée.",
+      "formulation_type": "« Attaques compatibles avec une subdivision en … par temps, dans … chansons sur … » (rational_subdivision_context / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 94,
+        "chansons_v1": 97,
+        "traits_v2_total": 21722
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "reference_layer_change",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.reference_projection"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "dates relatives d'une couche changées à une frontière",
+      "definition_courte": "Deux passages répétés d'une même couche dont les dates relatives d'attaques diffèrent à une frontière (décalage uniforme éventuel publié). Les événements projetés restent non observés ; aucune frontière de phrase ni aucun changement de phase perçu n'est établi.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/pulse_projection.py",
+        "fonction": "reference_changes",
+        "ligne_min": 73
+      },
+      "sens_ecoute": "À l'écoute : le même passage peut revenir avec ses attaques décalées dans la mesure. Le trait mesure le décalage des dates encodées.",
+      "formulation_type": "« Dates d'une couche changées à la frontière (décalage … ticks), dans … chansons sur … » (reference_layer_change / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 2,
+        "chansons_v1": 2,
+        "traits_v2_total": 3
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "rhythmic_arrival_context",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.preparation_contrast"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "arrivée : frontière préparée ou continuation à la frontière",
+      "definition_courte": "À une frontière de mesure complète, indices mesurés d'une arrivée : couche entrante à la frontière, levées candidates avant la frontière, fenêtres de préparation comparées (densité d'attaques, espacements, inactivité de touche avant la frontière). Les étiquettes restent des indices de dates encodées : aucune fonction de phrase, aucun remplissage perçu ni anacrouse établie ne sont affirmés.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/arrival_relations.py",
+        "fonction": "arrival_observations",
+        "ligne_min": 50
+      },
+      "sens_ecoute": "À l'écoute : un moment où une couche entre ou où la texture avant la mesure se raréfie. Le trait décrit les fenêtres mesurées avant la frontière, pas une arrivée formelle entendue.",
+      "formulation_type": "« Frontière de mesure avec indices d'arrivée (couche entrante, fenêtre avant …) dans … chansons sur … » (rhythmic_arrival_context / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 62,
+        "chansons_v1": 65,
+        "traits_v2_total": 612
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "rhythmic_grid_profile",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.competing_pulse_levels",
+        "rhythm.grid_residual",
+        "rhythm.metric_grouping_change",
+        "rhythm.metric_hierarchy",
+        "rhythm.subdivision_alternatives"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "profil de grille rythmique par mesure",
+      "definition_courte": "Pour chaque mesure d'une région à signature déclarée /4 ou /8, occupations par partition source des emplacements d'une grille en croches, écarts hors grille, niveaux de pulsation concurrents et lectures métriques conditionnelles. Hors grille ne signifie pas hors de mesure ; les lectures conditionnelles ne sont pas des accents établis, et pulsation perçue, subdivisions des notes hors grille et frontières de phrases restent hors de portée.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/rhythmic_observations.py",
+        "fonction": "rhythmic_observations",
+        "ligne_min": 9
+      },
+      "sens_ecoute": "À l'écoute : où tombent les attaques par rapport à la mesure déclarée — sur les temps, entre les temps, en croches. Le trait ne dit pas quels temps sont accentués tels qu'entendus.",
+      "formulation_type": "« Emplacements d'attaques dans la mesure déclarée : … attaques sur … emplacements, … hors grille, dans … chansons sur … » (rhythmic_grid_profile / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 94,
+        "chansons_v1": 97,
+        "traits_v2_total": 20232
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "rhythmic_preparation_contrast",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.preparation_contrast"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "même continuation après des préparations différentes",
+      "definition_courte": "Deux mesures de continuation identiques (mêmes commandes d'attaques, début sur la frontière) qui suivent des mesures de préparation différentes. La comparaison porte sur les profils d'attaques littéraux ; aucune fonction formelle de la préparation ni de la continuation n'est établie, et l'inactivité de touche n'est pas un silence acoustique.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/structural_rhythm.py",
+        "fonction": "preparation_contrasts",
+        "ligne_min": 51
+      },
+      "sens_ecoute": "À l'écoute : la même mesure qui revient après des abords différents — l'arrivée peut donc sonner différemment selon ce qui la précède. Le trait constate l'identité des dates, pas l'effet perçu.",
+      "formulation_type": "« Même mesure de continuation après des préparations différentes, dans … chansons sur … » (rhythmic_preparation_contrast / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 14,
+        "chansons_v1": 16,
+        "traits_v2_total": 59
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "rhythmic_transformed_preparation",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.preparation_contrast"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "même continuation, hauteurs ou vélocités changées",
+      "definition_courte": "Deux mesures de continuation de géométrie identique (mêmes dates relatives d'attaques, mêmes sources piste/canal, multiplicité incluse) précédées de préparations différentes, dont les commandes de hauteurs et/ou de vélocités diffèrent entre les deux continuations ; les continuations exactement égales en hauteur et vélocité relèvent du détecteur voisin. La comparaison porte uniquement sur les commandes encodées des fenêtres comparées ; aucune fonction formelle ni intention n'est établie.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/arrival_relations.py",
+        "fonction": "arrival_observations",
+        "ligne_min": 50
+      },
+      "sens_ecoute": "À l'écoute : le même dessin rythmique peut revenir suivi d'autres notes ou d'autres forces encodées, sans que le trait mesure l'effet entendu de ce changement.",
+      "formulation_type": "« Même dessin de continuation, hauteurs ou vélocités changées, dans … chansons sur … » (rhythmic_transformed_preparation / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 17,
+        "chansons_v1": 19,
+        "traits_v2_total": 78
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "stable_surface_pulse_readings",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.competing_pulse_levels"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "lectures de pulsation stables entre mesures",
+      "definition_courte": "Niveaux de pulsation exacte (dates d'attaques distinctes) dont les lectures restent stables d'une mesure à la suivante dans une couche, niveaux de vitesse et groupements inchangés inclus. L'occupation d'une grille grossière et des durées de groupes égales ne prouvent pas un tactus ; l'égalité des durées physiques relève de l'horloge de tempo séparée.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/pulse_levels.py",
+        "fonction": "stable_surface_observations",
+        "ligne_min": 113
+      },
+      "sens_ecoute": "À l'écoute : les mêmes positions d'attaques reviennent d'une mesure à l'autre. Le trait ne prouve pas que ces positions forment la pulsation entendue.",
+      "formulation_type": "« Positions d'attaques stables d'une mesure à l'autre dans … chansons sur … » (stable_surface_pulse_readings / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 16,
+        "chansons_v1": 17,
+        "traits_v2_total": 75
+      },
+      "vocal_dependent": false
+    },
+    {
+      "kind": "unequal_pair_context",
+      "detector": "rhythmic_context",
+      "concepts": [
+        "rhythm.subdivision_alternatives"
+      ],
+      "famille": "rythme_metrique",
+      "mode": "traduit",
+      "nom_francais": "paires inégales dans un temps parent",
+      "definition_courte": "Triples de dates d'attaques consécutives distinctes dans une période parente explicite, dont les deux intervalles forment une paire inégale (fraction de partage mesurée, chaînes observées des deux parités conservées). Un triple approximatif ou décalé n'est pas automatiquement une paire de croches notées ; aucun swing perçu n'est identifié.",
+      "citation_source": {
+        "fichier": "analysis/anamu_analysis/swing_relations.py",
+        "fonction": "swing_contexts",
+        "ligne_min": 127
+      },
+      "sens_ecoute": "À l'écoute : deux attaques dans un temps qui ne partagent pas le temps en deux moitiés égales. Le trait mesure le rapport des durées encodées, pas un swing entendu.",
+      "formulation_type": "« Paires de durées inégales dans le temps : rapport mesuré …, dans … chansons sur … (swing perçu non établi) » (unequal_pair_context / rhythmic_context)",
+      "effectifs_lot": {
+        "chansons_v2": 88,
+        "chansons_v1": 91,
+        "traits_v2_total": 675
+      },
+      "vocal_dependent": false
+    }
+  ]
+}
