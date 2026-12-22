@@ -1,0 +1,510 @@
+{
+  "schema": "anamu-pop-projection/v2",
+  "version": 2,
+  "statut": "contrat publie avant tout code de masse (tache r56-projection-v2-schema)",
+  "budget_bytes": 65536,
+  "oversize_refusal": "projection_v2_trop_volumineuse",
+  "serialization": {
+    "format": "JSON compact UTF-8, separateurs (\",\", \":\"), ensure_ascii=false, sans indentation",
+    "budget_applique": "duree serialisee complete d'une projection de chanson, avant ecriture ; depassement = refus nomme compte, jamais de troncature ni de projection partielle"
+  },
+  "closed_non_porte_reasons": [
+    "aucun_evenement_tempo_declare",
+    "aucune_signature_metrique_declaree",
+    "aucune_note",
+    "aucune_note_canal_9",
+    "signature_metrique_non_eligible_grille_huitiemes",
+    "aucune_mesure_complete_dans_region_eligible",
+    "aucune_partition_de_basse_eligible",
+    "conflits_signatures_metriques_simultanees",
+    "poids_temporel_nul",
+    "pas_de_centre_tonal_etabli",
+    "duree_ticks_nulle",
+    "aucun_trait_de_repetition",
+    "partitions_basses_differentes_selon_region"
+  ],
+  "interdits": [
+    "aucune liste de notes (ni onset/pitch individuels)",
+    "aucun payload complet de rapport ou d'evenements",
+    "aucun champ libre non borne : seuls catalogue.titre et catalogue.artiste sont textuels, bornes en octets UTF-8",
+    "aucune valeur estimee ou defaut SMF presente comme declaree"
+  ],
+  "fields": [
+    {
+      "name": "schema",
+      "type": "string_constante",
+      "valeur": "anamu-pop-projection/v2",
+      "source": "constante du present contrat corpus/pop/projection-v2/schema.json",
+      "calcul": "copie de la constante, aucune passe",
+      "borne": "1 chaine, 24 caracteres",
+      "non_porte": "jamais_absent"
+    },
+    {
+      "name": "catalogue_id",
+      "type": "string",
+      "source": "corpus/pop/lot100/selection.json, champ catalogue_id de la chanson (repris tel quel par analysis/validation/r54_pop_lot100.py)",
+      "calcul": "copie identitaire, aucune passe",
+      "borne": "1 chaine, au plus 64 caracteres ASCII",
+      "non_porte": "jamais_absent : une projection v2 est toujours rattachee a exactement une identite"
+    },
+    {
+      "name": "rank_in_lot",
+      "type": "integer",
+      "source": "corpus/pop/lot100/selection.json, champ rank_in_lot",
+      "calcul": "copie identitaire, aucune passe",
+      "borne": "1 entier, au plus 4 chiffres",
+      "non_porte": "jamais_absent"
+    },
+    {
+      "name": "midi_sha256",
+      "type": "string",
+      "source": "corpus/pop/lot100/selection.json, champ midi_sha256 (confront au sha256 relu du score.mid avant analyse, comme en 54.5)",
+      "calcul": "copie du catalogue apres reverification sha en lecture sequentielle ; aucun run si non-conforme",
+      "borne": "1 chaine hexadecimale de 64 caracteres",
+      "non_porte": "jamais_absent : sans sha conforme la chanson est refusee en amont, pas projetee"
+    },
+    {
+      "name": "midi_octets",
+      "type": "integer",
+      "source": "octets relus du score.mid (sha256_stream de analysis/validation/r54_pop_lot100.py), confrontes a midi_bytes du catalogue",
+      "calcul": "comptage des octets pendant la lecture sha, une passe sequentielle",
+      "borne": "1 entier, au plus 10 chiffres",
+      "non_porte": "jamais_absent"
+    },
+    {
+      "name": "catalogue.titre",
+      "type": "string",
+      "source": "corpus/pop/lot100/selection.json, champ title",
+      "calcul": "copie catalogue, aucune passe musicale",
+      "borne": "au plus 256 octets UTF-8 ; au-dela refus projection_v2_trop_volumineuse",
+      "non_porte": "jamais_absent : titre catalogue obligatoire dans la selection"
+    },
+    {
+      "name": "catalogue.artiste",
+      "type": "string",
+      "source": "corpus/pop/lot100/selection.json, champ artist",
+      "calcul": "copie catalogue, aucune passe musicale",
+      "borne": "au plus 256 octets UTF-8 ; au-dela refus projection_v2_trop_volumineuse",
+      "non_porte": "jamais_absent"
+    },
+    {
+      "name": "ticks_per_quarter",
+      "type": "integer",
+      "source": "features['ticks_per_quarter'] produit par analysis/anamu_analysis/midi_io.py:read_midi (= MidiFile.ticks_per_beat, division PPQ stricte)",
+      "calcul": "copie du champ de features, aucune passe",
+      "borne": "1 entier strictement positif, au plus 7 chiffres (PPQ MIDI)",
+      "non_porte": "jamais_absent : read_midi leve une erreur nommee si la division n'est pas PPQ positive"
+    },
+    {
+      "name": "tempo.mediane_us_per_quarter",
+      "type": [
+        "number",
+        "objet_non_porte"
+      ],
+      "source": "features['tempo_events'] de analysis/anamu_analysis/midi_io.py:read_midi (evenements mido set_tempo, champ microseconds_per_quarter) ; grille de lecture analysis/anamu_analysis/tempo_relations.py:TempoClock",
+      "calcul": "une passe sur les evenements tempo declares dedupliques par (tick, microseconds_per_quarter), tries par tick : mediane ponderee par la duree en ticks jusqu'a l'evenement declare suivant (dernier evenement pondere jusqu'a features['end_tick']) ; si le poids total est nul, mediane non ponderee des evenements dedupliques ; les conflits simultanes restent des evenements distincts et sont comptes dans tempo.conflits_simultanes",
+      "borne": "1 entier microsecondes/noire, au plus 8 chiffres",
+      "non_porte": [
+        "aucun_evenement_tempo_declare : valeur {\"non_porte\":\"aucun_evenement_tempo_declare\"} ; le defaut SMF 500000 de tempo_relations.DEFAULT_QUARTER_US n'est jamais substitue a une declaration absente"
+      ]
+    },
+    {
+      "name": "tempo.mediane_bpm",
+      "type": [
+        "number",
+        "objet_non_porte"
+      ],
+      "source": "derive arithmetiquement de tempo.mediane_us_per_quarter (meme passe, meme evenements que ci-dessus)",
+      "calcul": "bpm = 60000000 / microseconds_per_quarter, arrondi a 3 decimales",
+      "borne": "1 nombre, au plus 10 caracteres encodes",
+      "non_porte": [
+        "aucun_evenement_tempo_declare : meme objet non_porte que tempo.mediane_us_per_quarter"
+      ]
+    },
+    {
+      "name": "tempo.etendue_us_per_quarter",
+      "type": [
+        "tableau_2_entiers",
+        "objet_non_porte"
+      ],
+      "element": "[minimum, maximum] des microseconds_per_quarter des evenements declares dedupliques",
+      "source": "features['tempo_events'] de analysis/anamu_analysis/midi_io.py:read_midi (mido set_tempo)",
+      "calcul": "min/max en une passe sur les evenements dedupliques (tick, valeur)",
+      "borne": "2 entiers, au plus 8 chiffres chacun",
+      "non_porte": [
+        "aucun_evenement_tempo_declare"
+      ]
+    },
+    {
+      "name": "tempo.etendue_bpm",
+      "type": [
+        "tableau_2_nombres",
+        "objet_non_porte"
+      ],
+      "element": "[bpm_min, bpm_max] derives de tempo.etendue_us_per_quarter",
+      "source": "conversion publiee bpm = 60000000 / microseconds_per_quarter appliquee a l'etendue ci-dessus",
+      "calcul": "chaque borne convertie et arrondie a 3 decimales, ordre croissant restaure apres conversion",
+      "borne": "2 nombres, au plus 10 caracteres encodes chacun",
+      "non_porte": [
+        "aucun_evenement_tempo_declare"
+      ]
+    },
+    {
+      "name": "tempo.nombre_evenements_declares",
+      "type": "integer",
+      "source": "features['tempo_events'] de analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "comptage des evenements declares dedupliques par (tick, microseconds_per_quarter), une passe",
+      "borne": "1 entier, au plus 6 chiffres",
+      "non_porte": "jamais_absent : 0 publie quand aucun evenement tempo n'est declare"
+    },
+    {
+      "name": "tempo.nombre_changements",
+      "type": "integer",
+      "source": "features['tempo_events'] de analysis/anamu_analysis/midi_io.py:read_midi, lus dans l'ordre des ticks",
+      "calcul": "une passe triee par tick : compte des evenements dedupliques dont la valeur differe de la valeur de l'evenement deduit precedent (le premier evenement n'est pas un changement)",
+      "borne": "1 entier, au plus 6 chiffres",
+      "non_porte": "jamais_absent : 0 publie a defaut de changement"
+    },
+    {
+      "name": "tempo.conflits_simultanes",
+      "type": "integer",
+      "source": "features['tempo_events'] de analysis/anamu_analysis/midi_io.py:read_midi ; detecteur des conflits : analysis/anamu_analysis/detectors.py:notated_timing (champ simultaneous_conflicts, axe tempo)",
+      "calcul": "une passe par tick : compte des ticks portant au moins deux valeurs microseconds_per_quarter distinctes",
+      "borne": "1 entier, au plus 6 chiffres",
+      "non_porte": "jamais_absent : 0 publie sans conflit"
+    },
+    {
+      "name": "tempo.changements",
+      "type": [
+        "tableau",
+        "objet_non_porte"
+      ],
+      "element": "objet {tick: entier, us_per_quarter: entier, bpm: nombre} par evenement declare deduplique, trie par (tick, us_per_quarter)",
+      "source": "features['tempo_events'] de analysis/anamu_analysis/midi_io.py:read_midi (mido set_tempo)",
+      "calcul": "une passe de deduplication (tick, valeur) puis tri ; bpm derive par la conversion publiee bpm = 60000000 / us_per_quarter (3 decimales)",
+      "borne": "au plus 64 objets ; au-dela refus projection_v2_trop_volumineuse (jamais de liste tronquee)",
+      "non_porte": [
+        "aucun_evenement_tempo_declare : tableau vide publie, pas d'objet non_porte, car le compte 0 est porte par tempo.nombre_evenements_declares"
+      ]
+    },
+    {
+      "name": "tempo.positions_changement_ticks",
+      "type": "tableau_entiers",
+      "element": "tick de chaque evenement compte dans tempo.nombre_changements, ordre croissant",
+      "source": "features['tempo_events'] de analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "meme passe triee que tempo.nombre_changements ; collection des seuls ticks de transition",
+      "borne": "au plus 64 entiers (alignes sur tempo.changements), au plus 9 chiffres chacun",
+      "non_porte": "jamais_absent : tableau vide publie quand aucun changement n'existe"
+    },
+    {
+      "name": "tempo.conversion",
+      "type": "string_constante",
+      "valeur": "bpm = 60000000 / microseconds_per_quarter",
+      "source": "definition SMF du champ tempo de mido MidiMessage set_tempo (analysis/anamu_analysis/midi_io.py:read_midi conserve microseconds_per_quarter brut), publiee ici en double unite",
+      "calcul": "constante ; application arithmetique avec arrondi a 3 decimales pour tout champ *_bpm",
+      "borne": "1 chaine constante de 38 caracteres",
+      "non_porte": "jamais_absent"
+    },
+    {
+      "name": "signatures_metriques.distinctes",
+      "type": "tableau",
+      "element": "objet {numerator: entier, denominator: entier} par signature declaree distincte, trie par (numerator, denominator)",
+      "source": "features['time_signature_events'] de analysis/anamu_analysis/midi_io.py:read_midi (evenements mido time_signature, numerator/denominator)",
+      "calcul": "une passe de deduplication des couples (numerator, denominator) sur tous les evenements declares",
+      "borne": "au plus 16 objets ; au-dela refus projection_v2_trop_volumineuse",
+      "non_porte": [
+        "aucune_signature_metrique_declaree : tableau vide publie ; nulle signature 4/4 n'est jamais inferree (politique missing_time_signature de midi_io.read_midi)"
+      ]
+    },
+    {
+      "name": "signatures_metriques.positions_premiere_occurrence",
+      "type": "tableau_entiers",
+      "element": "premier tick auquel chaque signature de signatures_metriques.distinctes apparait, aligne sur ce tableau",
+      "source": "features['time_signature_events'] de analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "une passe : minimum des ticks par couple (numerator, denominator)",
+      "borne": "au plus 16 entiers, au plus 9 chiffres chacun",
+      "non_porte": [
+        "aucune_signature_metrique_declaree : tableau vide publie, aligne sur distinctes vide"
+      ]
+    },
+    {
+      "name": "signatures_metriques.nombre_evenements_declares",
+      "type": "integer",
+      "source": "features['time_signature_events'] de analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "comptage des evenements declares dedupliques par (tick, numerator, denominator), une passe",
+      "borne": "1 entier, au plus 6 chiffres",
+      "non_porte": "jamais_absent : 0 publie quand aucune signature n'est declaree"
+    },
+    {
+      "name": "signatures_metriques.nombre_changements",
+      "type": "integer",
+      "source": "features['time_signature_events'] de analysis/anamu_analysis/midi_io.py:read_midi, lus dans l'ordre des ticks",
+      "calcul": "une passe triee par tick : compte des evenements dedupliques dont le couple differe du couple precedent (le premier evenement n'est pas un changement)",
+      "borne": "1 entier, au plus 6 chiffres",
+      "non_porte": "jamais_absent : 0 publie a defaut de changement"
+    },
+    {
+      "name": "signatures_metriques.positions_changement_ticks",
+      "type": "tableau_entiers",
+      "element": "tick de chaque evenement compte dans signatures_metriques.nombre_changements",
+      "source": "features['time_signature_events'] de analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "meme passe triee que nombre_changements ; collection des seuls ticks de transition",
+      "borne": "au plus 64 entiers ; au-dela refus projection_v2_trop_volumineuse",
+      "non_porte": "jamais_absent : tableau vide publie quand aucun changement n'existe"
+    },
+    {
+      "name": "signatures_metriques.conflits_simultanes",
+      "type": "integer",
+      "source": "features['time_signature_events'] de analysis/anamu_analysis/midi_io.py:read_midi ; detecteur analysis/anamu_analysis/detectors.py:notated_timing (axe meter)",
+      "calcul": "une passe par tick : compte des ticks portant au moins deux couples (numerator, denominator) distincts",
+      "borne": "1 entier, au plus 6 chiffres",
+      "non_porte": "jamais_absent : 0 publie sans conflit"
+    },
+    {
+      "name": "duree_ticks",
+      "type": "integer",
+      "source": "features['end_tick'] de analysis/anamu_analysis/midi_io.py:read_midi (dernier tick d'evenement, toutes pistes)",
+      "calcul": "copie du champ de features, aucune passe supplementaire",
+      "borne": "1 entier, au plus 9 chiffres",
+      "non_porte": "jamais_absent : 0 publie pour un fichier sans evenement au-dela de l'origine"
+    },
+    {
+      "name": "duree_noires",
+      "type": "number",
+      "source": "features['end_tick'] et features['ticks_per_quarter'] de analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "duree_ticks / ticks_per_quarter, arrondi a 6 decimales ; ticks_per_quarter strictement positif garanti par read_midi",
+      "borne": "1 nombre, au plus 16 caracteres encodes",
+      "non_porte": "jamais_absent : 0 publie quand duree_ticks vaut 0"
+    },
+    {
+      "name": "duree_secondes",
+      "type": "number",
+      "source": "horloge declaree de analysis/anamu_analysis/tempo_relations.py:TempoClock (segments entre evenements de features['tempo_events']) alimentee par analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "une passe sur les segments de tempo declares entre tick 0 et end_tick : somme (ticks_segment * microseconds_per_quarter) / 1000000, arrondi a 6 decimales ; avant le premier evenement declare, et si aucun n'existe, le segment utilise tempo_relations.DEFAULT_QUARTER_US (500000) et duree_secondes_base le publie",
+      "borne": "1 nombre, au plus 16 caracteres encodes",
+      "non_porte": "jamais_absent : valeur toujours calculee, mais jamais presentee comme declaree quand la base est le defaut SMF (voir duree_secondes_base)"
+    },
+    {
+      "name": "duree_secondes_base",
+      "type": "string_enum_ferme",
+      "valeurs": [
+        "declare",
+        "defaut_smf_500000_us_per_quarter_non_declare",
+        "mixte_declare_et_defaut_smf"
+      ],
+      "source": "presence et position des evenements de features['tempo_events'] (analysis/anamu_analysis/midi_io.py:read_midi) au regard de tempo_relations.DEFAULT_QUARTER_US",
+      "calcul": "declare si un evenement tempo est declare au tick 0 ; mixte_declare_et_defaut_smf si le premier evenement declare est apres le tick 0 ; defaut_smf_500000_us_per_quarter_non_declare si aucun evenement n'est declare",
+      "borne": "1 chaine parmi 3 valeurs fermees liste ci-dessus",
+      "non_porte": "jamais_absent : c'est la publication de l'absence eventuelle de declaration, pas une estimation"
+    },
+    {
+      "name": "tonalite_mode",
+      "type": [
+        "objet_valeur",
+        "objet_non_porte"
+      ],
+      "element_valeur": "{tonic_pc: entier 0..11, mode: chaine fermee parmi major, natural_minor, harmonic_minor, melodic_minor} - forme reservee, non emise par le moteur actuel",
+      "source": "etat actuel du moteur : analysis/anamu_analysis/detectors.py (detecteurs tonal_context : tonal_installation_comparison, modal_bass_context, bass_free_modal_compatibility ; detecteur jazz_voicing_context : tonal_mode_scope) et analysis/anamu_analysis/tonal_context.py:TONAL_SCALE_VARIANTS ; les armures ne sont pas recuperees : analysis/anamu_analysis/midi_io.py:read_midi range les evenements key_signature dans text_events (nombre de caracteres + sha256 seulement, valeur perdue)",
+      "calcul": "aucune passe en v2 : le champ est publie non_porte tant qu'aucun detecteur n'etablit de centre tonal ; les detecteurs presents publient explicitement des limites « no established modal center / no center or mode is elected » (voir detectors.py, tonal_context)",
+      "borne": "1 objet borne : forme valeur au plus 80 octets encodes ; forme non_porte au plus 60 octets",
+      "non_porte": [
+        "pas_de_centre_tonal_etabli : valeur par defaut pour toute chanson tant que la condition de portage exacte ci-dessous n'est pas remplie"
+      ],
+      "condition_portage_exacte": "publiee seulement si un detecteur du moteur emet, pour la piece entiere, un trait non candidat (claim_level hors conditional/candidat) portant explicitement tonic_pc (0..11) et mode parmi les 4 valeurs fermees, sans limite etablissant l'absence de centre elu ; a ce jour aucun detecteur ne satisfait cette condition, donc le champ vaut toujours non_porte sur le lot rejoue"
+    },
+    {
+      "name": "degres_distincts",
+      "type": [
+        "tableau_entiers",
+        "objet_non_porte"
+      ],
+      "element": "intervalles distincts (pitch_class - tonic_pc) mod 12 presents dans les notes, tries croissant - forme reservee",
+      "source": "primitive publiee analysis/anamu_analysis/tonal_context.py:diatonic_roles(keys, tonic, mode) (exige un tonic explicite) ; notes de features['notes'] (analysis/anamu_analysis/midi_io.py:read_midi)",
+      "calcul": "aucune passe en v2 tant que tonalite_mode n'est pas porte : sans tonic etabli, aucun degre n'a de sens publie ; si la condition de portage de tonalite_mode est un jour remplie, une passe sur les notes collecte les pitch classes distinctes rapportees au tonic porte",
+      "borne": "au plus 12 entiers 0..11 ; forme non_porte au plus 60 octets",
+      "non_porte": [
+        "pas_de_centre_tonal_etabli : valeur par defaut ; condition exacte de portage : tonalite_mode publie en valeur pour la meme chanson"
+      ],
+      "condition_portage_exacte": "publiee seulement si tonalite_mode est porte en valeur pour la meme chanson (tonic_pc explicite), les degres etant alors les intervalles mod 12 observes sur les notes"
+    },
+    {
+      "name": "batterie_canal_9.histogramme",
+      "type": "tableau_paires",
+      "element": "paires [midi_key, compte] triees par midi_key croissant, notes du canal 9 (zero-based) uniquement",
+      "source": "features['notes'] de analysis/anamu_analysis/midi_io.py:read_midi (champ channel des note_on, velocity > 0), canal 9 zero-based ; la signature sémantique de midi_io precise que le canal 9 n'est exclu des sonorites pitched que sous l'hypothese explicite gm1, et le profil de rejeu 54.5 est unknown : l'histogramme est donc publie comme histogramme du canal 9, sans affirmation de batterie effective ni de timbre GM",
+      "calcul": "une passe sur features['notes'] : increment du compteur par midi_key pour les notes de canal 9 seulement",
+      "borne": "au plus 128 paires (midi_key 0..127), au plus 38 octets encodes par paire objet-equivalent",
+      "non_porte": [
+        "aucune_note_canal_9 : tableau vide publie et batterie_canal_9.total_attaques vaut 0 ; le libelle canal_9 ne prouve aucune batterie"
+      ]
+    },
+    {
+      "name": "batterie_canal_9.total_attaques",
+      "type": "integer",
+      "source": "features['notes'] canal 9 de analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "somme des comptes de l'histogramme, meme passe que batterie_canal_9.histogramme",
+      "borne": "1 entier, au plus 7 chiffres",
+      "non_porte": "jamais_absent : 0 publie quand aucune note de canal 9"
+    },
+    {
+      "name": "batterie_canal_9.nombre_touches_distinctes",
+      "type": "integer",
+      "source": "features['notes'] canal 9 de analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "cardinalite des midi_key distinctes de l'histogramme, meme passe",
+      "borne": "1 entier 0..128",
+      "non_porte": "jamais_absent : 0 publie quand aucune note de canal 9"
+    },
+    {
+      "name": "patron_basse.par_signature",
+      "type": "tableau",
+      "element": "objet {numerator, denominator, attaques_par_slot: tableau d'entiers, nombre_mesures_completees: entier} par signature eligible, trie par (numerator, denominator) ; attaques_par_slot[k] = nombre de mesures completes de la region ou la partition basse selectionnee a au moins une attaque exactement sur le slot k de la grille en croches",
+      "source": "methode publiee analysis/anamu_analysis/rhythmic_observations.py:rhythmic_observations (grille en croches : unite = ticks_per_quarter/2, slots par mesure = numerator*(8//denominator), attaques sur grille seulement (tick-origine) % unite == 0), exposee par le detecteur analysis/anamu_analysis/detectors.py:rhythmic_context (kind rhythmic_grid_profile) ; entrées features de analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "une passe partitionnee par regions de signature disjointe en ticks : pour chaque region eligible (denominator dans {4,8}, 1 <= numerator <= 12, ticks_per_quarter pair, aucun conflit simultane - conditions exactes de rhythmic_observations), selection de la partition source (track, channel) de canal different de 9 portant la mediane de midi_key la plus basse parmi celles ayant au moins une attaque sur grille dans les mesures completes (departage deterministe par (track, channel) croissant), puis comptage des attaques sur grille par slot sur cette seule partition",
+      "borne": "au plus 16 objets, chacun au plus 24 slots (numerator <= 12, denominator 4 => 24 croches) ; au-dela refus projection_v2_trop_volumineuse",
+      "non_porte": [
+        "aucune_signature_metrique_declaree",
+        "signature_metrique_non_eligible_grille_huitiemes : denominator hors {4,8} ou numerator hors 1..12 ou ticks_per_quarter impair",
+        "aucune_mesure_complete_dans_region_eligible",
+        "aucune_partition_de_basse_eligible : aucune partition hors canal 9 avec attaque sur grille dans une mesure complete",
+        "conflits_signatures_metriques_simultanees : rhythmic_observations s'abstient (retourne vide) sur tout conflit"
+      ]
+    },
+    {
+      "name": "patron_basse.partition_basse_selectionnee",
+      "type": [
+        "objet",
+        "objet_non_porte"
+      ],
+      "element": "{track: entier, channel_zero_based: entier} de la partition retenue par patron_basse.par_signature (une seule partition pour toute la chanson : celle retenue dans la premiere region eligible par tick croissant ; si les regions eligibles retiennent des partitions differentes, le champ vaut non_porte avec la raison fermee dediee ci-dessous et par_signature reste publie par region)",
+      "source": "features['notes'] de analysis/anamu_analysis/midi_io.py:read_midi, selection selon la methode publiee de analysis/anamu_analysis/rhythmic_observations.py:rhythmic_observations",
+      "calcul": "meme passe partitionnee que patron_basse.par_signature ; comparaison des partitions retenues entre regions eligibles",
+      "borne": "1 objet, au plus 60 octets encodes",
+      "non_porte": [
+        "aucune_partition_de_basse_eligible",
+        "aucune_signature_metrique_declaree",
+        "signature_metrique_non_eligible_grille_huitiemes",
+        "aucune_mesure_complete_dans_region_eligible",
+        "conflits_signatures_metriques_simultanees",
+        "partitions_basses_differentes_selon_region : les regions eligibles retiennent des partitions source differentes, aucune partition unique n est publiee pour la chanson entiere"
+      ]
+    },
+    {
+      "name": "densites_par_canal",
+      "type": "tableau",
+      "element": "objet {channel_zero_based: entier, attaques: entier, attaques_par_noire: nombre} par canal present, trie par canal croissant",
+      "source": "features['notes'] (note_on velocity > 0), features['end_tick'] et features['ticks_per_quarter'] de analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "une passe sur les notes : comptage des attaques par canal ; attaques_par_noire = attaques / duree_noires (6 decimales), duree_noires selon duree_noires ; canal absent des notes = canal absent du tableau, jamais un canal invente",
+      "borne": "au plus 16 objets (canaux MIDI 0..15), au plus 95 octets encodes par objet",
+      "non_porte": [
+        "aucune_note : tableau vide publie quand features['notes'] est vide",
+        "duree_ticks_nulle : attaques_par_noire vaut alors 0.0 publie avec duree_noires 0, jamais une division inventee"
+      ]
+    },
+    {
+      "name": "etendues_hauteurs_par_canal",
+      "type": "tableau",
+      "element": "objet {channel_zero_based: entier, minimum: entier, maximum: entier, ecart: entier} par canal present, trie par canal croissant",
+      "source": "features['notes'] de analysis/anamu_analysis/midi_io.py:read_midi (champ midi_key)",
+      "calcul": "une passe sur les notes : min/max de midi_key par canal, ecart = maximum - minimum",
+      "borne": "au plus 16 objets (canaux 0..15), au plus 80 octets encodes par objet ; midi_key borne 0..127 par construction MIDI",
+      "non_porte": [
+        "aucune_note : tableau vide publie"
+      ]
+    },
+    {
+      "name": "velocites_par_canal",
+      "type": "tableau",
+      "element": "objet {channel_zero_based: entier, mediane: nombre (entier ou demi-entier pour un effectif pair), minimum: entier, maximum: entier} par canal present, trie par canal croissant",
+      "source": "features['notes'] de analysis/anamu_analysis/midi_io.py:read_midi (champ velocity des note_on) ; contre-echec publie existant : detecteur analysis/anamu_analysis/detectors.py:velocity_commands (kind encoded_velocity_distribution) compte les velocities par (track, channel) sur les memes notes",
+      "calcul": "une passe sur les notes : valeurs de velocity par canal, mediane statistique classique (milieu ou moyenne des deux valeurs centrales, publiee en nombre si demi-entier), min/max par canal",
+      "borne": "au plus 16 objets (canaux 0..15), au plus 90 octets encodes par objet ; velocity bornee 1..127 par construction MIDI (note_on velocity > 0)",
+      "non_porte": [
+        "aucune_note : tableau vide publie"
+      ]
+    },
+    {
+      "name": "repetitions_mesurees.comptes_par_kind",
+      "type": "objet_ferme",
+      "valeurs_cles": [
+        "source_partition_recurrence",
+        "source_partition_maximal_recurrence",
+        "source_partition_recurrence_scope",
+        "measure_period_recurrence",
+        "hypermetric_dynamic_recurrence"
+      ],
+      "source": "traits du rapport d'analyse (analyse-piece --evidence traits) filtres sur les 5 kinds fermes ci-dessus : famille definie par analysis/validation/r54_pop_lot100.py:REPETITION_KINDS et :family_facets (detecteurs exact_recurrence / maximal_recurrence_context / rhythmic_context du moteur)",
+      "calcul": "une passe sur les traits du rapport : comptage par kind parmi les 5 cles fermees, les autres kinds sont exclus ; les repetitions sont publiees comme mesurees, jamais nommees couplet/refrain ni promues en forme",
+      "borne": "1 objet a exactement 5 cles fermees, entiers au plus 7 chiffres",
+      "non_porte": "jamais_absent : les 5 comptes sont publies, 0 quand le kind est absent ; seul repetitions_mesurees.positions_debut_ticks peut valoir non_porte"
+    },
+    {
+      "name": "repetitions_mesurees.total",
+      "type": "integer",
+      "source": "somme des 5 comptes de repetitions_mesurees.comptes_par_kind (traits du rapport --evidence traits)",
+      "calcul": "somme des comptes fermes de la meme passe",
+      "borne": "1 entier, au plus 7 chiffres",
+      "non_porte": "jamais_absent : 0 publie sans repetition mesuree"
+    },
+    {
+      "name": "repetitions_mesurees.positions_debut_ticks",
+      "type": [
+        "tableau_entiers",
+        "objet_non_porte"
+      ],
+      "element": "tick de debut (scope) de chaque trait des 5 kinds fermes de repetition, tries croissant, doublons conserves",
+      "source": "traits du rapport d'analyse (--evidence traits), scopes lus par analysis/validation/r54_pop_lot100.py:scope_span_ticks et :family_facets sur les traits de REPETITION_KINDS",
+      "calcul": "une passe sur les traits filtres : extraction du tick de debut de scope, tri croissant ; aucun trait hors des 5 kinds fermes",
+      "borne": "au plus 512 entiers, au plus 9 chiffres chacun ; au-dela refus projection_v2_trop_volumineuse (jamais de liste tronquee)",
+      "non_porte": [
+        "aucun_trait_de_repetition : tableau vide publie quand le total vaut 0"
+      ]
+    },
+    {
+      "name": "effectifs_par_kind_detecteur",
+      "type": "tableau",
+      "element": "objet {kind: chaine, detector: chaine, count: entier} par couple (kind, detector) present dans les traits, trie par (kind, detector)",
+      "source": "traits du rapport d'analyse (analyse-piece --evidence traits) agreges par analysis/validation/r54_pop_lot100.py:facet_aggregate (compte par couple kind/detector, sans les concept_ids/limits de la v1 qui sont non bornes en texte libre et donc exclus de la v2)",
+      "calcul": "une passe sur les traits du rapport : increment du compteur par couple (kind, detector)",
+      "borne": "au plus 96 objets, au plus 210 octets encodes par objet (kind au plus 40 caracteres, detector au plus 32 caracteres, count au plus 7 chiffres) ; au-dela refus projection_v2_trop_volumineuse",
+      "non_porte": "jamais_absent : tableau vide publie seulement si le rapport ne porte aucun trait, auquel cas effectifs.traits_total vaut 0"
+    },
+    {
+      "name": "effectifs.traits_total",
+      "type": "integer",
+      "source": "traits du rapport d'analyse (--evidence traits), somme de effectifs_par_kind_detecteur",
+      "calcul": "somme des comptes de la meme passe d'agregation",
+      "borne": "1 entier, au plus 7 chiffres",
+      "non_porte": "jamais_absent : 0 publie sans trait"
+    },
+    {
+      "name": "provenance.methode",
+      "type": "string_constante",
+      "valeur": "analyse-piece --evidence traits (profil unknown) + passe MIDI-direct bornee midi_io.read_midi",
+      "source": "protocole publie de analysis/validation/r54_pop_lot100.py (enveloppe 54.5) et de analysis/anamu_analysis/midi_io.py:read_midi",
+      "calcul": "constante du rejeu v2",
+      "borne": "1 chaine constante, au plus 90 caracteres",
+      "non_porte": "jamais_absent"
+    },
+    {
+      "name": "provenance.schema_version_rapport",
+      "type": "string",
+      "source": "champ schema_version du rapport d'analyse produit par analyse-piece --evidence traits (provenance.report_schema_version de la projection v1, analysis/validation/r54_pop_lot100.py)",
+      "calcul": "copie du champ du rapport, aucune passe",
+      "borne": "au plus 32 caracteres ; au-dela refus projection_v2_trop_volumineuse",
+      "non_porte": "jamais_absent : un rapport sans schema_version est refuse en amont comme illisible, jamais projete"
+    },
+    {
+      "name": "provenance.genere_le_utc",
+      "type": "string",
+      "source": "horloge du rejeu v2 au moment de l'extraction (format ISO 8601 UTC seconde)",
+      "calcul": "horodatage de generation, format YYYY-MM-DDTHH:MM:SSZ",
+      "borne": "exactement 20 caracteres",
+      "non_porte": "jamais_absent"
+    }
+  ],
+  "budget_demonstration": {
+    "note": "detail chiffre champ par champ dans schema.md ; total borne 49866 octets <= 65536, marge 15670 octets",
+    "borne_totale_octets": 49866,
+    "budget_octets": 65536
+  }
+}
