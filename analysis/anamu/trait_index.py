@@ -74,6 +74,7 @@ __all__ = [
     "OnDemandRefused", "PieceDeclaration", "TraitIndex", "build_index",
     "index_from_reports", "search", "ensure_piece_indexed",
     "expand_cited_trait", "abstraction_for_trait", "slugify", "main",
+    "attach_extra_block", "CORE_PIECE_KEYS",
 ]
 
 INDEX_SCHEMA_VERSION = "anamu.trait-index/1"
@@ -397,6 +398,42 @@ class TraitIndex:
             if wanted & {c for c in candidates if c}:
                 return piece
         return None
+
+
+CORE_PIECE_KEYS = frozenset({
+    "piece_id", "title", "declared", "rights", "report", "midi_sha256",
+    "input_fingerprints", "on_demand", "traits", "trait_count",
+})
+
+
+def attach_extra_block(index: "TraitIndex", piece_id: str, key: str,
+                       block: Mapping[str, Any]) -> dict:
+    """Attach additive metadata block ``key`` to one indexed piece.
+
+    Extension additive du schéma ``anamu.trait-index/1`` : le bloc (ex. ``pop``
+    pour les métadonnées corpus portées par :mod:`anamu.pop_lookup`) vit sous
+    une clé top-level nouvelle de la pièce, sans toucher aux clés cœur
+    (:data:`CORE_PIECE_KEYS`) ni au ``schema_version``. Les consommateurs
+    existants (``search``, ``from_dict``/``save``) ignorent la clé inconnue et
+    la préservent telle quelle. Refus nommé si la clé est invalide, déjà prise
+    par le cœur, ou si la pièce est absente — jamais d'écrasement silencieux.
+    """
+    if not isinstance(index, TraitIndex):
+        raise TraitIndexError("index_invalid: TraitIndex attendu")
+    if not key or not isinstance(key, str) or key in CORE_PIECE_KEYS:
+        raise TraitIndexError(
+            f"extra_block_key_refused: clé {key!r} vide ou réservée au cœur")
+    if not isinstance(block, Mapping):
+        raise TraitIndexError("extra_block_invalid: bloc non objet attendu")
+    for piece in index.pieces:
+        if piece.get("piece_id") == piece_id:
+            if key in piece:
+                raise TraitIndexError(
+                    f"extra_block_already_present: clé {key!r} déjà présente "
+                    f"pour {piece_id} ; aucun écrasement silencieux")
+            piece[key] = dict(block)
+            return piece
+    raise TraitIndexError(f"extra_block_piece_absent: pièce {piece_id!r} absente de l'index")
 
 
 def _piece_from_report(report_path: Path, declaration: PieceDeclaration,
