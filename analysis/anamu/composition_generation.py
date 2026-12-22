@@ -96,7 +96,9 @@ PRIMARY_LINE_ALLOCATION: dict[str, tuple[str, ...]] = {
 #: Parties multi-lignes pouvant recevoir les lignes libres restantes
 #: (piano : basse si libre, soprano si libre aussi en piano seul).
 MULTI_LINE_FALLBACK_PRIORITY = ("piano", "organ", "guitar", "harp", "choir")
-FIGURATION_SUBDIVISIONS = {"none": 1, "plaque": 1, "arpege": 4, "pulsation": 4, "passage": 3}
+FIGURATION_SUBDIVISIONS = {"none": 1, "plaque": 1, "arpege": 4, "pulsation": 4, "passage": 3,
+                           "riff": 8, "riff_transposition": 8, "riff_augmentation": 4,
+                           "riff_fragmentation": 6, "basse_pontee": 8}
 _SCALE_INTERVALS = {
     "major": (0, 2, 4, 5, 7, 9, 11), "ionian": (0, 2, 4, 5, 7, 9, 11),
     "minor": (0, 2, 3, 5, 7, 8, 10), "aeolian": (0, 2, 3, 5, 7, 8, 10),
@@ -243,11 +245,82 @@ def _drum_hits_for_pattern(pattern: str, slot_start: Fraction, slot_duration: Fr
     if pattern in ("backbeat", "backbeat_charleston"):
         for _i in (1, 3):
             hits.append((38, slot_start + quarter * _i, quarter))
+    _rock = {
+        "rock_intro": ({0}, {2, 6}, {7}),
+        "rock_couplet": ({0, 4, 7}, {2, 6}, {7}),
+        "rock_refrain": ({0, 3, 4}, {2, 6}, {0, 4}),
+        "rock_bridge": ({0, 4, 7}, {2, 3, 6}, {4}),
+    }
+    if pattern in _rock:
+        _kick_idx, _snare_idx, _open_idx = _rock[pattern]
+        for _i in range(8):
+            _pos = slot_start + eighth * _i
+            if _i in _kick_idx:
+                hits.append((36, _pos, quarter))
+            if _i in _snare_idx:
+                hits.append((38, _pos, eighth if pattern == "rock_bridge" and _i == 3 else quarter))
+            hits.append((46 if _i in _open_idx else 42, _pos, eighth))
     return hits
+
+
+#: Cellules riff r51 en degrés d'échelle d'accords depuis la racine du
+#: créneau (0 = racine, 2 = quinte de l'accord, 3 = degré suivant).
+RIFF_CELLS: dict[str, tuple[int, ...]] = {
+    "riff": (0, 0, 2, 0, 0, 2, 3, 0),
+    "riff_transposition": (2, 2, 4, 2, 2, 4, 5, 2),
+    "riff_augmentation": (0, 0, 2, 0),
+    "riff_fragmentation": (0, 2, 0, 2, 0, 2),
+}
+#: Patrons mélodiques/piano rock r51 publiés par occurrence.
+ROCK_CELL_PATTERNS = frozenset(RIFF_CELLS) | {"basse_pontee"}
+
+
+def _chord_ladder_root(anchor: int, pcs: Sequence[int]) -> tuple[list[int], int, int]:
+    """(échelle d'accords autour de l'ancre, indice racine, pitch racine)."""
+    pc_set = {int(pc) % 12 for pc in pcs}
+    if not pc_set:
+        return [int(anchor)], 0, int(anchor)
+    lo = max(0, int(anchor) - 24)
+    hi = min(127, int(anchor) + 24)
+    ladder = [p for p in range(lo, hi + 1) if p % 12 in pc_set]
+    root_pc = int(pcs[0]) % 12
+    candidates = [i for i, p in enumerate(ladder) if p % 12 == root_pc and p <= int(anchor)]
+    root_idx = candidates[-1] if candidates else 0
+    return ladder, root_idx, int(ladder[root_idx])
+
+
+def _rock_cell(pattern: str, anchor: int,
+               pcs: Sequence[int]) -> tuple[list[int], list[int], int]:
+    """(hauteurs, degrés, racine) d'une cellule riff ou de la basse pontée."""
+    ladder, root_idx, root_pitch = _chord_ladder_root(int(anchor), pcs)
+    if pattern == "basse_pontee":
+        top = root_pitch + 12
+        if top > 127:
+            top = root_pitch - 12
+        pitches = [root_pitch, top] * 4
+        return pitches, [0, 12] * 4, root_pitch
+    degrees = list(RIFF_CELLS.get(pattern) or (0,))
+    pitches = []
+    for deg in degrees:
+        idx = root_idx + int(deg)
+        if idx < 0:
+            idx = 0
+        if idx >= len(ladder):
+            idx = len(ladder) - 1
+        pitch = int(ladder[idx])
+        while pitch > 127:
+            pitch -= 12
+        while pitch < 0:
+            pitch += 12
+        pitches.append(pitch)
+    return pitches, degrees, root_pitch
 
 
 def _figuration_pitches(pattern: str, anchor: int, pcs: Sequence[int],
                         tonic_pc: int, mode: str) -> list[int]:
+    if pattern in ROCK_CELL_PATTERNS:
+        pitches, _degrees, _root = _rock_cell(pattern, int(anchor), pcs)
+        return pitches
     if pattern == "arpege":
         return _arpege_sequence(anchor, pcs, FIGURATION_SUBDIVISIONS["arpege"])
     if pattern == "passage":
@@ -1009,6 +1082,7 @@ def generate_realisation(
     _partition_expected: dict[tuple[str, str, str], Optional[Fraction]] = {}
     _rests: list[dict[str, Any]] = []
     _drum_patterns_published: dict[str, Any] = {}
+    _rock_occurrences: list[dict[str, Any]] = []
     if status != "infeasible":
         from anamu.application.harmonization import _produced_spelling
         _slot_roman_cache: dict[tuple[Any, str], Any] = dict(_LAST_BEAM_ROMANS)
@@ -1107,6 +1181,31 @@ def generate_realisation(
                 _seq = _figuration_pitches(_pattern, anchor, list(slot.get("pcs") or []),
                                            _tonic_pc, _mode_label)
                 _count = len(_seq)
+                if _pattern in ROCK_CELL_PATTERNS:
+                    _cell_pitches, _cell_degrees, _cell_root = _rock_cell(
+                        _pattern, anchor, list(slot.get("pcs") or []))
+                    _occ_onsets = []
+                    if _slot_duration is not None:
+                        _occ_sub = _slot_duration / max(1, _count)
+                        _occ_onsets = [[(_slot_start + _occ_sub * _j).numerator,
+                                        (_slot_start + _occ_sub * _j).denominator]
+                                       for _j in range(_count)]
+                    _rock_occurrences.append({
+                        "pattern": _pattern,
+                        "kind": "basse_pontee" if _pattern == "basse_pontee" else "riff",
+                        "part_id": str(_part["part_id"]),
+                        "instrument_key": str(_part["instrument_key"]),
+                        "voice": voice_name,
+                        "section_id": str(slot.get("section_id")),
+                        "slot_id": str(slot["slot_id"]),
+                        "position_in_section": _pos_in_section,
+                        "start": ([_slot_start.numerator, _slot_start.denominator]),
+                        "pitches": [int(p) for p in _cell_pitches],
+                        "onsets": _occ_onsets,
+                        "cell_degrees": [int(d) for d in _cell_degrees],
+                        "root_pitch": int(_cell_root),
+                        "root_pc": int(_cell_root) % 12,
+                    })
                 if _slot_duration is None and _count > 1:
                     conflicts.append({
                         "kind": "figuration_duration_unknown",
@@ -1176,7 +1275,8 @@ def generate_realisation(
                     continue
                 if _pname == "none":
                     _pname = "backbeat_charleston"
-                if _pname not in ("backbeat", "charleston", "backbeat_charleston"):
+                if _pname not in ("backbeat", "charleston", "backbeat_charleston",
+                                  "rock_intro", "rock_couplet", "rock_refrain", "rock_bridge"):
                     conflicts.append({
                         "kind": "drum_pattern_unknown",
                         "slot_id": slot.get("slot_id"), "part_id": str(_dpart.get("part_id")),
@@ -1320,6 +1420,11 @@ def generate_realisation(
         "distinct_onsets": len(_onsets),
         "declared_parts": [dict(p) for p in declared_parts],
         "figuration_patterns_by_section": _figuration_patterns_by_section,
+        "rock_patterns": {"occurrences": list(_rock_occurrences),
+                          "riff_patterns": sorted({str(o.get("pattern")) for o in _rock_occurrences
+                                                   if o.get("kind") == "riff"}),
+                          "basse_pontee_present": any(o.get("kind") == "basse_pontee"
+                                                        for o in _rock_occurrences)},
         "rests": [dict(r) for r in _rests],
         "silences_by_section": _silences_by_section,
         "duration_partition": {
@@ -1372,7 +1477,8 @@ def generate_realisation(
                         "rests": generation_metrics.get("rests"),
                         "silences_by_section": generation_metrics.get("silences_by_section"),
                         "duration_partition_ok": generation_metrics["duration_partition"]["ok"],
-                        "drum_patterns": generation_metrics.get("drum_patterns") or {}},
+                        "drum_patterns": generation_metrics.get("drum_patterns") or {},
+                        "rock_patterns": generation_metrics.get("rock_patterns") or {}},
         },
     }
     if plan.parameters.get("effective", {}).get("tempo_bpm") is not None:

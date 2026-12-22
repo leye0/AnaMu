@@ -119,6 +119,7 @@ FORM_SECTIONS: dict[str, tuple[tuple[str, str, str], ...]] = {
     "fugue": (("exposition", "sujet", "open"), ("episode", "divertissement", "middle"), ("reexposition", "retour", "final")),
     "minuet": (("menuet", "exposition", "open"), ("trio", "developpement", "middle"), ("menuet", "reprise", "final")),
     "rondo": (("refrain", "refrain", "open"), ("episode-1", "episode", "middle"), ("refrain", "refrain", "open"), ("episode-2", "episode", "middle"), ("refrain", "refrain", "final")),
+    "song": (("intro", "intro", "open"), ("couplet", "couplet", "middle"), ("refrain", "refrain", "middle"), ("bridge", "pont", "middle"), ("refrain", "refrain", "final")),
     "sonata": (("exposition", "exposition", "open"), ("developpement", "developpement", "middle"), ("reexposition", "reprise", "final")),
     "strophic": (("couplet-1", "couplet", "middle"), ("couplet-2", "couplet", "middle"), ("couplet-3", "couplet", "final")),
     "ternary": (("A", "exposition", "open"), ("B", "developpement", "middle"), ("A", "reprise", "final")),
@@ -149,8 +150,10 @@ FIGURATION_PARAMETER_ALIAS = "figuration"
 #: Patrons de figuration/texture (jamais de notes) : mélodique (une ligne)
 #: et piano (plusieurs lignes du même instrument). ``none`` = squelette
 #: homorythmique historique, conservé par défaut quand le paramètre absent.
-FIGURATION_PATTERNS_MELODIC = ("none", "arpege", "passage", "silence")
-FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation", "silence")
+FIGURATION_PATTERNS_MELODIC = ("none", "arpege", "passage", "silence", "basse_pontee")
+FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation", "silence",
+                             "riff", "riff_transposition", "riff_augmentation",
+                             "riff_fragmentation")
 #: Patrons de batterie par section (chantier 50) : touches nominales GM1
 #: canal 9 publiees par le generateur, gouvernees par l'unite prouvee
 #: ``r50_batterie_canal9_dispersion`` (percussion_context v1, temoins
@@ -158,7 +161,8 @@ FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation", "silence")
 #: ``charleston`` = GM42 a chaque croche + GM44 pedale au temps 1 ;
 #: ``backbeat_charleston`` = superposition des deux. Jamais de swing percu
 #: promu : les rapports de ticks restent ceux de la grille declaree.
-FIGURATION_PATTERNS_PERCUSSION = ("silence", "backbeat", "charleston", "backbeat_charleston")
+FIGURATION_PATTERNS_PERCUSSION = ("silence", "backbeat", "charleston", "backbeat_charleston",
+                                  "rock_intro", "rock_couplet", "rock_refrain", "rock_bridge")
 PERCUSSION_PARTS = frozenset({"percussion", "timpani", "drums"})
 FIGURATION_PATTERN_ALIASES = {
     "squelette": "none", "homorythmique": "none", "homorythmic": "none",
@@ -173,6 +177,12 @@ FIGURATION_PATTERN_ALIASES = {
     "charleston_pedale": "charleston",
     "backbeat_charleston": "backbeat_charleston", "batterie": "backbeat_charleston",
     "drums": "backbeat_charleston",
+    "batterie_rock": "rock_couplet", "rock": "rock_couplet",
+    "rock_intro": "rock_intro", "rock_couplet": "rock_couplet",
+    "rock_refrain": "rock_refrain", "rock_bridge": "rock_bridge",
+    "basse_pontee": "basse_pontee", "basse_poignee": "basse_pontee",
+    "riff": "riff", "riff_transposition": "riff_transposition",
+    "riff_augmentation": "riff_augmentation", "riff_fragmentation": "riff_fragmentation",
 }
 FIGURATION_PIANO_PARTS = frozenset({"piano", "organ", "guitar", "harp"})
 
@@ -278,19 +288,41 @@ def _gabarit_for_form(form: str, form_template: Sequence[Any]) -> dict[str, Any]
     named, equivalence = _GABARIT_EQUIVALENCES.get(
         form, ("section", f"équivalence nommée sections {keys} : gabarit déclaré "
                "par l'Intent, jamais une forme chanson détectée"))
-    return {
+    gabarit = {
         "gabarit": form,
         "statut": "gabarit_de_premier_rang",
         "equivalence": equivalence,
         "ancrage": (f"sections planifiées {keys}" if keys else None),
         "jamais_promu_section_detectee": True,
         "forme_chanson_prouvee_r50": False,
+        "forme_chanson_prouvee_r51": False,
         "decisions_non_promues_r50": [
             "lacune.formes_chanson_intro_couplet_refrain_bridge",
             "lacune.role_solo_nomme"],
         "unite_hypothese_non_selectionnable": "hyp_structures_chanson_actuelle",
         "rôle_ancre": named,
     }
+    if form == "song":
+        # r51 : MHIS-322 (couplet/refrain, entrees guitare/basse/batterie,
+        # fenetre intro+couplet) et MLAN-335 (couplets/reprises/
+        # developpements instrumentaux) attestent ces cles declarees ;
+        # unite prouvee r51_structure_chanson, sections jamais detectees.
+        gabarit.update({
+            "equivalence": ("structure chanson nommée r51 intro/couplet/refrain/"
+                            "bridge/refrain : gabarit declare par l'Intent (form=song), "
+                            "jamais une forme chanson detectee"),
+            "rôle_ancre": "intro/couplet/refrain/bridge/refrain",
+            "forme_chanson_prouvee_r51": True,
+            "decisions_non_promues_r50": [],
+            "unite_r51": "r51_structure_chanson",
+            "sources_r51": [
+                "docs/courses/berklee/MHIS-322.md:13",
+                "docs/courses/berklee/MHIS-322.md:35",
+                "docs/courses/berklee/MLAN-335.md:13",
+                "docs/courses/berklee/MLAN-335.md:15"],
+            "positions_sections": keys,
+        })
+    return gabarit
 
 
 def _meter_at_slot_problem(value: Any) -> Optional[str]:
