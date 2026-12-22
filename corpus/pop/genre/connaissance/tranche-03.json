@@ -1,0 +1,3566 @@
+{
+ "schema": "anamu-pop-connaissance-modele/v1",
+ "tranche": 3,
+ "plage_indices": [
+  444,
+  665
+ ],
+ "annotateur": "modele_agent_vague2",
+ "date_annotation": "2026-12-22",
+ "methode": "connaissance_modele_non_relu",
+ "verification_independante": false,
+ "annotations": [
+  {
+   "chanson_id": "redopps-9590732b7a85",
+   "titre": "Red Opps",
+   "artiste": "21 Savage",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "21 Savage trap dominant, chant melodique possible"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique"
+  },
+  {
+   "chanson_id": "maybach-179315684b00",
+   "titre": "Maybach",
+   "artiste": "42 Dugg Featuring Future",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "42 Dugg/Future trap melodique"
+    }
+   ],
+   "confiance": 0.5,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique"
+  },
+  {
+   "chanson_id": "amnesia-8b914d54477e",
+   "titre": "Amnesia",
+   "artiste": "5 Seconds Of Summer",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Amnesia, 5SOS debut, ballade pop-rock Benji/Madden"
+  },
+  {
+   "chanson_id": "easier-8dd509fbd76e",
+   "titre": "Easier",
+   "artiste": "5 Seconds Of Summer",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "production synth-pop de l'ere Youngblood"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Easier, ere Youngblood 5SOS; hesitation pop_rock vs pop_principale"
+  },
+  {
+   "chanson_id": "goodgirls-d9194e5d9fb3",
+   "titre": "Good Girls",
+   "artiste": "5 Seconds Of Summer",
+   "bucket": "B_hesitant",
+   "genre": "rock",
+   "sous_genre": "punk_pop",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "tag source pop,rock et debut pop-punk"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Good Girls, debut 5SOS; hesitation punk_pop vs pop_rock"
+  },
+  {
+   "chanson_id": "shelookssoperfect-2cd20ada9e67",
+   "titre": "She Looks So Perfect",
+   "artiste": "5 Seconds Of Summer",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: She Looks So Perfect, premier single 5SOS pop-rock"
+  },
+  {
+   "chanson_id": "sheskindahot-d2482fb8211a",
+   "titre": "She's Kinda Hot",
+   "artiste": "5 Seconds Of Summer",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "single pop-rock 5SOS moins precise"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: She's Kinda Hot, Sounds Good Feels Good; hesitation pop_rock vs pop_principale"
+  },
+  {
+   "chanson_id": "billy-7a8b8e3472aa",
+   "titre": "Billy",
+   "artiste": "6ix9ine",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_pop",
+     "raison": "6ix9ine trap agressif homogene"
+    }
+   ],
+   "confiance": 0.5,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_pop"
+  },
+  {
+   "chanson_id": "gotti-3d28050737fc",
+   "titre": "Gotti",
+   "artiste": "6ix9ine",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_pop",
+     "raison": "6ix9ine trap agressif homogene"
+    }
+   ],
+   "confiance": 0.5,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_pop"
+  },
+  {
+   "chanson_id": "gummo-deb4debb658c",
+   "titre": "Gummo",
+   "artiste": "6ix9ine",
+   "bucket": "A_premier_coup",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Gummo, percee 6ix9ine, trap agressif"
+  },
+  {
+   "chanson_id": "kooda-9a14d2c3e37f",
+   "titre": "Kooda",
+   "artiste": "6ix9ine",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_pop",
+     "raison": "6ix9ine Kooda style trap certain"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_pop"
+  },
+  {
+   "chanson_id": "keke-91c61336a812",
+   "titre": "KEKE",
+   "artiste": "6ix9ine, Fetty Wap & A Boogie Wit da Hoodie",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "6ix9ine/Fetty/A Boogie trap"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique"
+  },
+  {
+   "chanson_id": "alliask-ff33c3c29c78",
+   "titre": "All I Ask",
+   "artiste": "Adele",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [],
+   "confiance": 0.9,
+   "motif_inconnu": null,
+   "note": "reconnu: All I Ask, Adele 25, ballade piano"
+  },
+  {
+   "chanson_id": "canigetit-993bd0291ed4",
+   "titre": "Can I Get It",
+   "artiste": "Adele",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "groove funk de 30 vs refrain pop"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Can I Get It, Adele 30 funk-pop; hesitation pop_principale vs pop_rb"
+  },
+  {
+   "chanson_id": "dontyouremember-18c35ae218a8",
+   "titre": "Dont You Remember",
+   "artiste": "Adele",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Dont You Remember, Adele 21, ballade"
+  },
+  {
+   "chanson_id": "hewontgo-9054d6ce8f5c",
+   "titre": "He Wont Go",
+   "artiste": "Adele",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "soul_classique",
+     "raison": "trompette et phrasé soul de 21"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: He Wont Go, Adele 21 soul; hesitation pop_ballade vs soul"
+  },
+  {
+   "chanson_id": "idrinkwine-0feb512b9ec7",
+   "titre": "I Drink Wine",
+   "artiste": "Adele",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_ballade",
+     "raison": "ballade gospel-pop de 30"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: I Drink Wine, Adele 30 piano; hesitation pop_ballade vs rb_ballade"
+  },
+  {
+   "chanson_id": "illbewaiting-49a87ad5cbfe",
+   "titre": "Ill Be Waiting",
+   "artiste": "Adele",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "tempo upbeat soul-pop de 21"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Ill Be Waiting, Adele 21; hesitation pop_principale vs pop_ballade"
+  },
+  {
+   "chanson_id": "lovesong-5c188ddbda71",
+   "titre": "Lovesong",
+   "artiste": "Adele",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "reprise ralentie, production sobre"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Lovesong, reprise Adele du Cure en version lente; hesitation pop_ballade vs pop_alternative"
+  },
+  {
+   "chanson_id": "millionyearsago-a638ca689c16",
+   "titre": "Million Years Ago",
+   "artiste": "Adele",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Million Years Ago, Adele 25, ballade guitare"
+  },
+  {
+   "chanson_id": "oneandonly-bca607b6efb7",
+   "titre": "One and Only",
+   "artiste": "Adele",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: One and Only, Adele 21, ballade gospel"
+  },
+  {
+   "chanson_id": "remedy-fb3672d33ed6",
+   "titre": "Remedy",
+   "artiste": "Adele",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "style Adele 25 ballade certain, chanson moins precise"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Remedy, Adele 25 ballade piano; hesitation avec pop_principale faible"
+  },
+  {
+   "chanson_id": "riverlea-b3d13830bf71",
+   "titre": "River Lea",
+   "artiste": "Adele",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "soul_classique",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "groove soul-jazz dominant sur 25"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: River Lea, Adele 25 soul/jazz; hesitation soul vs pop_ballade"
+  },
+  {
+   "chanson_id": "rumourhasit-46815cc8efe8",
+   "titre": "Rumour Has It",
+   "artiste": "Adele",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Rumour Has It, Adele 21, pop gospel upbeat"
+  },
+  {
+   "chanson_id": "sweetestdevotion-26f294ac27da",
+   "titre": "Sweetest Devotion",
+   "artiste": "Adele",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "upbeat soul-pop de 25"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Sweetest Devotion, Adele 25; hesitation pop_principale vs pop_ballade"
+  },
+  {
+   "chanson_id": "takeitall-c110cceeadb4",
+   "titre": "Take It All",
+   "artiste": "Adele",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "ballade 21 moins emblematique que les singles"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Take It All, Adele 21 ballade piano; hesitation faible avec pop_principale"
+  },
+  {
+   "chanson_id": "turningtables-9cf9abfe3754",
+   "titre": "Turning Tables",
+   "artiste": "Adele",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Turning Tables, Adele 21, ballade"
+  },
+  {
+   "chanson_id": "waterunderthebridge-08ae01d35815",
+   "titre": "Water Under The Bridge",
+   "artiste": "Adele",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Water Under The Bridge, Adele 25, pop upbeat"
+  },
+  {
+   "chanson_id": "whenwewereyoung-33acb112769e",
+   "titre": "When We Were Young",
+   "artiste": "Adele",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [],
+   "confiance": 0.9,
+   "motif_inconnu": null,
+   "note": "reconnu: When We Were Young, Adele 25, ballade piano"
+  },
+  {
+   "chanson_id": "burnthehousedown-6bda3fb0fe31",
+   "titre": "Burn The House Down",
+   "artiste": "AJR",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "indie_rock",
+     "raison": "AJR theatrale, limite pop/rock"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Burn The House Down, AJR indie-pop; hesitation pop_alternative vs indie_rock"
+  },
+  {
+   "chanson_id": "waylesssad-3a37b372ff60",
+   "titre": "Way Less Sad",
+   "artiste": "AJR",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "AJR pop, sous-genre incertain"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Way Less Sad, AJR; hesitation pop_alternative vs pop_principale"
+  },
+  {
+   "chanson_id": "weak-16bf40c970cb",
+   "titre": "Weak",
+   "artiste": "AJR",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: Weak, AJR, percee pop alternative"
+  },
+  {
+   "chanson_id": "worldssmallestviolin-f9689d5312ec",
+   "titre": "World's Smallest Violin",
+   "artiste": "AJR",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "orchestration AJR vs hook pop"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: World's Smallest Violin, AJR orchestre-pop; hesitation pop_alternative vs pop_principale"
+  },
+  {
+   "chanson_id": "greenlights-6e137ba7f374",
+   "titre": "Green Lights",
+   "artiste": "Aloe Blacc",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "neo_soul",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "soul_classique",
+     "raison": "Aloe Blacc soul, tag source rb"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation neo_soul vs soul_classique"
+  },
+  {
+   "chanson_id": "backhome-dc2a0aa5b4c3",
+   "titre": "Back Home",
+   "artiste": "Andy Grammer",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_folk",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_pop",
+     "raison": "Andy Grammer pop-folk/rock doux, tag rock"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_folk vs rock_pop"
+  },
+  {
+   "chanson_id": "atimeforus-dc618ce2a9da",
+   "titre": "A Time for Us",
+   "artiste": "Andy Williams",
+   "bucket": "B_hesitant",
+   "genre": "jazz",
+   "sous_genre": "jazz_vocal_crooner",
+   "alternatives": [
+    {
+     "genre": "ecran_musical",
+     "sous_genre": "bande_originale_chantee",
+     "raison": "theme de film chante par un crooner"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: A Time for Us, standard crooner Andy Williams (theme Romeo et Juliette); hesitation jazz vocal vs bande originale"
+  },
+  {
+   "chanson_id": "speaksoftlylove-563482248849",
+   "titre": "Speak Softly Love",
+   "artiste": "Andy Williams",
+   "bucket": "B_hesitant",
+   "genre": "jazz",
+   "sous_genre": "jazz_vocal_crooner",
+   "alternatives": [
+    {
+     "genre": "ecran_musical",
+     "sous_genre": "bande_originale_chantee",
+     "raison": "theme de film chante par un crooner"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Speak Softly Love, theme du Parrain chante par Andy Williams; hesitation jazz vocal vs bande originale"
+  },
+  {
+   "chanson_id": "wheredoibegin-480562d3ef1a",
+   "titre": "Where Do I Begin",
+   "artiste": "Andy Williams",
+   "bucket": "B_hesitant",
+   "genre": "jazz",
+   "sous_genre": "jazz_vocal_crooner",
+   "alternatives": [
+    {
+     "genre": "ecran_musical",
+     "sous_genre": "bande_originale_chantee",
+     "raison": "theme de film chante par un crooner"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Where Do I Begin, theme Love Story par Andy Williams; hesitation jazz vocal vs bande originale"
+  },
+  {
+   "chanson_id": "2002-f5fb98c688c9",
+   "titre": "2002",
+   "artiste": "Anne-Marie",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: 2002, Anne-Marie, pop composee avec Ed Sheeran"
+  },
+  {
+   "chanson_id": "bloodline-1cbd06545ff8",
+   "titre": "Bloodline",
+   "artiste": "Ariana Grande",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Ariana ere thank u next, pop/R&B incertain"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_rb"
+  },
+  {
+   "chanson_id": "breathin-f51a724c6091",
+   "titre": "Breathin",
+   "artiste": "Ariana Grande",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: Breathin, Ariana Grande Sweetener, pop-electro anxieuse"
+  },
+  {
+   "chanson_id": "imagine-86dac72c132f",
+   "titre": "Imagine",
+   "artiste": "Ariana Grande",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "ballade piano R&B-pop"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Imagine, Ariana Grande 2018 ballade R&B-pop; hesitation pop_rb vs pop_ballade"
+  },
+  {
+   "chanson_id": "intoyou-617732314e63",
+   "titre": "Into You",
+   "artiste": "Ariana Grande",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Into You, Ariana Grande Dangerous Woman, pop-dance"
+  },
+  {
+   "chanson_id": "justalittlebitofyourheart-6193f0db24fc",
+   "titre": "Just a Little Bit of Your Heart",
+   "artiste": "Ariana Grande",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "ballade piano ecrite par Harry Styles"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Just a Little Bit of Your Heart, Ariana My Everything ballade; hesitation faible vs pop_rb"
+  },
+  {
+   "chanson_id": "needy-c251ca94c2bb",
+   "titre": "Needy",
+   "artiste": "Ariana Grande",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "R&B-pop de thank u next"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Needy, Ariana thank u next; hesitation pop_rb vs rb_contemporain"
+  },
+  {
+   "chanson_id": "onelasttime-55f3f1a8fa88",
+   "titre": "One Last Time",
+   "artiste": "Ariana Grande",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: One Last Time, Ariana Grande My Everything, pop EDM"
+  },
+  {
+   "chanson_id": "pov-b2e8baec1822",
+   "titre": "pov",
+   "artiste": "Ariana Grande",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_ballade",
+     "raison": "ballade R&B-pop de Positions"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: pov, Ariana Grande Positions; hesitation pop_rb vs rb_ballade"
+  },
+  {
+   "chanson_id": "supernatural-a6d29866752d",
+   "titre": "Supernatural",
+   "artiste": "Ariana Grande",
+   "bucket": "C_recherche",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [],
+   "confiance": 0.35,
+   "motif_inconnu": "sources_imprecises_sans_criteres_observables",
+   "note": "non_reconnu; piste: identifier l'album/annee de ce Supernatural d'Ariana (homonyme possible), puis tag source"
+  },
+  {
+   "chanson_id": "bestmistake-745959c73d1a",
+   "titre": "Best Mistake",
+   "artiste": "Ariana Grande Featuring Big Sean",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "couplet rap invite, refrain R&B-pop"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Best Mistake, Ariana ft Big Sean My Everything; hesitation pop_rb vs rb_contemporain"
+  },
+  {
+   "chanson_id": "kingsqueens-e39a539a276b",
+   "titre": "Kings & Queens",
+   "artiste": "Ava Max",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Kings & Queens, Ava Max, pop-dance"
+  },
+  {
+   "chanson_id": "addictedtoyou-f5240cd950fd",
+   "titre": "Addicted to You",
+   "artiste": "Avicii",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "chant house dominant, drop limite"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Addicted to You, Avicii house vocal; hesitation edm vs pop_dance (R4)"
+  },
+  {
+   "chanson_id": "fadeintodarkness-e63f80c2223a",
+   "titre": "Fade Into Darkness",
+   "artiste": "Avicii",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "house vocal Avicii, chanson moins emblematique"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Fade Into Darkness, Avicii; hesitation edm vs pop_dance"
+  },
+  {
+   "chanson_id": "heaven-4303cbd95e7c",
+   "titre": "Heaven",
+   "artiste": "Avicii",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "versant folk melodique d'Avicii"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Heaven, Avicii posthume folk-EDM; hesitation pop_dance vs edm_festival"
+  },
+  {
+   "chanson_id": "heybrother-fc71ed5e423d",
+   "titre": "Hey Brother",
+   "artiste": "Avicii",
+   "bucket": "A_premier_coup",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Hey Brother, Avicii folk-EDM emblematique"
+  },
+  {
+   "chanson_id": "levels-76e9ac2f6cc2",
+   "titre": "Levels",
+   "artiste": "Avicii",
+   "bucket": "A_premier_coup",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [],
+   "confiance": 0.9,
+   "motif_inconnu": null,
+   "note": "reconnu: Levels, Avicii, EDM instrumental a drop"
+  },
+  {
+   "chanson_id": "silhouettes-0e691b43e413",
+   "titre": "Silhouettes",
+   "artiste": "Avicii",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "house vocal Avicii moins emblematique"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Silhouettes, Avicii; hesitation edm vs pop_dance"
+  },
+  {
+   "chanson_id": "thedays-bdcc0c05e167",
+   "titre": "The Days",
+   "artiste": "Avicii",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "folk-EDM chant dominant"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: The Days, Avicii folk-EDM (voix Robbie Williams); hesitation edm vs pop_dance"
+  },
+  {
+   "chanson_id": "thenights-fd411fc60b7b",
+   "titre": "The Nights",
+   "artiste": "Avicii",
+   "bucket": "A_premier_coup",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: The Nights, Avicii folk-EDM"
+  },
+  {
+   "chanson_id": "waitingforlove-218e245febf6",
+   "titre": "Waiting for Love",
+   "artiste": "Avicii",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "house vocal plaintif"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Waiting for Love, Avicii; hesitation edm vs pop_dance"
+  },
+  {
+   "chanson_id": "youmakeme-830d88604127",
+   "titre": "You Make Me",
+   "artiste": "Avicii",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "house vocal Avicii"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: You Make Me, Avicii; hesitation edm_festival vs house"
+  },
+  {
+   "chanson_id": "sos-b04c85e87b37",
+   "titre": "SOS",
+   "artiste": "Avicii Featuring Aloe Blacc",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "EDM pop a chant dominant"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: SOS, Avicii ft Aloe Blacc posthume; hesitation edm vs pop_dance"
+  },
+  {
+   "chanson_id": "badblood-3361260a026c",
+   "titre": "Bad Blood",
+   "artiste": "Bastille",
+   "bucket": "B_hesitant",
+   "genre": "rock",
+   "sous_genre": "indie_rock",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "Bastille indie-rock/pop, chanson-titre moins precise"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation indie_rock vs pop_alternative"
+  },
+  {
+   "chanson_id": "goodgrief-395b67781377",
+   "titre": "Good Grief",
+   "artiste": "Bastille",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "indie_rock",
+     "raison": "indie-pop Bastille"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Good Grief, Bastille Bad Blood; hesitation pop_alternative vs indie_rock"
+  },
+  {
+   "chanson_id": "bestthingineverhad-db3f52df98a2",
+   "titre": "Best Thing I Never Had",
+   "artiste": "Beyonce",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "rb_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "ballade piano R&B-pop de 4"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Best Thing I Never Had, Beyonce 4 ballade R&B; hesitation rb_ballade vs pop_ballade (R5)"
+  },
+  {
+   "chanson_id": "loveontop-d4324e3a8a2e",
+   "titre": "Love On Top",
+   "artiste": "Beyonce",
+   "bucket": "A_premier_coup",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: Love On Top, Beyonce 4, R&B upbeat a modulation"
+  },
+  {
+   "chanson_id": "sorry-d916dc87d316",
+   "titre": "Sorry",
+   "artiste": "Beyonce",
+   "bucket": "A_premier_coup",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Sorry, Beyonce Lemonade, R&B contemporain"
+  },
+  {
+   "chanson_id": "jumpoutthewindow-1beef5a0e049",
+   "titre": "Jump Out The Window",
+   "artiste": "Big Sean",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "Big Sean rap melodique/trap"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rap_melodique vs trap"
+  },
+  {
+   "chanson_id": "8-ab3e20869bf7",
+   "titre": "8",
+   "artiste": "Billie Eilish",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "Billie Eilish interlude/court, style alternatif certain"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_alternative vs pop_ballade"
+  },
+  {
+   "chanson_id": "allthegoodgirlsgotohell-2881920f8130",
+   "titre": "All The Good Girls Go To Hell",
+   "artiste": "Billie Eilish",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "guitare et refrain Billie, production alternative"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: All The Good Girls Go To Hell, Billie Eilish; hesitation pop_alternative vs pop_principale"
+  },
+  {
+   "chanson_id": "buryafriend-91537c783c8b",
+   "titre": "Bury A Friend",
+   "artiste": "Billie Eilish",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Bury A Friend, Billie Eilish, pop alternative sombre"
+  },
+  {
+   "chanson_id": "chihiro-c3cc9f050cbd",
+   "titre": "Chihiro",
+   "artiste": "Billie Eilish",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "electro",
+     "raison": "synthe d'electro-pop recente"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Chihiro, Billie Eilish Hit Me Hard and Soft; hesitation pop_alternative vs electro"
+  },
+  {
+   "chanson_id": "happierthanever-31f844269e39",
+   "titre": "Happier Than Ever",
+   "artiste": "Billie Eilish",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Happier Than Ever, Billie Eilish, ballade puis explosion rock"
+  },
+  {
+   "chanson_id": "iloveyou-e6a0bb526d14",
+   "titre": "I Love You",
+   "artiste": "Billie Eilish",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "ballade guitare de When We All Fall Asleep"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: I Love You, Billie Eilish ballade acoustique; hesitation pop_ballade vs pop_alternative"
+  },
+  {
+   "chanson_id": "idontwannabeyouanymore-a19232c97e99",
+   "titre": "idontwannabeyouanymore",
+   "artiste": "Billie Eilish",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: idontwannabeyouanymore, Billie Eilish, ballade piano alternative"
+  },
+  {
+   "chanson_id": "ilomilo-dbd70116c230",
+   "titre": "Ilomilo",
+   "artiste": "Billie Eilish",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "electro",
+     "raison": "electro-pop Billie moins emblematique"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Ilomilo, Billie Eilish; hesitation pop_alternative vs electro"
+  },
+  {
+   "chanson_id": "nda-ede1d93046d7",
+   "titre": "NDA",
+   "artiste": "Billie Eilish",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop sombre Billie"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: NDA, Billie Eilish Happier Than Ever; hesitation pop_alternative vs pop_principale"
+  },
+  {
+   "chanson_id": "notimetodie-529b890576e6",
+   "titre": "No Time To Die",
+   "artiste": "Billie Eilish",
+   "bucket": "B_hesitant",
+   "genre": "ecran_musical",
+   "sous_genre": "bande_originale_chantee",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "ballade orchestre pour film Bond"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: No Time To Die, theme Bond de Billie Eilish; hesitation bande originale vs pop_ballade"
+  },
+  {
+   "chanson_id": "oceaneyes-914463982984",
+   "titre": "Ocean Eyes",
+   "artiste": "Billie Eilish",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Ocean Eyes, Billie Eilish, premier single dream-pop"
+  },
+  {
+   "chanson_id": "the30th-a4f6c9700a05",
+   "titre": "The 30th",
+   "artiste": "Billie Eilish",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "ballade Billie recente"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: The 30th, Billie Eilish ballade guitare; hesitation pop_ballade vs pop_alternative"
+  },
+  {
+   "chanson_id": "tv-bc5041318a6e",
+   "titre": "TV",
+   "artiste": "Billie Eilish",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "ballade piano Billie"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: TV, Billie Eilish ballade piano; hesitation pop_ballade vs pop_alternative"
+  },
+  {
+   "chanson_id": "whenthepartysover-891bdb8d44a6",
+   "titre": "When The Party's Over",
+   "artiste": "Billie Eilish",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: When The Party's Over, Billie Eilish, ballade piano"
+  },
+  {
+   "chanson_id": "wishyouweregay-be074bba191c",
+   "titre": "Wish You Were Gay",
+   "artiste": "Billie Eilish",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "guitare sarcastique Billie"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Wish You Were Gay, Billie Eilish; hesitation pop_alternative vs pop_principale"
+  },
+  {
+   "chanson_id": "xanny-76bce401ee4f",
+   "titre": "Xanny",
+   "artiste": "Billie Eilish",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "electro",
+     "raison": "electro-pop sombre"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Xanny, Billie Eilish; hesitation pop_alternative vs electro"
+  },
+  {
+   "chanson_id": "youshouldseemeinacrown-eb26694c739d",
+   "titre": "You Should See Me In A Crown",
+   "artiste": "Billie Eilish",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: You Should See Me In A Crown, Billie Eilish, pop alternative"
+  },
+  {
+   "chanson_id": "lovely-c1cc0caa5a79",
+   "titre": "Lovely",
+   "artiste": "Billie Eilish & Khalid",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Lovely, Billie Eilish & Khalid, ballade a cordes"
+  },
+  {
+   "chanson_id": "criminal-028ab7b3d1ad",
+   "titre": "Criminal",
+   "artiste": "Britney Spears",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Criminal, Britney Spears Femme Fatale, pop"
+  },
+  {
+   "chanson_id": "perfume-0006bcef86ce",
+   "titre": "Perfume",
+   "artiste": "Britney Spears",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "ballade Britney de Britney Jean"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Perfume, Britney Spears ballade pop; hesitation pop_ballade vs pop_principale"
+  },
+  {
+   "chanson_id": "workbitch-985d28727d82",
+   "titre": "Work Bitch",
+   "artiste": "Britney Spears",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [],
+   "confiance": 0.9,
+   "motif_inconnu": null,
+   "note": "reconnu: Work Bitch, Britney Spears, pop-dance EDM"
+  },
+  {
+   "chanson_id": "countonme-d07fae320e16",
+   "titre": "Count on Me",
+   "artiste": "Bruno Mars",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_folk",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Count on Me, Bruno Mars, pop acoustique au ukulele"
+  },
+  {
+   "chanson_id": "gorilla-05f1bfdc9765",
+   "titre": "Gorilla",
+   "artiste": "Bruno Mars",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "funk_classique",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "hard_rock",
+     "raison": "guitares rock sur groove funk"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Gorilla, Bruno Mars funk-rock sexuel; hesitation funk vs hard_rock"
+  },
+  {
+   "chanson_id": "grenadeacoustic-39eb5853eaac",
+   "titre": "Grenade - Acoustic",
+   "artiste": "Bruno Mars",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "version acoustique diverge de l'originale pop"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Grenade (version acoustique), Bruno Mars; hesitation pop_ballade vs pop_principale"
+  },
+  {
+   "chanson_id": "natalie-fa164a919a3a",
+   "titre": "Natalie",
+   "artiste": "Bruno Mars",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "reggae/pop des debuts Bruno"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Natalie, Bruno Mars reggae-pop; hesitation pop_principale vs pop_rb"
+  },
+  {
+   "chanson_id": "runawaybaby-eca16ccf1a6e",
+   "titre": "Runaway Baby",
+   "artiste": "Bruno Mars",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "soul_classique",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_pop",
+     "raison": "rock and roll soul des Doo-Wops"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Runaway Baby, Bruno Mars rock'n'soul upbeat; hesitation soul vs rock_pop"
+  },
+  {
+   "chanson_id": "todaymylifebegins-7d0c5e421448",
+   "titre": "Today My Life Begins",
+   "artiste": "Bruno Mars",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "Bruno Mars chanson d'album moins precise, ballade probable"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs pop_principale"
+  },
+  {
+   "chanson_id": "versaceonthefloor-cf98e27ab562",
+   "titre": "Versace On The Floor",
+   "artiste": "Bruno Mars",
+   "bucket": "A_premier_coup",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Versace On The Floor, Bruno Mars 24K Magic, R&B lent"
+  },
+  {
+   "chanson_id": "younggirls-03c164ffd8da",
+   "titre": "Young Girls",
+   "artiste": "Bruno Mars",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "pop-rock leger de Bruno"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Young Girls, Bruno Mars Unorthodox Jukebox; hesitation pop_principale vs pop_rock"
+  },
+  {
+   "chanson_id": "dont-f3e0bc23a92b",
+   "titre": "Don't",
+   "artiste": "Bryson Tiller",
+   "bucket": "A_premier_coup",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Don't, Bryson Tiller, trap-soul/rap melodique"
+  },
+  {
+   "chanson_id": "exchange-68541f329c1c",
+   "titre": "Exchange",
+   "artiste": "Bryson Tiller",
+   "bucket": "A_premier_coup",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Exchange, Bryson Tiller, rap melodique R&B"
+  },
+  {
+   "chanson_id": "feelsoclose-6b386fdf3536",
+   "titre": "Feel So Close",
+   "artiste": "Calvin Harris",
+   "bucket": "A_premier_coup",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Feel So Close, Calvin Harris, dance festival vocal"
+  },
+  {
+   "chanson_id": "flashbackinstrumentalmix-faf6057e2ca2",
+   "titre": "Flashback instrumental mix",
+   "artiste": "Calvin Harris",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "house",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "version instrumentale: R4 sans chant"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Flashback (mix instrumental), Calvin Harris ancien; hesitation house vs edm_festival"
+  },
+  {
+   "chanson_id": "myway-e802d8410159",
+   "titre": "My Way",
+   "artiste": "Calvin Harris",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "chant pop dominant sur beat festival"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: My Way, Calvin Harris future-house pop; hesitation edm vs pop_dance (R4)"
+  },
+  {
+   "chanson_id": "praytogod-18c174ee822c",
+   "titre": "Pray to God",
+   "artiste": "Calvin Harris",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "Calvin Harris ft Haim, EDM-pop incertain"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation edm_festival vs pop_dance"
+  },
+  {
+   "chanson_id": "howdeepisyourlove-b99bb09bfc26",
+   "titre": "How Deep Is Your Love",
+   "artiste": "Calvin Harris & Disciples",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "house",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "deep house a chant dominant"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: How Deep Is Your Love, Calvin Harris & Disciples deep house; hesitation house vs pop_dance"
+  },
+  {
+   "chanson_id": "thinkingaboutyou-bb3d7124d169",
+   "titre": "Thinking About You",
+   "artiste": "Calvin Harris Featuring Ayah Marar",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "house",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "Calvin Harris ft Ayah Marar, house vocal"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation house vs pop_dance"
+  },
+  {
+   "chanson_id": "ineedyourlove-10778ffc0c59",
+   "titre": "I Need Your Love",
+   "artiste": "Calvin Harris Featuring Ellie Goulding",
+   "bucket": "A_premier_coup",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: I Need Your Love, Calvin Harris ft Ellie Goulding, EDM vocal"
+  },
+  {
+   "chanson_id": "outside-d7abf073ff9e",
+   "titre": "Outside",
+   "artiste": "Calvin Harris Featuring Ellie Goulding",
+   "bucket": "A_premier_coup",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Outside, Calvin Harris ft Ellie Goulding, EDM festival"
+  },
+  {
+   "chanson_id": "rollin-3ad75e17aaaa",
+   "titre": "Rollin",
+   "artiste": "Calvin Harris Featuring Future & Khalid",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "Calvin Harris ft Future/Khalid: collab EDM/trap incertaine"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation edm_festival vs trap"
+  },
+  {
+   "chanson_id": "blame-71ae28eff0e8",
+   "titre": "Blame",
+   "artiste": "Calvin Harris Featuring John Newman",
+   "bucket": "A_premier_coup",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Blame, Calvin Harris ft John Newman, EDM festival"
+  },
+  {
+   "chanson_id": "feels-b4e7787cdedd",
+   "titre": "Feels",
+   "artiste": "Calvin Harris Featuring Pharrell Williams, Katy Perry & Big Sean",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Feels, Calvin Harris ft Pharrell/Katy/Big Sean, funk-pop disco"
+  },
+  {
+   "chanson_id": "consequences-003390899976",
+   "titre": "Consequences",
+   "artiste": "Camila Cabello",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "latin",
+     "sous_genre": "latin_pop",
+     "raison": "Camila Cabello ballade d'album, latin possible"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs latin_pop"
+  },
+  {
+   "chanson_id": "dontgoyet-59f09e5dd2da",
+   "titre": "Don't Go Yet",
+   "artiste": "Camila Cabello",
+   "bucket": "A_premier_coup",
+   "genre": "latin",
+   "sous_genre": "latin_pop",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: Don't Go Yet, Camila Cabello Familia, latin-pop a percussion"
+  },
+  {
+   "chanson_id": "easy-8a9772e2a9b6",
+   "titre": "Easy",
+   "artiste": "Camila Cabello",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Camila Cabello pop, chanson moins precise"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_rb"
+  },
+  {
+   "chanson_id": "firstman-14113f1dca2d",
+   "titre": "First Man",
+   "artiste": "Camila Cabello",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "latin",
+     "sous_genre": "latin_pop",
+     "raison": "ballade piano, marqueur latin faible"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: First Man, Camila Cabello Romance ballade au pere; hesitation pop_ballade vs latin_pop faible"
+  },
+  {
+   "chanson_id": "liar-6f7f7e47283b",
+   "titre": "Liar",
+   "artiste": "Camila Cabello",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Liar, Camila Cabello Romance, pop flamenco"
+  },
+  {
+   "chanson_id": "realfriends-26d0c2b9f33a",
+   "titre": "Real Friends",
+   "artiste": "Camila Cabello",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop lo-fi/R&B de Camila"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Real Friends, Camila Cabello; hesitation pop_rb vs pop_principale"
+  },
+  {
+   "chanson_id": "shameless-590312ffae57",
+   "titre": "Shameless",
+   "artiste": "Camila Cabello",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop rock sombre de Romance"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Shameless, Camila Cabello Romance pop sombre; hesitation pop_rock vs pop_principale"
+  },
+  {
+   "chanson_id": "myohmy-08ed9d8a9531",
+   "titre": "My Oh My",
+   "artiste": "Camila Cabello Featuring DaBaby",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_pop",
+     "raison": "couplet rap invite, refrain pop"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: My Oh My, Camila ft DaBaby; hesitation pop vs rap_pop (R1 refrain pop dominant)"
+  },
+  {
+   "chanson_id": "money-6b34fdb0257f",
+   "titre": "Money",
+   "artiste": "Cardi B",
+   "bucket": "A_premier_coup",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Money, Cardi B, trap"
+  },
+  {
+   "chanson_id": "boyproblems-216894e1dfdc",
+   "titre": "Boy Problems",
+   "artiste": "Carly Rae Jepsen",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "Carly Rae Jepsen synth-pop de Emotion"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_dance vs pop_principale"
+  },
+  {
+   "chanson_id": "ireallylikeyou-218d7b661ec7",
+   "titre": "I Really Like You",
+   "artiste": "Carly Rae Jepsen",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: I Really Like You, Carly Rae Jepsen, pop"
+  },
+  {
+   "chanson_id": "thiskiss-2d9a6a6777a8",
+   "titre": "This Kiss",
+   "artiste": "Carly Rae Jepsen",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "pop teen de Kiss"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: This Kiss, Carly Rae Jepsen Kiss era; hesitation pop_principale vs pop_dance"
+  },
+  {
+   "chanson_id": "beautiful-3f70e25a83ba",
+   "titre": "Beautiful",
+   "artiste": "Carly Rae Jepsen Featuring Justin Bieber",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "Carly Rae ft Bieber duet pop"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_dance"
+  },
+  {
+   "chanson_id": "tonightimgettingoveryou-39d5df7850dd",
+   "titre": "Tonight I'm Getting Over You",
+   "artiste": "Carly Rae Jepsen Featuring Nicki Minaj",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_pop",
+     "raison": "Carly Rae ft Nicki Minaj pop-dance a couplet rap"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_dance vs rap_pop"
+  },
+  {
+   "chanson_id": "fuckyouacousticlive-95ff2a6b7ea5",
+   "titre": "Fuck You Acoustic Live",
+   "artiste": "CeeLo Green",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "soul_classique",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "version acoustique live differant de l'originale funk-pop"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Fuck You en version acoustique live, CeeLo Green; hesitation soul vs pop_principale"
+  },
+  {
+   "chanson_id": "1999demo-ec9e629a784e",
+   "titre": "1999 Demo",
+   "artiste": "Charli XCX",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "titre ambigu: version demo de 1999"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: 1999 en version demo, Charli XCX; hesitation pop_principale vs pop_dance"
+  },
+  {
+   "chanson_id": "breaktherules-ab44ebb8d6ea",
+   "titre": "Break The Rules",
+   "artiste": "Charli XCX",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: Break The Rules, Charli XCX Sucker, pop punk"
+  },
+  {
+   "chanson_id": "dangerously-2d7e799b2b1c",
+   "titre": "Dangerously",
+   "artiste": "Charlie Puth",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Charlie Puth ballade pop/soul"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs pop_rb"
+  },
+  {
+   "chanson_id": "howlong-710b91aa5828",
+   "titre": "How Long",
+   "artiste": "Charlie Puth",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: How Long, Charlie Puth, pop-funk/R&B"
+  },
+  {
+   "chanson_id": "iwarnedmyself-78b99d881932",
+   "titre": "I Warned Myself",
+   "artiste": "Charlie Puth",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Charlie Puth pop, chanson moins precise"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_rb"
+  },
+  {
+   "chanson_id": "lightswitch-0509a13e4a32",
+   "titre": "Light Switch",
+   "artiste": "Charlie Puth",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "funk-pop de Charlie Puth recent"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Light Switch, Charlie Puth funk-pop recent; hesitation pop_principale vs pop_dance"
+  },
+  {
+   "chanson_id": "onecallaway-a4052c3f08d9",
+   "titre": "One Call Away",
+   "artiste": "Charlie Puth",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: One Call Away, Charlie Puth, ballade piano soul"
+  },
+  {
+   "chanson_id": "sometypeoflove-56fc561d54b6",
+   "titre": "Some Type of Love",
+   "artiste": "Charlie Puth",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Charlie Puth ballade album, precise inconnue"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs pop_rb"
+  },
+  {
+   "chanson_id": "thewayiam-4a7b23a38c2b",
+   "titre": "The Way I Am",
+   "artiste": "Charlie Puth",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "Charlie Puth pop, chanson moins precise"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_ballade"
+  },
+  {
+   "chanson_id": "feelslikesummer-7c5b084c8190",
+   "titre": "Feels Like Summer",
+   "artiste": "Childish Gambino",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "neo_soul",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Summer Pack funk-pop"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Feels Like Summer, Childish Gambino funk/R&B (tag rb); hesitation neo_soul vs pop_rb"
+  },
+  {
+   "chanson_id": "meandyourmama-5fd32460891c",
+   "titre": "Me And Your Mama",
+   "artiste": "Childish Gambino",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "soul_classique",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "neo_soul",
+     "raison": "funk psych soul de Awaken My Love"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Me And Your Mama, Childish Gambino funk-soul long; hesitation soul_classique vs neo_soul"
+  },
+  {
+   "chanson_id": "redbone-3050e239d527",
+   "titre": "Redbone",
+   "artiste": "Childish Gambino",
+   "bucket": "A_premier_coup",
+   "genre": "rb_soul",
+   "sous_genre": "neo_soul",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Redbone, Childish Gambino, funk-soul a falsetto"
+  },
+  {
+   "chanson_id": "sheaintyou-5f7b3debd18c",
+   "titre": "She Ain't You",
+   "artiste": "Chris Brown",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Chris Brown R&B contemporain, tag rb"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rb_contemporain vs pop_rb"
+  },
+  {
+   "chanson_id": "tempo-1a3e13336675",
+   "titre": "Tempo",
+   "artiste": "Chris Brown",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "Chris Brown R&B album, chanson precise inconnue"
+    }
+   ],
+   "confiance": 0.5,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rb_contemporain vs pop_dance"
+  },
+  {
+   "chanson_id": "undertheinfluence-5f5e6e759632",
+   "titre": "Under The Influence",
+   "artiste": "Chris Brown",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "cover R&B popularisee en ligne"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Under The Influence, Chris Brown reprise virale R&B; hesitation rb_contemporain vs pop_rb"
+  },
+  {
+   "chanson_id": "x-011a8143fe34",
+   "titre": "X",
+   "artiste": "Chris Brown",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "Chris Brown R&B/pop d'album X"
+    }
+   ],
+   "confiance": 0.5,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rb_contemporain vs pop_principale"
+  },
+  {
+   "chanson_id": "brokenhalos-9adfabee6a88",
+   "titre": "Broken Halos",
+   "artiste": "Chris Stapleton",
+   "bucket": "A_premier_coup",
+   "genre": "country",
+   "sous_genre": "americana",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Broken Halos, Chris Stapleton Traveller, country americana soul"
+  },
+  {
+   "chanson_id": "tennesseewhiskey-0b7240287b6e",
+   "titre": "Tennessee Whiskey",
+   "artiste": "Chris Stapleton",
+   "bucket": "A_premier_coup",
+   "genre": "country",
+   "sous_genre": "americana",
+   "alternatives": [],
+   "confiance": 0.9,
+   "motif_inconnu": null,
+   "note": "reconnu: Tennessee Whiskey, Chris Stapleton, country-soul (reprise)"
+  },
+  {
+   "chanson_id": "change-aeb283f7e586",
+   "titre": "Change",
+   "artiste": "Christina Aguilera",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Christina Aguilera ballade pop, chanson precise vague"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs pop_rb"
+  },
+  {
+   "chanson_id": "emptywords-c65f7ceca65a",
+   "titre": "Empty Words",
+   "artiste": "Christina Aguilera",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Christina Aguilera Liberation, ballade incertaine"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs pop_rb"
+  },
+  {
+   "chanson_id": "lightupthesky-9c5f9f638d33",
+   "titre": "Light Up the Sky",
+   "artiste": "Christina Aguilera",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "Christina Aguilera Lotus pop-rock anthem"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_rock vs pop_principale"
+  },
+  {
+   "chanson_id": "extraordinary-9e5e19683d6a",
+   "titre": "Extraordinary",
+   "artiste": "Clean Bandit",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "Clean Bandit dance classique, chanson moins precise"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation edm_festival vs pop_dance"
+  },
+  {
+   "chanson_id": "stronger-e5346ba8aff4",
+   "titre": "Stronger",
+   "artiste": "Clean Bandit",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "Clean Bandit pop-dance/dance"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_dance vs edm_festival"
+  },
+  {
+   "chanson_id": "symphony-8c1838258c4b",
+   "titre": "Symphony",
+   "artiste": "Clean Bandit",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "crossover classique dance a chant dominant"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Symphony, Clean Bandit; hesitation pop_dance vs edm_festival (R4 corde classique mais chant dominant)"
+  },
+  {
+   "chanson_id": "solo-0b60fdb75001",
+   "titre": "Solo",
+   "artiste": "Clean Bandit Featuring Demi Lovato",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "dance-pop a refrain chante"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Solo, Clean Bandit ft Demi Lovato; hesitation pop_dance vs edm_festival"
+  },
+  {
+   "chanson_id": "imissyou-19091acf1d0e",
+   "titre": "I Miss You",
+   "artiste": "Clean Bandit Featuring Julia Michaels",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "Clean Bandit ft Julia Michaels dance-pop"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_dance vs edm_festival"
+  },
+  {
+   "chanson_id": "aliens-468b72e07264",
+   "titre": "A L I E N S",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "rock",
+   "sous_genre": "rock_alternatif",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "Coldplay Everyday Life, chanson precise vague"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rock_alternatif vs pop_alternative"
+  },
+  {
+   "chanson_id": "adventureofalifetime-fddd76c643c9",
+   "titre": "Adventure Of A Lifetime",
+   "artiste": "Coldplay",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Adventure Of A Lifetime, Coldplay Head Full of Dreams, pop-funk"
+  },
+  {
+   "chanson_id": "armyofone-df318444e21c",
+   "titre": "Army of One",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_doux",
+     "raison": "Coldplay Ghost Stories ballade"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs rock_doux"
+  },
+  {
+   "chanson_id": "championoftheworld-d0b7cc1927c2",
+   "titre": "Champion of the World",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "rock",
+   "sous_genre": "rock_alternatif",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "Coldplay Everyday Life rock alternatif"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rock_alternatif vs pop_alternative"
+  },
+  {
+   "chanson_id": "charliebrown-f88fd4b1d395",
+   "titre": "Charlie Brown",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_pop",
+     "raison": "pop-rock anthem de Mylo Xyloto"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Charlie Brown, Coldplay Mylo Xyloto; hesitation pop_rock vs rock_pop (R2)"
+  },
+  {
+   "chanson_id": "dontletitbreakyourheart-7874ed6dc294",
+   "titre": "Dont Let It Break Your Heart",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "electro",
+     "raison": "Coldplay Ghost Stories ballade electro"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs electro"
+  },
+  {
+   "chanson_id": "everglow-37ad2ab749b9",
+   "titre": "Everglow",
+   "artiste": "Coldplay",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Everglow, Coldplay Head Full of Dreams, ballade piano"
+  },
+  {
+   "chanson_id": "everyteardropisawaterfall-c6ee45ecfb90",
+   "titre": "Every Teardrop Is A Waterfall",
+   "artiste": "Coldplay",
+   "bucket": "A_premier_coup",
+   "genre": "rock",
+   "sous_genre": "rock_pop",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Every Teardrop Is A Waterfall, Coldplay rock-pop anthem"
+  },
+  {
+   "chanson_id": "everydaylife-17a3f443688b",
+   "titre": "Everyday Life",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_alternative",
+   "alternatives": [
+    {
+     "genre": "jazz",
+     "sous_genre": "smooth_jazz",
+     "raison": "funk-jazz de l'album Everyday Life"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Everyday Life, Coldplay chanson-titre funk/jazz; hesitation pop_alternative vs smooth_jazz"
+  },
+  {
+   "chanson_id": "glassofwaterlive-0e4f039cac0b",
+   "titre": "Glass Of Water Live",
+   "artiste": "Coldplay",
+   "bucket": "C_recherche",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [],
+   "confiance": 0.35,
+   "motif_inconnu": "catalogue_muet_criteres_non_observables",
+   "note": "non_reconnu; piste: verifier la version studio Ghost Stories/Viva de Glass of Water et son tag source; version live ambiguë"
+  },
+  {
+   "chanson_id": "higherpower-e3ca97b91990",
+   "titre": "Higher Power",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_pop",
+     "raison": "pop-rock EDM d'ouverture"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Higher Power, Coldplay Music Of The Spheres ouverture pop; hesitation pop_principale vs rock_pop"
+  },
+  {
+   "chanson_id": "hurtslikeheaven-57d25aeac138",
+   "titre": "Hurts Like Heaven",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_pop",
+     "raison": "anthem pop-rock Coldplay"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Hurts Like Heaven, Coldplay Mylo Xyloto; hesitation pop_rock vs rock_pop"
+  },
+  {
+   "chanson_id": "hymnfortheweekend-6c04fa5e4c9b",
+   "titre": "Hymn For The Weekend",
+   "artiste": "Coldplay",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Hymn For The Weekend, Coldplay ft Beyonce, pop R&B"
+  },
+  {
+   "chanson_id": "ink-cf1e6355cff3",
+   "titre": "Ink",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "rock",
+   "sous_genre": "rock_alternatif",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "Coldplay Ghost Stories guitare, chanson moins precise"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rock_alternatif vs pop_rock"
+  },
+  {
+   "chanson_id": "magic-422fa0d9f10a",
+   "titre": "Magic",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_doux",
+     "raison": "Coldplay Ghost Stories ballade douce"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs rock_doux"
+  },
+  {
+   "chanson_id": "majorminus-81bc372f98f1",
+   "titre": "Major Minus",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "rock",
+   "sous_genre": "rock_alternatif",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "hard_rock",
+     "raison": "Coldplay Mylo Xyloto rock dur"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rock_alternatif vs hard_rock"
+  },
+  {
+   "chanson_id": "midnight-073307c09ca5",
+   "titre": "Midnight",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "electro",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_alternatif",
+     "raison": "Coldplay Ghost Stories electro ambient"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation electro vs rock_alternatif"
+  },
+  {
+   "chanson_id": "paradise-43d9b24ce4f1",
+   "titre": "Paradise",
+   "artiste": "Coldplay",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_rock",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Paradise, Coldplay Mylo Xyloto, pop-rock anthem"
+  },
+  {
+   "chanson_id": "seeyousoonlive-79f4eca8f9b1",
+   "titre": "See You Soon Live",
+   "artiste": "Coldplay",
+   "bucket": "C_recherche",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [],
+   "confiance": 0.35,
+   "motif_inconnu": "catalogue_muet_criteres_non_observables",
+   "note": "non_reconnu; piste: verifier la version studio de See You Soon (Viva la Vida) et son tag source; version live ambiguë"
+  },
+  {
+   "chanson_id": "truelove-c0b30e9c3c86",
+   "titre": "True Love",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_doux",
+     "raison": "Coldplay Ghost Stories ballade"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs rock_doux"
+  },
+  {
+   "chanson_id": "upinflames-60df2d4f600c",
+   "titre": "Up in Flames",
+   "artiste": "Coldplay",
+   "bucket": "B_hesitant",
+   "genre": "rock",
+   "sous_genre": "rock_alternatif",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "electro",
+     "raison": "Coldplay Mylo Xyloto electro-rock"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rock_alternatif vs electro"
+  },
+  {
+   "chanson_id": "princessofchina-cd74de79c5cb",
+   "titre": "Princess Of China",
+   "artiste": "Coldplay Featuring Rihanna",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Princess Of China, Coldplay ft Rihanna, pop R&B ballade"
+  },
+  {
+   "chanson_id": "bop-d2be45b0dd49",
+   "titre": "BOP",
+   "artiste": "DaBaby",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "DaBaby trap rapide, chanson emblematique"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: BOP, DaBaby trap viral; hesitation trap vs rap_melodique"
+  },
+  {
+   "chanson_id": "masterpiece-b65f9aa37539",
+   "titre": "Masterpiece",
+   "artiste": "DaBaby",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "DaBaby trap homogene, chanson precise inconnue"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique"
+  },
+  {
+   "chanson_id": "redlightgreenlight-a53c65ea474e",
+   "titre": "Red Light Green Light",
+   "artiste": "DaBaby",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "DaBaby trap homogene, chanson precise inconnue"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique"
+  },
+  {
+   "chanson_id": "vibez-bc6e3e94eadc",
+   "titre": "VIBEZ",
+   "artiste": "DaBaby",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "DaBaby trap homogene, chanson precise inconnue"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique"
+  },
+  {
+   "chanson_id": "giorgiobymoroder-2bc61088924c",
+   "titre": "Giorgio by Moroder",
+   "artiste": "Daft Punk",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "electro",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "disco_funk",
+     "raison": "spoken-word electro-funk avec Giorgio Moroder"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Giorgio by Moroder, Daft Punk Random Access Memories; hesitation electro vs disco_funk"
+  },
+  {
+   "chanson_id": "givelifebacktomusic-5299f9db0d3c",
+   "titre": "Give Life Back to Music",
+   "artiste": "Daft Punk",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "electro",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "disco_funk",
+     "raison": "funk disco de Random Access Memories"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Give Life Back to Music, Daft Punk funk/disco; hesitation electro vs disco_funk"
+  },
+  {
+   "chanson_id": "speechless-3e59b698a61d",
+   "titre": "Speechless",
+   "artiste": "Dan + Shay",
+   "bucket": "A_premier_coup",
+   "genre": "country",
+   "sous_genre": "country_pop",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: Speechless, Dan + Shay, country-pop ballade"
+  },
+  {
+   "chanson_id": "deliriousradioedit-a5a5e7877d54",
+   "titre": "Delirious Radio Edit",
+   "artiste": "David Guetta",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "house",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "David Guetta ancien house, radio edit"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation house vs edm_festival"
+  },
+  {
+   "chanson_id": "lovedontletmegooriginaledit-d865a7c96acd",
+   "titre": "Love Dont Let Me Go Original Edit",
+   "artiste": "David Guetta",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "house",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "anthem house Guetta, version edit"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Love Don't Let Me Go (edit original), David Guetta house vocal; hesitation house vs edm_festival"
+  },
+  {
+   "chanson_id": "shotmedown-8b8f5608a6f9",
+   "titre": "Shot Me Down",
+   "artiste": "David Guetta",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "EDM western a chant dominant"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Shot Me Down, David Guetta ft Skylar Grey; hesitation edm vs pop_dance"
+  },
+  {
+   "chanson_id": "2u-403d3345f81b",
+   "titre": "2U",
+   "artiste": "David Guetta Featuring Justin Bieber",
+   "bucket": "A_premier_coup",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: 2U, David Guetta ft Justin Bieber, EDM pop"
+  },
+  {
+   "chanson_id": "playhard-8f11c3b9027d",
+   "titre": "Play Hard",
+   "artiste": "David Guetta Featuring Ne-Yo & Akon",
+   "bucket": "A_premier_coup",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Play Hard, David Guetta ft Ne-Yo & Akon, EDM festival"
+  },
+  {
+   "chanson_id": "dangerous-385d0ee73cc2",
+   "titre": "Dangerous",
+   "artiste": "David Guetta Featuring Sam Martin",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "EDM pop de Listen"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Dangerous, David Guetta ft Sam Martin Listen; hesitation edm vs pop_dance"
+  },
+  {
+   "chanson_id": "littlebadgirl-eca462adda1a",
+   "titre": "Little Bad Girl",
+   "artiste": "David Guetta Featuring Taio Cruz & Ludacris",
+   "bucket": "B_hesitant",
+   "genre": "dance_electronique",
+   "sous_genre": "edm_festival",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_pop",
+     "raison": "David Guetta ft Taio Cruz/Ludacris EDM-pop a rap"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation edm_festival vs rap_pop"
+  },
+  {
+   "chanson_id": "sitstilllookpretty-8dffb8313d5e",
+   "titre": "Sit Still, Look Pretty",
+   "artiste": "Daya",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Sit Still, Look Pretty, Daya, pop"
+  },
+  {
+   "chanson_id": "babyitscoldoutside-e49d9f9b798a",
+   "titre": "Baby It's Cold Outside",
+   "artiste": "Dean Martin",
+   "bucket": "B_hesitant",
+   "genre": "jazz",
+   "sous_genre": "jazz_vocal_crooner",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "standard crooner saisonnier, pas du jazz instrumental"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Baby It's Cold Outside, standard de Noel chante par Dean Martin; hesitation jazz vocal vs pop_principale"
+  },
+  {
+   "chanson_id": "confident-28814957d5b2",
+   "titre": "Confident",
+   "artiste": "Demi Lovato",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: Confident, Demi Lovato, pop-rock martial"
+  },
+  {
+   "chanson_id": "coolforthesummer-d235ebdaf6e0",
+   "titre": "Cool For The Summer",
+   "artiste": "Demi Lovato",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Cool For The Summer, Demi Lovato, pop-dance"
+  },
+  {
+   "chanson_id": "fixaheart-d00745829646",
+   "titre": "Fix A Heart",
+   "artiste": "Demi Lovato",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "Demi Lovato ballade Unbroken"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs pop_rock"
+  },
+  {
+   "chanson_id": "giveyourheartabreak-efb7114279b1",
+   "titre": "Give Your Heart A Break",
+   "artiste": "Demi Lovato",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: Give Your Heart A Break, Demi Lovato, pop teen"
+  },
+  {
+   "chanson_id": "letitgo-0bcc0900c792",
+   "titre": "Let It Go",
+   "artiste": "Demi Lovato",
+   "bucket": "A_premier_coup",
+   "genre": "ecran_musical",
+   "sous_genre": "bande_originale_chantee",
+   "alternatives": [],
+   "confiance": 0.9,
+   "motif_inconnu": null,
+   "note": "reconnu: Let It Go, Demi Lovato version de La Reine des neiges, chanson de film"
+  },
+  {
+   "chanson_id": "madeintheusa-3299373b6c9d",
+   "titre": "Made In The USA",
+   "artiste": "Demi Lovato",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_country_crossover",
+     "raison": "guitare pop-rock, marqueur country faible"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Made In The USA, Demi Lovato; hesitation pop_principale vs pop_country_crossover (R6)"
+  },
+  {
+   "chanson_id": "neonlights-0121cae57f9f",
+   "titre": "Neon Lights",
+   "artiste": "Demi Lovato",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "dance-pop de Demi"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Neon Lights, Demi Lovato dance-pop; hesitation pop_dance vs edm_festival"
+  },
+  {
+   "chanson_id": "neverbeenhurt-a962dcc45d5d",
+   "titre": "Never Been Hurt",
+   "artiste": "Demi Lovato",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "Demi Lovato ballade album"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs pop_rock"
+  },
+  {
+   "chanson_id": "nightingale-be74952bd10e",
+   "titre": "Nightingale",
+   "artiste": "Demi Lovato",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_ballade",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Demi Lovato ballade album"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_ballade vs pop_rb"
+  },
+  {
+   "chanson_id": "somethingthatwerenot-fd7147981be8",
+   "titre": "Something That Were Not",
+   "artiste": "Demi Lovato",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "Demi Lovato pop album, precise inconnue"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation pop_principale vs pop_rock"
+  },
+  {
+   "chanson_id": "reallydontcare-a1cc6684beb1",
+   "titre": "Really Don't Care",
+   "artiste": "Demi Lovato Featuring Cher Lloyd",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rock",
+     "raison": "pop-punk leger de Demi"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Really Don't Care, Demi Lovato ft Cher Lloyd pop punk; hesitation pop_principale vs pop_rock"
+  },
+  {
+   "chanson_id": "youknowyoulikeit-b8542644755d",
+   "titre": "You Know You Like It",
+   "artiste": "DJ Snake & AlunaGeorge",
+   "bucket": "A_premier_coup",
+   "genre": "dance_electronique",
+   "sous_genre": "house",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: You Know You Like It, DJ Snake & AlunaGeorge, house/future bass vocal"
+  },
+  {
+   "chanson_id": "juicy-7a00b555f103",
+   "titre": "Juicy",
+   "artiste": "Doja Cat & Tyga",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_pop",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "rap-pop de Doja Cat"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Juicy, Doja Cat & Tyga Hot Pink; hesitation rap_pop vs pop_rb"
+  },
+  {
+   "chanson_id": "likethat-84e742da008c",
+   "titre": "Like That",
+   "artiste": "Doja Cat Featuring Gucci Mane",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Doja Cat ft Gucci Mane rap melodique"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rap_melodique vs pop_rb"
+  },
+  {
+   "chanson_id": "afterparty-e0fd37095dc5",
+   "titre": "After Party",
+   "artiste": "Don Toliver",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "Don Toliver trap-soul homogene"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique"
+  },
+  {
+   "chanson_id": "bandit-0a66fb10d6b1",
+   "titre": "Bandit",
+   "artiste": "Don Toliver",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "Don Toliver trap-soul homogene"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique"
+  },
+  {
+   "chanson_id": "dredayradiomix-d393e09d8c52",
+   "titre": "Dre Day radio mix",
+   "artiste": "Dr. Dre",
+   "bucket": "A_premier_coup",
+   "genre": "rap_hiphop",
+   "sous_genre": "hiphop_boombap",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: Dre Day (mix radio), Dr. Dre, classique G-funk/boombap"
+  },
+  {
+   "chanson_id": "murderinkinstrumentalversion-0b054ace8d64",
+   "titre": "Murder ink - instrumental version",
+   "artiste": "Dr. Dre",
+   "bucket": "C_recherche",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [],
+   "confiance": 0.35,
+   "motif_inconnu": "catalogue_muet_criteres_non_observables",
+   "note": "non_reconnu; piste: retrouver la version chanteee de Murder Ink et ses tags; version instrumentale sans criteres vocaux"
+  },
+  {
+   "chanson_id": "7969santa-2afcea3e47ef",
+   "titre": "7969 Santa",
+   "artiste": "Drake",
+   "bucket": "C_recherche",
+   "genre": null,
+   "sous_genre": null,
+   "alternatives": [],
+   "confiance": 0.35,
+   "motif_inconnu": "catalogue_muet_criteres_non_observables",
+   "note": "non_reconnu; piste: identifier l'album et le tag source de 7969 Santa (Drake, deep cut heterogene rap/R&B)"
+  },
+  {
+   "chanson_id": "controlla-e841c9c74382",
+   "titre": "Controlla",
+   "artiste": "Drake",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "dancehall R&B-rap de Views"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Controlla, Drake Views dancehall; hesitation rap_melodique vs rb_contemporain"
+  },
+  {
+   "chanson_id": "energy-a8badeccc323",
+   "titre": "Energy",
+   "artiste": "Drake",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "trap de If You're Reading This"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Energy, Drake trap; hesitation trap vs hiphop_boombap"
+  },
+  {
+   "chanson_id": "headlines-5c818d02ec7d",
+   "titre": "Headlines",
+   "artiste": "Drake",
+   "bucket": "A_premier_coup",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [],
+   "confiance": 0.75,
+   "motif_inconnu": null,
+   "note": "reconnu: Headlines, Drake Take Care, rap trap"
+  },
+  {
+   "chanson_id": "marvinsroom-f48243442909",
+   "titre": "Marvins Room",
+   "artiste": "Drake",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_ballade",
+     "raison": "ballade rap melodique/R&B"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Marvins Room, Drake ballade R&B-rap; hesitation rap_melodique vs rb_ballade (R3/R5)"
+  },
+  {
+   "chanson_id": "mobties-83d5111784d9",
+   "titre": "Mob Ties",
+   "artiste": "Drake",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "Drake Scorpion trap, chanson moins precise"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation trap vs rap_melodique"
+  },
+  {
+   "chanson_id": "pushups-f4b224bb2e6c",
+   "titre": "Push Ups",
+   "artiste": "Drake",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "hiphop_boombap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "diss track recent de Drake"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Push Ups, Drake diss track trap/boombap; hesitation boombap vs trap"
+  },
+  {
+   "chanson_id": "teenagefever-df9f7789c215",
+   "titre": "Teenage Fever",
+   "artiste": "Drake",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "rap_melodique",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "Drake More Life R&B-rap"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rap_melodique vs rb_contemporain"
+  },
+  {
+   "chanson_id": "tuscanleather-4f721f4208aa",
+   "titre": "Tuscan Leather",
+   "artiste": "Drake",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "hiphop_boombap",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "Drake Nothing Was The Same ouverture boombap"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation hiphop_boombap vs rap_melodique"
+  },
+  {
+   "chanson_id": "kmt-100ca2865d77",
+   "titre": "KMT",
+   "artiste": "Drake Featuring Giggs",
+   "bucket": "B_hesitant",
+   "genre": "rap_hiphop",
+   "sous_genre": "drill",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "Drake ft Giggs More Life, grime/drill UK"
+    }
+   ],
+   "confiance": 0.55,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation drill vs trap"
+  },
+  {
+   "chanson_id": "fromtime-057cf80b5906",
+   "titre": "From Time",
+   "artiste": "Drake Featuring Jhene Aiko",
+   "bucket": "B_hesitant",
+   "genre": "rb_soul",
+   "sous_genre": "rb_contemporain",
+   "alternatives": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "Drake ft Jhene Aiko R&B doux NWTS"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "artiste_connu_chanson_inconnue; hesitation rb_contemporain vs rap_melodique"
+  },
+  {
+   "chanson_id": "themotto-2e33ee414c46",
+   "titre": "The Motto",
+   "artiste": "Drake Featuring Lil Wayne",
+   "bucket": "A_premier_coup",
+   "genre": "rap_hiphop",
+   "sous_genre": "trap",
+   "alternatives": [],
+   "confiance": 0.8,
+   "motif_inconnu": null,
+   "note": "reconnu: The Motto, Drake ft Lil Wayne, trap"
+  },
+  {
+   "chanson_id": "toogood-17a2417d27b1",
+   "titre": "Too Good",
+   "artiste": "Drake Featuring Rihanna",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_rb",
+   "alternatives": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "dancehall pop/R&B de Views"
+    }
+   ],
+   "confiance": 0.65,
+   "motif_inconnu": null,
+   "note": "reconnu: Too Good, Drake ft Rihanna Views dancehall-pop; hesitation pop_rb vs rb_contemporain"
+  },
+  {
+   "chanson_id": "betheonedemo-f65025426b06",
+   "titre": "Be The One Demo",
+   "artiste": "Dua Lipa",
+   "bucket": "B_hesitant",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "titre ambigu: version demo"
+    }
+   ],
+   "confiance": 0.6,
+   "motif_inconnu": null,
+   "note": "reconnu: Be The One en version demo, Dua Lipa; hesitation pop_dance vs pop_principale"
+  },
+  {
+   "chanson_id": "breakmyheart-e86bfd19cfef",
+   "titre": "Break My Heart",
+   "artiste": "Dua Lipa",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [],
+   "confiance": 0.9,
+   "motif_inconnu": null,
+   "note": "reconnu: Break My Heart, Dua Lipa Future Nostalgia, disco-pop (sample INXS)"
+  },
+  {
+   "chanson_id": "futurenostalgia-b5ec6283de32",
+   "titre": "Future Nostalgia",
+   "artiste": "Dua Lipa",
+   "bucket": "A_premier_coup",
+   "genre": "pop",
+   "sous_genre": "pop_dance",
+   "alternatives": [],
+   "confiance": 0.85,
+   "motif_inconnu": null,
+   "note": "reconnu: Future Nostalgia, Dua Lipa, funk/disco-pop"
+  }
+ ],
+ "totaux": {
+  "total": 222,
+  "A_premier_coup": 70,
+  "B_hesitant": 147,
+  "C_recherche": 5
+ }
+}
