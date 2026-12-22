@@ -1,0 +1,896 @@
+{
+ "schema": "anamu-pop-tag-pop-restes/v1",
+ "date": "2026-12-22",
+ "decision": "Les 46 chansons restées sans genre après R3 sont taguées pop par défaut, sans écoute de départage (décision du propriétaire).",
+ "total": 46,
+ "items": [
+  {
+   "chanson_id": "turnmeon-3f6384b1987e",
+   "titre": "Turn Me On",
+   "artiste": "David Guetta Featuring Nicki Minaj",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "production electro-house de Guetta, synthés dominants à l'inventaire (part 0,5748)"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "withoutyou-3ac9a4117639",
+   "titre": "Without You",
+   "artiste": "David Guetta Featuring Usher",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "drop EDM instrumental après refrain chanté, synthés 0,6149 à l'inventaire"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "itookapillinibiza-d770e5b3c96b",
+   "titre": "I Took A Pill In Ibiza",
+   "artiste": "Mike Posner",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "version Seeb remixée house, ambiguïté de version entre acoustique et remix"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "cheerleader-29f831f81aa7",
+   "titre": "Cheerleader",
+   "artiste": "OMI",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "remix EDM house 2014 de Cheerleader, ambiguïté de version originale/remix"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "boysaliarpt2-24e2d1e35415",
+   "titre": "Boy's A Liar, Pt. 2",
+   "artiste": "PinkPantheress & Ice Spice",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "drill",
+     "raison": "beat drill et couplet rappé d'Ice Spice en seconde moitié, phrasé parlé-rythme"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "wildestdreams-2b73e320c2b3",
+   "titre": "Wildest Dreams",
+   "artiste": "Taylor Swift",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "tempo midtempo et beat synthé plus présents qu'une ballade"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "heathens-f861cdc29d5b",
+   "titre": "Heathens",
+   "artiste": "twenty one pilots",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_alternatif",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_rock",
+     "raison": "couplets rapés sur batterie rock"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "thotiana-1b8408dd70a6",
+   "titre": "Thotiana",
+   "artiste": "Blueface",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "piste écartée faute d'observable du beat"
+    }
+   ],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "rapgod-095ce6d378a1",
+   "titre": "Rap God",
+   "artiste": "Eminem",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "beat électro-hiphop ni boom bap échantillonné ni trap 808 franc"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "theringer-7d05334a7d55",
+   "titre": "The Ringer",
+   "artiste": "Eminem",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "hiphop_boombap",
+     "raison": "batterie dure échantillonnée possible"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "blueberryfaygo-03ee5a354174",
+   "titre": "Blueberry Faygo",
+   "artiste": "Lil Mosey",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "beat trap sous voix mélodique"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "watchout-d395b6ac365a",
+   "titre": "Watch Out",
+   "artiste": "2 Chainz",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "piste générique-artiste écartée faute d'observable du titre"
+    }
+   ],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "maybach-179315684b00",
+   "titre": "Maybach",
+   "artiste": "42 Dugg Featuring Future",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "42 Dugg/Future trap melodique"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "backhome-dc2a0aa5b4c3",
+   "titre": "Back Home",
+   "artiste": "Andy Grammer",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_folk",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "rock",
+     "sous_genre": "rock_pop",
+     "raison": "Andy Grammer pop-folk/rock doux, tag rock"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "fadeintodarkness-e63f80c2223a",
+   "titre": "Fade Into Darkness",
+   "artiste": "Avicii",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "house vocal Avicii, chanson moins emblematique"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "silhouettes-0e691b43e413",
+   "titre": "Silhouettes",
+   "artiste": "Avicii",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "house vocal Avicii moins emblematique"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "flashbackinstrumentalmix-faf6057e2ca2",
+   "titre": "Flashback instrumental mix",
+   "artiste": "Calvin Harris",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "house",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "dance_electronique",
+     "sous_genre": "edm_festival",
+     "raison": "version instrumentale: R4 sans chant"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "easy-8a9772e2a9b6",
+   "titre": "Easy",
+   "artiste": "Camila Cabello",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Camila Cabello pop, chanson moins precise"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "realfriends-26d0c2b9f33a",
+   "titre": "Real Friends",
+   "artiste": "Camila Cabello",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "pop lo-fi/R&B de Camila"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "fuckyouacousticlive-95ff2a6b7ea5",
+   "titre": "Fuck You Acoustic Live",
+   "artiste": "CeeLo Green",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "soul_classique",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "version acoustique live differant de l'originale funk-pop"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "iwarnedmyself-78b99d881932",
+   "titre": "I Warned Myself",
+   "artiste": "Charlie Puth",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Charlie Puth pop, chanson moins precise"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "sometypeoflove-56fc561d54b6",
+   "titre": "Some Type of Love",
+   "artiste": "Charlie Puth",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_ballade",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_rb",
+     "raison": "Charlie Puth ballade album, precise inconnue"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "tempo-1a3e13336675",
+   "titre": "Tempo",
+   "artiste": "Chris Brown",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "Chris Brown R&B album, chanson precise inconnue"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "x-011a8143fe34",
+   "titre": "X",
+   "artiste": "Chris Brown",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_principale",
+     "raison": "Chris Brown R&B/pop d'album X"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "aliens-468b72e07264",
+   "titre": "A L I E N S",
+   "artiste": "Coldplay",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rock",
+     "sous_genre": "rock_alternatif",
+     "raison": "candidate R2 maintenue, non departagee en R3"
+    },
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "Coldplay Everyday Life, chanson precise vague"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "bandit-0a66fb10d6b1",
+   "titre": "Bandit",
+   "artiste": "Don Toliver",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "Don Toliver trap-soul homogene"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "murderinkinstrumentalversion-0b054ace8d64",
+   "titre": "Murder ink - instrumental version",
+   "artiste": "Dr. Dre",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "7969santa-2afcea3e47ef",
+   "titre": "7969 Santa",
+   "artiste": "Drake",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "autre versant R3, phrasé non observable au dépôt"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "teenagefever-df9f7789c215",
+   "titre": "Teenage Fever",
+   "artiste": "Drake",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "Drake More Life R&B-rap"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "kmt-100ca2865d77",
+   "titre": "KMT",
+   "artiste": "Drake Featuring Giggs",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "Drake ft Giggs More Life, grime/drill UK"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "rolemodeldemo-823d2b091720",
+   "titre": "Role Model Demo",
+   "artiste": "Eminem",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "electricchapel-2ebe8eb8c1ec",
+   "titre": "Electric Chapel",
+   "artiste": "Lady Gaga",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "guitare rock tag source vs base dance"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "staydown-ca8a24ebee6f",
+   "titre": "Stay Down",
+   "artiste": "Lil Durk, 6LACK & Young Thug",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "rap_melodique",
+     "raison": "trap posse vs melodique"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "promqueeninstrumental-345bab3c5032",
+   "titre": "Prom Queen instrumental",
+   "artiste": "Lil Wayne",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "jesusbornonthisdaydemo-81acc63b8573",
+   "titre": "Jesus Born On This Day Demo",
+   "artiste": "Mariah Carey",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "justradioedit-d8b98c22e6c3",
+   "titre": "Just - radio edit",
+   "artiste": "Mark Ronson",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "tickets-7628f9b8481a",
+   "titre": "Tickets",
+   "artiste": "Maroon 5",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "why-7c34aeeb01a1",
+   "titre": "Why?",
+   "artiste": "Michael Jackson",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "iminlove-57669c2429ce",
+   "titre": "Im In Love",
+   "artiste": "Ne-Yo",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "ifyouwannademo-d910d3bef650",
+   "titre": "If You Wanna Demo",
+   "artiste": "Paul McCartney",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "theressomethingspecial-5ee5b9377b22",
+   "titre": "Theres Something Special",
+   "artiste": "Pharrell Williams",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_ballade",
+     "raison": "slow jam possible sur G I R L"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "ifeelforyouacousticdemo-81c3bc23f643",
+   "titre": "I Feel For You Acoustic Demo",
+   "artiste": "Prince",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rb_soul",
+     "sous_genre": "rb_contemporain",
+     "raison": "groove funk/R&B de la version d'origine de Chaka Khan"
+    },
+    {
+     "genre": "rb_soul",
+     "sous_genre": "disco_funk",
+     "raison": "I Feel for You funk d'origine, absent si démo acoustique dépouillée"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "becausetake1instrumental-bc2e5e5528e8",
+   "titre": "Because Take 1 / Instrumental",
+   "artiste": "The Beatles",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [],
+   "etat_avant_tag": "reste_inconnu_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "fixingaholetake1-a5019dc15278",
+   "titre": "Fixing a Hole Take 1",
+   "artiste": "The Beatles",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_alternative",
+     "raison": "psych-pop de Fixing a Hole"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "yeahinstrumentalversion-14a389061621",
+   "titre": "Yeah Instrumental Version",
+   "artiste": "Usher",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "pop",
+     "sous_genre": "pop_dance",
+     "raison": "Yeah! chanté est un tube dance-pop/R&B à hook, R4"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  },
+  {
+   "chanson_id": "hope-6ca244f63b48",
+   "titre": "Hope",
+   "artiste": "XXXTENTACION",
+   "genre": "pop",
+   "sous_genre": "pop_principale",
+   "alternatives_r3_conservees": [
+    {
+     "genre": "rap_hiphop",
+     "sous_genre": "trap",
+     "raison": "trap court possible, hypothèse B initiale"
+    }
+   ],
+   "etat_avant_tag": "reste_hesitant_R3",
+   "decision": "tag_pop_proprietaire_2026-12-22",
+   "confiance": null,
+   "note": "Tag pop par décision du propriétaire (22 déc. 2026) : pas d'écoute de départage ; le sous-genre pop_principale est un défaut, pas une vérification chanson par chanson. Les alternatives R3 ci-dessus restent la trace de l'hésitation."
+  }
+ ]
+}

@@ -31,7 +31,7 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
 - [x] Consolidation R3 (#1286) : **1285/1331 résolues** (A 360 + R2 880 + R3 45), **46 restantes** nommées dans `corpus/pop/genre/restes-apres-r3.json` avec la prochaine étape qui trancherait par chanson
 - [x] Échantillon de contrôle humain préparé : 30 chansons (10 par état A/R2/R3, tirage reproductible) dans `corpus/pop/genre/echantillon-controle-connaissance.json` — verdicts humains à consigner dans le fichier
 - [ ] **R4 web** sur les 46 restes : recherche web par chanson (moteur de recherche, puis page Wikipedia de la chanson — genre en infobox — ou équivalent sourcé), convergence avec les preuves internes. 2 agents lancés (23 + 23).
-- [ ] **Relecture humaine** : échantillon de 30 + restes éventuels après R4 web (écoute ciblée seulement si le web ne tranche pas)
+- [x] **Tag pop des 46 restes** (décision du propriétaire, 22 déc.) : les 46 chansons sans genre après R3 sont taguées `pop/pop_principale` par défaut, sans écoute — `corpus/pop/genre/tag-pop-46.json` (alternatives R3 conservées pour provenance). L'échantillon de contrôle (30) reste en attente de verdicts humains, cases vides.
 - [ ] Promotion éventuelle en annotations signées après contrôle (chantier 57, étape verdicts)
 
 ## Restes connus

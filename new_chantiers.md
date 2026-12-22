@@ -129,9 +129,13 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
 
 ## 4. Ce qui reste à faire
 
-1. **Relecture humaine des genres** : consigner les verdicts sur les 30 de
-   `echantillon-controle-connaissance.json`, puis écoute ciblée des 46 restes
-   (`restes-apres-r3.json`, prochaine étape nommée par chanson).
+1. **Genres : tranché par décision, contrôle en attente.** Les 46 restes après
+   R3 sont tagués `pop/pop_principale` par défaut (décision du propriétaire,
+   22 décembre) : `corpus/pop/genre/tag-pop-46.json`, alternatives R3 conservées
+   pour provenance, aucune écoute faite. Reste optionnel : consigner les
+   verdicts humains sur l'échantillon de 30
+   (`echantillon-controle-connaissance.json`, cases `verdict_humain` vides) pour
+   mesurer la qualité des 1285 annotations résolues avant toute promotion.
 2. **Génération L2 depuis les 24 traits** (suite de la phase A du 102) :
    brancher les définitions de `language/traits/` au moteur, produire des
    analyses humaines depuis les traits seuls, et les confronter aux 50 analyses
