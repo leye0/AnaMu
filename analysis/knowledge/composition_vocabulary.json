@@ -5225,6 +5225,162 @@
           "formal_context"
         ]
       }
+    },
+    {
+      "id": "r51_rock_riff_basse_pontee",
+      "niveau": "motif_cellule_transformations",
+      "nom": "rock r51 : riff ecrit repete a l'identique puis varie nomme (transposition, augmentation, fragmentation) et basse pontee ostinato/octaves liee au riff",
+      "status": "prouve",
+      "concept_ids": [
+        "motif.exact_recurrence",
+        "motif.direct_pitch_transposition",
+        "motif.ordered_rewriting"
+      ],
+      "conditions_emploi": [
+        "cellule de degres d'accords publiee par occurrence (section, creneau, position, hauteurs, degres, racine) ; basse pontee sur canal melodique propre, onsets = croches du riff de la mesure ; aucune transcription d'oeuvre (MLAN-233, aucune chanson de section)"
+      ],
+      "combinatoire_horizontale": [
+        "reprise exacte de la cellule riff d'une mesure a l'autre ; transposition de degres, augmentation (durees doublees), fragmentation (fragment racine/quinte repete) nommees"
+      ],
+      "combinatoire_verticale": [
+        "superposition publiee riff (guitare) + basse pontee (racine/octaves) + batterie sandwich : racines et onsets partages par mesure"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "reprise exacte du riff",
+          "concept_id": "motif.exact_recurrence",
+          "evidence_ref": {
+            "path": "analysis/examples/r51-patterns-rock.md",
+            "line": 47,
+            "concept_id": "motif.exact_recurrence"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "motif.exact_recurrence",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 47
+        },
+        {
+          "concept_id": "motif.direct_pitch_transposition",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 47
+        },
+        {
+          "concept_id": "motif.ordered_rewriting",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 47
+        }
+      ],
+      "promotion_r51": {
+        "decision": "promu_preuve_r51",
+        "registre": "analysis/examples/r51-patterns-rock.md",
+        "sources": [
+          "docs/courses/berklee/MHIS-322.md",
+          "docs/courses/berklee/MLAN-335.md",
+          "docs/courses/berklee/MLAN-233.md"
+        ]
+      }
+    },
+    {
+      "id": "r51_rock_batterie_complete",
+      "niveau": "texture_couches",
+      "nom": "rock r51 : batterie complete canal 9 par touches distinctes kick 36 / snare 38 / hi-hat ferme 42 et/ou ouvert 46, patrons distincts par section",
+      "status": "prouve",
+      "concept_ids": [
+        "percussion.attack_layout",
+        "percussion.nominal_key_contrast"
+      ],
+      "conditions_emploi": [
+        "touches nominales GM1 canal 9 relues a l'export type 1 ; numero GM jamais geste de pied/main ; une seule touche reperee = echec nomme, jamais un groove promu"
+      ],
+      "combinatoire_horizontale": [
+        "patrons rock_intro/rock_couplet/rock_refrain/rock_bridge distincts sequences par section citee"
+      ],
+      "combinatoire_verticale": [
+        "superposition bornee au creneau : kick/snare/charleston sous le riff et la basse pontee"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "batterie complete touches distinctes",
+          "concept_id": "percussion.attack_layout",
+          "evidence_ref": {
+            "path": "analysis/examples/r51-patterns-rock.md",
+            "line": 83,
+            "concept_id": "percussion.attack_layout"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "percussion.attack_layout",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 83
+        },
+        {
+          "concept_id": "percussion.nominal_key_contrast",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 83
+        }
+      ],
+      "promotion_r51": {
+        "decision": "promu_preuve_r51",
+        "registre": "analysis/examples/r51-patterns-rock.md",
+        "sources": [
+          "docs/courses/berklee/MHIS-322.md",
+          "docs/courses/berklee/MLAN-335.md",
+          "docs/courses/berklee/MLAN-233.md"
+        ]
+      }
+    },
+    {
+      "id": "r51_structure_chanson",
+      "niveau": "section_forme_region_tonale",
+      "nom": "rock r51 : structure chanson nommee intro/couplet/refrain/bridge declaree au plan (jamais detectee)",
+      "status": "prouve",
+      "concept_ids": [
+        "form.independent_returns"
+      ],
+      "conditions_emploi": [
+        "cles de section declarees par le gabarit song (MHIS-322 couplet/refrain et entrees guitare/basse/batterie ; MLAN-335 couplets/reprises/developpements instrumentaux) ; jamais promues sections detectees"
+      ],
+      "combinatoire_horizontale": [
+        "sequence intro, couplet, refrain, bridge (developpement instrumental), refrain final"
+      ],
+      "combinatoire_verticale": [
+        "positions publiees au plan (section_id, cle, role, mesures)"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "retours de section nommes au gabarit",
+          "concept_id": "form.independent_returns",
+          "evidence_ref": {
+            "path": "analysis/examples/r51-patterns-rock.md",
+            "line": 95,
+            "concept_id": "form.independent_returns"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "form.independent_returns",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 95
+        }
+      ],
+      "promotion_r51": {
+        "decision": "promu_preuve_r51",
+        "registre": "analysis/examples/r51-patterns-rock.md",
+        "sources": [
+          "docs/courses/berklee/MHIS-322.md",
+          "docs/courses/berklee/MLAN-335.md",
+          "docs/courses/berklee/MLAN-233.md"
+        ]
+      }
     }
   ],
   "unites_hypotheses": [
@@ -6252,7 +6408,7 @@
     }
   ],
   "counts": {
-    "unites_prouvees": 55,
+    "unites_prouvees": 58,
     "unites_hypotheses": 5,
     "relations": 39,
     "relations_prouvees": 31,
@@ -6320,6 +6476,69 @@
         "r49_percussion_dispositions"
       ],
       "note": "batterie par defaut r50 : backbeat GM38 temps 2/4 + charleston GM42 croches + pedale GM44 temps 1, superposition bornee au slot (percussion_context v1, unite r50_batterie_canal9_dispersion)"
+    },
+    "riff": {
+      "unites": [
+        "r51_rock_riff_basse_pontee",
+        "motif_reprise_exacte"
+      ],
+      "note": "r51 : cellule [0,0,2,0,0,2,3,0] degres d'accords depuis la racine du creneau, 8 croches, reprise exacte publiee par occurrence"
+    },
+    "riff_transposition": {
+      "unites": [
+        "r51_rock_riff_basse_pontee",
+        "motif_transformation_ordonnee"
+      ],
+      "note": "r51 : meme cellule transposde de 2 degres [2,2,4,2,2,4,5,2], variation nommee distincte"
+    },
+    "riff_augmentation": {
+      "unites": [
+        "r51_rock_riff_basse_pontee",
+        "motif_transformation_ordonnee"
+      ],
+      "note": "r51 : cellule en 4 noires [0,0,2,0], augmentation nommee (durees doublees)"
+    },
+    "riff_fragmentation": {
+      "unites": [
+        "r51_rock_riff_basse_pontee",
+        "motif_transformation_ordonnee"
+      ],
+      "note": "r51 : fragment racine/quinte repete [0,2,0,2,0,2], fragmentation nommee"
+    },
+    "basse_pontee": {
+      "unites": [
+        "r51_rock_riff_basse_pontee",
+        "texture_couches_synchrones"
+      ],
+      "note": "r51 : ostinato d'octaves en croches depuis la racine du creneau, onsets lies au riff, jamais une nappe tenue"
+    },
+    "rock_intro": {
+      "unites": [
+        "r51_rock_batterie_complete",
+        "r50_batterie_canal9_dispersion"
+      ],
+      "note": "r51 batterie complete canal 9 : intro : kick36 t1, snare38 t2/t4, 42 croches, 46 ouvert sur le et du t4 ; touches nominales GM1, une seule touche = echec nomme"
+    },
+    "rock_couplet": {
+      "unites": [
+        "r51_rock_batterie_complete",
+        "r50_batterie_canal9_dispersion"
+      ],
+      "note": "r51 batterie complete canal 9 : couplet : kick36 t1/t3 + et du t4, snare38 t2/t4, 42 croches sauf 46 ouvert au et du t4 ; touches nominales GM1, une seule touche = echec nomme"
+    },
+    "rock_refrain": {
+      "unites": [
+        "r51_rock_batterie_complete",
+        "r50_batterie_canal9_dispersion"
+      ],
+      "note": "r51 batterie complete canal 9 : refrain : kick36 t1/t3 + et du t2, snare38 t2/t4, 46 ouvert t1/t3, 42 autres croches ; touches nominales GM1, une seule touche = echec nomme"
+    },
+    "rock_bridge": {
+      "unites": [
+        "r51_rock_batterie_complete",
+        "r50_batterie_canal9_dispersion"
+      ],
+      "note": "r51 batterie complete canal 9 : bridge : kick36 t1/t3 + et du t4, snare38 t2/t4 + fantome et-du-t1, 42 croches sauf 46 au t3 ; touches nominales GM1, une seule touche = echec nomme"
     }
   },
   "extension_r49": {
@@ -7059,5 +7278,22 @@
       {"concept_id": "lacune.role_solo_nomme", "classe": "sans_preuve_comme_detection", "decision": "le solo r51 est ecrit et declare (partie/span/mode au plan), jamais un role soliste detecte dans une oeuvre"}
     ],
     "seuil": "generic_unproven <= 25 % du corps entier hors queue de cadence citee, par piece visee (moderne/sonate), sinon ecart nomme non promu ; repli generique compte dans le taux, jamais relabele"
+  },
+  "extension_r51": {
+    "tache": "r51-patterns-rock",
+    "registre_preuves": "analysis/examples/r51-patterns-rock.md",
+    "sources": [
+      "docs/courses/berklee/MLAN-335.md",
+      "docs/courses/berklee/MHIS-322.md",
+      "docs/courses/berklee/MLAN-233.md",
+      "docs/courses/berklee-online/OPERC-160.md",
+      "docs/courses/berklee-online/OMPRD-386.md"
+    ],
+    "unites_r51": [
+      "r51_rock_riff_basse_pontee",
+      "r51_rock_batterie_complete",
+      "r51_structure_chanson"
+    ],
+    "perimetre": "patrons composes nommes depuis les fragments cites (couplet/refrain MHIS-322:13, fenetre intro+couplet MHIS-322:35, couplets/reprises/developpements MLAN-335:13, phrase rock originale MLAN-233:15, kick1/3 snare2/4 charleston OPERC-160:28 et OMPRD-386:26) ; aucun concept nouveau cree, concepts deja prouves seulement ; forme chanson declaree au gabarit song, jamais detectee ; piece finale en tache r51-piece-rock"
   }
 }
