@@ -1,0 +1,3872 @@
+{
+  "schema": "anamu-pop-connaissance-modele/v1",
+  "tranche": 6,
+  "plage_indices": [
+    1110,
+    1330
+  ],
+  "annotateur": "modele_agent_vague2",
+  "date_annotation": "2026-12-22",
+  "methode": "connaissance_modele_non_relu",
+  "verification_independante": false,
+  "annotations": [
+    {
+      "chanson_id": "onlyourhearts-227dc93d61b6",
+      "titre": "Only Our Hearts",
+      "artiste": "Paul McCartney",
+      "bucket": "C_recherche",
+      "genre": null,
+      "sous_genre": null,
+      "alternatives": [],
+      "confiance": 0.35,
+      "motif_inconnu": "sources_imprecises_sans_criteres_observables",
+      "note": "artiste_connu_chanson_inconnue; piste: retrouver l'enregistrement de Only Our Hearts (album de standards 2012) et un tag précisant ballade jazz/pop"
+    },
+    {
+      "chanson_id": "freedom-2370beefe819",
+      "titre": "Freedom",
+      "artiste": "Pharrell Williams",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "disco_funk",
+          "raison": "Pharrell funk-pop, basse disco possible"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; hésitation pop_dance vs disco_funk"
+    },
+    {
+      "chanson_id": "marilynmonroe-c911adb842a3",
+      "titre": "Marilyn Monroe",
+      "artiste": "Pharrell Williams",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "disco_funk",
+          "raison": "funk Pharrell de l'ère G I R L"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; Marilyn Monroe, Pharrell Williams, album G I R L, funk-pop; hésitation pop dance vs disco-funk"
+    },
+    {
+      "chanson_id": "theressomethingspecial-5ee5b9377b22",
+      "titre": "Theres Something Special",
+      "artiste": "Pharrell Williams",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_ballade",
+          "raison": "slow jam possible sur G I R L"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "sangriawine-b335ab049797",
+      "titre": "Sangria Wine",
+      "artiste": "Pharrell Williams x Camila Cabello",
+      "bucket": "B_hesitant",
+      "genre": "latin",
+      "sous_genre": "reggaeton",
+      "alternatives": [
+        {
+          "genre": "latin",
+          "sous_genre": "latin_pop",
+          "raison": "dance-pop latine sans dembow dominant possible"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Sangria Wine, Pharrell Williams x Camila Cabello, dance-pop à génétique latine; hésitation reggaeton vs latin pop"
+    },
+    {
+      "chanson_id": "fireball-d419c3871f68",
+      "titre": "Fireball",
+      "artiste": "Pitbull Featuring John Ryan",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "chant John Ryan dominant au refrain"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Fireball, Pitbull ft John Ryan, rap-pop dance à hook chanté; hésitation rap-pop vs pop dance"
+    },
+    {
+      "chanson_id": "meh-ad8334f0acdc",
+      "titre": "@ MEH",
+      "artiste": "Playboi Carti",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "Carti parfois mélodique"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "magnolia-6d0a2cc3aee8",
+      "titre": "Magnolia",
+      "artiste": "Playboi Carti",
+      "bucket": "A_premier_coup",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.8,
+      "motif_inconnu": null,
+      "note": "reconnu: Magnolia de Playboi Carti, boucle piano trap emblématique"
+    },
+    {
+      "chanson_id": "newn3on-534bfd1b9c85",
+      "titre": "New N3on",
+      "artiste": "Playboi Carti",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "hiphop_alternatif",
+          "raison": "prod Carti expérimentale possible"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "vampanthem-2702b583cdf4",
+      "titre": "Vamp Anthem",
+      "artiste": "Playboi Carti",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "chant Carti autotuné possible"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "wokeuplikethis-ebc24716ccb0",
+      "titre": "Wokeuplikethis*",
+      "artiste": "Playboi Carti Featuring Lil Uzi Vert",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "Uzi Vert mélodique"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "21-b525189001e5",
+      "titre": "21",
+      "artiste": "Polo G",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "trap",
+          "raison": "beat trap sous phrasé mélodique"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: 21, Polo G, rap mélodique au piano; hésitation rap mélodique vs trap"
+    },
+    {
+      "chanson_id": "gostupid-ef12e429d3eb",
+      "titre": "Go Stupid",
+      "artiste": "Polo G Featuring NLE Choppa & Stunna 4 Vegas",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "drill",
+          "raison": "808 glissantes possibles"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "dior-3defa71c866a",
+      "titre": "Dior",
+      "artiste": "Pop Smoke",
+      "bucket": "A_premier_coup",
+      "genre": "rap_hiphop",
+      "sous_genre": "drill",
+      "alternatives": [],
+      "confiance": 0.8,
+      "motif_inconnu": null,
+      "note": "reconnu: Dior de Pop Smoke, drill Brooklyn à 808 glissantes"
+    },
+    {
+      "chanson_id": "candypaint-1c214ee00012",
+      "titre": "Candy Paint",
+      "artiste": "Post Malone",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "trap",
+          "raison": "beat trap marqué"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Candy Paint, Post Malone, trap mélodique Stoney; hésitation trap vs rap mélodique"
+    },
+    {
+      "chanson_id": "hollywoodsbleeding-e2f371be63f7",
+      "titre": "Hollywood's Bleeding",
+      "artiste": "Post Malone",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "phrasé trap mélodique de Post Malone"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Hollywood's Bleeding, Post Malone, pop-rock/trap mélodique; hésitation famille pop vs rap (R3)"
+    },
+    {
+      "chanson_id": "ifallapart-6e1923131ebb",
+      "titre": "I Fall Apart",
+      "artiste": "Post Malone",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade guitare chantée continue"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: I Fall Apart, Post Malone, ballade emo trap; hésitation rap mélodique vs pop ballade"
+    },
+    {
+      "chanson_id": "domebabydemo-e32a037955a5",
+      "titre": "Do Me Baby Demo",
+      "artiste": "Prince",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "démo Prince piano/guitare"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "fallinlove2nite-0e3955a617e4",
+      "titre": "FALLINLOVE2NITE",
+      "artiste": "Prince",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "disco_funk",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rock",
+          "raison": "tag source rock, production funk-pop"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: FALLINLOVE2NITE de Prince ft Zoé Kravitz, funk-pop; hésitation disco-funk vs pop-rock"
+    },
+    {
+      "chanson_id": "ifeelforyouacousticdemo-81c3bc23f643",
+      "titre": "I Feel For You Acoustic Demo",
+      "artiste": "Prince",
+      "bucket": "C_recherche",
+      "genre": null,
+      "sous_genre": null,
+      "alternatives": [],
+      "confiance": 0.35,
+      "motif_inconnu": "sources_imprecises_sans_criteres_observables",
+      "note": "artiste_connu_chanson_inconnue; piste: retrouver la démo acoustique de I Feel For You de Prince (chanson reprise par Chaka Khan) et son tag source; version démo non identifiée"
+    },
+    {
+      "chanson_id": "takemewithyou-51fba747b671",
+      "titre": "Take Me With You",
+      "artiste": "Prince",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_ballade",
+          "raison": "ballade duo R&B/son Prince"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Take Me With You, Prince & Sheila E, ballade pop-rock/funk; hésitation pop-rock vs ballade R&B"
+    },
+    {
+      "chanson_id": "yougotthelook-4b63c075e599",
+      "titre": "You Got The Look",
+      "artiste": "Prince",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "funk_classique",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rock",
+          "raison": "production Prince rock-funk"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: You Got The Look, Prince ft Sheena Easton, funk-rock; hésitation funk vs pop-rock"
+    },
+    {
+      "chanson_id": "lookalive-c0ce5bb818e1",
+      "titre": "Look Alive",
+      "artiste": "Rae Sremmurd",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_pop",
+          "raison": "hook chanté possible"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "splashin-3f187479405f",
+      "titre": "Splashin",
+      "artiste": "Rich The Kid",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "Rich The Kid trap mélodique"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "californiakingbed-39850a9228f3",
+      "titre": "California King Bed",
+      "artiste": "Rihanna",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade au piano plutôt que guitares"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: California King Bed, Rihanna (Loud), ballade pop-rock; hésitation pop-rock vs pop ballade"
+    },
+    {
+      "chanson_id": "jump-45ef9dc8448a",
+      "titre": "Jump",
+      "artiste": "Rihanna",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "electro",
+          "raison": "production dubstep/dance d'Unapologetic"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Jump, Rihanna, pop dance à beat électronique; hésitation pop dance vs electro"
+    },
+    {
+      "chanson_id": "mandown-b7188e622fc4",
+      "titre": "Man Down",
+      "artiste": "Rihanna",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "reggae/dancehall sous production pop"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Man Down, Rihanna, dancehall-pop; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "youdaone-daf18fae0143",
+      "titre": "You Da One",
+      "artiste": "Rihanna",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "reggae-pop sans beat dance dominant"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: You Da One, Rihanna, pop dance/reggae; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "anywhere-0c7438a32e60",
+      "titre": "Anywhere",
+      "artiste": "Rita Ora",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "production pop générique"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Anywhere, Rita Ora, pop dance; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "howwedoparty-fa5384fabaea",
+      "titre": "How We Do (Party)",
+      "artiste": "Rita Ora",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop générique de soirée"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: How We Do (Party), Rita Ora, pop dance; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "iwillneverletyoudown-46d337075b76",
+      "titre": "I Will Never Let You Down",
+      "artiste": "Rita Ora",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "edm_festival",
+          "raison": "production Calvin Harris EDM"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: I Will Never Let You Down, Rita Ora (produite par Calvin Harris), pop dance/EDM; hésitation R4"
+    },
+    {
+      "chanson_id": "letyouloveme-c0bdc28535d1",
+      "titre": "Let You Love Me",
+      "artiste": "Rita Ora",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "tempo midtempo Phoenix"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Let You Love Me, Rita Ora, ballade pop; hésitation ballade vs pop principale"
+    },
+    {
+      "chanson_id": "poison-793cf7e4a2d7",
+      "titre": "Poison",
+      "artiste": "Rita Ora",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop dance générique"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Poison, Rita Ora, pop dance; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "cantblameagirlfortrying-2dfb61f18580",
+      "titre": "Cant Blame a Girl for Trying",
+      "artiste": "Sabrina Carpenter",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_country_crossover",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_folk",
+          "raison": "acoustique folk sans marqueur country fort"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Cant Blame a Girl for Trying, Sabrina Carpenter, pop folk/country douce Disney; hésitation R6/R7"
+    },
+    {
+      "chanson_id": "eyeswideopen-4a6e6bd618ac",
+      "titre": "Eyes Wide Open",
+      "artiste": "Sabrina Carpenter",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop teen générique"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "reconnu: Eyes Wide Open, Sabrina Carpenter, pop-rock teen; hésitation pop-rock vs pop principale"
+    },
+    {
+      "chanson_id": "nonsense-b1549467d8d2",
+      "titre": "Nonsense",
+      "artiste": "Sabrina Carpenter",
+      "bucket": "A_premier_coup",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.75,
+      "motif_inconnu": null,
+      "note": "reconnu: Nonsense de Sabrina Carpenter, pop-funk dance à hook parlé-chanté"
+    },
+    {
+      "chanson_id": "skin-bf58869f0e81",
+      "titre": "Skin",
+      "artiste": "Sabrina Carpenter",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rb",
+          "raison": "teinte R&B possible de Skin"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "themiddleofstartingover-4f99cd19f577",
+      "titre": "The Middle of Starting Over",
+      "artiste": "Sabrina Carpenter",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_folk",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_country_crossover",
+          "raison": "acoustique douce country"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "reconnu: The Middle of Starting Over, Sabrina Carpenter, pop folk; hésitation pop folk vs crossover country"
+    },
+    {
+      "chanson_id": "wellbethestars-413d08580179",
+      "titre": "Well Be the Stars",
+      "artiste": "Sabrina Carpenter",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_folk",
+          "raison": "débuts Disney acoustiques"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "leavethenighton-27e3344cef93",
+      "titre": "Leave The Night On",
+      "artiste": "Sam Hunt",
+      "bucket": "B_hesitant",
+      "genre": "country",
+      "sous_genre": "country_pop",
+      "alternatives": [
+        {
+          "genre": "country",
+          "sous_genre": "country_traditionnel",
+          "raison": "marqueurs country plus classiques"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Leave The Night On, Sam Hunt, country-pop à banjo/beat; hésitation country pop vs traditionnel"
+    },
+    {
+      "chanson_id": "takeyourtime-6fa831eeb0b7",
+      "titre": "Take Your Time",
+      "artiste": "Sam Hunt",
+      "bucket": "B_hesitant",
+      "genre": "country",
+      "sous_genre": "country_pop",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_country_crossover",
+          "raison": "ballade douce sans marqueur fort"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Take Your Time, Sam Hunt, country-pop ballade; hésitation R6"
+    },
+    {
+      "chanson_id": "babyyoumakemecrazy-23f2eb695f30",
+      "titre": "Baby You Make Me Crazy",
+      "artiste": "Sam Smith",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "neo_soul",
+          "raison": "soul pop de Sam Smith"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Baby You Make Me Crazy, Sam Smith, pop soul/funk; hésitation pop principale vs neo-soul"
+    },
+    {
+      "chanson_id": "burning-56e6913e3516",
+      "titre": "Burning",
+      "artiste": "Sam Smith",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade pop piano"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Burning, Sam Smith, ballade soul; hésitation R&B ballade vs pop ballade"
+    },
+    {
+      "chanson_id": "diamonds-588bee6d5742",
+      "titre": "Diamonds",
+      "artiste": "Sam Smith",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rb",
+          "raison": "phrasé soul/R&B"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Diamonds, Sam Smith, ballade pop soul; hésitation pop ballade vs pop R&B"
+    },
+    {
+      "chanson_id": "howdoyousleep-286909d66bed",
+      "titre": "How Do You Sleep?",
+      "artiste": "Sam Smith",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop dance générique"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: How Do You Sleep?, Sam Smith, pop dance; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "likeican-ce5137fbac17",
+      "titre": "Like I Can",
+      "artiste": "Sam Smith",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "neo_soul",
+          "raison": "groove soul"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Like I Can, Sam Smith, pop funk/soul; hésitation pop dance vs neo-soul"
+    },
+    {
+      "chanson_id": "moneyonmymind-ba396a3d43a2",
+      "titre": "Money on My Mind",
+      "artiste": "Sam Smith",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop upbeat générique"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Money on My Mind, Sam Smith, pop dance/soul; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "myoasis-db2ed3e1a0d6",
+      "titre": "My Oasis",
+      "artiste": "Sam Smith",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "dancehall de Burna Boy invité"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "reconnu: My Oasis, Sam Smith ft Burna Boy, pop R&B/dancehall; hésitation pop R&B vs pop dance"
+    },
+    {
+      "chanson_id": "onelastsong-1419b056661c",
+      "titre": "One Last Song",
+      "artiste": "Sam Smith",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_ballade",
+          "raison": "phrasé soul dominant"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: One Last Song, Sam Smith, ballade pop/soul; hésitation pop ballade vs R&B ballade"
+    },
+    {
+      "chanson_id": "todiefor-bd0e1fca8a83",
+      "titre": "To Die For",
+      "artiste": "Sam Smith",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_ballade",
+          "raison": "ballade soul au piano"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: To Die For, Sam Smith, ballade pop; hésitation pop ballade vs R&B ballade"
+    },
+    {
+      "chanson_id": "writingsonthewall-1d49150dc2c9",
+      "titre": "Writing's On The Wall",
+      "artiste": "Sam Smith",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "ecran_musical",
+          "sous_genre": "bande_originale_chantee",
+          "raison": "thème du film James Bond Spectre"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Writing's On The Wall, Sam Smith, ballade orchestre pour Bond; hésitation pop ballade vs bande originale chantée"
+    },
+    {
+      "chanson_id": "shedoesntmind-2a1fd794e315",
+      "titre": "She Doesn't Mind",
+      "artiste": "Sean Paul",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "dancehall sous production pop"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: She Doesn't Mind, Sean Paul, dancehall-pop; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "backtoyou-adf90d47778e",
+      "titre": "Back To You",
+      "artiste": "Selena Gomez",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "ballade midtempo"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Back To You, Selena Gomez, ballade pop; hésitation ballade vs pop principale"
+    },
+    {
+      "chanson_id": "badliar-1be1a774b8cc",
+      "titre": "Bad Liar",
+      "artiste": "Selena Gomez",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "électropop dansante de Bad Liar"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Bad Liar, Selena Gomez, électropop alternative; hésitation pop alternative vs pop dance"
+    },
+    {
+      "chanson_id": "killemwithkindness-67b091d2f34d",
+      "titre": "Kill Em With Kindness",
+      "artiste": "Selena Gomez",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "edm_festival",
+          "raison": "production EDM légère"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Kill Em With Kindness, Selena Gomez, pop dance; hésitation pop dance vs EDM"
+    },
+    {
+      "chanson_id": "savetheday-7dfe1223f566",
+      "titre": "Save the Day",
+      "artiste": "Selena Gomez",
+      "bucket": "C_recherche",
+      "genre": null,
+      "sous_genre": null,
+      "alternatives": [],
+      "confiance": 0.35,
+      "motif_inconnu": "sources_imprecises_sans_criteres_observables",
+      "note": "artiste_connu_chanson_inconnue; piste: identifier l'album et le tag détaillé de Save the Day de Selena Gomez (tag source pop seul); chanson non reconnue"
+    },
+    {
+      "chanson_id": "slowdown-e8a79325de8e",
+      "titre": "Slow Down",
+      "artiste": "Selena Gomez",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "edm_festival",
+          "raison": "EDM Stars Dance"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Slow Down, Selena Gomez, pop dance/EDM; hésitation pop dance vs EDM festival"
+    },
+    {
+      "chanson_id": "loveyoulikealovesong-b4876522335b",
+      "titre": "Love You Like A Love Song",
+      "artiste": "Selena Gomez & The Scene",
+      "bucket": "A_premier_coup",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.8,
+      "motif_inconnu": null,
+      "note": "reconnu: Love You Like A Love Song de Selena Gomez & The Scene, pop dance à refrain répété"
+    },
+    {
+      "chanson_id": "whosays-e973ba599f45",
+      "titre": "Who Says",
+      "artiste": "Selena Gomez & The Scene",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop teen générique"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Who Says, Selena Gomez & The Scene, pop-rock teen; hésitation pop-rock vs pop principale"
+    },
+    {
+      "chanson_id": "wolves-036e8d04f20b",
+      "titre": "Wolves",
+      "artiste": "Selena Gomez X Marshmello",
+      "bucket": "B_hesitant",
+      "genre": "dance_electronique",
+      "sous_genre": "edm_festival",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "chant Selena dominant, drop Marshmello"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Wolves, Selena Gomez x Marshmello, EDM pop; hésitation EDM vs pop dance (R4)"
+    },
+    {
+      "chanson_id": "darelalala-f9f31c5f795c",
+      "titre": "Dare (La La La)",
+      "artiste": "Shakira",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "latin",
+          "sous_genre": "latin_pop",
+          "raison": "marqueur latin de Dare"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Dare (La La La), Shakira, pop dance à percussions latines; hésitation pop dance vs latin pop"
+    },
+    {
+      "chanson_id": "empire-15d6e258d318",
+      "titre": "Empire",
+      "artiste": "Shakira",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade rock midtempo"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Empire, Shakira, ballade pop-rock; hésitation pop-rock vs ballade"
+    },
+    {
+      "chanson_id": "tryeverything-2602d0378aaa",
+      "titre": "Try Everything",
+      "artiste": "Shakira",
+      "bucket": "B_hesitant",
+      "genre": "ecran_musical",
+      "sous_genre": "bande_originale_chantee",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop générique du film"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Try Everything, Shakira pour Zootopie, chanson de film pop; hésitation bande originale chantée vs pop principale"
+    },
+    {
+      "chanson_id": "chantaje-4f79414bf708",
+      "titre": "Chantaje",
+      "artiste": "Shakira Featuring Maluma",
+      "bucket": "B_hesitant",
+      "genre": "latin",
+      "sous_genre": "reggaeton",
+      "alternatives": [
+        {
+          "genre": "latin",
+          "sous_genre": "latin_pop",
+          "raison": "latin-pop sans dembow dominant"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Chantaje, Shakira ft Maluma, reggaeton/latin pop; hésitation reggaeton vs latin pop"
+    },
+    {
+      "chanson_id": "perrofiel-b5facb258b5f",
+      "titre": "Perro Fiel",
+      "artiste": "Shakira Featuring Nicky Jam",
+      "bucket": "C_recherche",
+      "genre": null,
+      "sous_genre": null,
+      "alternatives": [],
+      "confiance": 0.35,
+      "motif_inconnu": "catalogue_muet_criteres_non_observables",
+      "note": "artiste_connu_chanson_inconnue; piste: vérifier si Perro Fiel (Shakira ft Nicky Jam) porte un dembow reggaeton structurel ou reste latin pop; tag source vide et chanson non reconnue"
+    },
+    {
+      "chanson_id": "cantremembertoforgetyou-16f8fae4b22d",
+      "titre": "Can't Remember To Forget You",
+      "artiste": "Shakira Featuring Rihanna",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "reggae-pop dansant"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Can't Remember To Forget You, Shakira ft Rihanna, pop-rock/reggae; hésitation pop-rock vs pop dance"
+    },
+    {
+      "chanson_id": "inmyblood-c54bb12f0dd1",
+      "titre": "In My Blood",
+      "artiste": "Shawn Mendes",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "montée ballade rock"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: In My Blood, Shawn Mendes, pop-rock ballade; hésitation pop-rock vs pop ballade"
+    },
+    {
+      "chanson_id": "memories-e49e342c8b67",
+      "titre": "Memories",
+      "artiste": "Shawn Mendes",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_folk",
+          "raison": "ballade guitare Handwritten"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "reconnu: Memories, Shawn Mendes, ballade pop piano; hésitation pop ballade vs pop folk"
+    },
+    {
+      "chanson_id": "mercy-91885eee78e9",
+      "titre": "Mercy",
+      "artiste": "Shawn Mendes",
+      "bucket": "A_premier_coup",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [],
+      "confiance": 0.8,
+      "motif_inconnu": null,
+      "note": "reconnu: Mercy de Shawn Mendes, pop-rock ballade à montée guitare/batterie"
+    },
+    {
+      "chanson_id": "ruin-f7964161c75e",
+      "titre": "Ruin",
+      "artiste": "Shawn Mendes",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rock",
+          "raison": "montée rock finale"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Ruin, Shawn Mendes, ballade guitare; hésitation pop ballade vs pop-rock"
+    },
+    {
+      "chanson_id": "whenyouregone-c1221a186947",
+      "titre": "When You're Gone",
+      "artiste": "Shawn Mendes",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade pop-rock 2022"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: When You're Gone, Shawn Mendes, pop-rock ballade; hésitation pop-rock vs pop ballade"
+    },
+    {
+      "chanson_id": "wherewereyouinthemorning-60801cd2fd92",
+      "titre": "Where Were You in the Morning?",
+      "artiste": "Shawn Mendes",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rb",
+          "raison": "phrasé R&B doux"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "reconnu: Where Were You in the Morning?, Shawn Mendes, ballade pop/R&B; hésitation pop ballade vs pop R&B"
+    },
+    {
+      "chanson_id": "wonder-5a587b9e9ec3",
+      "titre": "Wonder",
+      "artiste": "Shawn Mendes",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade piano rock"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Wonder, Shawn Mendes, pop-rock au piano; hésitation pop-rock vs pop ballade"
+    },
+    {
+      "chanson_id": "alive-7a58fe419d90",
+      "titre": "Alive",
+      "artiste": "Sia",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "power pop midtempo"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Alive, Sia, power ballade pop; hésitation pop ballade vs pop principale"
+    },
+    {
+      "chanson_id": "biggirlscry-c899a67f06ee",
+      "titre": "Big Girls Cry",
+      "artiste": "Sia",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "ballade pop générique"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Big Girls Cry, Sia, ballade pop; hésitation pop ballade vs pop principale"
+    },
+    {
+      "chanson_id": "birdsetfree-5671a8731093",
+      "titre": "Bird Set Free",
+      "artiste": "Sia",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "power ballade anthemique"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Bird Set Free, Sia, power ballade pop; hésitation pop ballade vs pop principale"
+    },
+    {
+      "chanson_id": "elasticheart-09839e9ba12b",
+      "titre": "Elastic Heart",
+      "artiste": "Sia",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_alternative",
+          "raison": "production trip-hop/pop de 1000 Forms of Fear"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Elastic Heart, Sia, pop dance/alternative; hésitation pop dance vs pop alternative"
+    },
+    {
+      "chanson_id": "helium-5a56dc1747e2",
+      "titre": "Helium",
+      "artiste": "Sia",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "edm_festival",
+          "raison": "production EDM de Helium"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Helium, Sia, pop dance; hésitation pop dance vs EDM"
+    },
+    {
+      "chanson_id": "moveyourbody-ac6aca318de6",
+      "titre": "Move Your Body",
+      "artiste": "Sia",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop dance générique"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Move Your Body, Sia, pop dance; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "snowman-4e51972ec767",
+      "titre": "Snowman",
+      "artiste": "Sia",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "ballade de Noël pop"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Snowman, Sia, ballade pop de Noël; hésitation pop ballade vs pop principale"
+    },
+    {
+      "chanson_id": "together-e549f9e674fe",
+      "titre": "Together",
+      "artiste": "Sia",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop du film Music"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Together, Sia (film Music), pop dance; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "unstoppable-94e7eea65711",
+      "titre": "Unstoppable",
+      "artiste": "Sia",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "pulsation dance sous chant"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Unstoppable, Sia, pop principale/power pop; hésitation pop principale vs pop dance"
+    },
+    {
+      "chanson_id": "thegreatest-7e7e14749550",
+      "titre": "The Greatest",
+      "artiste": "Sia Featuring Kendrick Lamar",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_pop",
+          "raison": "couplet Kendrick Lamar invité"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: The Greatest, Sia ft Kendrick Lamar, pop dance (couplet invité, R1); hésitation pop dance vs rap-pop"
+    },
+    {
+      "chanson_id": "firstoftheyearequinox-10e2d64b5c1f",
+      "titre": "First Of The Year (Equinox)",
+      "artiste": "Skrillex",
+      "bucket": "A_premier_coup",
+      "genre": "dance_electronique",
+      "sous_genre": "bass_music",
+      "alternatives": [],
+      "confiance": 0.85,
+      "motif_inconnu": null,
+      "note": "reconnu: First Of The Year (Equinox) de Skrillex, brostep à drop basse wobble"
+    },
+    {
+      "chanson_id": "beautifulradioedit-778f99395411",
+      "titre": "Beautiful Radio Edit",
+      "artiste": "Snoop Dogg",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "neo_soul",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_ballade",
+          "raison": "ballade R&B de Beautiful"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Beautiful (Radio Edit), Snoop Dogg ft Pharrell Williams, R&B/funk chanté; hésitation neo-soul vs R&B ballade, version radio"
+    },
+    {
+      "chanson_id": "darkred-51ff951147d0",
+      "titre": "Dark Red",
+      "artiste": "Steve Lacy",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "neo_soul",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_alternative",
+          "raison": "indie R&B guitare de Steve Lacy"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Dark Red, Steve Lacy, indie R&B/funk guitare; hésitation neo-soul vs pop alternative"
+    },
+    {
+      "chanson_id": "static-6bff6e8db669",
+      "titre": "Static",
+      "artiste": "Steve Lacy",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "neo_soul",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_alternative",
+          "raison": "pop indie de Steve Lacy"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "brokenclocks-ac71b0095713",
+      "titre": "Broken Clocks",
+      "artiste": "SZA",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "neo_soul",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_contemporain",
+          "raison": "R&B contemporain de SZA"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Broken Clocks, SZA, R&B/neo-soul; hésitation neo-soul vs R&B contemporain"
+    },
+    {
+      "chanson_id": "youbrokemefirst-d683bd897ed8",
+      "titre": "You Broke Me First.",
+      "artiste": "Tate McRae",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_alternative",
+          "raison": "ballade pop alternative virale"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: You Broke Me First., Tate McRae, ballade pop; hésitation pop ballade vs pop alternative"
+    },
+    {
+      "chanson_id": "22-36741a96ec49",
+      "titre": "22",
+      "artiste": "Taylor Swift",
+      "bucket": "A_premier_coup",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [],
+      "confiance": 0.85,
+      "motif_inconnu": null,
+      "note": "reconnu: 22 de Taylor Swift, pop principale Red"
+    },
+    {
+      "chanson_id": "alltoowell-782ea1841158",
+      "titre": "All Too Well",
+      "artiste": "Taylor Swift",
+      "bucket": "A_premier_coup",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.85,
+      "motif_inconnu": null,
+      "note": "reconnu: All Too Well de Taylor Swift, ballade pop-country au piano/guitare"
+    },
+    {
+      "chanson_id": "backtodecembertaylorsversion-33032e733a4e",
+      "titre": "Back To December (Taylor's Version)",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "country",
+      "sous_genre": "country_pop",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade pop avec cordes"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Back To December (Taylor's Version), Taylor Swift, ballade country-pop; hésitation country pop vs pop ballade"
+    },
+    {
+      "chanson_id": "betterthanrevengetaylorsversion-c5b07a9cb5f4",
+      "titre": "Better Than Revenge (Taylor's Version)",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "country",
+      "sous_genre": "country_rock",
+      "alternatives": [
+        {
+          "genre": "rock",
+          "sous_genre": "punk_pop",
+          "raison": "attaque punk-pop de Better Than Revenge"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Better Than Revenge (Taylor's Version), Taylor Swift, country-rock/punk-pop; hésitation country-rock vs punk-pop"
+    },
+    {
+      "chanson_id": "callitwhatyouwant-10735f1ba83a",
+      "titre": "Call It What You Want",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rb",
+          "raison": "teinte R&B de Reputation"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Call It What You Want, Taylor Swift, électropop alternative; hésitation pop alternative vs pop R&B"
+    },
+    {
+      "chanson_id": "champagneproblems-d4aa5a5f8663",
+      "titre": "Champagne Problems",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "folk",
+      "sous_genre": "folk_acoustique_moderne",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade piano pop à refrain"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Champagne Problems, Taylor Swift, folk acoustique au piano; hésitation folk vs pop ballade (R7)"
+    },
+    {
+      "chanson_id": "cleantaylorsversion-00ebe68b96ae",
+      "titre": "Clean (Taylor's Version)",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade synth-pop"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Clean (Taylor's Version), Taylor Swift, synth-pop alternative/ballade; hésitation pop alternative vs pop ballade"
+    },
+    {
+      "chanson_id": "corneliastreet-b90ec35b0794",
+      "titre": "Cornelia Street",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "folk",
+          "sous_genre": "auteur_compositeur_folk",
+          "raison": "piano narratif intime"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Cornelia Street, Taylor Swift, ballade piano pop; hésitation pop ballade vs auteur-compositeur folk"
+    },
+    {
+      "chanson_id": "delicate-6c4dc05d440e",
+      "titre": "Delicate",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_alternative",
+          "raison": "synth-pop onirique"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Delicate, Taylor Swift, synth-pop teintée R&B; hésitation pop R&B vs pop alternative"
+    },
+    {
+      "chanson_id": "enchantedtaylorsversion-81bdf419891d",
+      "titre": "Enchanted (Taylor's Version)",
+      "artiste": "Taylor Swift",
+      "bucket": "A_premier_coup",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [],
+      "confiance": 0.8,
+      "motif_inconnu": null,
+      "note": "reconnu: Enchanted (Taylor's Version) de Taylor Swift, power ballade pop orchestrale"
+    },
+    {
+      "chanson_id": "eyesopen-2e1f0143abaf",
+      "titre": "Eyes Open",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "country",
+          "sous_genre": "country_pop",
+          "raison": "racines country de Taylor Swift"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Eyes Open, Taylor Swift, pop-rock pour Hunger Games; hésitation pop-rock vs country pop"
+    },
+    {
+      "chanson_id": "gorgeous-f9ae6fcb22a0",
+      "titre": "Gorgeous",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "électropop funk générique"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Gorgeous, Taylor Swift, pop dance/funk; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "hauntedtaylorsversion-2905753498dc",
+      "titre": "Haunted (Taylor's Version)",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "country",
+      "sous_genre": "country_pop",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rock",
+          "raison": "montée rock dramatique"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Haunted (Taylor's Version), Taylor Swift, country-pop dramatique; hésitation country pop vs pop-rock"
+    },
+    {
+      "chanson_id": "hoax-1653a86b0d71",
+      "titre": "Hoax",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "folk",
+          "sous_genre": "folk_indie",
+          "raison": "piano sombre de Folklore"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "reconnu: hoax, Taylor Swift, ballade piano sombre de Folklore; hésitation pop ballade vs folk indie"
+    },
+    {
+      "chanson_id": "howyougetthegirl-5ff2f932d940",
+      "titre": "How You Get the Girl",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "funk-pop 1989 générique"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: How You Get the Girl, Taylor Swift, pop dance/funk; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "iforgotthatyouexisted-493758f8fa91",
+      "titre": "I Forgot That You Existed",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "funk-pop dansante de Lover"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: I Forgot That You Existed, Taylor Swift, funk-pop; hésitation pop principale vs pop dance"
+    },
+    {
+      "chanson_id": "londonboy-9d8bd01c56bd",
+      "titre": "London Boy",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_alternative",
+          "raison": "synth-pop atypique de Lover"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: London Boy, Taylor Swift, synth-pop; hésitation pop dance vs pop alternative"
+    },
+    {
+      "chanson_id": "longlivetaylorsversion-0ba45825648a",
+      "titre": "Long Live (Taylor's Version)",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "country",
+      "sous_genre": "country_pop",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rock",
+          "raison": "arena rock finale"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Long Live (Taylor's Version), Taylor Swift, country-pop arena; hésitation country pop vs pop-rock"
+    },
+    {
+      "chanson_id": "madwoman-db5b63a843bc",
+      "titre": "Mad Woman",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [
+        {
+          "genre": "folk",
+          "sous_genre": "folk_indie",
+          "raison": "piano folk de Folklore"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "reconnu: mad woman, Taylor Swift, chanson piano accusatoire de Folklore; hésitation pop alternative vs folk indie"
+    },
+    {
+      "chanson_id": "newromantics-37446ccda088",
+      "titre": "New Romantics",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "synth-pop 1989 générique"
+        }
+      ],
+      "confiance": 0.7,
+      "motif_inconnu": null,
+      "note": "reconnu: New Romantics, Taylor Swift, synth-pop dance 1989; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "ours-54cc47ebd38d",
+      "titre": "Ours",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "folk",
+      "sous_genre": "folk_acoustique_moderne",
+      "alternatives": [
+        {
+          "genre": "country",
+          "sous_genre": "country_traditionnel",
+          "raison": "guitare country douce de Speak Now"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Ours, Taylor Swift, folk acoustique/country douce; hésitation folk vs country traditionnel"
+    },
+    {
+      "chanson_id": "outofthewoods-3d892250fac6",
+      "titre": "Out Of The Woods",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "synth-pop mainstream"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Out Of The Woods, Taylor Swift, synth-pop alternative; hésitation pop alternative vs pop principale"
+    },
+    {
+      "chanson_id": "paperrings-4075246b950a",
+      "titre": "Paper Rings",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "country",
+      "sous_genre": "country_pop",
+      "alternatives": [
+        {
+          "genre": "folk",
+          "sous_genre": "folk_acoustique_moderne",
+          "raison": "ukulélé/guitare folk rapide"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Paper Rings, Taylor Swift, country-pop folk enlevée; hésitation country pop vs folk acoustique"
+    },
+    {
+      "chanson_id": "picturetoburnoriginalversion-3754cce83282",
+      "titre": "Picture to Burn Original Version",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "country",
+      "sous_genre": "country_rock",
+      "alternatives": [
+        {
+          "genre": "rock",
+          "sous_genre": "punk_pop",
+          "raison": "attaque punk-pop"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Picture to Burn Original Version, Taylor Swift, country-rock; hésitation country-rock vs punk-pop"
+    },
+    {
+      "chanson_id": "speaknowtaylorsversion-acc766a72dc2",
+      "titre": "Speak Now (Taylor's Version)",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "country",
+      "sous_genre": "country_pop",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade pop avec marqueurs country"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Speak Now (Taylor's Version), Taylor Swift, ballade country-pop à la guitare; hésitation country pop vs pop ballade"
+    },
+    {
+      "chanson_id": "teardropsonmyguitaralternatedemo-0b2adbe3ac79",
+      "titre": "Teardrops On My Guitar Alternate Demo",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "country",
+      "sous_genre": "country_pop",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "version démo plus pop"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "reconnu: Teardrops On My Guitar Alternate Demo, Taylor Swift, country-pop en version démo; hésitation country pop vs pop ballade, démo"
+    },
+    {
+      "chanson_id": "thearcher-94ad0dc7d26d",
+      "titre": "The Archer",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_alternative",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "synth-pop dansante de Lover"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: The Archer, Taylor Swift, synth-pop alternative; hésitation pop alternative vs pop dance"
+    },
+    {
+      "chanson_id": "welcometonewyork-4801bd5f3e76",
+      "titre": "Welcome To New York",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop dance générique"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Welcome To New York, Taylor Swift, pop dance; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "thelakes-633d7e4723b1",
+      "titre": "​the lakes",
+      "artiste": "Taylor Swift",
+      "bucket": "B_hesitant",
+      "genre": "folk",
+      "sous_genre": "folk_indie",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_alternative",
+          "raison": "indie pop piano/cordes"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: the lakes, Taylor Swift, folk indie au piano/cordes de Folklore; hésitation folk indie vs pop alternative"
+    },
+    {
+      "chanson_id": "safesound-7f1516712691",
+      "titre": "Safe & Sound",
+      "artiste": "Taylor Swift Featuring The Civil Wars",
+      "bucket": "B_hesitant",
+      "genre": "country",
+      "sous_genre": "americana",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_folk",
+          "raison": "folk pop mainstream"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Safe & Sound, Taylor Swift ft The Civil Wars, americana folk pour Hunger Games; hésitation americana vs pop folk"
+    },
+    {
+      "chanson_id": "ashotofrhythmandblues-4dd73d2717aa",
+      "titre": "A Shot Of Rhythm And Blues",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "rock",
+      "sous_genre": "rock_pop",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "soul_classique",
+          "raison": "cover R&B reprise en rock"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "badtome-74dda3605bf5",
+      "titre": "Bad to Me",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [
+        {
+          "genre": "rock",
+          "sous_genre": "rock_pop",
+          "raison": "livraison Beatles rock"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "becausetake1instrumental-bc2e5e5528e8",
+      "titre": "Because Take 1 / Instrumental",
+      "artiste": "The Beatles",
+      "bucket": "C_recherche",
+      "genre": null,
+      "sous_genre": null,
+      "alternatives": [],
+      "confiance": 0.35,
+      "motif_inconnu": "materiau_insuffisant_ou_inaccessible",
+      "note": "artiste_connu_chanson_inconnue; piste: écouter la prise instrumentale Because Take 1 des Beatles: sans chant, les critères vocaux de la taxonomie sont inobservables sur cette prise"
+    },
+    {
+      "chanson_id": "cryingwaitinghoping-1786f2c7122f",
+      "titre": "Crying Waiting Hoping",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "rock",
+      "sous_genre": "rock_pop",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "cover Buddy Holly en pop"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "fixingaholetake1-a5019dc15278",
+      "titre": "Fixing a Hole Take 1",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "rock",
+      "sous_genre": "rock_pop",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_alternative",
+          "raison": "psych-pop de Fixing a Hole"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "igotawoman-762d5b40d87d",
+      "titre": "I Got A Woman",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "rock",
+      "sous_genre": "rock_pop",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "soul_classique",
+          "raison": "cover Ray Charles soul"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "illbeonmyway-8cddcee03512",
+      "titre": "Ill Be On My Way",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "rock",
+          "sous_genre": "rock_pop",
+          "raison": "démo McCartney rock-pop"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "loveoftheloved-da964eae4a6c",
+      "titre": "Love of the Loved",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "soul_classique",
+          "raison": "démo ballade soul/pop"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "noreplydemo-ffe9ecc59959",
+      "titre": "No Reply Demo",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "rock",
+          "sous_genre": "rock_pop",
+          "raison": "démo rock-pop"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "obladiobladatake3-97cce272af79",
+      "titre": "Ob-La-Di Ob-La-Da Take 3",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "rock",
+      "sous_genre": "rock_pop",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "novelty pop d'Ob-La-Di"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; artiste_connu_chanson_inconnue; Ob-La-Di Ob-La-Da Take 3 des Beatles, prise Anthology d'une chanson pop-rock connue; hésitation rock-pop vs pop principale"
+    },
+    {
+      "chanson_id": "ohdarlingtake4-8d25fd0bce23",
+      "titre": "Oh Darling Take 4",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "soul_classique",
+          "raison": "ballade blues/soul d'Oh! Darling"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "septemberintherain-697d1628415a",
+      "titre": "September in the Rain",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "jazz",
+          "sous_genre": "jazz_vocal_crooner",
+          "raison": "standard chanté en crooner possible"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "standbyme-49a6f805c9c3",
+      "titre": "Stand By Me",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "soul_classique",
+          "raison": "cover Ben E. King soul"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Stand By Me, reprise des Beatles d'un standard soul connu; hésitation pop ballade vs soul classique (version BBC/Anthology hésitée)"
+    },
+    {
+      "chanson_id": "takegoodcareofmybaby-23aded0735da",
+      "titre": "Take Good Care of My Baby",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "cover Everly Brothers pop"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "thatsalrightmama-eeb76d204917",
+      "titre": "Thats Alright Mama",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "rock",
+      "sous_genre": "rock_pop",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "soul_classique",
+          "raison": "origine blues/Elvis"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "thehoneymoonsong-898de5975b34",
+      "titre": "The Honeymoon Song",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "rock",
+      "sous_genre": "rock_doux",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "standard ballade"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "toomuchmonkeybusiness-cd8a1f742e2d",
+      "titre": "Too Much Monkey Business",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "rock",
+      "sous_genre": "rock_pop",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "soul_classique",
+          "raison": "cover Chuck Berry rock'n'roll"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "whilemyguitargentlyweepsacousticversiontake2-d8c5097b5be7",
+      "titre": "While My Guitar Gently Weeps Acoustic Version / Take 2",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "folk",
+      "sous_genre": "folk_acoustique_moderne",
+      "alternatives": [
+        {
+          "genre": "rock",
+          "sous_genre": "rock_doux",
+          "raison": "version originale rock de While My Guitar Gently Weeps"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: While My Guitar Gently Weeps Acoustic Version / Take 2, Beatles, version acoustique guitare; hésitation folk acoustique vs rock doux d'origine"
+    },
+    {
+      "chanson_id": "youknowmyname-25e36afcfaaa",
+      "titre": "You Know My Name",
+      "artiste": "The Beatles",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_principale",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rock",
+          "raison": "novelty pop-rock des Beatles"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "sickboy-bee04ef90f1d",
+      "titre": "Sick Boy",
+      "artiste": "The Chainsmokers",
+      "bucket": "B_hesitant",
+      "genre": "dance_electronique",
+      "sous_genre": "edm_festival",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "chant dominant sur prod EDM"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Sick Boy, The Chainsmokers, EDM pop; hésitation EDM festival vs pop dance (R4)"
+    },
+    {
+      "chanson_id": "thisfeeling-d327fe56ec39",
+      "titre": "This Feeling",
+      "artiste": "The Chainsmokers Featuring Kelsea Ballerini",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_country_crossover",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "edm_festival",
+          "raison": "production Chainsmokers EDM"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: This Feeling, The Chainsmokers ft Kelsea Ballerini, country-pop crossover/EDM léger; hésitation crossover vs EDM"
+    },
+    {
+      "chanson_id": "allweknow-d82b2c45131e",
+      "titre": "All We Know",
+      "artiste": "The Chainsmokers Featuring Phoebe Ryan",
+      "bucket": "B_hesitant",
+      "genre": "dance_electronique",
+      "sous_genre": "edm_festival",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "chant Phoebe Ryan dominant"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: All We Know, The Chainsmokers ft Phoebe Ryan, EDM pop; hésitation EDM vs pop dance"
+    },
+    {
+      "chanson_id": "loveagain-05a9d42363a9",
+      "titre": "Love Again",
+      "artiste": "The Kid LAROI",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade pop chantée"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Love Again, The Kid LAROI, rap mélodique pop; hésitation rap mélodique vs pop ballade"
+    },
+    {
+      "chanson_id": "lightning-ea49b13cdbc7",
+      "titre": "Lightning",
+      "artiste": "The Wanted",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop dance de boyband"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "reconnu: Lightning, The Wanted, pop dance; hésitation pop dance vs pop principale"
+    },
+    {
+      "chanson_id": "walkslikerihanna-442741c7d26d",
+      "titre": "Walks Like Rihanna",
+      "artiste": "The Wanted",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "disco_funk",
+          "raison": "funk-pop de Walks Like Rihanna"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Walks Like Rihanna, The Wanted, funk-pop dance; hésitation pop dance vs disco-funk"
+    },
+    {
+      "chanson_id": "warzone-ed273d3db814",
+      "titre": "Warzone",
+      "artiste": "The Wanted",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "ballade de boyband"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "weownthenight-fe47145d089e",
+      "titre": "We Own The Night",
+      "artiste": "The Wanted",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop dance de boyband"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "afterhours-53f4a7d88d51",
+      "titre": "After Hours",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "trap",
+          "raison": "trap R&B sombre d'After Hours"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "bestfriends-b533d66fbd65",
+      "titre": "Best Friends",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rb",
+          "raison": "pop R&B possible"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "earnedit-03790c3b6e10",
+      "titre": "Earned It",
+      "artiste": "The Weeknd",
+      "bucket": "A_premier_coup",
+      "genre": "rb_soul",
+      "sous_genre": "rb_ballade",
+      "alternatives": [],
+      "confiance": 0.8,
+      "motif_inconnu": null,
+      "note": "reconnu: Earned It du Weeknd, ballade R&B/soul (Fifty Shades)"
+    },
+    {
+      "chanson_id": "faith-22529b27bfb6",
+      "titre": "Faith",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_contemporain",
+          "raison": "synthwave R&B de Dawn FM"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Faith, The Weeknd, synth-pop/dance Dawn FM; hésitation pop dance vs R&B contemporain"
+    },
+    {
+      "chanson_id": "falsealarm-0d32897dc082",
+      "titre": "False Alarm",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "trap R&B"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "hardesttolove-040c7b898392",
+      "titre": "Hardest To Love",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "disco_funk",
+          "raison": "funk pop d'After Hours"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "inthenight-34f3efdad343",
+      "titre": "In The Night",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "disco_funk",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "disco-pop chantée"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: In The Night, The Weeknd, disco-funk/funk-pop; hésitation disco-funk vs pop dance"
+    },
+    {
+      "chanson_id": "inyoureyes-5f6289a723bb",
+      "titre": "In Your Eyes",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "synth-funk pop"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "istheresomeoneelse-84bdd28b1915",
+      "titre": "Is There Someone Else?",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rb",
+          "raison": "R&B pop de Dawn FM"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "lessthanzero-f78d70404071",
+      "titre": "Less Than Zero",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_contemporain",
+          "raison": "synth-pop R&B"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "outoftime-a7b077035d35",
+      "titre": "Out Of Time",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rb",
+          "raison": "ballade R&B/pop"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "reminder-3ba36fbd8402",
+      "titre": "Reminder",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_contemporain",
+          "raison": "trap chanté R&B"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "sacrifice-08ea4bd03261",
+      "titre": "Sacrifice",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_contemporain",
+          "raison": "house-pop R&B de Dawn FM"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Sacrifice, The Weeknd, pop dance/house Dawn FM; hésitation pop dance vs R&B contemporain"
+    },
+    {
+      "chanson_id": "scaredtolive-82480554720f",
+      "titre": "Scared To Live",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade pop d'After Hours"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "snowchild-d22a98c99238",
+      "titre": "Snowchild",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "trap R&B"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "wickedgames-1d8642d1653e",
+      "titre": "Wicked Games",
+      "artiste": "The Weeknd",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade R&B lente"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "iwasneverthere-799c40f2dc1a",
+      "titre": "I Was Never There",
+      "artiste": "The Weeknd Featuring Gesaffelstein",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "electro",
+          "raison": "production Gesaffelstein électro"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "oneofthegirls-09e6d7497be9",
+      "titre": "One Of The Girls",
+      "artiste": "The Weeknd, Jennie & Lily Rose Depp",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rb",
+          "raison": "R&B pop de la série The Idol"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "flyaway-36116e603fae",
+      "titre": "Fly Away",
+      "artiste": "Tones and I",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_folk",
+          "raison": "pop folk dansante"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Fly Away, Tones and I, pop dance; hésitation pop dance vs pop folk"
+    },
+    {
+      "chanson_id": "neverseentherain-795edbf91040",
+      "titre": "Never Seen the Rain",
+      "artiste": "Tones and I",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_ballade",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_alternative",
+          "raison": "ballade piano alternative"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Never Seen the Rain, Tones and I, ballade pop au piano; hésitation pop ballade vs pop alternative"
+    },
+    {
+      "chanson_id": "50waystosaygoodbye-96e0cef0440f",
+      "titre": "50 Ways To Say Goodbye",
+      "artiste": "Train",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "rock",
+          "sous_genre": "rock_pop",
+          "raison": "guitares rock porteuses"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: 50 Ways To Say Goodbye, Train, pop-rock hommage; hésitation R2 pop-rock vs rock-pop"
+    },
+    {
+      "chanson_id": "angelinbluejeans-f2be7cca09b5",
+      "titre": "Angel In Blue Jeans",
+      "artiste": "Train",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_folk",
+          "raison": "folk-rock doux de Train"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "callingallangelsradioversion-456397653210",
+      "titre": "Calling All Angels - Radio Version",
+      "artiste": "Train",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade pop-rock"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Calling All Angels - Radio Version, Train, ballade pop-rock; hésitation pop-rock vs pop ballade"
+    },
+    {
+      "chanson_id": "mermaid-0df66a9bd368",
+      "titre": "Mermaid",
+      "artiste": "Train",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_folk",
+          "raison": "pop ukulélé de Train"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "playthatsong-22417195dac6",
+      "titre": "Play That Song",
+      "artiste": "Train",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop-rock générique"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Play That Song, Train, pop-rock à hook; hésitation pop-rock vs pop principale"
+    },
+    {
+      "chanson_id": "shakeupchristmas-af59ef89a19a",
+      "titre": "Shake Up Christmas",
+      "artiste": "Train",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_principale",
+          "raison": "pop de Noël générique"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "whenthefogrollsin-267246c25012",
+      "titre": "When The Fog Rolls In",
+      "artiste": "Train",
+      "bucket": "C_recherche",
+      "genre": null,
+      "sous_genre": null,
+      "alternatives": [],
+      "confiance": 0.35,
+      "motif_inconnu": "sources_imprecises_sans_criteres_observables",
+      "note": "artiste_connu_chanson_inconnue; piste: identifier l'album/l'année de When The Fog Rolls In de Train (tag source rock seul); chanson non reconnue"
+    },
+    {
+      "chanson_id": "astrothunder-918ad6ab7089",
+      "titre": "Astrothunder",
+      "artiste": "Travis Scott",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "trap psychédélique mélodique"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "butterflyeffect-f0608ac92a2e",
+      "titre": "Butterfly Effect",
+      "artiste": "Travis Scott",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "chant mélodique sur beat trap"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Butterfly Effect, Travis Scott, trap psychédélique; hésitation trap vs rap mélodique"
+    },
+    {
+      "chanson_id": "godscountry-1102d05035f0",
+      "titre": "God's Country",
+      "artiste": "Travis Scott",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "trap mélodique d'Utopia"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "goosebumps-2d0193eb1637",
+      "titre": "Goosebumps",
+      "artiste": "Travis Scott",
+      "bucket": "A_premier_coup",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.85,
+      "motif_inconnu": null,
+      "note": "reconnu: Goosebumps de Travis Scott ft Kendrick Lamar, trap à synthé sombre"
+    },
+    {
+      "chanson_id": "iknow-b3f2b35c8065",
+      "titre": "I Know ?",
+      "artiste": "Travis Scott",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "trap mélodique d'Utopia"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "sirens-6a139373949e",
+      "titre": "Sirens",
+      "artiste": "Travis Scott",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "hiphop_alternatif",
+          "raison": "prod psychédélique d'Astroworld"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "wakeup-625b4ba24786",
+      "titre": "Wake Up",
+      "artiste": "Travis Scott",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "trap mélodique"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "yosemite-4758881007d3",
+      "titre": "Yosemite",
+      "artiste": "Travis Scott",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "trap mélodique d'Astroworld"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "jumpsuit-b1d4cd2c926e",
+      "titre": "Jumpsuit",
+      "artiste": "twenty one pilots",
+      "bucket": "B_hesitant",
+      "genre": "rock",
+      "sous_genre": "rock_alternatif",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_rock",
+          "raison": "phrasé rapé/rock de twenty one pilots"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Jumpsuit, twenty one pilots, rock alternatif chanté; hésitation rock alternatif vs rap-rock"
+    },
+    {
+      "chanson_id": "levelofconcern-4fcfe60cb810",
+      "titre": "Level Of Concern",
+      "artiste": "twenty one pilots",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_alternative",
+          "raison": "funk-pop synthétique atypique"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Level Of Concern, twenty one pilots, funk-pop; hésitation pop dance vs pop alternative"
+    },
+    {
+      "chanson_id": "overcompensate-512b2c1bcbd1",
+      "titre": "Overcompensate",
+      "artiste": "twenty one pilots",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_rock",
+      "alternatives": [
+        {
+          "genre": "rock",
+          "sous_genre": "rock_alternatif",
+          "raison": "batterie rock dominante"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Overcompensate, twenty one pilots, rap-rock; hésitation rap-rock vs rock alternatif"
+    },
+    {
+      "chanson_id": "tearinmyheart-8a898789f1f3",
+      "titre": "Tear In My Heart",
+      "artiste": "twenty one pilots",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rock",
+      "alternatives": [
+        {
+          "genre": "rock",
+          "sous_genre": "punk_pop",
+          "raison": "inflexion punk-pop"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Tear In My Heart, twenty one pilots, pop-rock; hésitation pop-rock vs punk-pop"
+    },
+    {
+      "chanson_id": "corso-3e97f5f2fe89",
+      "titre": "Corso",
+      "artiste": "Tyler, The Creator",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "hiphop_alternatif",
+          "raison": "rap agressif de Tyler"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: CORSO, Tyler The Creator, rap/trap agressif; hésitation trap vs hip-hop alternatif"
+    },
+    {
+      "chanson_id": "earfquake-ebf7ae1613b2",
+      "titre": "EARFQUAKE",
+      "artiste": "Tyler, The Creator",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_rb",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "neo_soul",
+          "raison": "ballade soul d'IGOR"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: EARFQUAKE, Tyler The Creator, ballade pop soul sur IGOR; hésitation pop R&B vs neo-soul (R5)"
+    },
+    {
+      "chanson_id": "igorstheme-1134705f7e88",
+      "titre": "Igor's Theme",
+      "artiste": "Tyler, The Creator",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "hiphop_alternatif",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "trap",
+          "raison": "prod orchestrale trap"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "newmagicwand-1ddeea87dd02",
+      "titre": "New Magic Wand",
+      "artiste": "Tyler, The Creator",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "hiphop_alternatif",
+          "raison": "rap agressif au piano"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "okra-a4bc0c9f7b51",
+      "titre": "OKRA",
+      "artiste": "Tyler, The Creator",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "hiphop_alternatif",
+          "raison": "single rap de Tyler"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "puppet-42e905331272",
+      "titre": "Puppet",
+      "artiste": "Tyler, The Creator",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "hiphop_alternatif",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "neo_soul",
+          "raison": "ballade soul d'IGOR"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "sorrynotsorry-38d6ee180cae",
+      "titre": "Sorry Not Sorry",
+      "artiste": "Tyler, The Creator",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "hiphop_alternatif",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "rap mélodique jazzy"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "climax-d0c0efe50415",
+      "titre": "Climax",
+      "artiste": "Usher",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_ballade",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_contemporain",
+          "raison": "R&B contemporain lent"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Climax, Usher, ballade R&B; hésitation R&B ballade vs R&B contemporain"
+    },
+    {
+      "chanson_id": "uremindmeradioedit-1928200e9976",
+      "titre": "U Remind Me - Radio Edit",
+      "artiste": "Usher",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rb",
+          "raison": "refrain pop R&B clair"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: U Remind Me - Radio Edit, Usher, R&B contemporain; hésitation R&B contemporain vs pop R&B (R5)"
+    },
+    {
+      "chanson_id": "yeahinstrumentalversion-14a389061621",
+      "titre": "Yeah Instrumental Version",
+      "artiste": "Usher",
+      "bucket": "C_recherche",
+      "genre": null,
+      "sous_genre": null,
+      "alternatives": [],
+      "confiance": 0.35,
+      "motif_inconnu": "materiau_insuffisant_ou_inaccessible",
+      "note": "artiste_connu_chanson_inconnue; piste: partir de la version chantée de Yeah! d'Usher (cette entrée est la version instrumentale, critères vocaux absents)"
+    },
+    {
+      "chanson_id": "youremindme-916cd544b85d",
+      "titre": "You Remind Me",
+      "artiste": "Usher",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rb",
+          "raison": "pop R&B de 1997"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: You Remind Me, Usher, R&B contemporain; hésitation R&B contemporain vs pop R&B"
+    },
+    {
+      "chanson_id": "somethingincommon-b3e44d354d64",
+      "titre": "Something in Common",
+      "artiste": "Whitney Houston",
+      "bucket": "B_hesitant",
+      "genre": "rb_soul",
+      "sous_genre": "rb_contemporain",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_rb",
+          "raison": "duo pop R&B"
+        }
+      ],
+      "confiance": 0.55,
+      "motif_inconnu": null,
+      "note": "reconnu: Something in Common, Whitney Houston & Bobby Brown, duo R&B/new jack; hésitation R&B contemporain vs pop R&B"
+    },
+    {
+      "chanson_id": "thegreatestloveofall-aa00e0520cf3",
+      "titre": "The greatest love of all",
+      "artiste": "Whitney Houston",
+      "bucket": "A_premier_coup",
+      "genre": "rb_soul",
+      "sous_genre": "rb_ballade",
+      "alternatives": [],
+      "confiance": 0.85,
+      "motif_inconnu": null,
+      "note": "reconnu: The Greatest Love Of All de Whitney Houston, ballade soul/R&B à crescendo"
+    },
+    {
+      "chanson_id": "thatpower-b5364f103271",
+      "titre": "#thatPOWER",
+      "artiste": "will.i.am Featuring Justin Bieber",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "edm_festival",
+          "raison": "drop EDM de #thatPOWER"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: #thatPOWER, will.i.am ft Justin Bieber, pop dance/EDM; hésitation pop dance vs EDM festival (R4)"
+    },
+    {
+      "chanson_id": "bad-0df701c9b8e8",
+      "titre": "BAD!",
+      "artiste": "XXXTENTACION",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "chant emo mélodique"
+        }
+      ],
+      "confiance": 0.7,
+      "motif_inconnu": null,
+      "note": "reconnu: BAD!, XXXTentacion, trap/emo-rap au piano; hésitation trap vs rap mélodique"
+    },
+    {
+      "chanson_id": "changes-19ee2190b5fd",
+      "titre": "Changes",
+      "artiste": "XXXTENTACION",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade piano chantée"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Changes, XXXTentacion, ballade emo-rap mélodique; hésitation rap mélodique vs pop ballade"
+    },
+    {
+      "chanson_id": "everybodydiesintheirnightmares-9b489aaa2871",
+      "titre": "Everybody Dies In Their Nightmares",
+      "artiste": "XXXTENTACION",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "trap",
+          "raison": "beat trap sous chant"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Everybody Dies In Their Nightmares, XXXTentacion, emo-rap mélodique au piano; hésitation rap mélodique vs trap"
+    },
+    {
+      "chanson_id": "hope-6ca244f63b48",
+      "titre": "Hope",
+      "artiste": "XXXTENTACION",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "XXXTentacion trap mélodique"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "idontletgo-287d2e60c335",
+      "titre": "I Don't Let Go",
+      "artiste": "XXXTENTACION",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "trap",
+          "raison": "ballade trap de Skins"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "jocelynflores-8278de01eb7a",
+      "titre": "Jocelyn Flores",
+      "artiste": "XXXTENTACION",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [
+        {
+          "genre": "rb_soul",
+          "sous_genre": "rb_ballade",
+          "raison": "ballade piano chantée"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Jocelyn Flores, XXXTentacion, emo-rap mélodique au piano tonal; hésitation rap mélodique vs R&B ballade"
+    },
+    {
+      "chanson_id": "lookatme-5bb02c4b43a8",
+      "titre": "Look At Me!",
+      "artiste": "XXXTENTACION",
+      "bucket": "A_premier_coup",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [],
+      "confiance": 0.85,
+      "motif_inconnu": null,
+      "note": "reconnu: Look At Me! de XXXTentacion, trap viral à 808"
+    },
+    {
+      "chanson_id": "moonlight-4b3746ae212e",
+      "titre": "Moonlight",
+      "artiste": "XXXTENTACION",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "trap",
+          "raison": "trap mélodique à la guitare"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Moonlight, XXXTentacion, emo-rap mélodique à la guitare; hésitation rap mélodique vs trap"
+    },
+    {
+      "chanson_id": "numb-dde35b259a7c",
+      "titre": "Numb",
+      "artiste": "XXXTENTACION",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "trap",
+          "raison": "XXXTentacion mélodique"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "revenge-429ef458ff06",
+      "titre": "Revenge",
+      "artiste": "XXXTENTACION",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_melodique",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "trap",
+          "raison": "trap au piano"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Revenge, XXXTentacion, emo-rap mélodique au piano; hésitation rap mélodique vs trap"
+    },
+    {
+      "chanson_id": "breathe-dc6ad8756883",
+      "titre": "Breathe",
+      "artiste": "Yeat",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "rage trap de Yeat"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "poppin-221d689b4b9e",
+      "titre": "Poppin",
+      "artiste": "Yeat",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "trap mélodique de Yeat"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "split-0594f678b7d7",
+      "titre": "Split",
+      "artiste": "Yeat",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "hiphop_alternatif",
+          "raison": "rage synth de Yeat"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "talk-3cb361940edc",
+      "titre": "Talk",
+      "artiste": "Yeat",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "trap mélodique de Yeat"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "whodoyoulove-60bac8004708",
+      "titre": "Who Do You Love?",
+      "artiste": "YG Featuring Drake",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "rap_pop",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "trap",
+          "raison": "trap west coast"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Who Do You Love?, YG ft Drake, rap-pop/trap à hook; hésitation rap-pop vs trap"
+    },
+    {
+      "chanson_id": "goloko-673b4a642435",
+      "titre": "Go Loko",
+      "artiste": "YG, Tyga & Jon Z",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_pop",
+          "raison": "hook chanté possible"
+        }
+      ],
+      "confiance": 0.5,
+      "motif_inconnu": null,
+      "note": "artiste_connu_chanson_inconnue; style homogène de l'artiste certain, chanson non reconnue précisément"
+    },
+    {
+      "chanson_id": "digits-ac239df525ef",
+      "titre": "Digits",
+      "artiste": "Young Thug",
+      "bucket": "B_hesitant",
+      "genre": "rap_hiphop",
+      "sous_genre": "trap",
+      "alternatives": [
+        {
+          "genre": "rap_hiphop",
+          "sous_genre": "rap_melodique",
+          "raison": "Young Thug mélodique"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Digits, Young Thug, trap Slime Season; hésitation trap vs rap mélodique"
+    },
+    {
+      "chanson_id": "lushlife-616c1aad6cc2",
+      "titre": "Lush Life",
+      "artiste": "Zara Larsson",
+      "bucket": "A_premier_coup",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [],
+      "confiance": 0.8,
+      "motif_inconnu": null,
+      "note": "reconnu: Lush Life de Zara Larsson, pop dance tropicale"
+    },
+    {
+      "chanson_id": "neverforgetyou-6edff3243b14",
+      "titre": "Never Forget You",
+      "artiste": "Zara Larsson & MNEK",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_ballade",
+          "raison": "ballade dance-pop"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: Never Forget You, Zara Larsson & MNEK, pop dance; hésitation pop dance vs pop ballade"
+    },
+    {
+      "chanson_id": "happynow-6642f93f6535",
+      "titre": "Happy Now",
+      "artiste": "Zedd & Elley Duhe",
+      "bucket": "B_hesitant",
+      "genre": "dance_electronique",
+      "sous_genre": "edm_festival",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "chant Elley Duhe dominant"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: Happy Now, Zedd & Elley Duhe, EDM pop; hésitation EDM vs pop dance (R4)"
+    },
+    {
+      "chanson_id": "365-80f224cd5cb7",
+      "titre": "365",
+      "artiste": "Zedd & Katy Perry",
+      "bucket": "B_hesitant",
+      "genre": "pop",
+      "sous_genre": "pop_dance",
+      "alternatives": [
+        {
+          "genre": "dance_electronique",
+          "sous_genre": "edm_festival",
+          "raison": "production Zedd EDM pop"
+        }
+      ],
+      "confiance": 0.6,
+      "motif_inconnu": null,
+      "note": "reconnu: 365, Zedd & Katy Perry, pop dance/EDM; hésitation pop dance vs EDM"
+    },
+    {
+      "chanson_id": "iwantyoutoknow-243e7eafd2fa",
+      "titre": "I Want You To Know",
+      "artiste": "Zedd Featuring Selena Gomez",
+      "bucket": "B_hesitant",
+      "genre": "dance_electronique",
+      "sous_genre": "edm_festival",
+      "alternatives": [
+        {
+          "genre": "pop",
+          "sous_genre": "pop_dance",
+          "raison": "chant Selena dominant sur house"
+        }
+      ],
+      "confiance": 0.65,
+      "motif_inconnu": null,
+      "note": "reconnu: I Want You To Know, Zedd ft Selena Gomez, EDM/house pop; hésitation EDM vs pop dance (R4)"
+    }
+  ],
+  "totaux": {
+    "total": 221,
+    "A_premier_coup": 14,
+    "B_hesitant": 200,
+    "C_recherche": 7
+  }
+}
