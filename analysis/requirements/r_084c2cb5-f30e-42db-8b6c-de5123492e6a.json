@@ -1,6 +1,6 @@
 {
  "requirement_id": "r_084c2cb5-f30e-42db-8b6c-de5123492e6a",
- "summary": "Cinq limites mesurées du lot pop de 100 (couverture, étiquettes, projections sans tempo, jargon et fiabilité du lookup, cache de 166 Mio dont 162 Mio de zip entier) levées en cinq chantiers bornés et dépendants : 55 cache sans doublons (audit, intervalles exacts, purge vérifiée sha, rejeu, garde), 56 projection v2 ≤64 Ko rejouée sur le lot (tempo en bpm en tête, non_porte nommé), 57 étiquetage genre/sous-genre des 1 331 chansons (taxonomie publiée, sources et désaccords conservés, inconnu seulement motivé, contrôle humain), 58 analyse du corpus entier en pilote + 13 tranches séquentielles bornées avec arrêts chiffrés et réconciliation exacte, 59 lexique humain par famille de détecteurs, fiabilité par effectifs (≥3 chansons en ligne principale) et rendu français d'abord rejoué sur des questions canoniques. 328 tâches acceptées conservées inchangées, 44 tâches nouvelles courtes, aucune retirée ni modifiée. Rien de livré à ce stade.",
+ "summary": "Cinq limites mesurées du lot pop de 100 (couverture, étiquettes, projections sans tempo, jargon et fiabilité du lookup, cache de 166 Mio dont 162 Mio de zip entier) levées en cinq chantiers bornés et dépendants : 55 cache sans doublons (audit, intervalles exacts, purge vérifiée sha, rejeu, garde), 56 projection v2 ≤64 Ko rejouée sur le lot (tempo en bpm en tête, non_porte nommé), 57 étiquetage genre/sous-genre des 1 331 chansons (taxonomie publiée, sources et désaccords conservés, inconnu seulement motivé, contrôle humain), 58 analyse du corpus entier en pilote + 13 tranches séquentielles bornées avec arrêts chiffrés et réconciliation exacte, 59 lexique humain par famille de détecteurs, fiabilité par effectifs (≥3 chansons en ligne principale) et rendu français d'abord rejoué sur des questions canoniques. 328 tâches acceptées conservées inchangées, 47 tâches nouvelles courtes, aucune retirée ni modifiée. Rien de livré à ce stade.",
  "chantiers": [
   {
    "key": "r55-pop-cache-sans-doublons",
@@ -2486,13 +2486,72 @@
    ]
   },
   {
+   "key": "r58-sous-reconciliation-tranches-01-07",
+   "action": "add",
+   "reason": "Fan-in borné (≤8 dépendances) : la réconciliation globale ne peut pas dépendre directement de treize tranches.",
+   "chantier_id": "r58-pop-analyse-corpus-entier",
+   "title": "Sous-réconciliation des tranches 01–07 : comptes partiels disjoints et refus nommés par cause",
+   "objective": "Regrouper les mesures des tranches 01–07 en un sous-total vérifiable avant la réconciliation globale, pour que celle-ci n'ait que deux entrées au lieu de treize. Contribution à l'usage idéal : la complétude du corpus entier se prouve par additions bornées et rejouables, jamais par un comptage opaque.",
+   "scope": "Extension bornée de corpus/pop/tools/pop_tranche.py --reconcile-part (lecture seule des plan, sélections et shards v2 des tranches 01–07, du lot-01 v2 et du pilote) ; sortie committée corpus/pop/projections-v2/reconciliation-partiel-01-07.json (comptes par tranche, par cause de refus, par palier charté/artiste ; ensemble d'identités disjoint).",
+   "files": [
+    "corpus/pop/projections-v2/reconciliation-partiel-01-07.json",
+    "corpus/pop/tools/pop_tranche.py"
+   ],
+   "acceptance_criteria": [
+    "Le sous-total est la somme exacte des mesures publiées des tranches 01–07 (identités disjointes, aucun doublon ni oubli dans ce périmètre) ou le rapport échoue nommément",
+    "Les refus par cause et les biais des tranches 01–07 sont repris tels quels depuis les mesures de tranches, avec leurs dénominateurs",
+    "Aucune projection >65 536 o dans les shards comptés (garde r56 rejouée sur ce périmètre)"
+   ],
+   "validation": [
+    "timeout 300 python3 corpus/pop/tools/pop_tranche.py --reconcile-part 1 7 --out corpus/pop/projections-v2/reconciliation-partiel-01-07.json"
+   ],
+   "depends_on": [
+    "r58-tranche-01",
+    "r58-tranche-02",
+    "r58-tranche-03",
+    "r58-tranche-04",
+    "r58-tranche-05",
+    "r58-tranche-06",
+    "r58-tranche-07"
+   ]
+  },
+  {
+   "key": "r58-sous-reconciliation-tranches-08-13",
+   "action": "add",
+   "reason": "Fan-in borné (≤8 dépendances) : seconde moitié de la partition avant réconciliation globale.",
+   "chantier_id": "r58-pop-analyse-corpus-entier",
+   "title": "Sous-réconciliation des tranches 08–13 : comptes partiels disjoints et refus nommés par cause",
+   "objective": "Regrouper les mesures des tranches 08–13 en un sous-total vérifiable avant la réconciliation globale. Contribution à l'usage idéal : la complétude du corpus entier se prouve par additions bornées et rejouables, tranche par tranche.",
+   "scope": "Extension bornée de corpus/pop/tools/pop_tranche.py --reconcile-part (lecture seule des plan, sélections et shards v2 des tranches 08–13) ; sortie committée corpus/pop/projections-v2/reconciliation-partiel-08-13.json (comptes par tranche, par cause de refus, par palier ; ensemble d'identités disjoint).",
+   "files": [
+    "corpus/pop/projections-v2/reconciliation-partiel-08-13.json",
+    "corpus/pop/tools/pop_tranche.py"
+   ],
+   "acceptance_criteria": [
+    "Le sous-total est la somme exacte des mesures publiées des tranches 08–13 (disjointes) ou le rapport échoue nommément",
+    "Les refus par cause et les biais des tranches 08–13 sont repris tels quels, avec dénominateurs",
+    "Aucune projection >65 536 o dans les shards comptés (garde r56 rejouée sur ce périmètre)"
+   ],
+   "validation": [
+    "timeout 300 python3 corpus/pop/tools/pop_tranche.py --reconcile-part 8 13 --out corpus/pop/projections-v2/reconciliation-partiel-08-13.json"
+   ],
+   "depends_on": [
+    "r58-tranche-08",
+    "r58-tranche-09",
+    "r58-tranche-10",
+    "r58-tranche-11",
+    "r58-tranche-12",
+    "r58-tranche-13"
+   ]
+  },
+  {
    "key": "r58-reconciliation-globale",
    "action": "add",
-   "reason": "La réconciliation est le critère de complétude du chantier D : elle convertit treize mesures de tranches en une partition prouvée des 1 331 identités.",
+   "reason": "La réconciliation est le critère de complétude du chantier D : elle convertit les deux sous-réconciliations de tranches (elles-mêmes fan-in bornés des treize tranches) en une partition prouvée des 1 331 identités.",
    "chantier_id": "r58-pop-analyse-corpus-entier",
    "title": "Réconciliation finale du corpus entier : partition exacte des 1 331 identités en projections v2 et refus nommés par cause",
    "objective": "Prouver que l'extension est complète et sans perte : les 1 331 identités acquises se partitionnent exactement entre projections v2 committées et refus nommés. Contribution à l'usage idéal : le lookup sur corpus entier ne doit jamais ni perdre une chanson en silence ni en compter deux.",
-   "scope": "Nouvel outil borné corpus/pop/tools/pop_tranche.py --reconcile (lecture seule des artefacts committés : plan, sélections, shards de projections v2 y compris lot-01 v2 et pilote, mesures de tranches, manifeste committé) ; sorties committées corpus/pop/projections-v2/reconciliation.json et reconciliation.md.",
+   "scope": "Nouvel outil borné corpus/pop/tools/pop_tranche.py --reconcile (lecture seule des artefacts committés : plan, sélections, shards de projections v2 y compris lot-01 v2 et pilote, sous-réconciliations 01–07 et 08–13, mesures de tranches, manifeste committé) ; sorties committées corpus/pop/projections-v2/reconciliation.json et reconciliation.md.",
    "files": [
     "corpus/pop/projections-v2/reconciliation.json",
     "corpus/pop/tools/pop_tranche.py"
@@ -2507,19 +2566,8 @@
     "timeout 600 python3 corpus/pop/tools/pop_tranche.py --reconcile --out corpus/pop/projections-v2/reconciliation.json"
    ],
    "depends_on": [
-    "r58-tranche-01",
-    "r58-tranche-02",
-    "r58-tranche-03",
-    "r58-tranche-04",
-    "r58-tranche-05",
-    "r58-tranche-06",
-    "r58-tranche-07",
-    "r58-tranche-08",
-    "r58-tranche-09",
-    "r58-tranche-10",
-    "r58-tranche-11",
-    "r58-tranche-12",
-    "r58-tranche-13"
+    "r58-sous-reconciliation-tranches-01-07",
+    "r58-sous-reconciliation-tranches-08-13"
    ]
   },
   {
@@ -2771,9 +2819,39 @@
    ]
   },
   {
+   "key": "r59-lexique-assemble-controle",
+   "action": "add",
+   "reason": "Fan-in borné (≤8 dépendances) : le rendu humain dépend du lexique assemblé et contrôlé, pas de neuf entrées directes.",
+   "chantier_id": "r59-pop-lookup-langage-humain",
+   "title": "Assemblage et contrôle du lexique complet : couverture fermée des facettes exposées, repli technique nommé",
+   "objective": "Assembler les sept familles de lexique en un lexique committé unique et prouver que chaque facette/détecteur exposé par le lookup y a une entrée humaine relue ou un repli technique nommé. Contribution à l'usage idéal : aucun jargon de détecteur ne peut fuiter en réponse sans traduction relue ni limite écrite, et aucune métaphore inventée.",
+   "scope": "Nouveau corpus/pop/lexique.json assemblé depuis les livrables des sept tâches de familles (lecture seule), contrôle borné corpus/pop/tools/lexique_check.py : couverture fermée contre l'inventaire des facettes/détecteurs exposés (tâche r59-lexique-schema-inventaire), schéma fermé par entrée {facette, nom_fr, définition_relecture_code, formulation_type, repli_technique_motive}, aucun champ hors schéma.",
+   "files": [
+    "corpus/pop/lexique.json",
+    "corpus/pop/tools/lexique_check.py"
+   ],
+   "acceptance_criteria": [
+    "Couverture fermée : chaque facette/détecteur exposé par le lookup a exactement une entrée humaine relue contre le code source cité, ou un repli publié sous nom technique avec limite écrite — les entrées sans traduction fidèle ne portent aucune métaphore",
+    "Le contrôle échoue nommément sur : facette exposée sans entrée, entrée sans relecture citée, nom humain affirmant plus que le détecteur (contrôle par champ fermé : interdictions couplet/refrain comme vérité, « plus fort » sur mesure rythmique seule)",
+    "Le lexique assemblé est versionné avec sa date et l'inventaire source ; toute facette future sans entrée bloque le rendu humain (refus nommé dans r59-rendu-humain-lookup)"
+   ],
+   "validation": [
+    "timeout 300 python3 corpus/pop/tools/lexique_check.py corpus/pop/lexique.json"
+   ],
+   "depends_on": [
+    "r59-lexique-rythme-metrique",
+    "r59-lexique-hauteur-harmonie",
+    "r59-lexique-batterie",
+    "r59-lexique-basse",
+    "r59-lexique-densite",
+    "r59-lexique-repetition-forme",
+    "r59-lexique-voix"
+   ]
+  },
+  {
    "key": "r59-rendu-humain-lookup",
    "action": "add",
-   "reason": "Le rendu final dépend de tout : lexique complet, fiabilité en place et corpus entier réconcilié — le brancher avant livrerait un français sur un corpus partiel présenté comme entier.",
+   "reason": "Le rendu final dépend du lexique assemblé et contrôlé (fan-in des sept familles), de la fiabilité par effectifs et du corpus entier réconcilié — le brancher avant livrerait un français sur un corpus partiel présenté comme entier.",
    "chantier_id": "r59-pop-lookup-langage-humain",
    "title": "Rendu humain du lookup : français d'abord (noms, comptes, unités), codes techniques en citation, genre avec source et confiance",
    "objective": "Réécrire la présentation des réponses pour un musicien : le français ordinaire ouvre chaque réponse, le jargon technique devient une citation de fin vérifiable. Contribution à l'usage idéal : les questions du critère principal (« rock des années 2010, avec quel effectif ? », comparaison de sous-genres en tempo/métriques/batterie) deviennent répondables en lecture directe.",
@@ -2791,13 +2869,7 @@
     "timeout 300 python3 analysis/anamu/pop_lookup.py genre rock --limit 20 (sortie humaine bornée + JSON, sur le corpus disponible à ce stade)"
    ],
    "depends_on": [
-    "r59-lexique-rythme-metrique",
-    "r59-lexique-hauteur-harmonie",
-    "r59-lexique-batterie",
-    "r59-lexique-basse",
-    "r59-lexique-densite",
-    "r59-lexique-repetition-forme",
-    "r59-lexique-voix",
+    "r59-lexique-assemble-controle",
     "r59-fiabilite-effectifs",
     "r58-reconciliation-globale"
    ]
