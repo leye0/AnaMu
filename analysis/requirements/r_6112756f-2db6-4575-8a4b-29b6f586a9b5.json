@@ -1,0 +1,1793 @@
+{
+ "requirement_id": "r_6112756f-2db6-4575-8a4b-29b6f586a9b5",
+ "summary": "Nouveau chantier 54 (r54-pop-billboard-lot100-lookup, 7 tâches) : jonction catalogue pop Billboard ↔ traits détectés sur un premier lot borné et mesuré de 100 chansons. Emplacement canonique privé unique ~/projects/anamu-data/pop/ (lot-01/ + cache/ Range réutilisé, une seule copie, aucun MIDI/parole dans le dépôt), sélection reproductible publiée (114 éligibles catalogue au bilan borné), mesure sha256 streaming avant analyse (classes nommées), 100 runs analyse-piece séquentiels sous enveloppe avec projections bornées seules conservées (rapports purgés), lookup déterministe dans les deux sens sur trait_index (effectifs, médianes, lift, citations), validation par rejeu sans données privées. Les 321 tâches acceptées sont conservées inchangées ; objectif G27 et section Usage idéal ajoutés à GOAL.md. Rien de livré à ce stade.",
+ "chantiers": [
+  {
+   "key": "r54-pop-billboard-lot100-lookup",
+   "title": "Premier lot pop Billboard analysé et interrogeable : 100 chansons bornées, mesure sha-conforme, projections de traits et lookup genre/année/artiste ↔ traits",
+   "brief": "Transformer une tranche mesurée du corpus pop Billboard déjà acquis en connaissance interrogeable (besoin r_6112756f). Contribution à l'usage idéal : la mémoire empirique d'AnaMu devient interrogeable dans les deux sens — « quels traits détectés caractérisent telle période, tel artiste ou tel genre source dans ce lot, avec quel effectif et quel écart au reste ? » et « quelles chansons partagent tel faisceau de traits ? » — par réponses reproductibles et citées, sans copie d'œuvre. Périmètre borné : 100 chansons sélectionnées de façon reproductible (priorité song_top5, étiquette de genre source pop, sounding_channel_count ≥3, sha-conformes) ; emplacement canonique privé unique ~/projects/anamu-data/pop/ (lot-01/ source de vérité + cache/ Range réutilisé, une seule copie, jamais de MIDI/parole dans le dépôt, un worktree ou $TMPDIR) ; mesure de réconciliation sha en lecture seule publiée avant toute analyse (classes ok/manquant/mismatch/extra nommées) ; analyse analyse-piece séquentielle sous l'enveloppe existante (un run lourd, ≤60 s/chanson, ≤25 Mio, RAM/CPU ≤50 %, timeout explicite), rapports complets purgés après extraction de projections bornées ; lookup déterministe par-dessus trait_index (effectifs, médianes, lift vs reste du lot, jamais un pourcentage sans dénominateur ; citations titre/artiste/sha256/preuve Billboard). Honnêtetés : genre source non vérifié (sous-genre inféré publié comme inféré), année de classement jamais année de sortie, dates déclarées non vérifiées, traits vocaux pondérés/exclus du lookup principal avec limite publiée, répétitions mesurées jamais nommées couplet/refrain comme vérité, échecs nommés. Extension au-delà de 100 seulement sur décision fondée sur les mesures publiées du lot (temps, tailles, rendements, taux d'échec). Chantier additif et parallèle : ni compteurs universitaires, ni théories du moteur, ni formes détectées promues. Constat de départ vérifié borné : 114 candidatures catalogue aux trois critères sans doublon de sha MIDI, ~/projects/anamu-data/pop/ absent, trait_index v1 sans métadonnées corpus ni agrégats. Rien de livré à ce stade."
+  }
+ ],
+ "tasks": [
+  {
+   "key": "t_b7192187-7cf4-4d06-b649-5c808b7ea32d",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_b540db1d-91d7-4eba-a25e-585efb8b8c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_93048092-9607-40a0-8bc0-848edeadbbc2",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_51424966-136d-468d-8527-7bc0b8a77df0",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_f0703e3c-bd0f-4b54-a0bc-e21401017dfe",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_828404e4-1f57-4397-98e2-f06e7e2960f8",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_94fda58f-c8c3-4c0f-82b0-c72322ad2868",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_ae1e98ab-b99d-4a7b-a35f-658ca950e233",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_d107c38e-e9bf-4627-8b05-cb8ae596b774",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_3b4ebeba-60e9-4868-858a-44c997083404",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_57e7af9c-e0b7-418a-ab05-f5571c0e8654",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_49318ea3-3596-44e0-8bbd-b4d42c78acec",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_8add70cd-f853-40ae-9d24-4d99c31528c7",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_eba3bbed-782c-402a-b2f9-285d71a50d07",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_9a1c4aaa-4e90-4c23-9f3a-4aa0eaaeda1a",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a4fd2735-75a1-411a-8493-46418add7ece",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_438cdba5-ccb7-4815-ae30-6dfb790c4d8e",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a1bee957-6f2b-4256-a1af-e4ef95e51fc8",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_b4e1f056-0775-4488-9fa5-d6cb96bea5dd",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_bebcbe7e-40e8-46dc-9056-30d57325c4a6",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_4a5cd582-c977-4171-a2db-81e741f19d42",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_80462417-c05a-4cc4-b65f-f2d71858b763",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_6982612d-0d6f-4df9-81ea-a3576f5f2cdb",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_14238613-a68a-4ae0-99e6-53a6d819a461",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_60703975-0d38-4dc8-a9dd-ccc72cd50f4e",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_90bfd890-9b30-4423-b34c-e20775d0cc62",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_550fb49c-e3b9-4c4d-8e3f-e60abc2a5577",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_30140a5a-5d27-4b89-93f1-cf69c7ba1d93",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a2824d4a-dac8-4bfb-94d4-7a676a7b06a0",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_8b078cab-943e-45dc-bf44-6c5f44f2c06f",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_c428b654-1836-4f75-bc68-d9bb86968999",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_39960b91-0149-4f20-a8d9-d8d301f4c06b",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_2e7af238-2cb7-4ace-9955-8dc93fe055ba",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_670e43d2-c157-43bd-adef-5e6f93c42d76",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_6b6eb59c-aafb-421c-99ae-1b4545992790",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_1db34652-94a6-4c44-af6a-616503c9c5d1",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_5c67f7cd-31bf-4a7c-b78d-de6bbc8a5030",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_38eb4c66-c99a-45f2-b900-d48dbe9d301c",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_db8b6f8f-c21d-4e7f-81e4-ae8f6f62684f",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_994c0c49-d182-4481-a17f-5be73d66ffb1",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a533c3c9-4573-41f8-b193-60b7ae9e8312",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_0f869fb2-b9af-415e-94db-81824bc2f2c6",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_95b1a634-2169-417b-94b9-50b66b056e5f",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_52f66992-e96e-44b3-9335-7035a63ff766",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_73bd04be-18a0-4f21-8093-d590c861b456",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_1519bc78-55f5-4fa1-b1c8-894f00174f79",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_566e0a17-b01c-48ec-888a-40eeac077625",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_1a886add-3bf9-44f6-ad3e-d38b20d10a4e",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_1ed46938-1c0d-4e9f-93e6-fc8d39b0b0c8",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_4ba340ff-6240-4e3a-ad95-aeae53b5074b",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a690b8f4-04b9-49e2-8861-0cf28110c3d3",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a1d73278-baae-4294-8a65-db50ea7be33d",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_ed89493f-308a-4def-9521-637f4664087c",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_76333c1e-4d64-4969-831d-ea6437805af3",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_3e4bc3b9-0830-4e6f-a236-6c00178854a8",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_d30e1c9f-2869-4a7d-a6a0-16c570a99e88",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_ce5ba998-b08e-4cbe-aef6-a90cd998e901",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a96b6a83-71e4-437a-ba5b-eed76f6e2b30",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_94323b05-dcda-496a-b50b-aa73dff606b6",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_27f68d94-c0c0-4202-bd83-d2dd36629fb4",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_fe231a75-fd67-4044-9629-6da3d6f01e81",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_d9542a01-f5b1-4386-86bb-e4dd5c397c06",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a4ccfc74-4415-4b1f-9ae7-9f4d63cc66f4",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_f20b2542-021f-417b-8252-9a5f5a5b21ba",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_3b7ebc6f-ec35-43c9-a5b8-347c5dd317da",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_4e54afaf-089e-4ca9-84d6-9373ef4be061",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_100db659-9080-47d1-9f68-89ef484fc64f",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_20c35647-2db4-4120-be96-24f9c587645f",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_f58bc054-7e42-46e3-9a3d-a348304127dd",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_feaa37a8-b66b-436a-bb8b-593789a9a81e",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_af9bcda0-d46b-4aa3-9b78-d13ac22c49be",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_f59c040b-ed14-4744-9928-54c05748a455",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_d8b6a894-93fe-4ddc-a695-9cdefbf8adab",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_f2032596-d5aa-42c0-b8df-9019b4ad1dde",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_65b1bfbc-3cb0-4a16-9a03-8308cda00b6d",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_024ddda3-6e3c-4a51-9952-f21910e4d39b",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_6840d473-9add-4ae0-9c74-611aebef3e05",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_375e4409-74ba-4f2b-8555-b8c6fff0fb9f",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_325b8634-a1c1-475b-a348-27bcb7917318",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_5ebf2ef8-96bb-4c8a-942d-3081400ff43f",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_37c32248-8ee8-458d-8d75-3320902e0d1e",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_88a9a107-5e76-4699-af03-023aa1bd6fc9",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_3b86bfd6-edb1-4c0d-bbb5-1c6f23b3e3c9",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_65381907-838a-4f6c-bdd1-ebbd02f6e2d2",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_f2ebce5b-3f56-44b1-ad67-d33fa549d2df",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_9943a146-22dc-4156-9308-f2f2a28eaf1e",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_c1f168e2-1655-4b60-a5d5-796b4d97c1ac",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_ab5e0ebc-0949-4340-9cdc-74ac6694437d",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_ab47b47b-adfe-41bb-8b29-f16b47199dfd",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_0b7b111b-a489-4b8e-bb1e-d1b92084464a",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_cfab20d0-0e97-4336-a586-955591ec4e59",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_f98434c1-70ce-41e3-97cd-ae406accdf2b",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_ef5fb22a-43d0-403a-aed7-5d01499ef5dc",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_4bb34798-5726-484a-8615-57f84aad9352",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_e65dafdf-5090-493c-923b-d44c7f4dda07",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_04051d7f-40b5-4a1d-809f-50be12dd8675",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_fcddc376-96fa-413d-96af-085876c9d6a8",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_5aed9142-d046-49e8-9555-6dcc2ec0f09b",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_09aa0fd7-da02-47ee-b7a2-b55418173e43",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_840f6de8-3777-4384-9c1e-c47352b910da",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_0ec1bdf2-b4e8-47be-94cc-8510badb094e",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_d688e238-10eb-4d97-a204-6ef58caf1426",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_2e6257fe-3fe0-47f4-9d0d-12416ee92886",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_efd5922e-c151-444c-8b78-663cf2d63046",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_19200a7d-7cc2-45e3-9a8d-dd862a9717fe",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_e607d431-7c24-4ec7-8b8d-7fc4b06dce76",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_c6301031-1f41-4c27-946c-e0568e929036",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a3da4131-4bbb-4c2e-9656-c62cb3cbbb63",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_1356ddb9-2668-46ca-9f2b-77653196e71f",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_571441c7-5fe4-4b2d-a0fb-a04e22ec90c4",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_6f631858-4d19-4f2f-a63b-77bc94690946",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_d5b9f623-3bd0-49d3-ad2a-a4f8cf0ba7c9",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_0830618b-3864-4824-b3dc-7cea27aadc3b",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_3e68e099-0747-493e-9ef5-647495faf494",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_f3a3f433-7c93-4634-98ab-0cb9527f3c0a",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_7bf60a3f-f39a-44f3-a8ef-0080381f2313",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_c06d3239-6de1-4825-a0cb-9b9c11224c00",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_b3611efd-3c8a-4873-adc3-4870e68658fc",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_b47f6c5c-2aa9-4188-b120-93f8fa00d512",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_0afea335-d497-4f0b-a529-e629be29b6e8",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a1e9b9be-a043-4e70-96b3-48f55104d0b3",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a2e79f1a-c142-46eb-8d18-6ee9cdfcf4e2",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_3cc851e7-41be-450d-8e5f-8fb4d6153b91",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_29ea1794-f67d-481c-842f-bca4f66f8166",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_7466eb42-8599-450d-85fe-0ebafdd15804",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_883a41ae-d275-4600-b10b-3fbc93be97d7",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_200b6a4c-eced-44fd-b9cb-1fdff2794081",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_9b7bfe6e-a02a-42e6-97ff-193460ca0434",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_45515fe6-c2f2-40da-81d8-adef316e0e78",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_69341058-678f-4f16-86ec-25628d3bb9a0",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_1e37a8ec-4fb0-4d73-8861-2fed22bf5b2c",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_7ce61470-2e0c-4985-a62d-f1aed78792ed",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_d0481bd2-8a37-4416-a05c-0bf6817ed4f7",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_73af59d5-73af-4da4-a4bc-096645a29190",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_9447cd00-2140-4e57-a2d8-a1e532917039",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_c1220a3b-16e9-4e2f-bd04-5c942e25bd47",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_4f89bdff-f6e0-4f39-9969-7557fa6f7399",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_eec71f29-c76e-45db-ad04-c1a7688feba1",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_c5845959-0aa7-4601-a369-2289e9da9e80",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a9b7127a-3487-4fa9-9280-5f37779f9c5f",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_578217a3-ca86-482d-b20f-8f5cd119f4a7",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_9306303d-e723-41b7-acae-bf6f353d55cf",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_ddafb54a-4197-4155-9b14-b135c8acda28",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_8ba7b848-7d0b-42b3-867b-0b3c8d73d016",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_23aed2d1-fc2f-4fd8-b4d7-100677e3a179",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_2512ea23-9d5a-4868-abfa-121d9d91a1a4",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_c2d015ad-4a26-4fb9-ba46-3770f79982ef",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_c838878f-256d-48f8-bf7a-b5059f0d1753",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_d1094f51-db67-4208-9209-c7b1b7d71592",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_f328d6a1-ba7e-4ac6-97d6-5f1e048b6f85",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_35b94450-5697-4f5a-b035-813f78c5dcdc",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_fd113286-27d5-4384-ab9d-10447c6e59ea",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_e31b83a5-fba3-4e11-8d9a-3af4699e6201",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_1478dce2-c529-43fc-891a-2f57767f2ba5",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_cbf8a251-2ea9-475c-b8eb-8b11e1e27a13",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_efffbbe5-2222-4346-85b6-693578750f76",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_67206ed8-e7e6-44ae-815a-423cf658ee8b",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_45df9778-0041-42c3-8fd5-31602127b3f0",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_699570e9-d0a2-495a-900f-f14c7f1f9214",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_8b46334a-d624-462b-9c4c-a53c5acb5555",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_fdf6cf12-9005-4cd2-b38a-553179bf9818",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_3d3ed41f-eb16-448c-ae86-b6a12f0e80b6",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_c6ffc394-f537-4788-8082-525828c84676",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_32a76a3f-9916-4449-ae40-20e1852acbf8",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_1e88136a-e35e-47d3-9d83-9210ba450262",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_7f2bbe4a-8ccc-48a2-898d-9df12207d920",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_25c379bb-10ff-4e34-b1c5-c2de723dc094",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_783338dc-fdd7-4603-b996-711aff13b68a",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_28da4256-42ac-4fe2-b3b4-760008201a07",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_24087ff3-0e5f-4a11-a5b5-902d617f01cb",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_ef47e7e6-4803-42ff-8b6e-4f1391a11d74",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_bb16fbec-c32d-41e3-a5df-1717f6233828",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_8341b2c2-c6c1-4d81-ac58-de22b9480f7d",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_5f4cce02-ae08-4e36-aa0b-f30f88c831b0",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_462d15b1-54ff-4159-88e3-e49c2b9f675b",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a786265f-d86a-4e1c-bf80-904582e81892",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a85393a2-bcd3-403a-b955-8287875f44e3",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_a99e3fa3-b37b-4e1d-a371-db938eff3a33",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_cc9e0699-c7d5-42a0-9533-c0d89223d87b",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_4c5c2089-798f-4a6d-ad14-60333327ef20",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_adcffae6-3063-4027-b868-e0441d95fc51",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_e9111246-92d4-44fb-8641-0334ac845064",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_1c0be33b-db64-4306-bae3-545e934a2f94",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_be564074-56bb-436e-ab0a-8b6b3b868769",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_c4240e94-100d-4b06-a9a2-89a6667698c6",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_8f851593-1881-4fd9-bcf9-e4b626085aa0",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_3ce03274-d9dd-4705-8d0b-2dc32ebddb50",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_61fc9519-b8f1-453b-8b87-6366c2380e87",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_9559811c-b882-4716-81db-2b0345c1e603",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_8e8003b9-49a7-4ad1-b6dd-feb7160836c8",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_3fd28f7b-4fb7-43f4-aac0-d945647fc0ae",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_bf6572df-feea-4f01-9ed7-cff9be887f8e",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_fb85b055-56ee-45dc-95cc-32eb6c9a050b",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_28df7928-f01c-4cbd-8bd8-d1237452cbaa",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_4d8f0ec2-591c-4463-b87c-97028239a915",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_171212a5-53ec-40fe-8158-efa7179c9182",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_c6d95375-998d-4df1-90c7-ae7587bffe26",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_73e52172-4006-4123-94e1-a261a4af9121",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_29e523d3-7a7b-45ad-b322-bce09bbe5a98",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_bdc8dae4-c663-476c-a6a4-f82a607e3cc0",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_b0778d74-6366-4bda-ac02-2371c1ddb026",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_0f106bf3-eedc-4f3c-ad82-1d853d6162a9",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_f866f97d-9226-4828-9afc-fe71fbee1434",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_fa2a06f9-425c-4af9-aa11-0f54c2d812ba",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_5df6d45e-6e31-46c9-bc0a-a3372cde2613",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_1442a1d6-2b4b-448d-a973-c7424019eb16",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_081d95da-75b5-4adf-9370-1dd2f1c3449c",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_d2533af1-f138-4810-a569-8bc1b77cebbe",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_e9658ea6-acd7-4670-a683-ae8e9f3fba03",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_baaeb50c-d447-4039-bcaf-05e8ed85b3fa",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_0aba418a-e1d7-4d1a-8a66-f070b9fda232",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "t_4a0b54f2-6820-41ce-8c04-6c707b843e21",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-traits-schema",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-assemblage-traits",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-cli-analyse-piece",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-rapport-doctoral",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-confrontation-analyses-exhaustives",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-validation-repertoire-produit",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-intent-prompt-contrat",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-recherche-traits-exemples",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-plan-composition",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-realisation-symbolique",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-choix-rendu-sonore",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-rendu-instruments",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-mixage-effets",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-revision-humaine-sons",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-cli-generation-produit",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r32-validation-generation-confrontation",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r42-audit-representation-et-temporaires",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r42-codec-compact-interning",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r42-budgets-metriques-dimensions",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r42-cycle-vie-temporaires-quota",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r42-concurrence-serialisation-budgets",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r42-equivalence-semantique-compatibilite",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r42-resource-caps-runner",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r42-resource-caps-cli-integration",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r42-resource-caps-validation-operas",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r43-profilage-timings-modules",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r43-scan-une-passe-traits-legers",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r43-expansion-paresseuse-evidence",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r43-internement-rhythmic-context-codec",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r43-equivalence-traits-statuts-scan",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r43-budgets-temps-taille-modules",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r44-benchmark-reference-generation",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r44-harmonize-dp-memoisation",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r44-generation-incrementale-sans-revalidation",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r44-budgets-temps-etape-gardefous",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r44-validation-rejeu-ecoute",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r45-contrat-schema-prompt-intent",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r45-reessais-bornes-adaptateur",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r45-test-contrat-intent",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r45-campagne-llm-bout-en-bout",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r45-validation-acceptation-ecoute",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r46-benchmark-echelle-longueur",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r46-export-midi-programmes-pistes",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r46-rendu-midi-reel-stems",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r46-longueur-plan-sonate-budgets",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r46-realisation-roles-figuration",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r46-garde-fou-conversion-midi",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r46-campagne-sonate-trio-vocal",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r46-validation-ecoute-sonate",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r47-inventaire-modules-preuves",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r47-hierarchie-hv-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r47-planificateur-vocabulaire-rejeu",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r48-benchmark-avant-consommation",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r48-planificateur-defaut-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r48-instanciation-hv-niveaux",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r48-promotion-164-decisions",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r48-garde-fou-consommation",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r48-campagne-rejeu-via-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r48-validation-ecoute-via-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r49-benchmark-avant-promotion",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r49-couverture-cours-concepts",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r49-preuves-concepts-modernes",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r49-vocabulaire-etendu-hierarchie",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r49-planificateur-corps-entier",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r49-campagne-piece-moderne",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r49-validation-ecoute-piece-moderne",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r50-benchmark-avant-promotion-totale",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r50-couverture-detaillee-424",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r50-preuves-modernes-rythme-percussion",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r50-preuves-genres-idiomatismes",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r50-vocabulaire-etendu-genres",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r50-ecriture-percussions-canal9",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r50-planificateur-corps-entier-genres",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r50-campagne-genres",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r50-gardefous-promotion-totale",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r50-validation-ecoute-genres",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r51-benchmark-avant-contenu",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r51-patterns-samba-bossa",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r51-patterns-jazz-blues",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r51-patterns-rock",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r51-corps-moderne-classique",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r51-piece-samba",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r51-piece-jazz-blues",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r51-piece-rock",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r51-piece-moderne-classique",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r51-gardefous-anti-recyclage",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r51-validation-ecoute-genres",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-benchmark-controle-avant",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-style-study-profils",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-classifieur-style-validation",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-concepts-profils-vocabulaire",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-moteur-roles-objectifs-harmonie",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-piece-samba-bossa",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-piece-jazz-blues",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-piece-rock-funk",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-piece-moderne-film-voix",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-piece-classique-matiere",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-gardefous-reconnaissance-anti-recyclage",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-validation-ecoute-genres",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r52-promotion-usage-cloture",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r53-benchmark-avant-piece-alternative",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r53-basse-gouvernante",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r53-batterie-complete",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r53-voix-guitares-roles",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r53-subtilites-ecrites",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r53-structure-alternative-commande",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r53-piece-alternative-complete",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r53-gardefous-anti-recyclage",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r53-promotion-usage-cloture",
+   "action": "keep",
+   "reason": "Tâche acceptée conservée inchangée (statut registre: done) ; acquis réutilisé tel quel par le chantier 54, travail complémentaire ajouté en tâches nouvelles."
+  },
+  {
+   "key": "r54-emplacement-canonique-pop",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_6112756f (jonction catalogue pop ↔ traits sur 100 chansons bornées), absent des 321 tâches acceptées conservées.",
+   "chantier_id": "r54-pop-billboard-lot100-lookup",
+   "title": "Emplacement canonique unique du corpus pop : localisation bornée de l'existant privé et création de ~/projects/anamu-data/pop/",
+   "objective": "Etablir l'emplacement canonique unique hors dépôt et y converger sans recopier : recherche bornée de l'existant (paquet AnaMu-pop-lot-01.zip ou dossier anamu-pop matérialisé, par nom dans ~/projects et le domicile avec profondeur/timeout explicites, confrontation sha256 au manifeste corpus/pop/manifest.json) ; s'il existe, déplacement ou référencement vers ~/projects/anamu-data/pop/lot-01/ (+ cache/ séparé), jamais recopie ni re-téléchargement ; sinon création de lot-01/ et cache/ vides, prêts pour la matérialisation du lot. Publier le pointeur documentaire dans corpus/pop/README.md (chemin canonique, procédure, sha du manifeste — déjà amorcé au bilan, à confirmer/compléter avec le résultat de localisation).",
+   "scope": "Recherche bornée uniquement : find borné par nom (profondeur et racines déclarées, timeout explicite, un seul passage), sha256 streaming des seuls candidats nommés ; aucun scan récursif non borné de la machine, aucun téléchargement, aucune copie de MIDI/paroles dans le dépôt, un worktree ou $TMPDIR. Sobriété : df -h avant tout déplacement ; si l'existant est volumineux, référencement plutôt que copie.",
+   "files": [
+    "corpus/pop/README.md"
+   ],
+   "acceptance_criteria": [
+    "Le résultat de localisation est publié : existant trouvé (chemin, sha256 confronté au manifeste, taille) déplacé/référencé vers ~/projects/anamu-data/pop/, ou absence établie par la recherche bornée décrite (racines, profondeur, timeout)",
+    "lot-01/ et cache/ existent à l'emplacement canonique hors de tout dépôt ; une seule copie des données privées y est assumée, aucune copie n'a été créée dans le dépôt, un worktree ou $TMPDIR (vérifié par git status / ls-files)",
+    "corpus/pop/README.md porte le pointeur opposable : chemin canonique, procédure de matérialisation, sha256 du manifeste, interdictions de copie"
+   ],
+   "validation": [
+    "df -h ~/projects/anamu-data/pop 2>/dev/null || df -h ~; ls -ld ~/projects/anamu-data/pop/lot-01 ~/projects/anamu-data/pop/cache",
+    "git status --porcelain; git ls-files | grep -E '\\.(mid|txt|tsv)$' | grep -i pop || true"
+   ],
+   "depends_on": []
+  },
+  {
+   "key": "r54-selection-lot100",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_6112756f (jonction catalogue pop ↔ traits sur 100 chansons bornées), absent des 321 tâches acceptées conservées.",
+   "chantier_id": "r54-pop-billboard-lot100-lookup",
+   "title": "Sélection reproductible et publiée des 100 chansons du lot depuis le catalogue committé",
+   "objective": "Publier la liste déterministe des 100 identités du lot depuis le seul catalogue committé (manifest.json + entries/*.json.gz), avant toute matérialisation : filtres priority=song_top5, 'pop' dans lyrics_source_genre_tags, midi_inventory.sounding_channel_count ≥3, sha256 du MIDI présent au manifeste ; ordre de prise explicite et stable (première observation Hot 100 croissante, artiste normalisé, titre, id catalogue), prise des 100 premières, exclusion des suivantes et des non-éligibles avec motifs comptés. Publier pour chaque retenue : id catalogue, titre, artiste, sha256 du MIDI, preuve Billboard (date/rang), année de classement, étiquettes de genre source et leurs statuts. Publier le biais de sélection (titres les plus chartés, les mieux étiquetés, les mieux transcrits du corpus) et les effectifs d'éligibilité par filtre (au bilan borné : 114 candidatures aux trois premiers filtres).",
+   "scope": "Lecture seule du catalogue committé ; aucun accès aux données privées, aucun run musical. Script corpus/pop/tools/pop_lot100_selection.py (déterministe, sorties JSON+MD committables). Si moins de 100 identités passent les filtres catalogue, le lot publié est celui des éligibles et l'écart est nommé — aucun assouplissement silencieux des critères.",
+   "files": [
+    "corpus/pop/tools/pop_lot100_selection.py",
+    "corpus/pop/lot100/selection.json",
+    "corpus/pop/lot100/selection.md"
+   ],
+   "acceptance_criteria": [
+    "La sélection publiée liste exactement les 100 identités retenues (id, titre, artiste, sha256 MIDI, preuve Billboard, année de classement, genre source) dans l'ordre déterministe déclaré, rejouable par tout lecteur depuis le catalogue committé",
+    "Les effectifs par filtre et les motifs d'exclusion sont publiés (dont le nombre d'éligibles avant prise des 100) ; le biais de sélection est écrit dans selection.md et porté dans chaque livrable ultérieur du chantier",
+    "Aucun genre/année n'est promu : étiquettes source telles quelles (statuts de vérification du catalogue), année libellée 'année de classement / première observation Hot 100'"
+   ],
+   "validation": [
+    "timeout 120 python3 corpus/pop/tools/pop_lot100_selection.py --check",
+    "python3 -c \"import json; d=json.load(open('corpus/pop/lot100/selection.json')); print(len(d['songs']))\""
+   ],
+   "depends_on": [
+    "r54-emplacement-canonique-pop"
+   ]
+  },
+  {
+   "key": "r54-materialisation-bornee-lot01",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_6112756f (jonction catalogue pop ↔ traits sur 100 chansons bornées), absent des 321 tâches acceptées conservées.",
+   "chantier_id": "r54-pop-billboard-lot100-lookup",
+   "title": "Matérialisation bornée des seules 100 chansons du lot dans lot-01/ via cache/, option de sélection dans materialize.py",
+   "objective": "Matérialiser uniquement les 100 identités de la sélection publiée dans ~/projects/anamu-data/pop/lot-01/ (format items/<id>/{score.mid,lyrics.txt,lyrics-timed.tsv?} de materialize.py), en réutilisant le cache Range de ~/projects/anamu-data/pop/cache/ tel quel. Ajouter pour cela une option de sélection explicite (fichier d'identités) à corpus/pop/tools/materialize.py, avec comportement par défaut inchangé (les 1 331 identités), refus d'une destination dans le dépôt conservé, confrontation octets+sha256 au manifeste avant écriture conservée. Si un exemplaire privé a été localisé/référencé en 54.1, réutiliser ses fichiers sha-conformes au lieu de re-télécharger.",
+   "scope": "Borné au lot : aucun téléchargement hors des membres des 100 chansons, timeout explicite par requête Range (120 s existant), reprise via cache/ ; df -h avant lancement (lot attendu ≪ corpus complet) ; aucun fichier écrit dans le dépôt, un worktree ou $TMPDIR (seul le manifeste de matérialisation bornée éventuel, sans payload, peut être committé). Échec réseau/source = refus nommé par chanson, jamais de substitution.",
+   "files": [
+    "corpus/pop/tools/materialize.py"
+   ],
+   "acceptance_criteria": [
+    "materialize.py matérialise, sur option explicite, exactement les identités du fichier de sélection publié, et sans option conserve son comportement actuel (1331 identités) — vérifié par rejeu borné sur la sélection du lot",
+    "lot-01/ contient, pour chaque chanson du lot dont la source a répondu, score.mid et lyrics.txt (et lyrics-timed.tsv quand le manifeste le prévoit), chacun confronté (octets + sha256) au manifeste avant écriture ; tout écart est un refus nommé, pas une écriture silencieuse",
+    "Aucune copie de MIDI/parole n'existe dans le dépôt, un worktree ou $TMPDIR ; le cache Range est réutilisé plutôt que re-téléchargé quand il couvre les plages du lot"
+   ],
+   "validation": [
+    "timeout 120 python3 corpus/pop/tools/materialize.py --help",
+    "df -h ~/projects/anamu-data/pop; ls ~/projects/anamu-data/pop/lot-01/items | wc -l",
+    "git status --porcelain"
+   ],
+   "depends_on": [
+    "r54-selection-lot100"
+   ]
+  },
+  {
+   "key": "r54-mesure-reconciliation-lot",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_6112756f (jonction catalogue pop ↔ traits sur 100 chansons bornées), absent des 321 tâches acceptées conservées.",
+   "chantier_id": "r54-pop-billboard-lot100-lookup",
+   "title": "Mesure de réconciliation en lecture seule du lot publiée avant toute analyse (sha256 streaming, classes nommées)",
+   "objective": "Mesurer le lot matérialisé en lecture seule et publier la mesure dans le dépôt avant tout run d'analyse : pour les 100 identités de la sélection, comptage des fichiers présents dans lot-01/ par rôle (attendu 100 score.mid, 100 lyrics.txt, sous-ensemble lyrics-timed.tsv), octets totaux par rôle comparés aux sommes attendues du catalogue, sha256 de chaque fichier recalculé en streaming et confronté au manifeste (classes publiées ok/manquant/mismatch/extra, extra = fichier présent hors manifeste pour l'identité), doublons de sha256 entre chansons (par rôle), effectifs par priorité Billboard, étiquette de genre source et année de première observation. Toute discordance est nommée dans le rapport (identité, rôle, classe, valeur attendue/observée en octets et sha tronqué citables), jamais réparée silencieusement ; les 22 candidats invalides du manifeste, s'ils entraient dans le lot, y figurent en refus nommés.",
+   "scope": "Lecture seule de lot-01/ et du catalogue : aucun run d'analyse, aucune écriture dans lot-01/, sha256 en streaming (jamais de chargement complet en mémoire au-delà des besoins de materialize.py). Script corpus/pop/tools/pop_lot100_measure.py ; sorties corpus/pop/lot100/mesure.json + mesure.md committées (métadonnées et empreintes seulement, aucun payload).",
+   "files": [
+    "corpus/pop/tools/pop_lot100_measure.py",
+    "corpus/pop/lot100/mesure.json",
+    "corpus/pop/lot100/mesure.md"
+   ],
+   "acceptance_criteria": [
+    "La mesure publiée donne, pour les 100 identités : comptages par rôle, octets totaux observés vs attendus du catalogue, classes ok/manquant/mismatch/extra par fichier, doublons de sha entre chansons, effectifs par priorité/genre source/année de classement — chaque discordance nommée avec son identifiant",
+    "La mesure est produite et datée avant le premier run d'analyse du lot (ordonnancement du graphe) ; aucune réparation ni réécriture de lot-01/ n'intervient pendant la mesure",
+    "Les identités en classe manquant/mismatch sont exclues de l'analyse bornée (54.5) par refus nommé — le lot analysé est le sous-ensemble sha-conforme, son effectif réel est publié"
+   ],
+   "validation": [
+    "timeout 300 python3 corpus/pop/tools/pop_lot100_measure.py --check"
+   ],
+   "depends_on": [
+    "r54-materialisation-bornee-lot01"
+   ]
+  },
+  {
+   "key": "r54-analyse-projections-lot100",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_6112756f (jonction catalogue pop ↔ traits sur 100 chansons bornées), absent des 321 tâches acceptées conservées.",
+   "chantier_id": "r54-pop-billboard-lot100-lookup",
+   "title": "Analyse bornée séquentielle des chansons sha-conformes et extraction des projections committées (rapports purgés)",
+   "objective": "Lancer analyse-piece (existant) sur chaque chanson sha-conforme du lot, depuis ~/projects/anamu-data/pop/lot-01/, un run lourd à la fois sous l'enveloppe existante (≤60 s par chanson, rapport ≤25 Mio, RAM/CPU ≤50 %, timeout explicite, sorties complètes seulement sous $TMPDIR imposé). Pour chaque réussite, extraire et conserver dans le dépôt uniquement la projection bornée : id catalogue + sha256 MIDI source ; métadonnées catalogue (titre, artiste normalisé, priorité Billboard et preuve datée, genre source, dates déclarées avec statut) ; facettes légères des traits (kind/détecteur, comptes, médianes : tempo, métriques et changements, tonalité/mode, progressions, patrons batterie/touches, basse, densités, motifs/répétitions mesurées, positions) ; métriques d'enveloppe du run (temps, taille de rapport, traits rendus) et limites. Purger chaque rapport complet après extraction. Publier les totaux du lot : temps (médian/total), tailles, rendement en traits par chanson, taux d'échec nommé (invalidité, timeout, dépassement d'enveloppe = refus explicite, jamais de relance parallèle ni de partiel promu).",
+   "scope": "Aucun run parallèle, aucun scan récursif non borné de lot-01/ (itération sur la seule sélection mesurée), sorties temporaires sous $TMPDIR imposé uniquement, purge des rapports après extraction vérifiée. Runner borné analysis/validation/r54_pop_lot100.py ; projections corpus/pop/lot100/projections.json (schéma versionné additif) + corpus/pop/lot100/enveloppe.md. Les traits dépendant de l'identification vocale sont marqués dans la projection (pondération/exclusion du lookup principal décidée en 54.6, limite publiée ici).",
+   "files": [
+    "analysis/validation/r54_pop_lot100.py",
+    "corpus/pop/lot100/projections.json",
+    "corpus/pop/lot100/enveloppe.md"
+   ],
+   "acceptance_criteria": [
+    "Chaque chanson sha-conforme a soit une projection committée (métadonnées + facettes + enveloppe + limites), soit un refus nommé (échec d'analyse, timeout, dépassement d'enveloppe — avec sa mesure) ; les non-conformes de la mesure 54.4 n'entrent jamais dans les runs",
+    "Les métriques d'enveloppe par chanson et les totaux du lot sont publiés (temps, taille de rapport avant purge, traits par chanson, taux d'échec) — assez précis pour décider d'une extension au-delà de 100",
+    "Aucun rapport complet, MIDI ou parole ne subsiste dans le dépôt ni dans $TMPDIR après purge (vérifié) ; les projections ne contiennent aucun passage musical ou textuel, seulement des traits abstraits et leurs sources",
+    "Les répétitions sont publiées comme répétitions mesurées, jamais nommées couplet/refrain comme vérité ; le genre reste le genre source non vérifié, l'année reste l'année de classement"
+   ],
+   "validation": [
+    "timeout 900 python3 analysis/validation/r54_pop_lot100.py --dry-run-check",
+    "git ls-files corpus/pop/lot100; ls $TMPDIR 2>/dev/null | head"
+   ],
+   "depends_on": [
+    "r54-mesure-reconciliation-lot"
+   ]
+  },
+  {
+   "key": "r54-lookup-pop-trait-index",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_6112756f (jonction catalogue pop ↔ traits sur 100 chansons bornées), absent des 321 tâches acceptées conservées.",
+   "chantier_id": "r54-pop-billboard-lot100-lookup",
+   "title": "Lookup bidirectionnel déterministe sur les projections du lot : agrégats par genre/année/artiste et recherche par faisceau de traits, sur trait_index",
+   "objective": "Etendre/réutiliser analysis/anamu/trait_index.py (schéma anamu.trait-index/1 inchangé pour les consommateurs existants) par un module mince analysis/anamu/pop_lookup.py consommant TraitIndex/search : les métadonnées pop (genre source, année de classement, artiste normalisé, preuve Billboard, sha256 MIDI) transitent par un bloc additif des pièces indexées depuis les projections committées de 54.5 (les rapports étant purgés, l'index du lot se construit depuis les projections, pas en ré-analysant). Servir, sur le lot exclusivement : (a) les traits surreprésentés pour un genre/sous-genre source, une année ou plage d'années de classement, ou un artiste présent dans le lot — toujours avec effectif de chansons concernées, médianes et écart au reste du lot (lift), jamais un pourcentage sans dénominateur ; (b) l'inverse : à partir d'un faisceau de traits, les chansons, artistes ou genres les plus proches du lot, avec distances déterministes/explicables, effectifs et limites. Citation systématique de chaque source (titre, artiste, sha256 MIDI, preuve Billboard datée). Tout sous-genre inféré est publié comme inféré (méthode, incertitude) ; les traits liés à l'identification vocale sont pondérés ou exclus du lookup principal avec la limite dans chaque réponse concernée. CLI bornée ou fonctions pures documentées dans corpus/pop/lot100/lookup.md.",
+   "scope": "Aucun score LLM, aucun classement non reproductible ; déterminisme : mêmes projections → mêmes réponses, tri stable publié. Réutilise la recherche/citation existantes de trait_index (refus nommés sur index vide OU faible effectif : seuil publié au-dessous duquel la réponse est un refus explicite plutôt qu'un lift inventé). Aucune modification des compteurs universitaires ni des théories du moteur.",
+   "files": [
+    "analysis/anamu/pop_lookup.py",
+    "analysis/anamu/trait_index.py",
+    "corpus/pop/lot100/lookup.md"
+   ],
+   "acceptance_criteria": [
+    "Les deux sens de lookup répondent sur les projections committées du lot (a) par genre source / année de classement / artiste avec effectifs, médianes et lift vs reste du lot, (b) par faisceau de traits avec distances, effectifs et limites — chaque réponse citant titre, artiste, sha256 du MIDI et preuve Billboard",
+    "Aucun pourcentage n'est publié sans son dénominateur ; les requêtes à trop faible effectif rendent un refus nommé (pas un lift), et l'année est toujours libellée 'année de classement'",
+    "Le schéma trait-index v1 et ses consommateurs existants restent compatibles (index construit depuis les projections sans rapport complet) ; les limites (genre source non vérifié, vocal non validé, biais du lot) figurent dans les réponses concernées"
+   ],
+   "validation": [
+    "timeout 300 python3 analysis/validation/r54_pop_lookup_guard.py"
+   ],
+   "depends_on": [
+    "r54-analyse-projections-lot100"
+   ]
+  },
+  {
+   "key": "r54-validation-rejeu-lookup",
+   "action": "add",
+   "reason": "Nouveau travail exigé par le besoin r_6112756f (jonction catalogue pop ↔ traits sur 100 chansons bornées), absent des 321 tâches acceptées conservées.",
+   "chantier_id": "r54-pop-billboard-lot100-lookup",
+   "title": "Validation par rejeu reproductible des questions canoniques depuis les seules projections committées et garde-fou d'absence de données sources",
+   "objective": "Prouver le critère d'acceptation principal du chantier par rejeu borné : depuis les seules projections committées (sans accès à ~/projects/anamu-data/pop/ ni aux rapports purgés), répondre et revérifier chiffre par chiffre aux questions canoniques — traits caractérisant une période (année/plage de classement) et un artiste présent dans le lot, avec effectifs et écart au reste ; chansons partageant un faisceau de traits donné — avec citations complètes. Publier le rejeu (commande unique bornée, sorties committées sous corpus/pop/lot100/rejeu.md) et le garde-fou : aucun score.mid, lyrics.txt, lyrics-timed.tsv ni rapport complet du lot dans l'arbre committé (git ls-files), aucune copie des sources hors de l'emplacement canonique (contrôle déclaré borné), échecs nommés de 54.4/54.5 toujours présents dans les réponses qu'ils concernent. Conclure par la recommandation chiffrée extension-ou-non au-delà de 100, fondée sur les mesures publiées (temps/tailles/rendements/échecs), sans l'exécuter.",
+   "scope": "Rejeu sans données privées : le script de validation lit uniquement corpus/pop/lot100/*.json committés. Aucune suite de tests unitaires nouvelle (politique du dépôt) ; garde-fou dédié analysis/validation/r54_pop_lookup_guard.py rejoué en validation. Aucun verdict humain sur média requis (livrables structurés, pas de pièce à écouter).",
+   "files": [
+    "analysis/validation/r54_pop_lookup_guard.py",
+    "corpus/pop/lot100/rejeu.md"
+   ],
+   "acceptance_criteria": [
+    "Le rejeu publie les réponses aux questions canoniques (période, artiste, faisceau de traits) reproduites à l'identique depuis les projections committées seules, avec effectifs, médianes/lifts ou distances, citations complètes, limites et biais du lot",
+    "Le garde-fou échoue si un MIDI, des paroles ou un rapport complet du lot apparaît dans l'arbre committé, ou si une réponse omet effectif/citation/limite — démontré par un contre-cas documenté dans rejeu.md",
+    "La décision d'extension au-delà de 100 est formulée sur les mesures publiées du lot (pas d'extrapolation automatique)"
+   ],
+   "validation": [
+    "timeout 600 python3 analysis/validation/r54_pop_lookup_guard.py",
+    "git ls-files | grep -E 'score\\.mid$|lyrics\\.txt$|lyrics-timed\\.tsv$' || true"
+   ],
+   "depends_on": [
+    "r54-lookup-pop-trait-index"
+   ]
+  }
+ ]
+}
