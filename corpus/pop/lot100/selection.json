@@ -1,0 +1,3046 @@
+{
+  "schema": "anamu-pop-lot100-selection/v1",
+  "source_catalogue": {
+    "manifest_path": "corpus/pop/manifest.json",
+    "manifest_sha256": "2c4d7d3ded455494b11fd2079933eb123b18e5e096dbe23baae8ab0d4b4fce20",
+    "manifest_bytes": 13467,
+    "entry_shards": 27,
+    "catalogue_entries": 1331,
+    "chart_evidence_quality": "third_party_mirror_exact_title_and_credit_match_not_independently_audited"
+  },
+  "filters": {
+    "ordered_steps": [
+      {
+        "step": "priority_song_top5",
+        "criterion": "priority != 'song_top5'"
+      },
+      {
+        "step": "genre_tag_pop_in_lyrics_source",
+        "criterion": "'pop' absent from lyrics_source_genre_tags"
+      },
+      {
+        "step": "sounding_channel_count_gte_3",
+        "criterion": "midi_inventory.sounding_channel_count < 3 or missing"
+      },
+      {
+        "step": "midi_sha256_present",
+        "criterion": "files.score.mid.sha256 missing"
+      }
+    ],
+    "genre_rule": "'pop' in lyrics_source_genre_tags (exact source tag)",
+    "channel_rule": "midi_inventory.sounding_channel_count >= 3",
+    "sha_rule": "files.score.mid.sha256 present in the catalogue entry"
+  },
+  "ordering": {
+    "rule": "first_observed_hot100_date ascending (ISO date, nulls last), normalized artist, normalized title, catalogue id",
+    "normalization": "NFKD decomposition, combining marks stripped, casefold, non [0-9a-z] runs folded to one space, outer spaces trimmed",
+    "take": "first 100 eligible entries"
+  },
+  "funnel": [
+    {
+      "step": "priority_song_top5",
+      "criterion": "priority != 'song_top5'",
+      "input_count": 1331,
+      "retained_count": 292,
+      "rejected_at_this_step": 1039
+    },
+    {
+      "step": "genre_tag_pop_in_lyrics_source",
+      "criterion": "'pop' absent from lyrics_source_genre_tags",
+      "input_count": 292,
+      "retained_count": 118,
+      "rejected_at_this_step": 174
+    },
+    {
+      "step": "sounding_channel_count_gte_3",
+      "criterion": "midi_inventory.sounding_channel_count < 3 or missing",
+      "input_count": 118,
+      "retained_count": 114,
+      "rejected_at_this_step": 4
+    },
+    {
+      "step": "midi_sha256_present",
+      "criterion": "files.score.mid.sha256 missing",
+      "input_count": 114,
+      "retained_count": 114,
+      "rejected_at_this_step": 0
+    }
+  ],
+  "exclusions_sequential_first_reason": {
+    "priority_song_top5": 1039,
+    "genre_tag_pop_in_lyrics_source": 174,
+    "sounding_channel_count_gte_3": 4,
+    "midi_sha256_present": 0,
+    "beyond_cut_rank_gt_100": 14
+  },
+  "exclusions_standalone_each_filter": {
+    "priority_song_top5": 1039,
+    "genre_tag_pop_in_lyrics_source": 765,
+    "sounding_channel_count_gte_3": 280,
+    "midi_sha256_present": 0
+  },
+  "eligible_before_cut": 114,
+  "retained_count": 100,
+  "shortfall_below_100": 0,
+  "cutoff": {
+    "last_retained": {
+      "catalogue_id": "someoneyouloved-1a7e3c0b2824",
+      "first_observed_hot100_date": "2019-05-25"
+    },
+    "first_excluded": {
+      "catalogue_id": "youneedtocalmdown-c41302175457",
+      "first_observed_hot100_date": "2019-06-29"
+    }
+  },
+  "chart_year_span_retained": {
+    "min": 2011,
+    "max": 2019
+  },
+  "honesty": {
+    "genre": "lyrics_source_genre_tags are source tags published as-is; pop_genre_independently_verified is carried per song (false throughout when the catalogue says so)",
+    "year_label": "année de classement / première observation Hot 100",
+    "year_is_not_release_year": true,
+    "release_years_declared_by_lyrics_source_carried_separately": true,
+    "chart_evidence": "song_chart_evidence comes from the manifest's third-party mirror (see chart_evidence_quality)"
+  },
+  "selection_bias": "This lot is the most-charted (song_top5), best-tagged ('pop' in the lyrics source tags) and best-transcribed (>=3 sounding channels, MIDI sha256 present, earliest first Hot 100 observations) slice of the committed corpus. It is not a representative sample of the corpus, of the Hot 100, or of pop music; every downstream chantier-54 deliverable must carry this bias.",
+  "selection_bias_fr": "Biais de sélection : tranche la plus chartée (song_top5), la mieux étiquetée ('pop' dans les étiquettes de la source de paroles) et la mieux transcrite (>=3 canaux sonores, sha256 MIDI présent, premières observations Hot 100 les plus anciennes) du corpus committé. Ni échantillon représentatif du corpus, ni du Hot 100, ni de la pop ; à porter dans chaque livrable ultérieur du chantier.",
+  "excluded_eligible_beyond_cut": [
+    {
+      "rank_in_full_eligible_order": 101,
+      "catalogue_id": "youneedtocalmdown-c41302175457",
+      "title": "You Need To Calm Down",
+      "artist": "Taylor Swift",
+      "first_observed_hot100_date": "2019-06-29",
+      "midi_sha256": "d68f247aa508589b0898631acca6825220f50a58b6061d49e769ec5c35e9b8e1",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 102,
+      "catalogue_id": "cruelsummer-6db7bb48af32",
+      "title": "Cruel Summer",
+      "artist": "Taylor Swift",
+      "first_observed_hot100_date": "2019-09-07",
+      "midi_sha256": "b35d94874d27283d1565aaf7939a9207bf55480fbdc619d49d79a62ecdae36aa",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 103,
+      "catalogue_id": "circles-9987bff74bc3",
+      "title": "Circles",
+      "artist": "Post Malone",
+      "first_observed_hot100_date": "2019-09-14",
+      "midi_sha256": "4f9671414dfe5e42494eb981bf904bee7ba43bce14e3f351d24bd023b51ea524",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 104,
+      "catalogue_id": "memories-e38b97e62f4a",
+      "title": "Memories",
+      "artist": "Maroon 5",
+      "first_observed_hot100_date": "2019-10-05",
+      "midi_sha256": "2831ebebeae126c5bae2b9490699fde9b055dc5e381bfab281c0d2595bf0187b",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 105,
+      "catalogue_id": "dancemonkey-eebd86e510af",
+      "title": "Dance Monkey",
+      "artist": "Tones And I",
+      "first_observed_hot100_date": "2019-10-19",
+      "midi_sha256": "9418bf87c83bb1a52b25db3fd2abb9dfa606fddc14de5a460304014e72707084",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 106,
+      "catalogue_id": "dontstartnow-71e60054d8f9",
+      "title": "Don't Start Now",
+      "artist": "Dua Lipa",
+      "first_observed_hot100_date": "2019-11-16",
+      "midi_sha256": "f31ffca8f103ad0ccb8dd249d09d364fedda1ae8f2bc6b5aeb741b66099815ab",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 107,
+      "catalogue_id": "watermelonsugar-805f17cbb6bb",
+      "title": "Watermelon Sugar",
+      "artist": "Harry Styles",
+      "first_observed_hot100_date": "2019-11-30",
+      "midi_sha256": "e904f71e4ecb8db65b7781679b9b29d90e52b34583c51bc810dd689e3a129fd6",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 108,
+      "catalogue_id": "blindinglights-d50b471f3feb",
+      "title": "Blinding Lights",
+      "artist": "The Weeknd",
+      "first_observed_hot100_date": "2019-12-14",
+      "midi_sha256": "1c92810db063610a24c88716f1636b707f9f01d4c09f51aab5e2496250ad23bc",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 109,
+      "catalogue_id": "sayso-a747bec7e486",
+      "title": "Say So",
+      "artist": "Doja Cat Featuring Nicki Minaj",
+      "first_observed_hot100_date": "2020-01-18",
+      "midi_sha256": "fa4dde4b317c5b4c6d9a02e70d304ac84c216ec9171d1cca22db50f469147607",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 110,
+      "catalogue_id": "stupidlove-ff8f0953a20c",
+      "title": "Stupid Love",
+      "artist": "Lady Gaga",
+      "first_observed_hot100_date": "2020-03-14",
+      "midi_sha256": "bc991e4fbf418889c1f7a6a4bc5a454519c4641601d8f4e799fb2da1fa5d1ffa",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 111,
+      "catalogue_id": "cardigan-04ca8ca26fb0",
+      "title": "Cardigan",
+      "artist": "Taylor Swift",
+      "first_observed_hot100_date": "2020-08-08",
+      "midi_sha256": "843c90098c7c46a80c612cc009d6760252d40afbbad05c1a7602b127064c49ff",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 112,
+      "catalogue_id": "the1-17b29b8d4b36",
+      "title": "The 1",
+      "artist": "Taylor Swift",
+      "first_observed_hot100_date": "2020-08-08",
+      "midi_sha256": "199f011995a1bdc71e218ef216192040008d39718ea805ade8927d69e0e38089",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 113,
+      "catalogue_id": "dynamite-a474eeed265f",
+      "title": "Dynamite",
+      "artist": "BTS",
+      "first_observed_hot100_date": "2020-09-05",
+      "midi_sha256": "12af7b6bc204d8ae3255bb6da03c0b2615d66ddbaa0e3700bf1aac6dbdc21095",
+      "reason": "eligible_but_beyond_the_100_cut"
+    },
+    {
+      "rank_in_full_eligible_order": 114,
+      "catalogue_id": "levitating-f9e5cc57a380",
+      "title": "Levitating",
+      "artist": "Dua Lipa",
+      "first_observed_hot100_date": "2020-10-17",
+      "midi_sha256": "ae5610ba4cb8c9636db11e185e4afc2058de59e7448f90eeed3ad4a00af50b1b",
+      "reason": "eligible_but_beyond_the_100_cut"
+    }
+  ],
+  "songs": [
+    {
+      "rank_in_lot": 1,
+      "catalogue_id": "partyrockanthem-c9956e958f60",
+      "title": "Party Rock Anthem",
+      "artist": "LMFAO Featuring Lauren Bennett & GoonRock",
+      "priority": "song_top5",
+      "midi_sha256": "92a38e26501aac87b21544ebc8a4b972c7690a8a015a8ec51e39092acb7ff0dc",
+      "midi_bytes": 11779,
+      "billboard_evidence": {
+        "date": "2011-07-16",
+        "rank": 1,
+        "artist": "LMFAO Featuring Lauren Bennett & GoonRock",
+        "title": "Party Rock Anthem"
+      },
+      "first_observed_hot100_date": "2011-02-12",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 2,
+      "catalogue_id": "setfiretotherain-5a2d480de51a",
+      "title": "Set Fire To The Rain",
+      "artist": "Adele",
+      "priority": "song_top5",
+      "midi_sha256": "cdf8aeb3315a4744b7fe57f4b6a65c1665a86e0b19964eb8e9f6e6819fe72835",
+      "midi_bytes": 6371,
+      "billboard_evidence": {
+        "date": "2012-02-04",
+        "rank": 1,
+        "artist": "Adele",
+        "title": "Set Fire To The Rain"
+      },
+      "first_observed_hot100_date": "2011-03-12",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 5
+    },
+    {
+      "rank_in_lot": 3,
+      "catalogue_id": "onthefloor-337c184aa238",
+      "title": "On The Floor",
+      "artist": "Jennifer Lopez Featuring Pitbull",
+      "priority": "song_top5",
+      "midi_sha256": "e19712f5385401d3bc2215e65bcc4d12332d763c29d9310182b02889289bf3e8",
+      "midi_bytes": 7307,
+      "billboard_evidence": {
+        "date": "2011-05-21",
+        "rank": 3,
+        "artist": "Jennifer Lopez Featuring Pitbull",
+        "title": "On The Floor"
+      },
+      "first_observed_hot100_date": "2011-03-12",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 4,
+      "catalogue_id": "tilltheworldends-24274cceaec9",
+      "title": "Till The World Ends",
+      "artist": "Britney Spears Featuring Nicki Minaj & Ke$ha",
+      "priority": "song_top5",
+      "midi_sha256": "1d3053c2a0a21d349a29afd911e3ca617ead101acbc46c59cdcbc530138b1ab7",
+      "midi_bytes": 40163,
+      "billboard_evidence": {
+        "date": "2011-05-14",
+        "rank": 3,
+        "artist": "Britney Spears Featuring Nicki Minaj & Ke$ha",
+        "title": "Till The World Ends"
+      },
+      "first_observed_hot100_date": "2011-03-19",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 5,
+      "catalogue_id": "givemeeverything-385e027c60db",
+      "title": "Give Me Everything",
+      "artist": "Pitbull Featuring Ne-Yo, Afrojack & Nayer",
+      "priority": "song_top5",
+      "midi_sha256": "e5c96c6b47652a390620bdaf34035035727deccf0c2369441ca58052f675c634",
+      "midi_bytes": 37622,
+      "billboard_evidence": {
+        "date": "2011-07-09",
+        "rank": 1,
+        "artist": "Pitbull Featuring Ne-Yo, Afrojack & Nayer",
+        "title": "Give Me Everything"
+      },
+      "first_observed_hot100_date": "2011-04-16",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 6,
+      "catalogue_id": "pumpedupkicks-3bbc3682723f",
+      "title": "Pumped Up Kicks",
+      "artist": "Foster The People",
+      "priority": "song_top5",
+      "midi_sha256": "59a7b84eb526b04ca64b6adeb6d81746df773c2b7e8aab1488c943dc7c2cec44",
+      "midi_bytes": 44223,
+      "billboard_evidence": {
+        "date": "2011-09-10",
+        "rank": 3,
+        "artist": "Foster The People",
+        "title": "Pumped Up Kicks"
+      },
+      "first_observed_hot100_date": "2011-05-14",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2010
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 7,
+      "catalogue_id": "theedgeofglory-c3ab87006dbc",
+      "title": "The Edge Of Glory",
+      "artist": "Lady Gaga",
+      "priority": "song_top5",
+      "midi_sha256": "0dc854d559d7cd3bf8f294eb49360fb960927872ae8fc32e92c96f036100b60d",
+      "midi_bytes": 9985,
+      "billboard_evidence": {
+        "date": "2011-05-28",
+        "rank": 3,
+        "artist": "Lady Gaga",
+        "title": "The Edge Of Glory"
+      },
+      "first_observed_hot100_date": "2011-05-28",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 10
+    },
+    {
+      "rank_in_lot": 8,
+      "catalogue_id": "moveslikejagger-4f7706c06696",
+      "title": "Moves Like Jagger",
+      "artist": "Maroon 5 Featuring Christina Aguilera",
+      "priority": "song_top5",
+      "midi_sha256": "35231d1191365475f36364b46a6a2d6438b44a9c4ce5eadcaff4a455a73b1fda",
+      "midi_bytes": 21132,
+      "billboard_evidence": {
+        "date": "2011-09-10",
+        "rank": 1,
+        "artist": "Maroon 5 Featuring Christina Aguilera",
+        "title": "Moves Like Jagger"
+      },
+      "first_observed_hot100_date": "2011-07-09",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 8
+    },
+    {
+      "rank_in_lot": 9,
+      "catalogue_id": "turnmeon-3f6384b1987e",
+      "title": "Turn Me On",
+      "artist": "David Guetta Featuring Nicki Minaj",
+      "priority": "song_top5",
+      "midi_sha256": "68591b7403cbaedca3e19bf45eceaaec73ffebe4d94c84665798eb0a9b478013",
+      "midi_bytes": 11300,
+      "billboard_evidence": {
+        "date": "2012-02-04",
+        "rank": 4,
+        "artist": "David Guetta Featuring Nicki Minaj",
+        "title": "Turn Me On"
+      },
+      "first_observed_hot100_date": "2011-09-17",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 13
+    },
+    {
+      "rank_in_lot": 10,
+      "catalogue_id": "withoutyou-3ac9a4117639",
+      "title": "Without You",
+      "artist": "David Guetta Featuring Usher",
+      "priority": "song_top5",
+      "midi_sha256": "9e27ce1eedffcbf3b2aefe012afeb29d4c83449e03372d3170cf9f6529f17a92",
+      "midi_bytes": 35735,
+      "billboard_evidence": {
+        "date": "2011-11-26",
+        "rank": 4,
+        "artist": "David Guetta Featuring Usher",
+        "title": "Without You"
+      },
+      "first_observed_hot100_date": "2011-09-17",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 14
+    },
+    {
+      "rank_in_lot": 11,
+      "catalogue_id": "sexyandiknowit-70914e43c1bb",
+      "title": "Sexy And I Know It",
+      "artist": "LMFAO",
+      "priority": "song_top5",
+      "midi_sha256": "2c0276baebef00cdaea667bb6560dcba7eb91da654092c033d0451c580de9bb2",
+      "midi_bytes": 30873,
+      "billboard_evidence": {
+        "date": "2012-01-07",
+        "rank": 1,
+        "artist": "LMFAO",
+        "title": "Sexy And I Know It"
+      },
+      "first_observed_hot100_date": "2011-09-17",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 12,
+      "catalogue_id": "wefoundlove-21c8c63bb1ab",
+      "title": "We Found Love",
+      "artist": "Rihanna Featuring Calvin Harris",
+      "priority": "song_top5",
+      "midi_sha256": "00cf1e5cb3b171e0006199102ddff0cc026d7d7f76b8046775cb7cd30a29630a",
+      "midi_bytes": 44024,
+      "billboard_evidence": {
+        "date": "2011-11-12",
+        "rank": 1,
+        "artist": "Rihanna Featuring Calvin Harris",
+        "title": "We Found Love"
+      },
+      "first_observed_hot100_date": "2011-10-08",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 6
+    },
+    {
+      "rank_in_lot": 13,
+      "catalogue_id": "itwillrain-7a811931c4ed",
+      "title": "It Will Rain",
+      "artist": "Bruno Mars",
+      "priority": "song_top5",
+      "midi_sha256": "f454a49fef04b3cd5dfc3061eaf4eb28a66b91fd94c09a78963ee017ac5133f8",
+      "midi_bytes": 22504,
+      "billboard_evidence": {
+        "date": "2011-12-10",
+        "rank": 3,
+        "artist": "Bruno Mars",
+        "title": "It Will Rain"
+      },
+      "first_observed_hot100_date": "2011-10-15",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 6
+    },
+    {
+      "rank_in_lot": 14,
+      "catalogue_id": "strongerwhatdoesntkillyou-c73d6aff96d4",
+      "title": "Stronger (What Doesn't Kill You)",
+      "artist": "Kelly Clarkson",
+      "priority": "song_top5",
+      "midi_sha256": "43bebca386678f96a9ebec8f35ef751330d3b45003548a24f2df9a4439814324",
+      "midi_bytes": 8924,
+      "billboard_evidence": {
+        "date": "2012-02-18",
+        "rank": 1,
+        "artist": "Kelly Clarkson",
+        "title": "Stronger (What Doesn't Kill You)"
+      },
+      "first_observed_hot100_date": "2011-11-12",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 15,
+      "catalogue_id": "wherehaveyoubeen-7fb582730879",
+      "title": "Where Have You Been",
+      "artist": "Rihanna",
+      "priority": "song_top5",
+      "midi_sha256": "fe0cf1232bcb0ec22c384d85aa51989738198b46fa56d1955ceaa15e2d6bb519",
+      "midi_bytes": 12421,
+      "billboard_evidence": {
+        "date": "2012-07-07",
+        "rank": 5,
+        "artist": "Rihanna",
+        "title": "Where Have You Been"
+      },
+      "first_observed_hot100_date": "2011-12-10",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 14
+    },
+    {
+      "rank_in_lot": 16,
+      "catalogue_id": "weareyoung-5e787616048e",
+      "title": "We Are Young",
+      "artist": "fun. Featuring Janelle Monae",
+      "priority": "song_top5",
+      "midi_sha256": "2614b2498c50ae78b3fb7b65753fa5489201c5a85296f3adc0f3f24691f5fd90",
+      "midi_bytes": 9778,
+      "billboard_evidence": {
+        "date": "2012-03-17",
+        "rank": 1,
+        "artist": "fun. Featuring Janelle Monae",
+        "title": "We Are Young"
+      },
+      "first_observed_hot100_date": "2011-12-24",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2011,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 17,
+      "catalogue_id": "somebodythatiusedtoknow-ef687df3ee24",
+      "title": "Somebody That I Used To Know",
+      "artist": "Gotye Featuring Kimbra",
+      "priority": "song_top5",
+      "midi_sha256": "f31ab73cb1fbcf977a5538dbe121ab5e59666d6eeffdcf22c5ef26a9821ccbf4",
+      "midi_bytes": 11754,
+      "billboard_evidence": {
+        "date": "2012-04-28",
+        "rank": 1,
+        "artist": "Gotye Featuring Kimbra",
+        "title": "Somebody That I Used To Know"
+      },
+      "first_observed_hot100_date": "2012-01-21",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 18,
+      "catalogue_id": "gladyoucame-a7060fda7950",
+      "title": "Glad You Came",
+      "artist": "The Wanted",
+      "priority": "song_top5",
+      "midi_sha256": "5be1f2ddcd197d941fc0b392a2621179a4488c67ad06cf02c2cb77a5847fca61",
+      "midi_bytes": 5853,
+      "billboard_evidence": {
+        "date": "2012-03-31",
+        "rank": 3,
+        "artist": "The Wanted",
+        "title": "Glad You Came"
+      },
+      "first_observed_hot100_date": "2012-01-28",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011,
+        2021
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 8
+    },
+    {
+      "rank_in_lot": 19,
+      "catalogue_id": "partofme-1c8cbe6ae86d",
+      "title": "Part Of Me",
+      "artist": "Katy Perry",
+      "priority": "song_top5",
+      "midi_sha256": "d516cb31fe08d9fd0b37357a4f8fe80948a5b12f51e7a86e3d3ab9bd9ba7a2a1",
+      "midi_bytes": 13111,
+      "billboard_evidence": {
+        "date": "2012-03-03",
+        "rank": 1,
+        "artist": "Katy Perry",
+        "title": "Part Of Me"
+      },
+      "first_observed_hot100_date": "2012-03-03",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 14
+    },
+    {
+      "rank_in_lot": 20,
+      "catalogue_id": "starships-f1c141434c3e",
+      "title": "Starships",
+      "artist": "Nicki Minaj",
+      "priority": "song_top5",
+      "midi_sha256": "478cab0942e730eb7ac624424bec6f8f386ff5797463b9f9086929d58689b26f",
+      "midi_bytes": 11861,
+      "billboard_evidence": {
+        "date": "2012-04-07",
+        "rank": 5,
+        "artist": "Nicki Minaj",
+        "title": "Starships"
+      },
+      "first_observed_hot100_date": "2012-03-03",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 15
+    },
+    {
+      "rank_in_lot": 21,
+      "catalogue_id": "whatmakesyoubeautiful-8c73f3d40d9b",
+      "title": "What Makes You Beautiful",
+      "artist": "One Direction",
+      "priority": "song_top5",
+      "midi_sha256": "07a3433176c1ca3f92a263474ee949226b4f3396828066ce251eeb0d966c2dd8",
+      "midi_bytes": 11950,
+      "billboard_evidence": {
+        "date": "2012-04-21",
+        "rank": 4,
+        "artist": "One Direction",
+        "title": "What Makes You Beautiful"
+      },
+      "first_observed_hot100_date": "2012-03-03",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 14
+    },
+    {
+      "rank_in_lot": 22,
+      "catalogue_id": "callmemaybe-9cb27aaf2cae",
+      "title": "Call Me Maybe",
+      "artist": "Carly Rae Jepsen",
+      "priority": "song_top5",
+      "midi_sha256": "895812b79c39cf8d1015e725b70f08c8bdcf8d9cff1e3544f3789024ef93ab16",
+      "midi_bytes": 5406,
+      "billboard_evidence": {
+        "date": "2012-06-23",
+        "rank": 1,
+        "artist": "Carly Rae Jepsen",
+        "title": "Call Me Maybe"
+      },
+      "first_observed_hot100_date": "2012-03-10",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2011
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 4
+    },
+    {
+      "rank_in_lot": 23,
+      "catalogue_id": "payphone-10ad1f72c914",
+      "title": "Payphone",
+      "artist": "Maroon 5 Featuring Wiz Khalifa",
+      "priority": "song_top5",
+      "midi_sha256": "80dbb446a7fdadb9aef38dd7fdcd863a190a8d945196dbf70be195b0a3ed548a",
+      "midi_bytes": 51834,
+      "billboard_evidence": {
+        "date": "2012-05-26",
+        "rank": 2,
+        "artist": "Maroon 5 Featuring Wiz Khalifa",
+        "title": "Payphone"
+      },
+      "first_observed_hot100_date": "2012-05-05",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 8
+    },
+    {
+      "rank_in_lot": 24,
+      "catalogue_id": "wideawake-e6c29fc08166",
+      "title": "Wide Awake",
+      "artist": "Katy Perry",
+      "priority": "song_top5",
+      "midi_sha256": "a4c9cdb956b433d6ab06b2c9e3a7b3eb84296aeea70d32979f26fcf6660aff39",
+      "midi_bytes": 30204,
+      "billboard_evidence": {
+        "date": "2012-08-11",
+        "rank": 2,
+        "artist": "Katy Perry",
+        "title": "Wide Awake"
+      },
+      "first_observed_hot100_date": "2012-06-09",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 6
+    },
+    {
+      "rank_in_lot": 25,
+      "catalogue_id": "onemorenight-fcdf00fe31e1",
+      "title": "One More Night",
+      "artist": "Maroon 5",
+      "priority": "song_top5",
+      "midi_sha256": "70f088717630121ca401478b952468e7508d619b6c3508d984555660b0fa5df8",
+      "midi_bytes": 9099,
+      "billboard_evidence": {
+        "date": "2012-09-29",
+        "rank": 1,
+        "artist": "Maroon 5",
+        "title": "One More Night"
+      },
+      "first_observed_hot100_date": "2012-07-07",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 6
+    },
+    {
+      "rank_in_lot": 26,
+      "catalogue_id": "weareneverevergettingbacktogether-14f3223b8144",
+      "title": "We Are Never Ever Getting Back Together",
+      "artist": "Taylor Swift",
+      "priority": "song_top5",
+      "midi_sha256": "0be135c6730544ac6f3e6de041b75421a97554e1263a7d9cbf42707019cf5b57",
+      "midi_bytes": 9912,
+      "billboard_evidence": {
+        "date": "2012-09-01",
+        "rank": 1,
+        "artist": "Taylor Swift",
+        "title": "We Are Never Ever Getting Back Together"
+      },
+      "first_observed_hot100_date": "2012-08-25",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 10
+    },
+    {
+      "rank_in_lot": 27,
+      "catalogue_id": "livewhilewereyoung-408eb2677ce9",
+      "title": "Live While We're Young",
+      "artist": "One Direction",
+      "priority": "song_top5",
+      "midi_sha256": "90f9d89424f1db80e33ccb3e08ba4ce88f69c0d542e526885fc03290bca33398",
+      "midi_bytes": 124751,
+      "billboard_evidence": {
+        "date": "2012-10-20",
+        "rank": 3,
+        "artist": "One Direction",
+        "title": "Live While We're Young"
+      },
+      "first_observed_hot100_date": "2012-10-20",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 15
+    },
+    {
+      "rank_in_lot": 28,
+      "catalogue_id": "iknewyouweretrouble-058a3b574723",
+      "title": "I Knew You Were Trouble.",
+      "artist": "Taylor Swift",
+      "priority": "song_top5",
+      "midi_sha256": "59f35f6ee2156ddbf00d0cf73514ed13dca1ededf5f75f7aa2a7a55cdaaf38da",
+      "midi_bytes": 47865,
+      "billboard_evidence": {
+        "date": "2013-01-12",
+        "rank": 2,
+        "artist": "Taylor Swift",
+        "title": "I Knew You Were Trouble."
+      },
+      "first_observed_hot100_date": "2012-10-27",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 10
+    },
+    {
+      "rank_in_lot": 29,
+      "catalogue_id": "wheniwasyourman-47f89149c972",
+      "title": "When I Was Your Man",
+      "artist": "Bruno Mars",
+      "priority": "song_top5",
+      "midi_sha256": "78993af9c4d13ec3e0e7c9763f881e04c144dd08cff14067b07d5327b8ab150c",
+      "midi_bytes": 4007,
+      "billboard_evidence": {
+        "date": "2013-04-20",
+        "rank": 1,
+        "artist": "Bruno Mars",
+        "title": "When I Was Your Man"
+      },
+      "first_observed_hot100_date": "2012-12-22",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2012,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 3
+    },
+    {
+      "rank_in_lot": 30,
+      "catalogue_id": "suittie-1411a28a01fb",
+      "title": "Suit & Tie",
+      "artist": "Justin Timberlake Featuring JAY Z",
+      "priority": "song_top5",
+      "midi_sha256": "985a05d422e3c41d4c3054650b3bff0d593b4f32c0c431d3f6b499642fa9ed30",
+      "midi_bytes": 17255,
+      "billboard_evidence": {
+        "date": "2013-04-06",
+        "rank": 3,
+        "artist": "Justin Timberlake Featuring JAY Z",
+        "title": "Suit & Tie"
+      },
+      "first_observed_hot100_date": "2013-01-26",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 31,
+      "catalogue_id": "stay-36419e7eeff8",
+      "title": "Stay",
+      "artist": "Rihanna Featuring Mikky Ekko",
+      "priority": "song_top5",
+      "midi_sha256": "48f79045dab481f02ee8c3bf30108a9770f07bf916e30af2a26d350819d93269",
+      "midi_bytes": 7715,
+      "billboard_evidence": {
+        "date": "2013-03-02",
+        "rank": 3,
+        "artist": "Rihanna Featuring Mikky Ekko",
+        "title": "Stay"
+      },
+      "first_observed_hot100_date": "2013-02-23",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 32,
+      "catalogue_id": "getlucky-6a6c8760bf60",
+      "title": "Get Lucky",
+      "artist": "Daft Punk Featuring Pharrell Williams",
+      "priority": "song_top5",
+      "midi_sha256": "98794198e93c783eb92b6a04990cc47a8cbb0bc4af934c4a0ac26d474d188979",
+      "midi_bytes": 12312,
+      "billboard_evidence": {
+        "date": "2013-06-29",
+        "rank": 2,
+        "artist": "Daft Punk Featuring Pharrell Williams",
+        "title": "Get Lucky"
+      },
+      "first_observed_hot100_date": "2013-05-04",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 7
+    },
+    {
+      "rank_in_lot": 33,
+      "catalogue_id": "treasure-62fc3d130797",
+      "title": "Treasure",
+      "artist": "Bruno Mars",
+      "priority": "song_top5",
+      "midi_sha256": "b09fc7be49d99c834098d7ea0c4cfc511c4ffcbf380f5e190762ce0c186c5864",
+      "midi_bytes": 19171,
+      "billboard_evidence": {
+        "date": "2013-08-03",
+        "rank": 5,
+        "artist": "Bruno Mars",
+        "title": "Treasure"
+      },
+      "first_observed_hot100_date": "2013-06-01",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 13
+    },
+    {
+      "rank_in_lot": 34,
+      "catalogue_id": "wakemeup-8515f9c93981",
+      "title": "Wake Me Up!",
+      "artist": "Avicii",
+      "priority": "song_top5",
+      "midi_sha256": "e925bc2363f47139b4faeee7de9e3b32fc8c6234936975297db837669119ac49",
+      "midi_bytes": 11628,
+      "billboard_evidence": {
+        "date": "2013-10-05",
+        "rank": 4,
+        "artist": "Avicii",
+        "title": "Wake Me Up!"
+      },
+      "first_observed_hot100_date": "2013-07-13",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 7
+    },
+    {
+      "rank_in_lot": 35,
+      "catalogue_id": "royals-73be9d82a599",
+      "title": "Royals",
+      "artist": "Lorde",
+      "priority": "song_top5",
+      "midi_sha256": "8a686431d265f0c3d57a57874571fb43c91afac1af319be254463f5f4e08f3fe",
+      "midi_bytes": 4419,
+      "billboard_evidence": {
+        "date": "2013-10-12",
+        "rank": 1,
+        "artist": "Lorde",
+        "title": "Royals"
+      },
+      "first_observed_hot100_date": "2013-07-20",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 8
+    },
+    {
+      "rank_in_lot": 36,
+      "catalogue_id": "lethergo-4acc8758e160",
+      "title": "Let Her Go",
+      "artist": "Passenger",
+      "priority": "song_top5",
+      "midi_sha256": "daed90c5f37ec22c1d8638107948ce222a85e8e7a1ec06361956a9bfa99a2b40",
+      "midi_bytes": 43175,
+      "billboard_evidence": {
+        "date": "2014-02-22",
+        "rank": 5,
+        "artist": "Passenger",
+        "title": "Let Her Go"
+      },
+      "first_observed_hot100_date": "2013-08-17",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 37,
+      "catalogue_id": "roar-6276ae2f085e",
+      "title": "Roar",
+      "artist": "Katy Perry",
+      "priority": "song_top5",
+      "midi_sha256": "5c314e88735f832dc01915e3a18c5f54a35ea4e7c0c3b1a66510c8cba8ca9347",
+      "midi_bytes": 10296,
+      "billboard_evidence": {
+        "date": "2013-09-14",
+        "rank": 1,
+        "artist": "Katy Perry",
+        "title": "Roar"
+      },
+      "first_observed_hot100_date": "2013-08-24",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 7
+    },
+    {
+      "rank_in_lot": 38,
+      "catalogue_id": "pompeii-5d9044835b98",
+      "title": "Pompeii",
+      "artist": "Bastille",
+      "priority": "song_top5",
+      "midi_sha256": "15887b09f48db3c9348ff50b9224ddb5c1c6bf11cad444588a3b4893e4e3074c",
+      "midi_bytes": 11387,
+      "billboard_evidence": {
+        "date": "2014-03-15",
+        "rank": 5,
+        "artist": "Bastille",
+        "title": "Pompeii"
+      },
+      "first_observed_hot100_date": "2013-08-31",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 8
+    },
+    {
+      "rank_in_lot": 39,
+      "catalogue_id": "applause-b7a6351f009b",
+      "title": "Applause",
+      "artist": "Lady Gaga",
+      "priority": "song_top5",
+      "midi_sha256": "b0878bf4199a700914cfafd51b57ebe121d18ba62b816eb3e743f9c35b2aec7c",
+      "midi_bytes": 20058,
+      "billboard_evidence": {
+        "date": "2013-09-07",
+        "rank": 4,
+        "artist": "Lady Gaga",
+        "title": "Applause"
+      },
+      "first_observed_hot100_date": "2013-08-31",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 12
+    },
+    {
+      "rank_in_lot": 40,
+      "catalogue_id": "wreckingball-a2b002cdbcea",
+      "title": "Wrecking Ball",
+      "artist": "Miley Cyrus",
+      "priority": "song_top5",
+      "midi_sha256": "5dd491d45da6951c75ffe78c50f9e43b20573be51281bcef6a769b8be1341c4b",
+      "midi_bytes": 47007,
+      "billboard_evidence": {
+        "date": "2013-09-28",
+        "rank": 1,
+        "artist": "Miley Cyrus",
+        "title": "Wrecking Ball"
+      },
+      "first_observed_hot100_date": "2013-09-07",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 41,
+      "catalogue_id": "darkhorse-952bd2449b6f",
+      "title": "Dark Horse",
+      "artist": "Katy Perry Featuring Juicy J",
+      "priority": "song_top5",
+      "midi_sha256": "28f10fbfc787959fdb3f54adfde6350e7bbcdd5d89ecd9f52092ff1c909c3ed2",
+      "midi_bytes": 11932,
+      "billboard_evidence": {
+        "date": "2014-02-08",
+        "rank": 1,
+        "artist": "Katy Perry Featuring Juicy J",
+        "title": "Dark Horse"
+      },
+      "first_observed_hot100_date": "2013-10-05",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 12
+    },
+    {
+      "rank_in_lot": 42,
+      "catalogue_id": "timber-4bd77a6e0fbc",
+      "title": "Timber",
+      "artist": "Pitbull Featuring Ke$ha",
+      "priority": "song_top5",
+      "midi_sha256": "3416d48c628847d59d65cb1f0c00a6684d03caafe7304b3ccf972b99fe35252a",
+      "midi_bytes": 94664,
+      "billboard_evidence": {
+        "date": "2014-01-18",
+        "rank": 1,
+        "artist": "Pitbull Featuring Ke$ha",
+        "title": "Timber"
+      },
+      "first_observed_hot100_date": "2013-10-26",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 13
+    },
+    {
+      "rank_in_lot": 43,
+      "catalogue_id": "letitgo-d423081f5a1b",
+      "title": "Let It Go",
+      "artist": "Idina Menzel",
+      "priority": "song_top5",
+      "midi_sha256": "ceb9825199cdde047aceeb7a5d90c69c59a991c4013cd67b8860aac1aee5d9f8",
+      "midi_bytes": 17879,
+      "billboard_evidence": {
+        "date": "2014-04-05",
+        "rank": 5,
+        "artist": "Idina Menzel",
+        "title": "Let It Go"
+      },
+      "first_observed_hot100_date": "2013-12-14",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2013,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 3
+    },
+    {
+      "rank_in_lot": 44,
+      "catalogue_id": "happy-dddfa7cce942",
+      "title": "Happy",
+      "artist": "Pharrell Williams",
+      "priority": "song_top5",
+      "midi_sha256": "c05a71e98f58b3696d8e5352fb00ac4223dab032f6b699f5a1c47c4bc9058da5",
+      "midi_bytes": 9622,
+      "billboard_evidence": {
+        "date": "2014-03-08",
+        "rank": 1,
+        "artist": "Pharrell Williams",
+        "title": "Happy"
+      },
+      "first_observed_hot100_date": "2014-01-18",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 7
+    },
+    {
+      "rank_in_lot": 45,
+      "catalogue_id": "rude-600e2c9366be",
+      "title": "Rude",
+      "artist": "MAGIC!",
+      "priority": "song_top5",
+      "midi_sha256": "780b59b1c4e190b1812f0143327e3e20a74d7b4343da2b62fede6654f04fc0f9",
+      "midi_bytes": 57860,
+      "billboard_evidence": {
+        "date": "2014-07-26",
+        "rank": 1,
+        "artist": "MAGIC!",
+        "title": "Rude"
+      },
+      "first_observed_hot100_date": "2014-05-10",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 15
+    },
+    {
+      "rank_in_lot": 46,
+      "catalogue_id": "problem-0f027fca7b3c",
+      "title": "Problem",
+      "artist": "Ariana Grande Featuring Iggy Azalea",
+      "priority": "song_top5",
+      "midi_sha256": "c4c142de4af16965e7e64236980b8cdc4d377c640e00df1d96502c28d5b78122",
+      "midi_bytes": 11654,
+      "billboard_evidence": {
+        "date": "2014-06-07",
+        "rank": 2,
+        "artist": "Ariana Grande Featuring Iggy Azalea",
+        "title": "Problem"
+      },
+      "first_observed_hot100_date": "2014-05-17",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 12
+    },
+    {
+      "rank_in_lot": 47,
+      "catalogue_id": "wiggle-e07a974a4d10",
+      "title": "Wiggle",
+      "artist": "Jason Derulo Featuring Snoop Dogg",
+      "priority": "song_top5",
+      "midi_sha256": "f63871f5af5b867614403deba6420421095a76dc83e7d14202677081efc72cb7",
+      "midi_bytes": 11288,
+      "billboard_evidence": {
+        "date": "2014-06-21",
+        "rank": 5,
+        "artist": "Jason Derulo Featuring Snoop Dogg",
+        "title": "Wiggle"
+      },
+      "first_observed_hot100_date": "2014-05-17",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 48,
+      "catalogue_id": "imnottheonlyone-7e67fde6d8a9",
+      "title": "I'm Not The Only One",
+      "artist": "Sam Smith",
+      "priority": "song_top5",
+      "midi_sha256": "b94614e9862354d1b87df06f1ca013b718c6473a47c3c7e9398628e0ba71075d",
+      "midi_bytes": 4558,
+      "billboard_evidence": {
+        "date": "2014-12-27",
+        "rank": 5,
+        "artist": "Sam Smith",
+        "title": "I'm Not The Only One"
+      },
+      "first_observed_hot100_date": "2014-06-21",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 4
+    },
+    {
+      "rank_in_lot": 49,
+      "catalogue_id": "breakfree-9e6d10fd0686",
+      "title": "Break Free",
+      "artist": "Ariana Grande Featuring Zedd",
+      "priority": "song_top5",
+      "midi_sha256": "f6c088979831e7585affddaccd8f9389c44f670c617e0f607a4d6d66d858e095",
+      "midi_bytes": 17554,
+      "billboard_evidence": {
+        "date": "2014-08-30",
+        "rank": 4,
+        "artist": "Ariana Grande Featuring Zedd",
+        "title": "Break Free"
+      },
+      "first_observed_hot100_date": "2014-07-19",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 15
+    },
+    {
+      "rank_in_lot": 50,
+      "catalogue_id": "allaboutthatbass-6cf7ee1766d4",
+      "title": "All About That Bass",
+      "artist": "Meghan Trainor",
+      "priority": "song_top5",
+      "midi_sha256": "db651f9a04a0795b0b79a0ce4e961aa6d2c728fb3d55801e779e8a8ee0d55c81",
+      "midi_bytes": 61698,
+      "billboard_evidence": {
+        "date": "2014-09-20",
+        "rank": 1,
+        "artist": "Meghan Trainor",
+        "title": "All About That Bass"
+      },
+      "first_observed_hot100_date": "2014-07-26",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 15
+    },
+    {
+      "rank_in_lot": 51,
+      "catalogue_id": "takemetochurch-6c10304a975e",
+      "title": "Take Me To Church",
+      "artist": "Hozier",
+      "priority": "song_top5",
+      "midi_sha256": "dab58e05c15cea72ccb73f6e5cf16dab035adbba992c933be9af8ecca4fd5fd0",
+      "midi_bytes": 7513,
+      "billboard_evidence": {
+        "date": "2014-12-20",
+        "rank": 2,
+        "artist": "Hozier",
+        "title": "Take Me To Church"
+      },
+      "first_observed_hot100_date": "2014-08-30",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2013
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 52,
+      "catalogue_id": "animals-2f122c8c10f2",
+      "title": "Animals",
+      "artist": "Maroon 5",
+      "priority": "song_top5",
+      "midi_sha256": "233b0c1eaa54579a9d93f45207e183862c43d8514b17ec096026172c973ef50c",
+      "midi_bytes": 68746,
+      "billboard_evidence": {
+        "date": "2014-11-22",
+        "rank": 3,
+        "artist": "Maroon 5",
+        "title": "Animals"
+      },
+      "first_observed_hot100_date": "2014-09-06",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 53,
+      "catalogue_id": "shakeitoff-a1c2d519cbe1",
+      "title": "Shake It Off",
+      "artist": "Taylor Swift",
+      "priority": "song_top5",
+      "midi_sha256": "4afd039ebdaebcb4b3045beee0f5ea4bbfafb478c31832a5838dd41322e49c81",
+      "midi_bytes": 57214,
+      "billboard_evidence": {
+        "date": "2014-09-06",
+        "rank": 1,
+        "artist": "Taylor Swift",
+        "title": "Shake It Off"
+      },
+      "first_observed_hot100_date": "2014-09-06",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 13
+    },
+    {
+      "rank_in_lot": 54,
+      "catalogue_id": "thinkingoutloud-abb363377159",
+      "title": "Thinking Out Loud",
+      "artist": "Ed Sheeran",
+      "priority": "song_top5",
+      "midi_sha256": "2c40ee67204b0fb0877df69e181e38d7c1fdb39f657bff199e1321560f951db6",
+      "midi_bytes": 5353,
+      "billboard_evidence": {
+        "date": "2015-01-31",
+        "rank": 2,
+        "artist": "Ed Sheeran",
+        "title": "Thinking Out Loud"
+      },
+      "first_observed_hot100_date": "2014-10-25",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 6
+    },
+    {
+      "rank_in_lot": 55,
+      "catalogue_id": "lipsaremovin-4b1d2117fffb",
+      "title": "Lips Are Movin",
+      "artist": "Meghan Trainor",
+      "priority": "song_top5",
+      "midi_sha256": "7370224b82b1a339915b1b9db0707a4c7e63ffc4ea24241f145e309476cb4f73",
+      "midi_bytes": 9939,
+      "billboard_evidence": {
+        "date": "2014-12-27",
+        "rank": 4,
+        "artist": "Meghan Trainor",
+        "title": "Lips Are Movin"
+      },
+      "first_observed_hot100_date": "2014-11-08",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 8
+    },
+    {
+      "rank_in_lot": 56,
+      "catalogue_id": "blankspace-32bead03f483",
+      "title": "Blank Space",
+      "artist": "Taylor Swift",
+      "priority": "song_top5",
+      "midi_sha256": "00fb3582bb5107c479f98c9e175270b647a6c6fb027c601daca401eea49f639e",
+      "midi_bytes": 34907,
+      "billboard_evidence": {
+        "date": "2014-11-29",
+        "rank": 1,
+        "artist": "Taylor Swift",
+        "title": "Blank Space"
+      },
+      "first_observed_hot100_date": "2014-11-15",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 12
+    },
+    {
+      "rank_in_lot": 57,
+      "catalogue_id": "wildestdreams-2b73e320c2b3",
+      "title": "Wildest Dreams",
+      "artist": "Taylor Swift",
+      "priority": "song_top5",
+      "midi_sha256": "4fc1ce6a0224b7664ea9baef08f63b6b58b9a215da2309b2c2754c208bc244a9",
+      "midi_bytes": 6160,
+      "billboard_evidence": {
+        "date": "2015-11-07",
+        "rank": 5,
+        "artist": "Taylor Swift",
+        "title": "Wildest Dreams"
+      },
+      "first_observed_hot100_date": "2014-11-15",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 7
+    },
+    {
+      "rank_in_lot": 58,
+      "catalogue_id": "badblood-5adcf26a8f14",
+      "title": "Bad Blood",
+      "artist": "Taylor Swift Featuring Kendrick Lamar",
+      "priority": "song_top5",
+      "midi_sha256": "e01afa5ae191d6ac18fe0517831a96285e7831747876cc1877393b72f7940d09",
+      "midi_bytes": 6894,
+      "billboard_evidence": {
+        "date": "2015-06-06",
+        "rank": 1,
+        "artist": "Taylor Swift Featuring Kendrick Lamar",
+        "title": "Bad Blood"
+      },
+      "first_observed_hot100_date": "2014-11-15",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2014,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2014
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 10
+    },
+    {
+      "rank_in_lot": 59,
+      "catalogue_id": "lovemelikeyoudo-37b45121d619",
+      "title": "Love Me Like You Do",
+      "artist": "Ellie Goulding",
+      "priority": "song_top5",
+      "midi_sha256": "3c2441b49c7b87451d3e2cb7ed36767504f554a0f1b71f12e75b7af7a2a5509c",
+      "midi_bytes": 39897,
+      "billboard_evidence": {
+        "date": "2015-03-07",
+        "rank": 3,
+        "artist": "Ellie Goulding",
+        "title": "Love Me Like You Do"
+      },
+      "first_observed_hot100_date": "2015-01-24",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 60,
+      "catalogue_id": "wanttowantme-07119d3d2aed",
+      "title": "Want To Want Me",
+      "artist": "Jason Derulo",
+      "priority": "song_top5",
+      "midi_sha256": "f6a99c4e6275a1235b95725930a7c8d198205875250612676ac1f60df90ab17a",
+      "midi_bytes": 25430,
+      "billboard_evidence": {
+        "date": "2015-06-20",
+        "rank": 5,
+        "artist": "Jason Derulo",
+        "title": "Want To Want Me"
+      },
+      "first_observed_hot100_date": "2015-03-28",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 14
+    },
+    {
+      "rank_in_lot": 61,
+      "catalogue_id": "cheerleader-29f831f81aa7",
+      "title": "Cheerleader",
+      "artist": "OMI",
+      "priority": "song_top5",
+      "midi_sha256": "1c0522d720a33e2910392981635c2f005c9b38140e0f28f2430e0a7410aff6cf",
+      "midi_bytes": 5764,
+      "billboard_evidence": {
+        "date": "2015-07-25",
+        "rank": 1,
+        "artist": "OMI",
+        "title": "Cheerleader"
+      },
+      "first_observed_hot100_date": "2015-05-09",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2012
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 7
+    },
+    {
+      "rank_in_lot": 62,
+      "catalogue_id": "stitches-5fd8547b88b8",
+      "title": "Stitches",
+      "artist": "Shawn Mendes",
+      "priority": "song_top5",
+      "midi_sha256": "de30a8073b0eb7b68b786d7d7f3214eefe98da0942812827d09adfa7bc164bd8",
+      "midi_bytes": 7217,
+      "billboard_evidence": {
+        "date": "2015-11-07",
+        "rank": 4,
+        "artist": "Shawn Mendes",
+        "title": "Stitches"
+      },
+      "first_observed_hot100_date": "2015-06-13",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015,
+        2016
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 8
+    },
+    {
+      "rank_in_lot": 63,
+      "catalogue_id": "cantfeelmyface-42c39c833353",
+      "title": "Can't Feel My Face",
+      "artist": "The Weeknd",
+      "priority": "song_top5",
+      "midi_sha256": "baf92f569cad0dbb4e7316dbcdb8987081e1ee96c20a935cfbe6b8097116e8e6",
+      "midi_bytes": 5363,
+      "billboard_evidence": {
+        "date": "2015-08-22",
+        "rank": 1,
+        "artist": "The Weeknd",
+        "title": "Can't Feel My Face"
+      },
+      "first_observed_hot100_date": "2015-06-27",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 64,
+      "catalogue_id": "goodforyou-ae6d02888b0b",
+      "title": "Good For You",
+      "artist": "Selena Gomez Featuring A$AP Rocky",
+      "priority": "song_top5",
+      "midi_sha256": "3b653fda5499806c00d7b869621bf48fa84bbeb79e927bb3ac6dd09188a23020",
+      "midi_bytes": 7722,
+      "billboard_evidence": {
+        "date": "2015-10-03",
+        "rank": 5,
+        "artist": "Selena Gomez Featuring A$AP Rocky",
+        "title": "Good For You"
+      },
+      "first_observed_hot100_date": "2015-07-11",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 65,
+      "catalogue_id": "here-d257e93df750",
+      "title": "Here",
+      "artist": "Alessia Cara",
+      "priority": "song_top5",
+      "midi_sha256": "3da7723b6cb256e2d72b3f442fd36d838ab37be50a94a8b9befd3e02c7f9f38d",
+      "midi_bytes": 7597,
+      "billboard_evidence": {
+        "date": "2016-02-06",
+        "rank": 5,
+        "artist": "Alessia Cara",
+        "title": "Here"
+      },
+      "first_observed_hot100_date": "2015-08-22",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 14
+    },
+    {
+      "rank_in_lot": 66,
+      "catalogue_id": "dragmedown-05997f8d3f98",
+      "title": "Drag Me Down",
+      "artist": "One Direction",
+      "priority": "song_top5",
+      "midi_sha256": "0ee24aefd7a9248664ddc198f358592bac6a43d93cb9f08369a47e952ec8e036",
+      "midi_bytes": 8722,
+      "billboard_evidence": {
+        "date": "2015-08-22",
+        "rank": 3,
+        "artist": "One Direction",
+        "title": "Drag Me Down"
+      },
+      "first_observed_hot100_date": "2015-08-22",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 14
+    },
+    {
+      "rank_in_lot": 67,
+      "catalogue_id": "whatdoyoumean-e3ef45784ea2",
+      "title": "What Do You Mean?",
+      "artist": "Justin Bieber",
+      "priority": "song_top5",
+      "midi_sha256": "da7cd7f0207fc602c5f327185d8393100d8c23fb7266aa1465e8128d9dc88c3c",
+      "midi_bytes": 10818,
+      "billboard_evidence": {
+        "date": "2015-09-19",
+        "rank": 1,
+        "artist": "Justin Bieber",
+        "title": "What Do You Mean?"
+      },
+      "first_observed_hot100_date": "2015-09-19",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 68,
+      "catalogue_id": "hello-d3ad1f6cfd1c",
+      "title": "Hello",
+      "artist": "Adele",
+      "priority": "song_top5",
+      "midi_sha256": "481e398a3c4b5794578b675694bf42a284fdaa57cf7230ebdbb0108f8f947ac9",
+      "midi_bytes": 61326,
+      "billboard_evidence": {
+        "date": "2015-11-14",
+        "rank": 1,
+        "artist": "Adele",
+        "title": "Hello"
+      },
+      "first_observed_hot100_date": "2015-11-14",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 69,
+      "catalogue_id": "sorry-30d5a5650e73",
+      "title": "Sorry",
+      "artist": "Justin Bieber",
+      "priority": "song_top5",
+      "midi_sha256": "d2d047f1e5a0e2f7b76e3b18735e6e7c930249094d856ac180bd5815df110189",
+      "midi_bytes": 44188,
+      "billboard_evidence": {
+        "date": "2016-01-23",
+        "rank": 1,
+        "artist": "Justin Bieber",
+        "title": "Sorry"
+      },
+      "first_observed_hot100_date": "2015-11-14",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 15
+    },
+    {
+      "rank_in_lot": 70,
+      "catalogue_id": "loveyourself-8facd4cb0d1e",
+      "title": "Love Yourself",
+      "artist": "Justin Bieber",
+      "priority": "song_top5",
+      "midi_sha256": "87fda7d0c110e55530f70dd2870bcc07585a08b715e64e0e9f2b8683a4375264",
+      "midi_bytes": 5176,
+      "billboard_evidence": {
+        "date": "2016-02-13",
+        "rank": 1,
+        "artist": "Justin Bieber",
+        "title": "Love Yourself"
+      },
+      "first_observed_hot100_date": "2015-12-05",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2015,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015,
+        2017
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 5
+    },
+    {
+      "rank_in_lot": 71,
+      "catalogue_id": "7years-97b9a0657aee",
+      "title": "7 Years",
+      "artist": "Lukas Graham",
+      "priority": "song_top5",
+      "midi_sha256": "cae0816ce41143d0a84f3f8a8db8686fb48ca2f31f52097fb0718ea0db52bf01",
+      "midi_bytes": 5380,
+      "billboard_evidence": {
+        "date": "2016-04-09",
+        "rank": 2,
+        "artist": "Lukas Graham",
+        "title": "7 Years"
+      },
+      "first_observed_hot100_date": "2016-02-06",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2016,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2015
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 72,
+      "catalogue_id": "dontletmedown-4d08b9ac7c6b",
+      "title": "Don't Let Me Down",
+      "artist": "The Chainsmokers Featuring Daya",
+      "priority": "song_top5",
+      "midi_sha256": "0e07d924f0c8f5cee5030e53cb07df8889a98322d6ad2e83adae00787c8d1618",
+      "midi_bytes": 8759,
+      "billboard_evidence": {
+        "date": "2016-07-16",
+        "rank": 3,
+        "artist": "The Chainsmokers Featuring Daya",
+        "title": "Don't Let Me Down"
+      },
+      "first_observed_hot100_date": "2016-02-27",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2016,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2016
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 73,
+      "catalogue_id": "no-c0ad599a34d5",
+      "title": "No",
+      "artist": "Meghan Trainor",
+      "priority": "song_top5",
+      "midi_sha256": "bb7ff441362923f038b24e0c1df94fdb8fb2a71f85b780a4d52285d04595b244",
+      "midi_bytes": 8924,
+      "billboard_evidence": {
+        "date": "2016-04-16",
+        "rank": 3,
+        "artist": "Meghan Trainor",
+        "title": "No"
+      },
+      "first_observed_hot100_date": "2016-03-26",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2016,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2016
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 12
+    },
+    {
+      "rank_in_lot": 74,
+      "catalogue_id": "thisiswhatyoucamefor-9ebc394c8505",
+      "title": "This Is What You Came For",
+      "artist": "Calvin Harris Featuring Rihanna",
+      "priority": "song_top5",
+      "midi_sha256": "d206e5ea81c595b7e4e04c8d737f096d4905f9fe92143cda850d5fac34115f2f",
+      "midi_bytes": 15320,
+      "billboard_evidence": {
+        "date": "2016-08-06",
+        "rank": 3,
+        "artist": "Calvin Harris Featuring Rihanna",
+        "title": "This Is What You Came For"
+      },
+      "first_observed_hot100_date": "2016-05-21",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2016,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2016
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 15
+    },
+    {
+      "rank_in_lot": 75,
+      "catalogue_id": "cantstopthefeeling-a677c2358475",
+      "title": "Can't Stop The Feeling!",
+      "artist": "Justin Timberlake",
+      "priority": "song_top5",
+      "midi_sha256": "da0c96f124dd6c84b2310e6aa295caa56f9db931d2f79cc52f5adca63835d3b7",
+      "midi_bytes": 11639,
+      "billboard_evidence": {
+        "date": "2016-05-28",
+        "rank": 1,
+        "artist": "Justin Timberlake",
+        "title": "Can't Stop The Feeling!"
+      },
+      "first_observed_hot100_date": "2016-05-28",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2016,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2016
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 76,
+      "catalogue_id": "heathens-f861cdc29d5b",
+      "title": "Heathens",
+      "artist": "twenty one pilots",
+      "priority": "song_top5",
+      "midi_sha256": "8b8f6fb0f5176b34006c9e193d8b510012994a026668fb1fd628e48d6f5af67c",
+      "midi_bytes": 10924,
+      "billboard_evidence": {
+        "date": "2016-09-24",
+        "rank": 2,
+        "artist": "twenty one pilots",
+        "title": "Heathens"
+      },
+      "first_observed_hot100_date": "2016-07-09",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2016,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2016
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 16
+    },
+    {
+      "rank_in_lot": 77,
+      "catalogue_id": "closer-be2cc8173b09",
+      "title": "Closer",
+      "artist": "The Chainsmokers Featuring Halsey",
+      "priority": "song_top5",
+      "midi_sha256": "1fb0e7c2a803b78c365c79cb15b3ef7ee7e91f29092b1cc8490cc39770345f60",
+      "midi_bytes": 10577,
+      "billboard_evidence": {
+        "date": "2016-09-03",
+        "rank": 1,
+        "artist": "The Chainsmokers Featuring Halsey",
+        "title": "Closer"
+      },
+      "first_observed_hot100_date": "2016-08-20",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2016,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2016,
+        2020
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 78,
+      "catalogue_id": "24kmagic-c9562db30d63",
+      "title": "24K Magic",
+      "artist": "Bruno Mars",
+      "priority": "song_top5",
+      "midi_sha256": "57f5f36b397de083fe8a49d39734904b56a9e4a3ff9f704e2657be42279351d6",
+      "midi_bytes": 18687,
+      "billboard_evidence": {
+        "date": "2016-12-10",
+        "rank": 4,
+        "artist": "Bruno Mars",
+        "title": "24K Magic"
+      },
+      "first_observed_hot100_date": "2016-10-29",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2016,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2016
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 13
+    },
+    {
+      "rank_in_lot": 79,
+      "catalogue_id": "millionreasons-42ab8ffef36e",
+      "title": "Million Reasons",
+      "artist": "Lady Gaga",
+      "priority": "song_top5",
+      "midi_sha256": "fc43abe80526cb99b21fc81f7866121c7ac90946bdb2e09576f574797948dae8",
+      "midi_bytes": 4597,
+      "billboard_evidence": {
+        "date": "2017-02-25",
+        "rank": 4,
+        "artist": "Lady Gaga",
+        "title": "Million Reasons"
+      },
+      "first_observed_hot100_date": "2016-10-29",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2016,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2016
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 6
+    },
+    {
+      "rank_in_lot": 80,
+      "catalogue_id": "ifeelitcoming-75e22c71e694",
+      "title": "I Feel It Coming",
+      "artist": "The Weeknd Featuring Daft Punk",
+      "priority": "song_top5",
+      "midi_sha256": "68e20a59fe88387211380e034543ab3bbc68fd5a6de81f55d39dafc5d9894c80",
+      "midi_bytes": 20085,
+      "billboard_evidence": {
+        "date": "2017-04-15",
+        "rank": 4,
+        "artist": "The Weeknd Featuring Daft Punk",
+        "title": "I Feel It Coming"
+      },
+      "first_observed_hot100_date": "2016-12-10",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2016,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2016
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 8
+    },
+    {
+      "rank_in_lot": 81,
+      "catalogue_id": "lastchristmas-d14c5551c8d2",
+      "title": "Last Christmas",
+      "artist": "Wham!",
+      "priority": "song_top5",
+      "midi_sha256": "55038c690903564745fd68117cfdd26b9d9b0b62fcc9e4b779ee78a60f681e7b",
+      "midi_bytes": 42162,
+      "billboard_evidence": {
+        "date": "2025-12-13",
+        "rank": 2,
+        "artist": "Wham!",
+        "title": "Last Christmas"
+      },
+      "first_observed_hot100_date": "2017-01-07",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2017,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        1984
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 10
+    },
+    {
+      "rank_in_lot": 82,
+      "catalogue_id": "shapeofyou-ba2f050b1206",
+      "title": "Shape Of You",
+      "artist": "Ed Sheeran",
+      "priority": "song_top5",
+      "midi_sha256": "a68dd2fd94973e478552aa1b6a0eb360fa0d9612a18b1318d8dbdfd2bea7693d",
+      "midi_bytes": 9434,
+      "billboard_evidence": {
+        "date": "2017-01-28",
+        "rank": 1,
+        "artist": "Ed Sheeran",
+        "title": "Shape Of You"
+      },
+      "first_observed_hot100_date": "2017-01-28",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2017,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2017
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 5
+    },
+    {
+      "rank_in_lot": 83,
+      "catalogue_id": "chainedtotherhythm-0edb9a9a3184",
+      "title": "Chained To The Rhythm",
+      "artist": "Katy Perry Featuring Skip Marley",
+      "priority": "song_top5",
+      "midi_sha256": "4b325d96c10d61214e24b48dae5246362eb52c464ba5c8252b58345cc0c0396a",
+      "midi_bytes": 22964,
+      "billboard_evidence": {
+        "date": "2017-03-04",
+        "rank": 4,
+        "artist": "Katy Perry Featuring Skip Marley",
+        "title": "Chained To The Rhythm"
+      },
+      "first_observed_hot100_date": "2017-03-04",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2017,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2017
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 12
+    },
+    {
+      "rank_in_lot": 84,
+      "catalogue_id": "perfect-39406821f2d1",
+      "title": "Perfect",
+      "artist": "Ed Sheeran",
+      "priority": "song_top5",
+      "midi_sha256": "f5c13d92bd17aa8496904da1459ab5c2b59b00adbd42cd5ecce16e0725495ae8",
+      "midi_bytes": 6040,
+      "billboard_evidence": {
+        "date": "2017-12-23",
+        "rank": 1,
+        "artist": "Ed Sheeran",
+        "title": "Perfect"
+      },
+      "first_observed_hot100_date": "2017-03-25",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2017,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2017
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 5
+    },
+    {
+      "rank_in_lot": 85,
+      "catalogue_id": "attention-56f0dd89532b",
+      "title": "Attention",
+      "artist": "Charlie Puth",
+      "priority": "song_top5",
+      "midi_sha256": "cd9e6caeaffb21a90116da10d8ad9df5aa7218b6c206ae5ee4e33e22e9f273ac",
+      "midi_bytes": 24071,
+      "billboard_evidence": {
+        "date": "2017-08-26",
+        "rank": 5,
+        "artist": "Charlie Puth",
+        "title": "Attention"
+      },
+      "first_observed_hot100_date": "2017-05-13",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2017,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2017
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 15
+    },
+    {
+      "rank_in_lot": 86,
+      "catalogue_id": "thunder-85aebd86e1d8",
+      "title": "Thunder",
+      "artist": "Imagine Dragons",
+      "priority": "song_top5",
+      "midi_sha256": "1b9062845b97e45ac8c6d59cb2eee01edb0d9f7f268cb582b4c59828de960a10",
+      "midi_bytes": 47703,
+      "billboard_evidence": {
+        "date": "2017-12-02",
+        "rank": 4,
+        "artist": "Imagine Dragons",
+        "title": "Thunder"
+      },
+      "first_observed_hot100_date": "2017-05-20",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2017,
+      "lyrics_source_genre_tags": [
+        "pop",
+        "rock"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2017
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 15
+    },
+    {
+      "rank_in_lot": 87,
+      "catalogue_id": "havana-38561f0b5959",
+      "title": "Havana",
+      "artist": "Camila Cabello Featuring Young Thug",
+      "priority": "song_top5",
+      "midi_sha256": "aba893a7dfdd1cd945984957e6daba806bfc7a1d4db087ae2ed07f9ba749bbb1",
+      "midi_bytes": 23991,
+      "billboard_evidence": {
+        "date": "2018-01-27",
+        "rank": 1,
+        "artist": "Camila Cabello Featuring Young Thug",
+        "title": "Havana"
+      },
+      "first_observed_hot100_date": "2017-08-26",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2017,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2017
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 12
+    },
+    {
+      "rank_in_lot": 88,
+      "catalogue_id": "lookwhatyoumademedo-da44417224ee",
+      "title": "Look What You Made Me Do",
+      "artist": "Taylor Swift",
+      "priority": "song_top5",
+      "midi_sha256": "8745e63c82d15fda90b245c8f57eb33bffb0f67e80503528a697e919f88d489d",
+      "midi_bytes": 53341,
+      "billboard_evidence": {
+        "date": "2017-09-16",
+        "rank": 1,
+        "artist": "Taylor Swift",
+        "title": "Look What You Made Me Do"
+      },
+      "first_observed_hot100_date": "2017-09-09",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2017,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2017
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 15
+    },
+    {
+      "rank_in_lot": 89,
+      "catalogue_id": "toogoodatgoodbyes-bb4be80c6ffc",
+      "title": "Too Good At Goodbyes",
+      "artist": "Sam Smith",
+      "priority": "song_top5",
+      "midi_sha256": "8c9fc798e444b1c7eab67156ee6e63388bbcf50e9430d7f8e659c36b8e889f6a",
+      "midi_bytes": 3442,
+      "billboard_evidence": {
+        "date": "2017-11-25",
+        "rank": 4,
+        "artist": "Sam Smith",
+        "title": "Too Good At Goodbyes"
+      },
+      "first_observed_hot100_date": "2017-09-30",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2017,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2017,
+        2020
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 4
+    },
+    {
+      "rank_in_lot": 90,
+      "catalogue_id": "notearslefttocry-527b9e24b9d3",
+      "title": "No Tears Left To Cry",
+      "artist": "Ariana Grande",
+      "priority": "song_top5",
+      "midi_sha256": "9988d1c29fa2539fa6fd43abb9d9221e380c5c7d8d32181e826757c7b72f08d2",
+      "midi_bytes": 7792,
+      "billboard_evidence": {
+        "date": "2018-05-05",
+        "rank": 3,
+        "artist": "Ariana Grande",
+        "title": "No Tears Left To Cry"
+      },
+      "first_observed_hot100_date": "2018-05-05",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2018,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2018,
+        2019
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 9
+    },
+    {
+      "rank_in_lot": 91,
+      "catalogue_id": "girlslikeyou-be3770df0d03",
+      "title": "Girls Like You",
+      "artist": "Maroon 5 Featuring Cardi B",
+      "priority": "song_top5",
+      "midi_sha256": "ff50b6e399e9eed00922e46cc54f3b53fc084ab4418fbbba1708059ec370ade2",
+      "midi_bytes": 13752,
+      "billboard_evidence": {
+        "date": "2018-09-29",
+        "rank": 1,
+        "artist": "Maroon 5 Featuring Cardi B",
+        "title": "Girls Like You"
+      },
+      "first_observed_hot100_date": "2018-06-09",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2018,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2017
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 15
+    },
+    {
+      "rank_in_lot": 92,
+      "catalogue_id": "highhopes-f025a87af509",
+      "title": "High Hopes",
+      "artist": "Panic! At The Disco",
+      "priority": "song_top5",
+      "midi_sha256": "1d8eb6e89689d65fc380febd7d6f9491d0b2871194e964409c190d4573e32e48",
+      "midi_bytes": 14981,
+      "billboard_evidence": {
+        "date": "2019-01-26",
+        "rank": 4,
+        "artist": "Panic! At The Disco",
+        "title": "High Hopes"
+      },
+      "first_observed_hot100_date": "2018-06-09",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2018,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2018
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 12
+    },
+    {
+      "rank_in_lot": 93,
+      "catalogue_id": "withoutme-0965021130f0",
+      "title": "Without Me",
+      "artist": "Halsey",
+      "priority": "song_top5",
+      "midi_sha256": "ade6a6ad8b1b5c1bbc52c6e1b37ddfd90769a9a6dc2239736945a7213e8ec0df",
+      "midi_bytes": 7979,
+      "billboard_evidence": {
+        "date": "2019-01-12",
+        "rank": 1,
+        "artist": "Halsey",
+        "title": "Without Me"
+      },
+      "first_observed_hot100_date": "2018-10-20",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2018,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2018
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 16
+    },
+    {
+      "rank_in_lot": 94,
+      "catalogue_id": "talk-94133925e4fd",
+      "title": "Talk",
+      "artist": "Khalid",
+      "priority": "song_top5",
+      "midi_sha256": "54479f6476fcff362a1bc7e579d897931cd1575deecedb11583e78c2568c7fe4",
+      "midi_bytes": 7351,
+      "billboard_evidence": {
+        "date": "2019-06-08",
+        "rank": 3,
+        "artist": "Khalid",
+        "title": "Talk"
+      },
+      "first_observed_hot100_date": "2019-02-23",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2019,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2019
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 8
+    },
+    {
+      "rank_in_lot": 95,
+      "catalogue_id": "sucker-a0fbfb1c88a6",
+      "title": "Sucker",
+      "artist": "Jonas Brothers",
+      "priority": "song_top5",
+      "midi_sha256": "75ae6f4275b927bffc0f4f6ea14c65219b0d8f8271d9b8034aaf05af50adf3ea",
+      "midi_bytes": 10771,
+      "billboard_evidence": {
+        "date": "2019-03-16",
+        "rank": 1,
+        "artist": "Jonas Brothers",
+        "title": "Sucker"
+      },
+      "first_observed_hot100_date": "2019-03-16",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2019,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2019
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 10
+    },
+    {
+      "rank_in_lot": 96,
+      "catalogue_id": "badguy-f3b86f48cc7b",
+      "title": "Bad Guy",
+      "artist": "Billie Eilish",
+      "priority": "song_top5",
+      "midi_sha256": "6126947e08aa4a3a59e9afa612b549c309011d4517dc4a01d7039e6f6057c163",
+      "midi_bytes": 6249,
+      "billboard_evidence": {
+        "date": "2019-08-24",
+        "rank": 1,
+        "artist": "Billie Eilish",
+        "title": "Bad Guy"
+      },
+      "first_observed_hot100_date": "2019-04-13",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2019,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2019
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 4
+    },
+    {
+      "rank_in_lot": 97,
+      "catalogue_id": "me-9eb6b7741447",
+      "title": "ME!",
+      "artist": "Taylor Swift Featuring Brendon Urie",
+      "priority": "song_top5",
+      "midi_sha256": "3b9e6c7fb320b3b89b93e549ea8eecc84927a950e9a01f9e60c93905408158f2",
+      "midi_bytes": 9433,
+      "billboard_evidence": {
+        "date": "2019-05-11",
+        "rank": 2,
+        "artist": "Taylor Swift Featuring Brendon Urie",
+        "title": "ME!"
+      },
+      "first_observed_hot100_date": "2019-05-04",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2019,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2019
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 98,
+      "catalogue_id": "truthhurts-c46a6d75c12d",
+      "title": "Truth Hurts",
+      "artist": "Lizzo",
+      "priority": "song_top5",
+      "midi_sha256": "5639ce047d786306625036f698e153aa4dd585e086abeffa8a03c9b061f0c6c0",
+      "midi_bytes": 6693,
+      "billboard_evidence": {
+        "date": "2019-09-07",
+        "rank": 1,
+        "artist": "Lizzo",
+        "title": "Truth Hurts"
+      },
+      "first_observed_hot100_date": "2019-05-18",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2019,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2017
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 7
+    },
+    {
+      "rank_in_lot": 99,
+      "catalogue_id": "ificanthaveyou-b7045588bca5",
+      "title": "If I Can't Have You",
+      "artist": "Shawn Mendes",
+      "priority": "song_top5",
+      "midi_sha256": "c3650b5dde12d9ab9518b25804383c5c030c298e85312b5415ae6081c63e82e6",
+      "midi_bytes": 8440,
+      "billboard_evidence": {
+        "date": "2019-05-18",
+        "rank": 2,
+        "artist": "Shawn Mendes",
+        "title": "If I Can't Have You"
+      },
+      "first_observed_hot100_date": "2019-05-18",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2019,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2019
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 11
+    },
+    {
+      "rank_in_lot": 100,
+      "catalogue_id": "someoneyouloved-1a7e3c0b2824",
+      "title": "Someone You Loved",
+      "artist": "Lewis Capaldi",
+      "priority": "song_top5",
+      "midi_sha256": "f1e80c2ae5e8b270ee4ae967f9f71e69cc4dd234e6f9abdc8a20231c2bdc275a",
+      "midi_bytes": 3812,
+      "billboard_evidence": {
+        "date": "2019-11-02",
+        "rank": 1,
+        "artist": "Lewis Capaldi",
+        "title": "Someone You Loved"
+      },
+      "first_observed_hot100_date": "2019-05-25",
+      "chart_year_label": "année de classement / première observation Hot 100",
+      "chart_year": 2019,
+      "lyrics_source_genre_tags": [
+        "pop"
+      ],
+      "pop_genre_independently_verified": false,
+      "release_date_independently_verified": false,
+      "release_years_declared_by_lyrics_source": [
+        2018,
+        2019
+      ],
+      "genre_triage": "source_tag_pop",
+      "sounding_channel_count": 4
+    }
+  ]
+}
