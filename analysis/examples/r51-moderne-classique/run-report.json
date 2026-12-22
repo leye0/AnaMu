@@ -1,0 +1,4939 @@
+{
+  "task": "r51-piece-moderne-classique",
+  "machine": {
+    "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+    "python": "3.14.6",
+    "cpus": 4
+  },
+  "commande": "timeout 600 python3 analysis/validation/r51_campaign_moderne_classique.py",
+  "verification": "timeout 600 python3 analysis/validation/r51_campaign_moderne_classique.py --verify-only",
+  "enveloppe": "workers séquentiels (un run lourd à la fois), threads bornés à 1, timeout explicite 300 s par génération, 180 s contre-cas moteur, sorties sous $TMPDIR puis copies uniques commitées, seed 42, no_llm=True (aucun réseau), backend audio midi (Timidity réel)",
+  "budgets_publies": {
+    "version": "anamu.composition-time-budgets/2",
+    "max_slots_prouve": 120,
+    "paliers": {
+      "0-16": 2.0,
+      "17-32": 5.0,
+      "33-64": 5.0,
+      "65-120": 16.0
+    },
+    "conversion_par_conversion_seconds": 20.0,
+    "seuil_generic_unproven_corps": 0.25,
+    "llm": "aucun réseau (no_llm=True, Intent structuré)"
+  },
+  "pieces": {
+    "moderne": {
+      "piece": "moderne",
+      "demand_id": "moderne",
+      "intent": {
+        "style_frame": "piece moderne r51 forme chanson solo flute",
+        "form": "rondo",
+        "instrumentation": [
+          "flute",
+          "piano",
+          "guitar",
+          "drums"
+        ],
+        "duration": {
+          "target_seconds": 120,
+          "bars": 40
+        },
+        "tonality": {
+          "tonic": "C",
+          "mode": "major"
+        },
+        "acceptance_criteria": [
+          "forme chanson et solo relus par position"
+        ],
+        "schema_version": "1.0",
+        "desired_motifs_traits": [
+          "cadence_authentique"
+        ],
+        "constraints": []
+      },
+      "plan_parameters": {
+        "bars_per_section": 8,
+        "bars_per_chord": 1,
+        "meter_at_slot": {
+          "S2": {
+            "4": {
+              "numerator": 3,
+              "denominator": 4
+            }
+          }
+        },
+        "figuration_by_section": {
+          "S1": {
+            "flute": "arpege",
+            "piano": "plaque",
+            "guitar": "pulsation",
+            "drums": "charleston"
+          },
+          "S2": {
+            "flute": "passage",
+            "piano": "plaque",
+            "guitar": "arpege",
+            "drums": "backbeat"
+          },
+          "S3": {
+            "flute": "arpege",
+            "piano": "plaque",
+            "guitar": "pulsation",
+            "drums": "backbeat_charleston"
+          },
+          "S4": {
+            "flute": "arpege",
+            "piano": "silence",
+            "guitar": "silence",
+            "drums": "silence"
+          },
+          "S5": {
+            "flute": "arpege",
+            "piano": "plaque",
+            "guitar": "pulsation",
+            "drums": "charleston"
+          }
+        },
+        "genre_body_template": {
+          "kind": "moderne_chanson",
+          "sections": [
+            {
+              "section": "S1",
+              "nom": "intro"
+            },
+            {
+              "section": "S2",
+              "nom": "couplet"
+            },
+            {
+              "section": "S3",
+              "nom": "refrain",
+              "themes": [
+                {
+                  "nom": "refrain",
+                  "start": 0,
+                  "end": 8,
+                  "region": "tonique"
+                }
+              ]
+            },
+            {
+              "section": "S4",
+              "nom": "bridge",
+              "solo": {
+                "partie": "flute",
+                "start": 0,
+                "end": 8,
+                "mode": "silence_autres"
+              }
+            },
+            {
+              "section": "S5",
+              "nom": "refrain"
+            }
+          ]
+        }
+      },
+      "seed": 42,
+      "wall_seconds": 6.832,
+      "run_status": "proposed",
+      "run_error": null,
+      "timings": {
+        "intent": {
+          "status": "ok",
+          "wall_seconds": 0.0,
+          "budget_seconds": null,
+          "within_budget": null
+        },
+        "traits": {
+          "status": "skipped",
+          "wall_seconds": 0.054,
+          "budget_seconds": null,
+          "within_budget": null
+        },
+        "plan": {
+          "status": "ok",
+          "wall_seconds": 0.125,
+          "budget_seconds": 10.0,
+          "within_budget": true
+        },
+        "symbolic": {
+          "status": "ok",
+          "wall_seconds": 1.47,
+          "budget_seconds": 5.0,
+          "within_budget": true
+        },
+        "reanalyse": {
+          "status": "skipped",
+          "wall_seconds": 0.0,
+          "budget_seconds": null,
+          "within_budget": null
+        },
+        "facade": {
+          "status": "skipped",
+          "wall_seconds": 0.052,
+          "budget_seconds": 60.0,
+          "within_budget": true
+        },
+        "critique": {
+          "status": "ok",
+          "wall_seconds": 0.265,
+          "budget_seconds": 30.0,
+          "within_budget": true
+        },
+        "audio": {
+          "status": "ok",
+          "wall_seconds": 4.326,
+          "budget_seconds": 20.0,
+          "within_budget": true
+        },
+        "review": {
+          "status": "ok",
+          "wall_seconds": 0.13,
+          "budget_seconds": null,
+          "within_budget": null
+        }
+      },
+      "promue": true,
+      "ecarts_nommes": [],
+      "generic_unproven": {
+        "per_section": [
+          {
+            "section_id": "S1",
+            "nom": "intro",
+            "slots": 8,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "V"
+            ],
+            "body_slots_hors_queue": 7,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          {
+            "section_id": "S2",
+            "nom": "couplet",
+            "slots": 8,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "ii"
+            ],
+            "body_slots_hors_queue": 7,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          {
+            "section_id": "S3",
+            "nom": "refrain",
+            "slots": 8,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "V"
+            ],
+            "body_slots_hors_queue": 7,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          {
+            "section_id": "S4",
+            "nom": "bridge",
+            "slots": 8,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "ii"
+            ],
+            "body_slots_hors_queue": 7,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          {
+            "section_id": "S5",
+            "nom": "refrain",
+            "slots": 8,
+            "generic": 2,
+            "generic_positions": [
+              0,
+              4
+            ],
+            "tail_len": 3,
+            "tail_labels": [
+              "ii",
+              "V",
+              "I"
+            ],
+            "body_slots_hors_queue": 5,
+            "generic_body_hors_queue": 2,
+            "generic_body_positions": [
+              0,
+              4
+            ]
+          }
+        ],
+        "slots": 40,
+        "generic": 6,
+        "body_slots_hors_queue": 33,
+        "generic_body_hors_queue": 6,
+        "generic_share_hors_queue": 0.1818
+      },
+      "midi_relu": {
+        "type": 1,
+        "nb_pistes": 4,
+        "pistes": [
+          {
+            "index": 0,
+            "nom": "drums_1",
+            "programmes": [],
+            "note_on": 248,
+            "touches": [
+              38,
+              42,
+              44
+            ],
+            "canaux": [
+              9
+            ],
+            "signatures_metriques": [
+              {
+                "tick": 0,
+                "numerator": 4,
+                "denominator": 4
+              },
+              {
+                "tick": 23040,
+                "numerator": 3,
+                "denominator": 4
+              },
+              {
+                "tick": 30240,
+                "numerator": 4,
+                "denominator": 4
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "nom": "flute_1",
+            "programmes": [
+              {
+                "canal": 0,
+                "programme": 73
+              }
+            ],
+            "note_on": 152,
+            "touches": [
+              64,
+              65,
+              67,
+              69,
+              71,
+              72,
+              74,
+              76,
+              77,
+              79
+            ],
+            "canaux": [
+              0
+            ],
+            "signatures_metriques": [
+              {
+                "tick": 0,
+                "numerator": 4,
+                "denominator": 4
+              },
+              {
+                "tick": 23040,
+                "numerator": 3,
+                "denominator": 4
+              },
+              {
+                "tick": 30240,
+                "numerator": 4,
+                "denominator": 4
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "nom": "guitar_1",
+            "programmes": [
+              {
+                "canal": 1,
+                "programme": 24
+              }
+            ],
+            "note_on": 256,
+            "touches": [
+              48,
+              50,
+              52,
+              53,
+              55,
+              57,
+              59,
+              60,
+              62,
+              64,
+              65,
+              67,
+              69,
+              71,
+              72,
+              74,
+              76
+            ],
+            "canaux": [
+              1
+            ],
+            "signatures_metriques": [
+              {
+                "tick": 0,
+                "numerator": 4,
+                "denominator": 4
+              },
+              {
+                "tick": 23040,
+                "numerator": 3,
+                "denominator": 4
+              },
+              {
+                "tick": 30240,
+                "numerator": 4,
+                "denominator": 4
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "nom": "piano_1",
+            "programmes": [
+              {
+                "canal": 2,
+                "programme": 0
+              }
+            ],
+            "note_on": 32,
+            "touches": [
+              43,
+              48,
+              50,
+              55
+            ],
+            "canaux": [
+              2
+            ],
+            "signatures_metriques": [
+              {
+                "tick": 0,
+                "numerator": 4,
+                "denominator": 4
+              },
+              {
+                "tick": 23040,
+                "numerator": 3,
+                "denominator": 4
+              },
+              {
+                "tick": 30240,
+                "numerator": 4,
+                "denominator": 4
+              }
+            ]
+          }
+        ],
+        "ticks_per_beat": 480,
+        "signatures_piste0": [
+          {
+            "tick": 0,
+            "numerator": 4,
+            "denominator": 4
+          },
+          {
+            "tick": 23040,
+            "numerator": 3,
+            "denominator": 4
+          },
+          {
+            "tick": 30240,
+            "numerator": 4,
+            "denominator": 4
+          }
+        ],
+        "sha256": "15cb94d0e3670ffcc28bc11ab0f7b9492aa52abca9af697fd4321c7f954546c8",
+        "octets": 5919
+      },
+      "midi_detail": {
+        "meters_midi": [
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            23040,
+            3,
+            4
+          ],
+          [
+            30240,
+            4,
+            4
+          ]
+        ],
+        "solo_counts": {
+          "drums_1": 0,
+          "flute_1": 32,
+          "guitar_1": 0,
+          "piano_1": 0
+        },
+        "solo_span_ticks": [
+          45600,
+          60960
+        ],
+        "solo_mesures": 8,
+        "signatures_piste0": [
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            23040,
+            3,
+            4
+          ],
+          [
+            30240,
+            4,
+            4
+          ]
+        ]
+      },
+      "signatures_midi_piste0": [
+        [
+          0,
+          4,
+          4
+        ],
+        [
+          23040,
+          3,
+          4
+        ],
+        [
+          30240,
+          4,
+          4
+        ]
+      ],
+      "metrics": {
+        "slots": 40,
+        "total_events": 688,
+        "skeleton_events": 136,
+        "figured_events": 552,
+        "events_by_part": {
+          "drums_1": 248,
+          "flute_1": 152,
+          "guitar_1": 256,
+          "piano_1": 32
+        },
+        "events_by_pattern": {
+          "arpege": 192,
+          "backbeat": 16,
+          "backbeat_charleston": 88,
+          "charleston": 144,
+          "passage": 24,
+          "plaque": 32,
+          "pulsation": 192
+        },
+        "distinct_onsets": 272,
+        "drum_patterns": {
+          "drums_1": {
+            "canal": 9,
+            "patterns_by_section": {
+              "S1": {
+                "hits": [
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      0,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      1,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      1,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      3,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      2,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      5,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      3,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      7,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      0,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      4,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      9,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      5,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      11,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      6,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      13,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      7,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      15,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      4,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      8,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      17,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      9,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      19,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      10,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      21,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      11,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      23,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      8,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      12,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      25,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      13,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      27,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      14,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      29,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      15,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      31,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      12,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      16,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      33,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      17,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      35,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      18,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      37,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      19,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      39,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      16,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      20,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      41,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      21,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      43,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      22,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      45,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      23,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      47,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      20,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      24,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      49,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      25,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      51,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      26,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      53,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      27,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      55,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      24,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      28,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      57,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      29,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      59,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      30,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      61,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      31,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      63,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      28,
+                      1
+                    ],
+                    "touch": 44
+                  }
+                ],
+                "pattern": "charleston",
+                "slot_ids": [
+                  "S1-1",
+                  "S1-2",
+                  "S1-3",
+                  "S1-4",
+                  "S1-5",
+                  "S1-6",
+                  "S1-7",
+                  "S1-8"
+                ],
+                "touches_gm1": [
+                  42,
+                  44
+                ]
+              },
+              "S2": {
+                "hits": [
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      33,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      35,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      37,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      39,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      41,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      43,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      45,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      47,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      3,
+                      4
+                    ],
+                    "start": [
+                      195,
+                      4
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      3,
+                      4
+                    ],
+                    "start": [
+                      201,
+                      4
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      52,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      54,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      56,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      58,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      60,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      62,
+                      1
+                    ],
+                    "touch": 38
+                  }
+                ],
+                "pattern": "backbeat",
+                "slot_ids": [
+                  "S2-1",
+                  "S2-2",
+                  "S2-3",
+                  "S2-4",
+                  "S2-5",
+                  "S2-6",
+                  "S2-7",
+                  "S2-8"
+                ],
+                "touches_gm1": [
+                  38
+                ]
+              },
+              "S3": {
+                "hits": [
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      63,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      127,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      64,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      129,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      65,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      131,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      66,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      133,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      63,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      64,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      66,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      67,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      135,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      68,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      137,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      69,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      139,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      70,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      141,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      67,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      68,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      70,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      71,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      143,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      72,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      145,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      73,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      147,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      74,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      149,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      71,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      72,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      74,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      75,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      151,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      76,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      153,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      77,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      155,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      78,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      157,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      75,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      76,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      78,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      79,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      159,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      80,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      161,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      81,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      163,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      82,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      165,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      79,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      80,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      82,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      83,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      167,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      84,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      169,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      85,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      171,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      86,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      173,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      83,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      84,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      86,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      87,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      175,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      88,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      177,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      89,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      179,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      90,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      181,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      87,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      88,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      90,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      91,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      183,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      92,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      185,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      93,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      187,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      94,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      189,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      91,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      92,
+                      1
+                    ],
+                    "touch": 38
+                  },
+                  {
+                    "duration": [
+                      1,
+                      1
+                    ],
+                    "start": [
+                      94,
+                      1
+                    ],
+                    "touch": 38
+                  }
+                ],
+                "pattern": "backbeat_charleston",
+                "slot_ids": [
+                  "S3-1",
+                  "S3-2",
+                  "S3-3",
+                  "S3-4",
+                  "S3-5",
+                  "S3-6",
+                  "S3-7",
+                  "S3-8"
+                ],
+                "touches_gm1": [
+                  38,
+                  42,
+                  44
+                ]
+              },
+              "S5": {
+                "hits": [
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      127,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      255,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      128,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      257,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      129,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      259,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      130,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      261,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      127,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      131,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      263,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      132,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      265,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      133,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      267,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      134,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      269,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      131,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      135,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      271,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      136,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      273,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      137,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      275,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      138,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      277,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      135,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      139,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      279,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      140,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      281,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      141,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      283,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      142,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      285,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      139,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      143,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      287,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      144,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      289,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      145,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      291,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      146,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      293,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      143,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      147,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      295,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      148,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      297,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      149,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      299,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      150,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      301,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      147,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      151,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      303,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      152,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      305,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      153,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      307,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      154,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      309,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      151,
+                      1
+                    ],
+                    "touch": 44
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      155,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      311,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      156,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      313,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      157,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      315,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      158,
+                      1
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      317,
+                      2
+                    ],
+                    "touch": 42
+                  },
+                  {
+                    "duration": [
+                      1,
+                      2
+                    ],
+                    "start": [
+                      155,
+                      1
+                    ],
+                    "touch": 44
+                  }
+                ],
+                "pattern": "charleston",
+                "slot_ids": [
+                  "S5-1",
+                  "S5-2",
+                  "S5-3",
+                  "S5-4",
+                  "S5-5",
+                  "S5-6",
+                  "S5-7",
+                  "S5-8"
+                ],
+                "touches_gm1": [
+                  42,
+                  44
+                ]
+              }
+            },
+            "touches_gm1": [
+              38,
+              42,
+              44
+            ]
+          }
+        },
+        "suite_degres": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "ii",
+          "V",
+          "I"
+        ],
+        "accords_distincts": [
+          "I",
+          "V",
+          "ii"
+        ],
+        "nb_accords_distincts": 3,
+        "patterns_distincts_figuration": [
+          "arpege",
+          "backbeat",
+          "backbeat_charleston",
+          "charleston",
+          "passage",
+          "plaque",
+          "pulsation",
+          "silence"
+        ],
+        "nb_patterns_distincts": 8
+      },
+      "relecture_sections": [
+        {
+          "section_id": "S1",
+          "nom_gabarit": "intro",
+          "cle": "refrain",
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "V"
+          ],
+          "obtained_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "V"
+          ],
+          "slots_match_plan": true,
+          "degres_distincts": [
+            "I",
+            "V",
+            "ii"
+          ],
+          "generic_unproven_slots": [
+            0
+          ],
+          "generic_rate": {
+            "section_id": "S1",
+            "nom": "intro",
+            "slots": 8,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "V"
+            ],
+            "body_slots_hors_queue": 7,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          "figuration_patterns_by_part": {
+            "drums": "charleston",
+            "flute": "arpege",
+            "guitar": "pulsation",
+            "piano": "plaque"
+          },
+          "evaluation_cadence_at_final": "half",
+          "genre_template": {
+            "kind": "moderne_chanson",
+            "meter_changes": [],
+            "nom": "intro",
+            "section_id": "S1",
+            "section_key": "refrain",
+            "solo_ecrit": null,
+            "statut": "declaree_au_plan_jamais_detectee",
+            "tail_labels": [
+              "V"
+            ],
+            "tail_len": 1,
+            "themes": []
+          }
+        },
+        {
+          "section_id": "S2",
+          "nom_gabarit": "couplet",
+          "cle": "episode-1",
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii"
+          ],
+          "obtained_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii"
+          ],
+          "slots_match_plan": true,
+          "degres_distincts": [
+            "I",
+            "V",
+            "ii"
+          ],
+          "generic_unproven_slots": [
+            0
+          ],
+          "generic_rate": {
+            "section_id": "S2",
+            "nom": "couplet",
+            "slots": 8,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "ii"
+            ],
+            "body_slots_hors_queue": 7,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          "figuration_patterns_by_part": {
+            "drums": "backbeat",
+            "flute": "passage",
+            "guitar": "arpege",
+            "piano": "plaque"
+          },
+          "evaluation_cadence_at_final": null,
+          "genre_template": {
+            "kind": "moderne_chanson",
+            "meter_changes": [
+              {
+                "denominator": 4,
+                "numerator": 3,
+                "position": 4,
+                "scope": "intra_section"
+              }
+            ],
+            "nom": "couplet",
+            "section_id": "S2",
+            "section_key": "episode-1",
+            "solo_ecrit": null,
+            "statut": "declaree_au_plan_jamais_detectee",
+            "tail_labels": [
+              "ii"
+            ],
+            "tail_len": 1,
+            "themes": []
+          }
+        },
+        {
+          "section_id": "S3",
+          "nom_gabarit": "refrain",
+          "cle": "refrain",
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "V"
+          ],
+          "obtained_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "V"
+          ],
+          "slots_match_plan": true,
+          "degres_distincts": [
+            "I",
+            "V",
+            "ii"
+          ],
+          "generic_unproven_slots": [
+            0
+          ],
+          "generic_rate": {
+            "section_id": "S3",
+            "nom": "refrain",
+            "slots": 8,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "V"
+            ],
+            "body_slots_hors_queue": 7,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          "figuration_patterns_by_part": {
+            "drums": "backbeat_charleston",
+            "flute": "arpege",
+            "guitar": "pulsation",
+            "piano": "plaque"
+          },
+          "evaluation_cadence_at_final": null,
+          "genre_template": {
+            "kind": "moderne_chanson",
+            "meter_changes": [],
+            "nom": "refrain",
+            "section_id": "S3",
+            "section_key": "refrain",
+            "solo_ecrit": null,
+            "statut": "declaree_au_plan_jamais_detectee",
+            "tail_labels": [
+              "V"
+            ],
+            "tail_len": 1,
+            "themes": [
+              {
+                "cadence_tail_labels": [
+                  "V"
+                ],
+                "chord_labels": [
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "V"
+                ],
+                "end": 8,
+                "end_label": "V",
+                "nom": "refrain",
+                "region": "tonique",
+                "region_tonic_pc": 0,
+                "start": 0
+              }
+            ]
+          }
+        },
+        {
+          "section_id": "S4",
+          "nom_gabarit": "bridge",
+          "cle": "episode-2",
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii"
+          ],
+          "obtained_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii"
+          ],
+          "slots_match_plan": true,
+          "degres_distincts": [
+            "I",
+            "V",
+            "ii"
+          ],
+          "generic_unproven_slots": [
+            0
+          ],
+          "generic_rate": {
+            "section_id": "S4",
+            "nom": "bridge",
+            "slots": 8,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "ii"
+            ],
+            "body_slots_hors_queue": 7,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          "figuration_patterns_by_part": {
+            "drums": "silence",
+            "flute": "arpege",
+            "guitar": "silence",
+            "piano": "silence"
+          },
+          "evaluation_cadence_at_final": null,
+          "genre_template": {
+            "kind": "moderne_chanson",
+            "meter_changes": [],
+            "nom": "bridge",
+            "section_id": "S4",
+            "section_key": "episode-2",
+            "solo_ecrit": {
+              "autres_parties": [
+                "drums",
+                "guitar",
+                "piano"
+              ],
+              "end": 8,
+              "mesures": 8,
+              "mode": "silence_autres",
+              "partie": "flute",
+              "pattern_soliste": "arpege",
+              "patterns_autres": {
+                "drums": "silence",
+                "guitar": "silence",
+                "piano": "silence"
+              },
+              "start": 0
+            },
+            "statut": "declaree_au_plan_jamais_detectee",
+            "tail_labels": [
+              "ii"
+            ],
+            "tail_len": 1,
+            "themes": []
+          }
+        },
+        {
+          "section_id": "S5",
+          "nom_gabarit": "refrain",
+          "cle": "refrain",
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "ii",
+            "V",
+            "I"
+          ],
+          "obtained_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "ii",
+            "V",
+            "I"
+          ],
+          "slots_match_plan": true,
+          "degres_distincts": [
+            "I",
+            "V",
+            "ii"
+          ],
+          "generic_unproven_slots": [
+            0,
+            4
+          ],
+          "generic_rate": {
+            "section_id": "S5",
+            "nom": "refrain",
+            "slots": 8,
+            "generic": 2,
+            "generic_positions": [
+              0,
+              4
+            ],
+            "tail_len": 3,
+            "tail_labels": [
+              "ii",
+              "V",
+              "I"
+            ],
+            "body_slots_hors_queue": 5,
+            "generic_body_hors_queue": 2,
+            "generic_body_positions": [
+              0,
+              4
+            ]
+          },
+          "figuration_patterns_by_part": {
+            "drums": "charleston",
+            "flute": "arpege",
+            "guitar": "pulsation",
+            "piano": "plaque"
+          },
+          "evaluation_cadence_at_final": "authentic",
+          "genre_template": {
+            "kind": "moderne_chanson",
+            "meter_changes": [],
+            "nom": "refrain",
+            "section_id": "S5",
+            "section_key": "refrain",
+            "solo_ecrit": null,
+            "statut": "declaree_au_plan_jamais_detectee",
+            "tail_labels": [
+              "ii",
+              "V",
+              "I"
+            ],
+            "tail_len": 3,
+            "themes": []
+          }
+        }
+      ],
+      "plan_errors_r51": [],
+      "midi_errors": [],
+      "rendu": {
+        "statut": "ok",
+        "backend": "midi-reel",
+        "moteur": "midi-reel-timidity",
+        "soundfont": {
+          "chemin": "/usr/share/sounds/sf2/FluidR3_GM.sf2",
+          "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+          "taille_octets": 148398306,
+          "licence": "MIT"
+        },
+        "midi_entree_sha256": "15cb94d0e3670ffcc28bc11ab0f7b9492aa52abca9af697fd4321c7f954546c8",
+        "mix_sha256_entree_midi": "15cb94d0e3670ffcc28bc11ab0f7b9492aa52abca9af697fd4321c7f954546c8",
+        "mix_sha256_sortie": "80763feaa8f93d7ba1807b1f68a03d46ca4f2b9de6109bda3bf9f8240d6488ff",
+        "conversions": [
+          {
+            "label": "stem:drums_1",
+            "statut": "converti",
+            "temps_mural_secondes": 0.668,
+            "budget_secondes": 20.0,
+            "duree_wav_secondes": 81.500454,
+            "ecart_duree_secondes": 2.000454
+          },
+          {
+            "label": "stem:flute_1",
+            "statut": "converti",
+            "temps_mural_secondes": 0.749,
+            "budget_secondes": 20.0,
+            "duree_wav_secondes": 81.500454,
+            "ecart_duree_secondes": 2.000454
+          },
+          {
+            "label": "stem:guitar_1",
+            "statut": "converti",
+            "temps_mural_secondes": 0.698,
+            "budget_secondes": 20.0,
+            "duree_wav_secondes": 81.500454,
+            "ecart_duree_secondes": 2.000454
+          },
+          {
+            "label": "stem:piano_1",
+            "statut": "converti",
+            "temps_mural_secondes": 0.713,
+            "budget_secondes": 20.0,
+            "duree_wav_secondes": 81.500454,
+            "ecart_duree_secondes": 2.000454
+          },
+          {
+            "label": "mix",
+            "statut": "converti",
+            "temps_mural_secondes": 1.055,
+            "budget_secondes": 20.0,
+            "duree_wav_secondes": 81.500454,
+            "ecart_duree_secondes": 2.000454
+          }
+        ],
+        "pistes": [
+          {
+            "nom_piste": "drums_1",
+            "part_id": "drums_1",
+            "programme_gm": null,
+            "canal": null,
+            "evenements_note_on": 248,
+            "sha256": "f3dce3cf8952ab0154cbfd99bfea1907d3b4afc3d68fbd18fef6f69504644c31",
+            "octets": 14376724,
+            "duree_wav_secondes": 81.500454,
+            "statut": "converti"
+          },
+          {
+            "nom_piste": "flute_1",
+            "part_id": "flute_1",
+            "programme_gm": 73,
+            "canal": 0,
+            "evenements_note_on": 152,
+            "sha256": "c8e0bd080a00b0cdd91681f2221fd8e7e37efba04ea2375865f2cc1b21b3af07",
+            "octets": 14376724,
+            "duree_wav_secondes": 81.500454,
+            "statut": "converti"
+          },
+          {
+            "nom_piste": "guitar_1",
+            "part_id": "guitar_1",
+            "programme_gm": 24,
+            "canal": 1,
+            "evenements_note_on": 256,
+            "sha256": "d773536d13b620480111e8f8b81c19d8719b216778715b2f18bc451695c9cd9b",
+            "octets": 14376724,
+            "duree_wav_secondes": 81.500454,
+            "statut": "converti"
+          },
+          {
+            "nom_piste": "piano_1",
+            "part_id": "piano_1",
+            "programme_gm": 0,
+            "canal": 2,
+            "evenements_note_on": 32,
+            "sha256": "66b30fbd511524d7d362e95dba02718a46d3521c576318e9d6c83ac07c73b736",
+            "octets": 14376724,
+            "duree_wav_secondes": 81.500454,
+            "statut": "converti"
+          }
+        ]
+      },
+      "depasseurs_budget_nommes": [],
+      "artefacts_publies": {
+        "moderne.mid": {
+          "sha256": "15cb94d0e3670ffcc28bc11ab0f7b9492aa52abca9af697fd4321c7f954546c8",
+          "octets": 5919
+        },
+        "moderne-mix.wav": {
+          "sha256": "80763feaa8f93d7ba1807b1f68a03d46ca4f2b9de6109bda3bf9f8240d6488ff",
+          "octets": 14376724
+        }
+      }
+    },
+    "classique": {
+      "piece": "classique",
+      "demand_id": "sonate",
+      "intent": {
+        "style_frame": "sonate classique r51 violon piano Mozart",
+        "form": "sonata",
+        "instrumentation": [
+          "violin",
+          "piano"
+        ],
+        "duration": {
+          "target_seconds": 180,
+          "bars": 48
+        },
+        "tonality": {
+          "tonic": "G",
+          "mode": "major"
+        },
+        "acceptance_criteria": [
+          "forme sonate complete relue par position"
+        ],
+        "schema_version": "1.0",
+        "desired_motifs_traits": [
+          "cadence_authentique"
+        ],
+        "constraints": []
+      },
+      "plan_parameters": {
+        "bars_per_section": 16,
+        "bars_per_chord": 1,
+        "figuration_by_section": {
+          "S1": {
+            "violin": "arpege",
+            "piano": "plaque"
+          },
+          "S2": {
+            "violin": "passage",
+            "piano": "pulsation"
+          },
+          "S3": {
+            "violin": "arpege",
+            "piano": "arpege"
+          }
+        },
+        "genre_body_template": {
+          "kind": "sonate_classique",
+          "sections": [
+            {
+              "section": "exposition",
+              "nom": "exposition",
+              "themes": [
+                {
+                  "nom": "theme_1",
+                  "start": 0,
+                  "end": 8,
+                  "region": "tonique"
+                },
+                {
+                  "nom": "theme_2",
+                  "start": 8,
+                  "end": 16,
+                  "region": "dominante"
+                }
+              ]
+            },
+            {
+              "section": "developpement",
+              "nom": "developpement",
+              "themes": [
+                {
+                  "nom": "motif_developpement",
+                  "start": 0,
+                  "end": 16,
+                  "region": "developpement"
+                }
+              ]
+            },
+            {
+              "section": "reexposition",
+              "nom": "reexposition",
+              "themes": [
+                {
+                  "nom": "theme_1_reprise",
+                  "start": 0,
+                  "end": 8,
+                  "region": "tonique"
+                },
+                {
+                  "nom": "theme_2_reprise",
+                  "start": 8,
+                  "end": 16,
+                  "region": "tonique"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "seed": 42,
+      "wall_seconds": 7.708,
+      "run_status": "proposed",
+      "run_error": null,
+      "timings": {
+        "intent": {
+          "status": "ok",
+          "wall_seconds": 0.0,
+          "budget_seconds": null,
+          "within_budget": null
+        },
+        "traits": {
+          "status": "skipped",
+          "wall_seconds": 0.007,
+          "budget_seconds": null,
+          "within_budget": null
+        },
+        "plan": {
+          "status": "ok",
+          "wall_seconds": 0.083,
+          "budget_seconds": 10.0,
+          "within_budget": true
+        },
+        "symbolic": {
+          "status": "ok",
+          "wall_seconds": 2.216,
+          "budget_seconds": 5.0,
+          "within_budget": true
+        },
+        "reanalyse": {
+          "status": "skipped",
+          "wall_seconds": 0.0,
+          "budget_seconds": null,
+          "within_budget": null
+        },
+        "facade": {
+          "status": "skipped",
+          "wall_seconds": 0.01,
+          "budget_seconds": 60.0,
+          "within_budget": true
+        },
+        "critique": {
+          "status": "ok",
+          "wall_seconds": 0.155,
+          "budget_seconds": 30.0,
+          "within_budget": true
+        },
+        "audio": {
+          "status": "ok",
+          "wall_seconds": 4.713,
+          "budget_seconds": 20.0,
+          "within_budget": true
+        },
+        "review": {
+          "status": "ok",
+          "wall_seconds": 0.101,
+          "budget_seconds": null,
+          "within_budget": null
+        }
+      },
+      "promue": true,
+      "ecarts_nommes": [],
+      "generic_unproven": {
+        "per_section": [
+          {
+            "section_id": "S1",
+            "nom": "exposition",
+            "slots": 16,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "V"
+            ],
+            "body_slots_hors_queue": 15,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          {
+            "section_id": "S2",
+            "nom": "developpement",
+            "slots": 16,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "ii"
+            ],
+            "body_slots_hors_queue": 15,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          {
+            "section_id": "S3",
+            "nom": "reexposition",
+            "slots": 16,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 3,
+            "tail_labels": [
+              "ii",
+              "V",
+              "I"
+            ],
+            "body_slots_hors_queue": 13,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          }
+        ],
+        "slots": 48,
+        "generic": 3,
+        "body_slots_hors_queue": 43,
+        "generic_body_hors_queue": 3,
+        "generic_share_hors_queue": 0.0698
+      },
+      "midi_relu": {
+        "type": 1,
+        "nb_pistes": 2,
+        "pistes": [
+          {
+            "index": 0,
+            "nom": "piano_1",
+            "programmes": [
+              {
+                "canal": 0,
+                "programme": 0
+              }
+            ],
+            "note_on": 432,
+            "touches": [
+              50,
+              54,
+              55,
+              57,
+              59,
+              60,
+              62,
+              64,
+              66,
+              67,
+              69,
+              71,
+              72,
+              74,
+              76,
+              78,
+              79
+            ],
+            "canaux": [
+              0
+            ],
+            "signatures_metriques": [
+              {
+                "tick": 0,
+                "numerator": 4,
+                "denominator": 4
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "nom": "violin_1",
+            "programmes": [
+              {
+                "canal": 1,
+                "programme": 40
+              }
+            ],
+            "note_on": 176,
+            "touches": [
+              69,
+              71,
+              72,
+              74,
+              76,
+              78,
+              79,
+              81,
+              83,
+              84,
+              86
+            ],
+            "canaux": [
+              1
+            ],
+            "signatures_metriques": [
+              {
+                "tick": 0,
+                "numerator": 4,
+                "denominator": 4
+              }
+            ]
+          }
+        ],
+        "ticks_per_beat": 480,
+        "signatures_piste0": [
+          {
+            "tick": 0,
+            "numerator": 4,
+            "denominator": 4
+          }
+        ],
+        "sha256": "09d01f2339c40d45a5cbdfbf341196f6836e848d158ca4c5372ee069f7a53466",
+        "octets": 4691
+      },
+      "midi_detail": {
+        "meters_midi": [
+          [
+            0,
+            4,
+            4
+          ]
+        ],
+        "exposition_fin": {
+          "pos": 15,
+          "label": "V",
+          "pcs_midi": [
+            2,
+            6,
+            9
+          ],
+          "root_pc": 2
+        },
+        "finale": {
+          "label": "I",
+          "pcs_midi": [
+            2,
+            7,
+            11
+          ]
+        },
+        "signatures_piste0": [
+          [
+            0,
+            4,
+            4
+          ]
+        ]
+      },
+      "signatures_midi_piste0": [
+        [
+          0,
+          4,
+          4
+        ]
+      ],
+      "metrics": {
+        "slots": 48,
+        "total_events": 608,
+        "skeleton_events": 192,
+        "figured_events": 416,
+        "events_by_part": {
+          "piano_1": 432,
+          "violin_1": 176
+        },
+        "events_by_pattern": {
+          "arpege": 320,
+          "passage": 48,
+          "plaque": 48,
+          "pulsation": 192
+        },
+        "distinct_onsets": 224,
+        "drum_patterns": {},
+        "suite_degres": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I"
+        ],
+        "accords_distincts": [
+          "I",
+          "V",
+          "ii"
+        ],
+        "nb_accords_distincts": 3,
+        "patterns_distincts_figuration": [
+          "arpege",
+          "passage",
+          "plaque",
+          "pulsation"
+        ],
+        "nb_patterns_distincts": 4
+      },
+      "relecture_sections": [
+        {
+          "section_id": "S1",
+          "nom_gabarit": "exposition",
+          "cle": "exposition",
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "V"
+          ],
+          "obtained_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "V"
+          ],
+          "slots_match_plan": true,
+          "degres_distincts": [
+            "I",
+            "V",
+            "ii"
+          ],
+          "generic_unproven_slots": [
+            0
+          ],
+          "generic_rate": {
+            "section_id": "S1",
+            "nom": "exposition",
+            "slots": 16,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "V"
+            ],
+            "body_slots_hors_queue": 15,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          "figuration_patterns_by_part": {
+            "piano": "plaque",
+            "violin": "arpege"
+          },
+          "evaluation_cadence_at_final": "half",
+          "genre_template": {
+            "kind": "sonate_classique",
+            "meter_changes": [],
+            "nom": "exposition",
+            "section_id": "S1",
+            "section_key": "exposition",
+            "solo_ecrit": null,
+            "statut": "declaree_au_plan_jamais_detectee",
+            "tail_labels": [
+              "V"
+            ],
+            "tail_len": 1,
+            "themes": [
+              {
+                "cadence_tail_labels": [],
+                "chord_labels": [
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "ii"
+                ],
+                "end": 8,
+                "end_label": "ii",
+                "nom": "theme_1",
+                "region": "tonique",
+                "region_tonic_pc": 7,
+                "start": 0
+              },
+              {
+                "cadence_tail_labels": [
+                  "V"
+                ],
+                "chord_labels": [
+                  "V",
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "ii",
+                  "V",
+                  "V"
+                ],
+                "end": 16,
+                "end_label": "V",
+                "nom": "theme_2",
+                "region": "dominante",
+                "region_tonic_pc": 2,
+                "start": 8
+              }
+            ]
+          }
+        },
+        {
+          "section_id": "S2",
+          "nom_gabarit": "developpement",
+          "cle": "developpement",
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "ii"
+          ],
+          "obtained_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "ii"
+          ],
+          "slots_match_plan": true,
+          "degres_distincts": [
+            "I",
+            "V",
+            "ii"
+          ],
+          "generic_unproven_slots": [
+            0
+          ],
+          "generic_rate": {
+            "section_id": "S2",
+            "nom": "developpement",
+            "slots": 16,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 1,
+            "tail_labels": [
+              "ii"
+            ],
+            "body_slots_hors_queue": 15,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          "figuration_patterns_by_part": {
+            "piano": "pulsation",
+            "violin": "passage"
+          },
+          "evaluation_cadence_at_final": null,
+          "genre_template": {
+            "kind": "sonate_classique",
+            "meter_changes": [],
+            "nom": "developpement",
+            "section_id": "S2",
+            "section_key": "developpement",
+            "solo_ecrit": null,
+            "statut": "declaree_au_plan_jamais_detectee",
+            "tail_labels": [
+              "ii"
+            ],
+            "tail_len": 1,
+            "themes": [
+              {
+                "cadence_tail_labels": [
+                  "ii"
+                ],
+                "chord_labels": [
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "ii",
+                  "V",
+                  "ii"
+                ],
+                "end": 16,
+                "end_label": "ii",
+                "nom": "motif_developpement",
+                "region": "developpement",
+                "region_tonic_pc": null,
+                "start": 0
+              }
+            ]
+          }
+        },
+        {
+          "section_id": "S3",
+          "nom_gabarit": "reexposition",
+          "cle": "reexposition",
+          "chord_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I"
+          ],
+          "obtained_labels": [
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I",
+            "ii",
+            "V",
+            "I"
+          ],
+          "slots_match_plan": true,
+          "degres_distincts": [
+            "I",
+            "V",
+            "ii"
+          ],
+          "generic_unproven_slots": [
+            0
+          ],
+          "generic_rate": {
+            "section_id": "S3",
+            "nom": "reexposition",
+            "slots": 16,
+            "generic": 1,
+            "generic_positions": [
+              0
+            ],
+            "tail_len": 3,
+            "tail_labels": [
+              "ii",
+              "V",
+              "I"
+            ],
+            "body_slots_hors_queue": 13,
+            "generic_body_hors_queue": 1,
+            "generic_body_positions": [
+              0
+            ]
+          },
+          "figuration_patterns_by_part": {
+            "piano": "arpege",
+            "violin": "arpege"
+          },
+          "evaluation_cadence_at_final": "authentic",
+          "genre_template": {
+            "kind": "sonate_classique",
+            "meter_changes": [],
+            "nom": "reexposition",
+            "section_id": "S3",
+            "section_key": "reexposition",
+            "solo_ecrit": null,
+            "statut": "declaree_au_plan_jamais_detectee",
+            "tail_labels": [
+              "ii",
+              "V",
+              "I"
+            ],
+            "tail_len": 3,
+            "themes": [
+              {
+                "cadence_tail_labels": [],
+                "chord_labels": [
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "ii"
+                ],
+                "end": 8,
+                "end_label": "ii",
+                "nom": "theme_1_reprise",
+                "region": "tonique",
+                "region_tonic_pc": 7,
+                "start": 0
+              },
+              {
+                "cadence_tail_labels": [
+                  "ii",
+                  "V",
+                  "I"
+                ],
+                "chord_labels": [
+                  "V",
+                  "I",
+                  "ii",
+                  "V",
+                  "I",
+                  "ii",
+                  "V",
+                  "I"
+                ],
+                "end": 16,
+                "end_label": "I",
+                "nom": "theme_2_reprise",
+                "region": "tonique",
+                "region_tonic_pc": 7,
+                "start": 8
+              }
+            ]
+          }
+        }
+      ],
+      "plan_errors_r51": [],
+      "midi_errors": [],
+      "rendu": {
+        "statut": "ok",
+        "backend": "midi-reel",
+        "moteur": "midi-reel-timidity",
+        "soundfont": {
+          "chemin": "/usr/share/sounds/sf2/FluidR3_GM.sf2",
+          "sha256": "74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0",
+          "taille_octets": 148398306,
+          "licence": "MIT"
+        },
+        "midi_entree_sha256": "09d01f2339c40d45a5cbdfbf341196f6836e848d158ca4c5372ee069f7a53466",
+        "mix_sha256_entree_midi": "09d01f2339c40d45a5cbdfbf341196f6836e848d158ca4c5372ee069f7a53466",
+        "mix_sha256_sortie": "42a3e329bbdedf180f789db53d5dac23dc0c52a3a77eea03c2e9283b46356287",
+        "conversions": [
+          {
+            "label": "stem:piano_1",
+            "statut": "converti",
+            "temps_mural_secondes": 1.358,
+            "budget_secondes": 20.0,
+            "duree_wav_secondes": 98.000454,
+            "ecart_duree_secondes": 2.000454
+          },
+          {
+            "label": "stem:violin_1",
+            "statut": "converti",
+            "temps_mural_secondes": 1.162,
+            "budget_secondes": 20.0,
+            "duree_wav_secondes": 98.000454,
+            "ecart_duree_secondes": 2.000454
+          },
+          {
+            "label": "mix",
+            "statut": "converti",
+            "temps_mural_secondes": 1.875,
+            "budget_secondes": 20.0,
+            "duree_wav_secondes": 98.000454,
+            "ecart_duree_secondes": 2.000454
+          }
+        ],
+        "pistes": [
+          {
+            "nom_piste": "piano_1",
+            "part_id": "piano_1",
+            "programme_gm": 0,
+            "canal": 0,
+            "evenements_note_on": 432,
+            "sha256": "df7b9e11365124e06b4e3eb846d7294788f704273c9c200cbe99bd8618cf6c1f",
+            "octets": 17287324,
+            "duree_wav_secondes": 98.000454,
+            "statut": "converti"
+          },
+          {
+            "nom_piste": "violin_1",
+            "part_id": "violin_1",
+            "programme_gm": 40,
+            "canal": 1,
+            "evenements_note_on": 176,
+            "sha256": "9cb656cc9f4baca392e5837c06504fe2b2bea0f4e1186bb6c6c4b9e00b3cf9f8",
+            "octets": 17287324,
+            "duree_wav_secondes": 98.000454,
+            "statut": "converti"
+          }
+        ]
+      },
+      "depasseurs_budget_nommes": [],
+      "artefacts_publies": {
+        "classique.mid": {
+          "sha256": "09d01f2339c40d45a5cbdfbf341196f6836e848d158ca4c5372ee069f7a53466",
+          "octets": 4691
+        },
+        "classique-mix.wav": {
+          "sha256": "42a3e329bbdedf180f789db53d5dac23dc0c52a3a77eea03c2e9283b46356287",
+          "octets": 17287324
+        }
+      }
+    }
+  },
+  "contre_cas": {
+    "moteur_absent": {
+      "status": "echec",
+      "motif": "moteur_midi_absent:timidity+fluidsynth",
+      "wall_seconds": 0.452,
+      "exit_code": 0,
+      "stderr_tail": "",
+      "aucun_wav": true
+    },
+    "palier_depasse": {
+      "status": "refused_over_symbolic_limit",
+      "motif": "symbolic_refused_over_limit: plan de 128 créneaux > 120 créneaux budgétés",
+      "slots": 128,
+      "max_slots": 120,
+      "refus_palier_nommes": true
+    }
+  },
+  "checks": [
+    {
+      "check": "budgets_publies_v2",
+      "ok": true,
+      "detail": "{\"<=16_slots_seconds\": 2.0, \"17-32_slots_seconds\": 5.0, \"33-64_slots_seconds\": 5.0, \"65-120_slots_seconds\": 16.0, \"max_slots\": 120, \"slots\": 48, \"published_budget_seconds\": 5.0, \"benchmark_provenance\": {\"source\": \"analysis/examples/r46-benchmark-echelle.md\", \"machine\": \"Linux-6.17.0-35-generic-x86_6"
+    },
+    {
+      "check": "moderne_proposed_dans_budgets",
+      "ok": true,
+      "detail": "status=proposed sym=ok budget={'budget_seconds': 5.0, 'budget_status': 'within_budget', 'slots': 40, 'step': 'symbolic', 'wall_seconds': 1.345, 'within_budget': True} critique=ok audio=ok err=None stderr="
+    },
+    {
+      "check": "moderne_wav_commite_est_conversion_midi",
+      "ok": true,
+      "detail": "midi={'sha256': '15cb94d0e3670ffcc28bc11ab0f7b9492aa52abca9af697fd4321c7f954546c8', 'octets': 5919} wav={'sha256': '80763feaa8f93d7ba1807b1f68a03d46ca4f2b9de6109bda3bf9f8240d6488ff', 'octets': 14376724}"
+    },
+    {
+      "check": "classique_proposed_dans_budgets",
+      "ok": true,
+      "detail": "status=proposed sym=ok budget={'budget_seconds': 5.0, 'budget_status': 'within_budget', 'slots': 48, 'step': 'symbolic', 'wall_seconds': 2.085, 'within_budget': True} critique=ok audio=ok err=None stderr="
+    },
+    {
+      "check": "classique_wav_commite_est_conversion_midi",
+      "ok": true,
+      "detail": "midi={'sha256': '09d01f2339c40d45a5cbdfbf341196f6836e848d158ca4c5372ee069f7a53466', 'octets': 4691} wav={'sha256': '42a3e329bbdedf180f789db53d5dac23dc0c52a3a77eea03c2e9283b46356287', 'octets': 17287324}"
+    },
+    {
+      "check": "contre_moteur_absent_refus_nomme",
+      "ok": true,
+      "detail": "echec motif=moteur_midi_absent:timidity+fluidsynth aucun_wav=True"
+    },
+    {
+      "check": "contre_palier_depasse_refus_nomme",
+      "ok": true,
+      "detail": "{\"status\": \"refused_over_symbolic_limit\", \"motif\": \"symbolic_refused_over_limit: plan de 128 créneaux > 120 créneaux budgétés\", \"slots\": 128, \"max_slots\": 120, \"refus_palier_nommes\": true}"
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

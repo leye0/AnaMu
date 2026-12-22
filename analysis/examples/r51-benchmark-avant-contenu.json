@@ -1,0 +1,3009 @@
+{
+  "task": "r51-benchmark-avant-contenu",
+  "generated_by": "analysis/validation/r51_benchmark_before.py",
+  "commande": "timeout 300 python3 analysis/validation/r51_benchmark_before.py",
+  "lance_le": "2026-12-21T19:25:33-0500",
+  "status_claimed": "benchmark figé avant contenu du chantier 51 — rejeu lecture seule des commits r48/r50, aucun nouveau run musical, aucun code produit modifié, aucune acceptation musicale revendiquée",
+  "enveloppe": {
+    "mode": "lecture seule (JSON/MIDI commités relus) + sondes pures bornées",
+    "nouveau_run_musical": false,
+    "network": "none",
+    "timeout_externe_secondes": 300,
+    "step_times_secondes": {
+      "lecture_jsons_committes": 0.009,
+      "relecture_midi_committes_et_cellules": 0.132,
+      "relecture_temoin_swing_operc160": 0.003,
+      "sondes_pures_code_produit": 0.188,
+      "relecture_budgets_publies": 0.002,
+      "presence_dossiers_genres": 0.0,
+      "assemblage_pieces_commitees": 0.0
+    },
+    "budgets_non_publies_pour_ce_rejeu": "aucun budget publié séparé pour la relecture JSON/MIDI/sondes ; mesuré ci-dessus, non imputé au symbolique"
+  },
+  "budgets_publies_r44_r46": {
+    "source": "anamu.composition-time-budgets/2",
+    "live": {
+      "version": "anamu.composition-time-budgets/2",
+      "symbolic": {
+        "<=16_slots_seconds": 2.0,
+        "17-32_slots_seconds": 5.0,
+        "33-64_slots_seconds": 5.0,
+        "65-120_slots_seconds": 16.0,
+        "max_slots": 120,
+        "slots": null,
+        "published_budget_seconds": null,
+        "benchmark_provenance": {
+          "source": "analysis/examples/r46-benchmark-echelle.md",
+          "machine": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39, python 3.14.6, 4 cpus, numpy 2.5.5",
+          "envelope": "un worker sequentiel a la fois, threads bornes a 1, reanalyse bornee chantier 42/43 interne",
+          "measured": {
+            "64_slots_wall_seconds": 3.158,
+            "120_slots_wall_seconds": 10.589
+          },
+          "formula": "ceil(mur_mesure x 1,5 x 2) / 2",
+          "max_proven_slots": 120
+        }
+      },
+      "plan_seconds": 10.0,
+      "critique_seconds": 30.0,
+      "facade_seconds": 60.0,
+      "reanalyse_seconds": 60.0,
+      "reanalyse": "chantier 43 : ≤60 s, ≤25 Mio, enveloppe 50 %, hors budget symbolique",
+      "audio_seconds": 20.0,
+      "audio": "plafond déterministe publié, hors budget symbolique",
+      "llm": {
+        "timeout_default_seconds": 30.0,
+        "timeout_max_seconds": 120.0,
+        "excluded_from_symbolic": true
+      },
+      "excluded_from_symbolic": [
+        "intent_llm_network",
+        "reanalyse",
+        "audio"
+      ]
+    },
+    "symbolic_seconds_by_slots": [
+      {
+        "palier": "0-16",
+        "secondes": 2.0
+      },
+      {
+        "palier": "17-32",
+        "secondes": 5.0
+      },
+      {
+        "palier": "33-64",
+        "secondes": 5.0
+      },
+      {
+        "palier": "65-120",
+        "secondes": 16.0
+      }
+    ],
+    "plan_seconds": 10.0,
+    "critique_seconds": 30.0,
+    "facade_seconds": 60.0,
+    "reanalyse_seconds": 60.0,
+    "audio_seconds": 20.0,
+    "note": "intent/exports/registres/sondes de ce rejeu : aucun budget publié séparé — mesurés, non imputés au budget symbolique"
+  },
+  "pieces": {
+    "sonate96_r48": {
+      "piece_id": "sonate96_r48",
+      "label": "Sonate violon-piano r48 — même demande, 96 créneaux (plan+MIDI commités)",
+      "source": "analysis/examples/r48-via-vocabulaire/sonate-violon-piano-plan.json + sonate-violon-piano.mid ; timings commités campagne r48-via-vocabulaire",
+      "slots": 96,
+      "suite_degres_complete": [
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "V",
+        "V",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "V7/II",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "V",
+        "ii",
+        "V",
+        "I"
+      ],
+      "suites_par_section": {
+        "S1": [
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "V"
+        ],
+        "S2": [
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V7/II",
+          "ii"
+        ],
+        "S3": [
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "I",
+          "ii",
+          "V",
+          "ii",
+          "V",
+          "I"
+        ]
+      },
+      "accords_distincts": [
+        "I",
+        "V",
+        "V7/II",
+        "ii"
+      ],
+      "nombre_accords_distincts": 4,
+      "generic_unproven_par_section": {
+        "S1": {
+          "positions": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ],
+          "count": 29,
+          "slots": 32,
+          "share": 0.9062,
+          "global_positions": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ]
+        },
+        "S2": {
+          "positions": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ],
+          "count": 29,
+          "slots": 32,
+          "share": 0.9062,
+          "global_positions": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60
+          ]
+        },
+        "S3": {
+          "positions": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26
+          ],
+          "count": 27,
+          "slots": 32,
+          "share": 0.8438,
+          "global_positions": [
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90
+          ]
+        }
+      },
+      "generic_unproven_total": 85,
+      "generic_unproven_share": 0.8854,
+      "generic_unproven_positions_global": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90
+      ],
+      "figuration_patterns_par_partie": {
+        "piano": [
+          "arpege",
+          "plaque",
+          "pulsation"
+        ],
+        "violin": [
+          "arpege",
+          "passage"
+        ]
+      },
+      "diversite_patterns_par_partie": {
+        "piano": [],
+        "violin": []
+      },
+      "midi_relu": {
+        "type": 1,
+        "ticks_per_beat": 480,
+        "octets": 9299,
+        "sha256": "a0b09baeafbe81fffb5583098b17899dc076e2fd500de654ac8b289b391513ef",
+        "tracks": [
+          {
+            "index": 0,
+            "nom": "piano_1",
+            "canaux": [
+              0
+            ],
+            "programmes": [
+              {
+                "canal": 0,
+                "programme": 0
+              }
+            ],
+            "note_on": 864,
+            "touches": [
+              45,
+              50,
+              52,
+              54,
+              55,
+              56,
+              57,
+              59,
+              60,
+              62,
+              64,
+              66,
+              67,
+              69,
+              71,
+              72,
+              74,
+              76,
+              79
+            ],
+            "cellules_rythmiques_distinctes": 2,
+            "cellules_rythmiques_top": [
+              {
+                "cellule": [
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ]
+                ],
+                "occurrences": 64
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    1920
+                  ],
+                  [
+                    0,
+                    1920
+                  ],
+                  [
+                    0,
+                    1920
+                  ]
+                ],
+                "occurrences": 32
+              }
+            ],
+            "mesures_avec_notes": 96
+          },
+          {
+            "index": 1,
+            "nom": "violin_1",
+            "canaux": [
+              1
+            ],
+            "programmes": [
+              {
+                "canal": 1,
+                "programme": 40
+              }
+            ],
+            "note_on": 352,
+            "touches": [
+              69,
+              71,
+              72,
+              74,
+              76,
+              78,
+              79,
+              81,
+              83,
+              84
+            ],
+            "cellules_rythmiques_distinctes": 2,
+            "cellules_rythmiques_top": [
+              {
+                "cellule": [
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ]
+                ],
+                "occurrences": 64
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    640
+                  ],
+                  [
+                    640,
+                    640
+                  ],
+                  [
+                    1280,
+                    640
+                  ]
+                ],
+                "occurrences": 32
+              }
+            ],
+            "mesures_avec_notes": 96
+          }
+        ],
+        "signatures_metriques": [
+          [
+            0,
+            4,
+            4
+          ]
+        ]
+      },
+      "timings_commits_secondes": {
+        "intent": 0.0,
+        "traits": 0.004,
+        "plan": 0.12,
+        "symbolic": 8.437,
+        "reanalyse": 0.0,
+        "facade": 0.01,
+        "critique": 0.169,
+        "audio": 7.582,
+        "review": 0.191
+      },
+      "depasseurs_budget_nommes": [],
+      "cellules_rythmiques_midi_par_partie": {
+        "piano_1": {
+          "cellules_distinctes": 2,
+          "mesures_avec_notes": 96,
+          "note_on": 864,
+          "canaux": [
+            0
+          ],
+          "touches": [
+            45,
+            50,
+            52,
+            54,
+            55,
+            56,
+            57,
+            59,
+            60,
+            62,
+            64,
+            66,
+            67,
+            69,
+            71,
+            72,
+            74,
+            76,
+            79
+          ]
+        },
+        "violin_1": {
+          "cellules_distinctes": 2,
+          "mesures_avec_notes": 96,
+          "note_on": 352,
+          "canaux": [
+            1
+          ],
+          "touches": [
+            69,
+            71,
+            72,
+            74,
+            76,
+            78,
+            79,
+            81,
+            83,
+            84
+          ]
+        }
+      }
+    },
+    "sonate96_r50bench": {
+      "piece_id": "sonate96_r50bench",
+      "label": "Sonate 96 rejouée par le benchmark r50 (même demande, filler r50)",
+      "source": "analysis/examples/r50-benchmark-avant-promotion-totale.json (demands.sonate96, rejeu borné r50, aucun nouveau run ici)",
+      "slots": 96,
+      "suite_degres_complete": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "V7/II",
+        "ii",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "ii",
+        "V",
+        "I"
+      ],
+      "suites_par_section": {
+        "S1": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "V"
+        ],
+        "S2": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "V7/II",
+          "ii"
+        ],
+        "S3": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "ii",
+          "V",
+          "I"
+        ]
+      },
+      "accords_distincts": [
+        "I",
+        "V",
+        "V7/II",
+        "ii"
+      ],
+      "nombre_accords_distincts": 4,
+      "generic_unproven_par_section": {
+        "S1": {
+          "positions": [
+            0,
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24,
+            27,
+            30
+          ],
+          "count": 11,
+          "slots": 32,
+          "share": 0.3438,
+          "global_positions": [
+            0,
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24,
+            27,
+            30
+          ]
+        },
+        "S2": {
+          "positions": [
+            0,
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24,
+            27,
+            30
+          ],
+          "count": 11,
+          "slots": 32,
+          "share": 0.3438,
+          "global_positions": [
+            32,
+            35,
+            38,
+            41,
+            44,
+            47,
+            50,
+            53,
+            56,
+            59,
+            62
+          ]
+        },
+        "S3": {
+          "positions": [
+            0,
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24,
+            27,
+            28
+          ],
+          "count": 11,
+          "slots": 32,
+          "share": 0.3438,
+          "global_positions": [
+            64,
+            67,
+            70,
+            73,
+            76,
+            79,
+            82,
+            85,
+            88,
+            91,
+            92
+          ]
+        }
+      },
+      "generic_unproven_total": 33,
+      "generic_unproven_share": 0.3438,
+      "generic_unproven_positions_global": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21,
+        24,
+        27,
+        30,
+        32,
+        35,
+        38,
+        41,
+        44,
+        47,
+        50,
+        53,
+        56,
+        59,
+        62,
+        64,
+        67,
+        70,
+        73,
+        76,
+        79,
+        82,
+        85,
+        88,
+        91,
+        92
+      ],
+      "figuration_patterns_par_partie": {},
+      "diversite_patterns_par_partie": {},
+      "midi_relu": {
+        "note": "MIDI non relu ici : le rejeu r50 publie sha/type/programmes dans son JSON ; le MIDI relu en r51 est celui commité r48 (même demande, 96 créneaux)",
+        "r50_publie": {
+          "bytes": 9299,
+          "sha256": "sha256:e1b5f0cffb9b1d299ed22713c5f555af1c2c64495b628963d7635626de8b0580",
+          "type": 1,
+          "tracks": 2,
+          "program_change_present": true,
+          "program_changes": [
+            {
+              "track": 0,
+              "channel": 0,
+              "program": 0
+            },
+            {
+              "track": 1,
+              "channel": 1,
+              "program": 40
+            }
+          ],
+          "note_on": 1216
+        }
+      },
+      "timings_commits_secondes": {
+        "intent_seconds": 0.0,
+        "plan_seconds": 0.105,
+        "symbolic_seconds": 7.336,
+        "critique_seconds": 0.205,
+        "exports_seconds": 0.075
+      },
+      "depasseurs_budget_nommes": []
+    },
+    "jazz-blues": {
+      "piece_id": "jazz-blues",
+      "label": "Pièce r50 committée — jazz-blues",
+      "source": "analysis/examples/r50-genres/campagne.json (pieces.jazz-blues)",
+      "slots": 24,
+      "suite_degres_complete": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "ii",
+        "V",
+        "I"
+      ],
+      "suites_par_section": {
+        "S1": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V"
+        ],
+        "S2": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "ii",
+          "V",
+          "I"
+        ]
+      },
+      "accords_distincts": [
+        "I",
+        "V",
+        "ii"
+      ],
+      "nombre_accords_distincts": 3,
+      "generic_unproven_par_section": {
+        "S1": {
+          "positions": [
+            0
+          ],
+          "count": 1,
+          "slots": 12,
+          "share": 0.0833,
+          "global_positions": [
+            0
+          ]
+        },
+        "S2": {
+          "positions": [
+            0
+          ],
+          "count": 1,
+          "slots": 12,
+          "share": 0.0833,
+          "global_positions": [
+            12
+          ]
+        }
+      },
+      "generic_unproven_total": 2,
+      "generic_unproven_share": 0.0833,
+      "generic_unproven_positions_global": [
+        0,
+        12
+      ],
+      "figuration_patterns_par_partie": {
+        "double_bass": [
+          "arpege"
+        ],
+        "drums": [
+          "backbeat_charleston",
+          "charleston"
+        ],
+        "piano": [
+          "plaque",
+          "pulsation"
+        ],
+        "trumpet": [
+          "arpege",
+          "passage"
+        ]
+      },
+      "diversite_patterns_par_partie": {
+        "double_bass": [],
+        "drums": [],
+        "piano": [],
+        "trumpet": []
+      },
+      "midi_relu": {
+        "type": 1,
+        "ticks_per_beat": 480,
+        "octets": 4757,
+        "sha256": "c1ff72dd38922da853c8c95a5c0244432492b2b53ba184b4382ce7127b4c0d0a",
+        "tracks": [
+          {
+            "index": 0,
+            "nom": "double_bass_1",
+            "canaux": [
+              0
+            ],
+            "programmes": [
+              {
+                "canal": 0,
+                "programme": 43
+              }
+            ],
+            "note_on": 96,
+            "touches": [
+              43,
+              47,
+              48,
+              50,
+              52,
+              53,
+              55,
+              57,
+              59,
+              60,
+              62,
+              67
+            ],
+            "cellules_rythmiques_distinctes": 2,
+            "cellules_rythmiques_top": [
+              {
+                "cellule": [
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ]
+                ],
+                "occurrences": 23
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    360
+                  ],
+                  [
+                    360,
+                    360
+                  ],
+                  [
+                    720,
+                    360
+                  ],
+                  [
+                    1080,
+                    360
+                  ]
+                ],
+                "occurrences": 1
+              }
+            ],
+            "mesures_avec_notes": 24
+          },
+          {
+            "index": 1,
+            "nom": "drums_1",
+            "canaux": [
+              9
+            ],
+            "programmes": [],
+            "note_on": 240,
+            "touches": [
+              38,
+              42,
+              44
+            ],
+            "cellules_rythmiques_distinctes": 3,
+            "cellules_rythmiques_top": [
+              {
+                "cellule": [
+                  [
+                    0,
+                    240,
+                    42
+                  ],
+                  [
+                    0,
+                    240,
+                    44
+                  ],
+                  [
+                    240,
+                    240,
+                    42
+                  ],
+                  [
+                    480,
+                    240,
+                    42
+                  ],
+                  [
+                    480,
+                    480,
+                    38
+                  ],
+                  [
+                    720,
+                    240,
+                    42
+                  ],
+                  [
+                    960,
+                    240,
+                    42
+                  ],
+                  [
+                    1200,
+                    240,
+                    42
+                  ],
+                  [
+                    1440,
+                    240,
+                    42
+                  ],
+                  [
+                    1440,
+                    480,
+                    38
+                  ],
+                  [
+                    1680,
+                    240,
+                    42
+                  ]
+                ],
+                "occurrences": 12
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    240,
+                    42
+                  ],
+                  [
+                    0,
+                    240,
+                    44
+                  ],
+                  [
+                    240,
+                    240,
+                    42
+                  ],
+                  [
+                    480,
+                    240,
+                    42
+                  ],
+                  [
+                    720,
+                    240,
+                    42
+                  ],
+                  [
+                    960,
+                    240,
+                    42
+                  ],
+                  [
+                    1200,
+                    240,
+                    42
+                  ],
+                  [
+                    1440,
+                    240,
+                    42
+                  ],
+                  [
+                    1680,
+                    240,
+                    42
+                  ]
+                ],
+                "occurrences": 11
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    180,
+                    42
+                  ],
+                  [
+                    0,
+                    180,
+                    44
+                  ],
+                  [
+                    180,
+                    180,
+                    42
+                  ],
+                  [
+                    360,
+                    180,
+                    42
+                  ],
+                  [
+                    540,
+                    180,
+                    42
+                  ],
+                  [
+                    720,
+                    180,
+                    42
+                  ],
+                  [
+                    900,
+                    180,
+                    42
+                  ],
+                  [
+                    1080,
+                    180,
+                    42
+                  ],
+                  [
+                    1260,
+                    180,
+                    42
+                  ]
+                ],
+                "occurrences": 1
+              }
+            ],
+            "mesures_avec_notes": 24
+          },
+          {
+            "index": 2,
+            "nom": "piano_1",
+            "canaux": [
+              1
+            ],
+            "programmes": [
+              {
+                "canal": 1,
+                "programme": 0
+              }
+            ],
+            "note_on": 120,
+            "touches": [
+              48,
+              50,
+              52,
+              53,
+              55,
+              57,
+              59,
+              62,
+              64
+            ],
+            "cellules_rythmiques_distinctes": 3,
+            "cellules_rythmiques_top": [
+              {
+                "cellule": [
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ]
+                ],
+                "occurrences": 12
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    1920
+                  ],
+                  [
+                    0,
+                    1920
+                  ]
+                ],
+                "occurrences": 11
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    1440
+                  ],
+                  [
+                    0,
+                    1440
+                  ]
+                ],
+                "occurrences": 1
+              }
+            ],
+            "mesures_avec_notes": 24
+          },
+          {
+            "index": 3,
+            "nom": "trumpet_1",
+            "canaux": [
+              2
+            ],
+            "programmes": [
+              {
+                "canal": 2,
+                "programme": 56
+              }
+            ],
+            "note_on": 81,
+            "touches": [
+              64,
+              65,
+              67,
+              69,
+              71,
+              72,
+              74,
+              76,
+              77,
+              79,
+              81
+            ],
+            "cellules_rythmiques_distinctes": 3,
+            "cellules_rythmiques_top": [
+              {
+                "cellule": [
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ]
+                ],
+                "occurrences": 12
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    640
+                  ],
+                  [
+                    640,
+                    640
+                  ],
+                  [
+                    1280,
+                    640
+                  ]
+                ],
+                "occurrences": 10
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ]
+                ],
+                "occurrences": 1
+              }
+            ],
+            "mesures_avec_notes": 23
+          }
+        ],
+        "signatures_metriques": [
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            7680,
+            6,
+            8
+          ],
+          [
+            22560,
+            4,
+            4
+          ]
+        ]
+      },
+      "timings_commits_secondes": {
+        "intent": 0.0,
+        "traits": 0.003,
+        "plan": 0.057,
+        "symbolic": 0.799,
+        "reanalyse": 0.0,
+        "facade": 0.01,
+        "critique": 0.116,
+        "audio": 2.952,
+        "review": 0.141
+      },
+      "depasseurs_budget_nommes": [],
+      "batterie_relue_campagne": {
+        "canaux": [
+          9
+        ],
+        "touches_gm1": [
+          38,
+          42,
+          44
+        ],
+        "note_on": 240
+      },
+      "signatures_metriques": [
+        [
+          0,
+          4,
+          4
+        ],
+        [
+          7680,
+          6,
+          8
+        ],
+        [
+          22560,
+          4,
+          4
+        ]
+      ],
+      "decisions_genre_r50": {
+        "promu": true,
+        "motif_r50": null,
+        "promu_sens_etroit": "Pièce produite et promue UNIQUEMENT pour les unités prouvées citées par position et relues (harmony.jazz_guide_arrivals via r50_jazz_guides_prouves ; subdivisions/metrique/horloge grille r50 ; batterie canal 9 r50_batterie_canal9_dispersion ; alternance r50_echanges_reciproques_alternance_prouvee). Le label « jazz-blues » est celui de la demande du chantier 50 ; il ne prouve ni grille blues 12 mesures, ni comping, ni alignement de section rythmique.",
+        "concepts_non_promus": [
+          "jazz.blues_comping_coordination",
+          "jazz.rhythm_section_entry_alignment",
+          "jazz.vocal_four_part_rhythm",
+          "jazz.aaba_form_development",
+          "jazz.extended_chords_ninth_to_thirteenth",
+          "jazz.orchestra_vertical_chord_arrangement_function"
+        ],
+        "piece_promue": true
+      },
+      "cellules_rythmiques_midi_par_partie": {
+        "double_bass_1": {
+          "cellules_distinctes": 2,
+          "mesures_avec_notes": 24,
+          "note_on": 96,
+          "canaux": [
+            0
+          ],
+          "touches": [
+            43,
+            47,
+            48,
+            50,
+            52,
+            53,
+            55,
+            57,
+            59,
+            60,
+            62,
+            67
+          ]
+        },
+        "drums_1": {
+          "cellules_distinctes": 3,
+          "mesures_avec_notes": 24,
+          "note_on": 240,
+          "canaux": [
+            9
+          ],
+          "touches": [
+            38,
+            42,
+            44
+          ]
+        },
+        "piano_1": {
+          "cellules_distinctes": 3,
+          "mesures_avec_notes": 24,
+          "note_on": 120,
+          "canaux": [
+            1
+          ],
+          "touches": [
+            48,
+            50,
+            52,
+            53,
+            55,
+            57,
+            59,
+            62,
+            64
+          ]
+        },
+        "trumpet_1": {
+          "cellules_distinctes": 3,
+          "mesures_avec_notes": 23,
+          "note_on": 81,
+          "canaux": [
+            2
+          ],
+          "touches": [
+            64,
+            65,
+            67,
+            69,
+            71,
+            72,
+            74,
+            76,
+            77,
+            79,
+            81
+          ]
+        }
+      }
+    },
+    "piece-moderne": {
+      "piece_id": "piece-moderne",
+      "label": "Pièce r50 committée — piece-moderne",
+      "source": "analysis/examples/r50-genres/campagne.json (pieces.piece-moderne)",
+      "slots": 40,
+      "suite_degres_complete": [
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "I",
+        "ii",
+        "V",
+        "I",
+        "ii",
+        "ii",
+        "V",
+        "I"
+      ],
+      "suites_par_section": {
+        "S1": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "V"
+        ],
+        "S2": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii"
+        ],
+        "S3": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "V"
+        ],
+        "S4": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii"
+        ],
+        "S5": [
+          "I",
+          "ii",
+          "V",
+          "I",
+          "ii",
+          "ii",
+          "V",
+          "I"
+        ]
+      },
+      "accords_distincts": [
+        "I",
+        "V",
+        "ii"
+      ],
+      "nombre_accords_distincts": 3,
+      "generic_unproven_par_section": {
+        "S1": {
+          "positions": [
+            0
+          ],
+          "count": 1,
+          "slots": 8,
+          "share": 0.125,
+          "global_positions": [
+            0
+          ]
+        },
+        "S2": {
+          "positions": [
+            0
+          ],
+          "count": 1,
+          "slots": 8,
+          "share": 0.125,
+          "global_positions": [
+            8
+          ]
+        },
+        "S3": {
+          "positions": [
+            0
+          ],
+          "count": 1,
+          "slots": 8,
+          "share": 0.125,
+          "global_positions": [
+            16
+          ]
+        },
+        "S4": {
+          "positions": [
+            0
+          ],
+          "count": 1,
+          "slots": 8,
+          "share": 0.125,
+          "global_positions": [
+            24
+          ]
+        },
+        "S5": {
+          "positions": [
+            0,
+            4
+          ],
+          "count": 2,
+          "slots": 8,
+          "share": 0.25,
+          "global_positions": [
+            32,
+            36
+          ]
+        }
+      },
+      "generic_unproven_total": 6,
+      "generic_unproven_share": 0.15,
+      "generic_unproven_positions_global": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        36
+      ],
+      "figuration_patterns_par_partie": {
+        "drums": [
+          "backbeat",
+          "backbeat_charleston",
+          "charleston",
+          "silence"
+        ],
+        "flute": [
+          "arpege",
+          "passage",
+          "silence"
+        ],
+        "guitar": [
+          "arpege",
+          "pulsation",
+          "silence"
+        ],
+        "piano": [
+          "arpege",
+          "plaque",
+          "pulsation",
+          "silence"
+        ]
+      },
+      "diversite_patterns_par_partie": {
+        "drums": [],
+        "flute": [],
+        "guitar": [],
+        "piano": []
+      },
+      "midi_relu": {
+        "type": 1,
+        "ticks_per_beat": 480,
+        "octets": 6084,
+        "sha256": "ef99eb7f6effa8f69163ea6f727ad31d581d7889972883e3778cec5cfdcf8d1d",
+        "tracks": [
+          {
+            "index": 0,
+            "nom": "drums_1",
+            "canaux": [
+              9
+            ],
+            "programmes": [],
+            "note_on": 248,
+            "touches": [
+              38,
+              42,
+              44
+            ],
+            "cellules_rythmiques_distinctes": 4,
+            "cellules_rythmiques_top": [
+              {
+                "cellule": [
+                  [
+                    0,
+                    240,
+                    42
+                  ],
+                  [
+                    0,
+                    240,
+                    44
+                  ],
+                  [
+                    240,
+                    240,
+                    42
+                  ],
+                  [
+                    480,
+                    240,
+                    42
+                  ],
+                  [
+                    720,
+                    240,
+                    42
+                  ],
+                  [
+                    960,
+                    240,
+                    42
+                  ],
+                  [
+                    1200,
+                    240,
+                    42
+                  ],
+                  [
+                    1440,
+                    240,
+                    42
+                  ],
+                  [
+                    1680,
+                    240,
+                    42
+                  ]
+                ],
+                "occurrences": 8
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    240,
+                    42
+                  ],
+                  [
+                    0,
+                    240,
+                    44
+                  ],
+                  [
+                    240,
+                    240,
+                    42
+                  ],
+                  [
+                    480,
+                    240,
+                    42
+                  ],
+                  [
+                    480,
+                    480,
+                    38
+                  ],
+                  [
+                    720,
+                    240,
+                    42
+                  ],
+                  [
+                    960,
+                    240,
+                    42
+                  ],
+                  [
+                    1200,
+                    240,
+                    42
+                  ],
+                  [
+                    1440,
+                    240,
+                    42
+                  ],
+                  [
+                    1440,
+                    480,
+                    38
+                  ],
+                  [
+                    1680,
+                    240,
+                    42
+                  ]
+                ],
+                "occurrences": 8
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    180,
+                    42
+                  ],
+                  [
+                    0,
+                    180,
+                    44
+                  ],
+                  [
+                    180,
+                    180,
+                    42
+                  ],
+                  [
+                    360,
+                    180,
+                    42
+                  ],
+                  [
+                    540,
+                    180,
+                    42
+                  ],
+                  [
+                    720,
+                    180,
+                    42
+                  ],
+                  [
+                    900,
+                    180,
+                    42
+                  ],
+                  [
+                    1080,
+                    180,
+                    42
+                  ],
+                  [
+                    1260,
+                    180,
+                    42
+                  ]
+                ],
+                "occurrences": 8
+              }
+            ],
+            "mesures_avec_notes": 32
+          },
+          {
+            "index": 1,
+            "nom": "flute_1",
+            "canaux": [
+              0
+            ],
+            "programmes": [
+              {
+                "canal": 0,
+                "programme": 73
+              }
+            ],
+            "note_on": 112,
+            "touches": [
+              71,
+              72,
+              74,
+              76,
+              78,
+              79,
+              81,
+              83,
+              84,
+              86
+            ],
+            "cellules_rythmiques_distinctes": 3,
+            "cellules_rythmiques_top": [
+              {
+                "cellule": [
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ]
+                ],
+                "occurrences": 16
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ]
+                ],
+                "occurrences": 8
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    640
+                  ],
+                  [
+                    640,
+                    640
+                  ],
+                  [
+                    1280,
+                    640
+                  ]
+                ],
+                "occurrences": 8
+              }
+            ],
+            "mesures_avec_notes": 32
+          },
+          {
+            "index": 2,
+            "nom": "guitar_1",
+            "canaux": [
+              1
+            ],
+            "programmes": [
+              {
+                "canal": 1,
+                "programme": 24
+              }
+            ],
+            "note_on": 256,
+            "touches": [
+              57,
+              59,
+              60,
+              62,
+              64,
+              66,
+              67,
+              69,
+              71,
+              72,
+              74,
+              76,
+              78,
+              79
+            ],
+            "cellules_rythmiques_distinctes": 2,
+            "cellules_rythmiques_top": [
+              {
+                "cellule": [
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ]
+                ],
+                "occurrences": 24
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    360
+                  ],
+                  [
+                    0,
+                    360
+                  ],
+                  [
+                    360,
+                    360
+                  ],
+                  [
+                    360,
+                    360
+                  ],
+                  [
+                    720,
+                    360
+                  ],
+                  [
+                    720,
+                    360
+                  ],
+                  [
+                    1080,
+                    360
+                  ],
+                  [
+                    1080,
+                    360
+                  ]
+                ],
+                "occurrences": 8
+              }
+            ],
+            "mesures_avec_notes": 32
+          },
+          {
+            "index": 3,
+            "nom": "piano_1",
+            "canaux": [
+              2
+            ],
+            "programmes": [
+              {
+                "canal": 2,
+                "programme": 0
+              }
+            ],
+            "note_on": 80,
+            "touches": [
+              50,
+              54,
+              55,
+              57,
+              59,
+              60,
+              62,
+              64,
+              67,
+              69
+            ],
+            "cellules_rythmiques_distinctes": 3,
+            "cellules_rythmiques_top": [
+              {
+                "cellule": [
+                  [
+                    0,
+                    1920
+                  ]
+                ],
+                "occurrences": 16
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    360
+                  ],
+                  [
+                    360,
+                    360
+                  ],
+                  [
+                    720,
+                    360
+                  ],
+                  [
+                    1080,
+                    360
+                  ]
+                ],
+                "occurrences": 8
+              },
+              {
+                "cellule": [
+                  [
+                    0,
+                    480
+                  ],
+                  [
+                    480,
+                    480
+                  ],
+                  [
+                    960,
+                    480
+                  ],
+                  [
+                    1440,
+                    480
+                  ]
+                ],
+                "occurrences": 8
+              }
+            ],
+            "mesures_avec_notes": 32
+          }
+        ],
+        "signatures_metriques": [
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            15360,
+            3,
+            4
+          ],
+          [
+            26880,
+            4,
+            4
+          ],
+          [
+            42240,
+            3,
+            4
+          ],
+          [
+            53760,
+            4,
+            4
+          ]
+        ]
+      },
+      "timings_commits_secondes": {
+        "intent": 0.0,
+        "traits": 0.003,
+        "plan": 0.118,
+        "symbolic": 1.493,
+        "reanalyse": 0.0,
+        "facade": 0.01,
+        "critique": 0.155,
+        "audio": 4.0,
+        "review": 0.12
+      },
+      "depasseurs_budget_nommes": [],
+      "batterie_relue_campagne": {
+        "canaux": [
+          9
+        ],
+        "touches_gm1": [
+          38,
+          42,
+          44
+        ],
+        "note_on": 248
+      },
+      "signatures_metriques": [
+        [
+          0,
+          4,
+          4
+        ],
+        [
+          15360,
+          3,
+          4
+        ],
+        [
+          26880,
+          4,
+          4
+        ],
+        [
+          42240,
+          3,
+          4
+        ],
+        [
+          53760,
+          4,
+          4
+        ]
+      ],
+      "decisions_genre_r50": {
+        "promu": true,
+        "motif_r50": null,
+        "promu_sens_etroit": "Pièce moderne complète promue au sens étroit prouvé (rondo déclaré, métriques par section, silences écrits, alternance de rôles générique prouvée). Concepts modernes sans preuve (AABA, relais vocal, doigté guitare, mains piano, tessiture vocale, electroacoustique) publiés en reste nommé par ligne ; role solo nommé et formes chanson restent lacunes r50 (jamais promus sections/rôles détectés).",
+        "concepts_non_promus": [
+          "jazz.aaba_form_development",
+          "arranging.vocal_groove_relay_across_voices",
+          "guitar.idiomatic_voicings",
+          "piano.two_hand_keyboard_writing",
+          "voice.writing_tessitura_and_breath",
+          "lacune.formes_chanson_intro_couplet_refrain_bridge",
+          "lacune.role_solo_nomme"
+        ],
+        "piece_promue": true
+      },
+      "cellules_rythmiques_midi_par_partie": {
+        "drums_1": {
+          "cellules_distinctes": 4,
+          "mesures_avec_notes": 32,
+          "note_on": 248,
+          "canaux": [
+            9
+          ],
+          "touches": [
+            38,
+            42,
+            44
+          ]
+        },
+        "flute_1": {
+          "cellules_distinctes": 3,
+          "mesures_avec_notes": 32,
+          "note_on": 112,
+          "canaux": [
+            0
+          ],
+          "touches": [
+            71,
+            72,
+            74,
+            76,
+            78,
+            79,
+            81,
+            83,
+            84,
+            86
+          ]
+        },
+        "guitar_1": {
+          "cellules_distinctes": 2,
+          "mesures_avec_notes": 32,
+          "note_on": 256,
+          "canaux": [
+            1
+          ],
+          "touches": [
+            57,
+            59,
+            60,
+            62,
+            64,
+            66,
+            67,
+            69,
+            71,
+            72,
+            74,
+            76,
+            78,
+            79
+          ]
+        },
+        "piano_1": {
+          "cellules_distinctes": 3,
+          "mesures_avec_notes": 32,
+          "note_on": 80,
+          "canaux": [
+            2
+          ],
+          "touches": [
+            50,
+            54,
+            55,
+            57,
+            59,
+            60,
+            62,
+            64,
+            67,
+            69
+          ]
+        }
+      }
+    }
+  },
+  "swing_operc160_relu": {
+    "temoin": "docs/courses/berklee-online/OPERC-160/swing-croches-trois-rapports.mid",
+    "sha256": "35a254049558282bb82e60cae4d1a54487c6877beed67a45a723946950dbfa00",
+    "ticks_per_beat": 480,
+    "notes_total": 144,
+    "sections": {
+      "S1_0_7680": {
+        "bornes_ticks": [
+          0,
+          7680
+        ],
+        "ride_gm51_notes": 32,
+        "couple_dominant_ticks": [
+          240,
+          240
+        ],
+        "couples_distincts": {
+          "(240, 240)": 15
+        },
+        "ratio_publie_r50": [
+          240,
+          240
+        ],
+        "ratio_conforme": true
+      },
+      "S2_7680_15360": {
+        "bornes_ticks": [
+          7680,
+          15360
+        ],
+        "ride_gm51_notes": 32,
+        "couple_dominant_ticks": [
+          320,
+          160
+        ],
+        "couples_distincts": {
+          "(320, 160)": 15
+        },
+        "ratio_publie_r50": [
+          320,
+          160
+        ],
+        "ratio_conforme": true
+      },
+      "S3_15360_23040": {
+        "bornes_ticks": [
+          15360,
+          23040
+        ],
+        "ride_gm51_notes": 32,
+        "couple_dominant_ticks": [
+          288,
+          192
+        ],
+        "couples_distincts": {
+          "(288, 192)": 15
+        },
+        "ratio_publie_r50": [
+          288,
+          192
+        ],
+        "ratio_conforme": true
+      }
+    },
+    "swing_percu_promu": false,
+    "limite": "rapports de ticks publiés seulement ; le swing perçu, le groove et le laid-back ne sont jamais inférés du MIDI quantifié (r50)"
+  },
+  "sondes_code_produit": {
+    "patterns_fermes": {
+      "melodique": [
+        "none",
+        "arpege",
+        "passage",
+        "silence"
+      ],
+      "piano": [
+        "none",
+        "plaque",
+        "arpege",
+        "pulsation",
+        "silence"
+      ],
+      "percussion": [
+        "silence",
+        "backbeat",
+        "charleston",
+        "backbeat_charleston"
+      ]
+    },
+    "batteur_par_pattern": {
+      "silence": {
+        "coups_par_mesure": 0,
+        "touches_gm1": [],
+        "departs_fractions": []
+      },
+      "backbeat": {
+        "coups_par_mesure": 2,
+        "touches_gm1": [
+          38
+        ],
+        "departs_fractions": [
+          "1",
+          "3"
+        ]
+      },
+      "charleston": {
+        "coups_par_mesure": 9,
+        "touches_gm1": [
+          42,
+          44
+        ],
+        "departs_fractions": [
+          "0",
+          "1",
+          "1/2",
+          "2",
+          "3",
+          "3/2",
+          "5/2",
+          "7/2"
+        ]
+      },
+      "backbeat_charleston": {
+        "coups_par_mesure": 11,
+        "touches_gm1": [
+          38,
+          42,
+          44
+        ],
+        "departs_fractions": [
+          "0",
+          "1",
+          "1/2",
+          "2",
+          "3",
+          "3/2",
+          "5/2",
+          "7/2"
+        ]
+      }
+    },
+    "touches_batterie_union": [
+      38,
+      42,
+      44
+    ],
+    "canonical_figuration_pattern_genres_absents": {
+      "samba": null,
+      "rock": null,
+      "clave": null,
+      "bossa": null,
+      "montuno": null,
+      "funk": null,
+      "shuffle": null,
+      "swing": null
+    }
+  },
+  "absences_samba_rock": {
+    "samba": {
+      "dossier_present": false,
+      "promu_r50": false,
+      "piece_promue_r50": false,
+      "motif_r50": "lacune.samba_bossa_clave_montuno_mh252_ar111 = sans_preuve / d_detecteur_nouveau_requis_gel_r43 (aucun concept samba/bossa/clave/montuno dans concepts.json ni les 16 nouveaux r49 ; MHIS-252 lacune_nommee sans syllabus propre, AR-111 bossa en contre-cas d'ecoute hors programme) ; piano.latin_cycle_hand_role_split = sans_preuve / d_main_non_encodee_midi (OPIAN-300 clave/son/montuno/timba/samba/6-8 au programme, mains non encodees en MIDI). Aucun patron samba/clave/bossa dans le generateur (seuls backbeat/charleston/backbeat_charleston, batterie canal 9 au sens etroit). Renvoi campagne r50-campagne-genres : preuve nouvelle = detecteur nouveau gel r43, hors perimetre de cette campagne sans invention.",
+      "concepts_non_promus": [
+        "lacune.samba_bossa_clave_montuno_mh252_ar111",
+        "piano.latin_cycle_hand_role_split"
+      ],
+      "pattern_code_produit": null
+    },
+    "rock": {
+      "dossier_present": false,
+      "promu_r50": false,
+      "piece_promue_r50": false,
+      "motif_r50": "lacune.rock_funk = sans_preuve / c_sans_fondement_fragmentaire (recherche fermee : aucun concept_id rock/funk dans concepts.json (220), les 16 nouveaux r49, ni la couverture r50 ; aucun cours ne nomme rock/funk dans un heading d'apprentissage). lacune.formes_chanson_intro_couplet_refrain_bridge = sans_preuve / d_detecteur_nouveau_requis_gel_r43 : les formes chanson (intro/couplet/refrain/bridge) ne sont pas prouvees r50. Le patron batterie backbeat (GM38 temps 2/4, canal 9 prouve au sens etroit : percussion.attack_layout) ne prouve aucun groove rock/funk (promotion par analogie interdite). Aucune piece fabriquee.",
+      "concepts_non_promus": [
+        "lacune.rock_funk",
+        "lacune.formes_chanson_intro_couplet_refrain_bridge"
+      ],
+      "pattern_code_produit": null
+    }
+  },
+  "presence_dossiers": {
+    "samba": {
+      "dossier": "analysis/examples/r50-genres/samba",
+      "present": false
+    },
+    "rock": {
+      "dossier": "analysis/examples/r50-genres/rock",
+      "present": false
+    },
+    "jazz-blues": {
+      "dossier": "analysis/examples/r50-genres/jazz-blues",
+      "present": true
+    },
+    "piece-moderne": {
+      "dossier": "analysis/examples/r50-genres/piece-moderne",
+      "present": true
+    }
+  },
+  "reference_historique_r44": {
+    "note": "Benchmark r44 figé (analysis/examples/r44-benchmark-generation.json) : le chemin majeur-libre y était tué par timeout explicite (>240 s, ancien code). Ce dépassement historique n'est pas un dépassement du présent rejeu lecture seule ; il est cité comme référence figée, démonté par périmètre (aucun run de génération ici)."
+  },
+  "depasseurs_nommes": [],
+  "checks": {
+    "suites_degrees_publiees_par_piece": true,
+    "accords_distincts_recalcules": true,
+    "generic_par_section_publie": true,
+    "sonate96_slots": true,
+    "jazz_24_moderne_40": true,
+    "batterie_canal9_touches_38_42_44": true,
+    "sonate_sans_batterie": true,
+    "patterns_percussion_fermes": true,
+    "touches_generateur_38_42_44": true,
+    "samba_rock_absents": true,
+    "swing_ratios_relus_conformes": true,
+    "cellules_rythmiques_recalculees": true,
+    "temps_par_etape_publies": true,
+    "depasseurs_nommes_avec_mesure": true
+  },
+  "core_ok": true,
+  "wall_seconds_total": 0.336
+}

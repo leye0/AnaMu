@@ -45,8 +45,9 @@ ENV_TIMEOUT = "ANAMU_LLM_TIMEOUT_SECONDS"
 ENV_NAMES = (ENV_PROVIDER, ENV_MODEL, ENV_BASE_URL, ENV_API_KEY, ENV_API_VERSION, ENV_TIMEOUT)
 
 FORMS = frozenset({
-    "aba", "binary", "free", "fugue", "minuet", "rondo", "sonata",
+    "aba", "binary", "free", "fugue", "minuet", "rondo", "sonata", "song",
     "strophic", "ternary", "theme_and_variations", "through_composed",
+    "samba_intro_theme_variation_retour",
 })
 
 INSTRUMENTS = frozenset({

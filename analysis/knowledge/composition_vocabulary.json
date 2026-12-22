@@ -379,7 +379,9 @@
         "harmony.notated_enharmonic_context",
         "harmony.notated_guide_resolution",
         "harmony.notated_dominant_degree",
-        "harmony.written_symbol_context"
+        "harmony.written_symbol_context",
+        "pitch.support_attacks",
+        "voices.independence"
       ],
       "preuves": [
         {
@@ -5225,6 +5227,367 @@
           "formal_context"
         ]
       }
+    },
+    {
+      "id": "r51_rock_riff_basse_pontee",
+      "niveau": "motif_cellule_transformations",
+      "nom": "rock r51 : riff ecrit repete a l'identique puis varie nomme (transposition, augmentation, fragmentation) et basse pontee ostinato/octaves liee au riff",
+      "status": "prouve",
+      "concept_ids": [
+        "motif.exact_recurrence",
+        "motif.direct_pitch_transposition",
+        "motif.ordered_rewriting"
+      ],
+      "conditions_emploi": [
+        "cellule de degres d'accords publiee par occurrence (section, creneau, position, hauteurs, degres, racine) ; basse pontee sur canal melodique propre, onsets = croches du riff de la mesure ; aucune transcription d'oeuvre (MLAN-233, aucune chanson de section)"
+      ],
+      "combinatoire_horizontale": [
+        "reprise exacte de la cellule riff d'une mesure a l'autre ; transposition de degres, augmentation (durees doublees), fragmentation (fragment racine/quinte repete) nommees"
+      ],
+      "combinatoire_verticale": [
+        "superposition publiee riff (guitare) + basse pontee (racine/octaves) + batterie sandwich : racines et onsets partages par mesure"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "reprise exacte du riff",
+          "concept_id": "motif.exact_recurrence",
+          "evidence_ref": {
+            "path": "analysis/examples/r51-patterns-rock.md",
+            "line": 47,
+            "concept_id": "motif.exact_recurrence"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "motif.exact_recurrence",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 47,
+          "detector": "exact_recurrence",
+          "detector_version": 1
+        },
+        {
+          "concept_id": "motif.direct_pitch_transposition",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 47,
+          "detector": "motif_direct_transposition_context",
+          "detector_version": 1
+        },
+        {
+          "concept_id": "motif.ordered_rewriting",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 47,
+          "detector": "motif_family_context",
+          "detector_version": 1
+        }
+      ],
+      "promotion_r51": {
+        "decision": "promu_preuve_r51",
+        "registre": "analysis/examples/r51-patterns-rock.md",
+        "sources": [
+          "docs/courses/berklee/MHIS-322.md",
+          "docs/courses/berklee/MLAN-335.md",
+          "docs/courses/berklee/MLAN-233.md"
+        ]
+      }
+    },
+    {
+      "id": "r51_rock_batterie_complete",
+      "niveau": "texture_couches",
+      "nom": "rock r51 : batterie complete canal 9 par touches distinctes kick 36 / snare 38 / hi-hat ferme 42 et/ou ouvert 46, patrons distincts par section",
+      "status": "prouve",
+      "concept_ids": [
+        "percussion.attack_layout",
+        "percussion.nominal_key_contrast"
+      ],
+      "conditions_emploi": [
+        "touches nominales GM1 canal 9 relues a l'export type 1 ; numero GM jamais geste de pied/main ; une seule touche reperee = echec nomme, jamais un groove promu"
+      ],
+      "combinatoire_horizontale": [
+        "patrons rock_intro/rock_couplet/rock_refrain/rock_bridge distincts sequences par section citee"
+      ],
+      "combinatoire_verticale": [
+        "superposition bornee au creneau : kick/snare/charleston sous le riff et la basse pontee"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "batterie complete touches distinctes",
+          "concept_id": "percussion.attack_layout",
+          "evidence_ref": {
+            "path": "analysis/examples/r51-patterns-rock.md",
+            "line": 83,
+            "concept_id": "percussion.attack_layout"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "percussion.attack_layout",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 83,
+          "detector": "percussion_context",
+          "detector_version": 1
+        },
+        {
+          "concept_id": "percussion.nominal_key_contrast",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 83,
+          "detector": "percussion_context",
+          "detector_version": 1
+        }
+      ],
+      "promotion_r51": {
+        "decision": "promu_preuve_r51",
+        "registre": "analysis/examples/r51-patterns-rock.md",
+        "sources": [
+          "docs/courses/berklee/MHIS-322.md",
+          "docs/courses/berklee/MLAN-335.md",
+          "docs/courses/berklee/MLAN-233.md"
+        ]
+      }
+    },
+    {
+      "id": "r51_structure_chanson",
+      "niveau": "section_forme_region_tonale",
+      "nom": "rock r51 : structure chanson nommee intro/couplet/refrain/bridge declaree au plan (jamais detectee)",
+      "status": "prouve",
+      "concept_ids": [
+        "form.independent_returns"
+      ],
+      "conditions_emploi": [
+        "cles de section declarees par le gabarit song (MHIS-322 couplet/refrain et entrees guitare/basse/batterie ; MLAN-335 couplets/reprises/developpements instrumentaux) ; jamais promues sections detectees"
+      ],
+      "combinatoire_horizontale": [
+        "sequence intro, couplet, refrain, bridge (developpement instrumental), refrain final"
+      ],
+      "combinatoire_verticale": [
+        "positions publiees au plan (section_id, cle, role, mesures)"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "retours de section nommes au gabarit",
+          "concept_id": "form.independent_returns",
+          "evidence_ref": {
+            "path": "analysis/examples/r51-patterns-rock.md",
+            "line": 95,
+            "concept_id": "form.independent_returns"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [],
+      "preuves": [
+        {
+          "concept_id": "form.independent_returns",
+          "path": "analysis/examples/r51-patterns-rock.md",
+          "line": 95,
+          "detector": "formal_context",
+          "detector_version": 1
+        }
+      ],
+      "promotion_r51": {
+        "decision": "promu_preuve_r51",
+        "registre": "analysis/examples/r51-patterns-rock.md",
+        "sources": [
+          "docs/courses/berklee/MHIS-322.md",
+          "docs/courses/berklee/MLAN-335.md",
+          "docs/courses/berklee/MLAN-233.md"
+        ]
+      }
+    },
+    {
+      "id": "r51_grille_blues_12_dominantes",
+      "niveau": "accord_fonction_en_contexte",
+      "nom": "grille blues 12 mesures en dominantes septiemes (I7-IV7-V7 mesure par mesure, jamais le cycle I-ii generique)",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.functional_unit_candidate",
+        "harmony.dominant_continuation"
+      ],
+      "conditions_emploi": [
+        "grille declaree mesure par mesure realisee et relue par harmony.chords.realize / harmony.progression.analyze (meme evaluateurs que le corps generique) ; les septiemes dominantes sont des etiquettes du plan, jamais produites par le cycle predominant->dominant",
+        "sources imposees r51 conservees : CM-373 (12 mesures 4/4 en trois plages A/B/C), CM-320 (rapports de ticks), grille temoin 12 mesures de jazz-idioms-execution (C7/F7/G7) ; aucune grille de repertoire copiee"
+      ],
+      "combinatoire_horizontale": [
+        "sequence mesure par mesure I7(4) IV7(2) I7(2) V7(2) I7(1) V7(1) : continuation dominante par mesure, etiquettee par position au plan"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "unite fonctionnelle candidate en contexte jazz (dominantes etendues relues)",
+          "concept_id": "harmony.functional_unit_candidate",
+          "evidence_ref": {
+            "path": "analysis/examples/altered-dominant-execution.md",
+            "line": 3,
+            "concept_id": "harmony.functional_unit_candidate"
+          }
+        },
+        {
+          "nom": "continuation dominante (queue V7 de turnaround relue par l'evaluateur commun)",
+          "concept_id": "harmony.dominant_continuation",
+          "evidence_ref": {
+            "path": "analysis/examples/adjacent-cell-sequences.md",
+            "line": 3,
+            "concept_id": "harmony.dominant_continuation"
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.functional_unit_candidate",
+          "detector": "jazz_voicing_context",
+          "detector_version": 1,
+          "path": "analysis/examples/altered-dominant-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "harmony.dominant_continuation",
+          "detector": "tonal_continuation",
+          "detector_version": 1,
+          "path": "analysis/examples/adjacent-cell-sequences.md",
+          "line": 3
+        }
+      ],
+      "combinatoire_verticale": "grille I7/IV7/V7 par mesure : classes de hauteurs dominantes septièmes relues mesure par mesure dans le MIDI (36/36), jamais le cycle I-ii-V generique",
+      "incompatibilites_prouvees": []
+    },
+    {
+      "id": "r51_walking_bass_comping",
+      "niveau": "accord_fonction_en_contexte",
+      "nom": "walking bass une note par temps ligne conjointe et comping accords courts en contretemps (attaques hors pulsation, distinctes du plaque)",
+      "status": "prouve",
+      "concept_ids": [
+        "harmony.persistent_bass_support",
+        "pitch.support_attacks",
+        "voices.independence"
+      ],
+      "conditions_emploi": [
+        "walking : une attaque par temps sur la mesure, hauteurs conjointes publiees par mesure avec approche (note d'accord) vers la racine suivante, ecart publie ; comping : accords courts aux contretemps declares (croche deplacee), jamais une attaque sur chaque temps (plaque/pulsation)",
+        "hauteurs et dates relues dans le MIDI produit par le garde-fou r51 (ticks), jamais inferer un feel percu"
+      ],
+      "combinatoire_horizontale": [
+        "ligne de basse continue par temps (racine, tierce/quinte conjointes, approche) publiee mesure par mesure",
+        "comping : ponctuations courtes hors temps en couches independantes de la ligne de basse"
+      ],
+      "combinatoire_verticale": [
+        "couches synchronisees seulement aux attaques de comping declarees (accord court), pulsation independante conservee"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "appui de basse persistant en contexte contrapuntique",
+          "concept_id": "harmony.persistent_bass_support",
+          "evidence_ref": {
+            "path": "analysis/examples/contextual-continuation-execution.md",
+            "line": 3,
+            "concept_id": "harmony.persistent_bass_support"
+          }
+        },
+        {
+          "nom": "attaques support publiees par position",
+          "concept_id": "pitch.support_attacks",
+          "evidence_ref": {
+            "path": "analysis/examples/anchor-preserving-figuration.md",
+            "line": 3,
+            "concept_id": "pitch.support_attacks"
+          }
+        },
+        {
+          "nom": "independance des lignes en couches",
+          "concept_id": "voices.independence",
+          "evidence_ref": {
+            "path": "analysis/examples/contextual-continuation-execution.md",
+            "line": 3,
+            "concept_id": "voices.independence"
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "harmony.persistent_bass_support",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        },
+        {
+          "concept_id": "pitch.support_attacks",
+          "detector": "pitch_collection_context",
+          "detector_version": 1,
+          "path": "analysis/examples/anchor-preserving-figuration.md",
+          "line": 3
+        },
+        {
+          "concept_id": "voices.independence",
+          "detector": "contrapuntal_context",
+          "detector_version": 1,
+          "path": "analysis/examples/contextual-continuation-execution.md",
+          "line": 3
+        }
+      ],
+      "incompatibilites_prouvees": []
+    },
+    {
+      "id": "r51_swing_ecrit_ticks",
+      "niveau": "temps_pulsion_groupement",
+      "nom": "swing ecrit : subdivisions inegales declarees en rapports de ticks (320/160 ou 288/192), jamais le swing percu infere",
+      "status": "prouve",
+      "concept_ids": [
+        "rhythm.subdivision_alternatives",
+        "rhythm.encoded_grouping"
+      ],
+      "conditions_emploi": [
+        "rapport declare au plan (deux_to_un ou trois_deux), realise en ticks dans le MIDI (croches inegales a noire constante) et relu par swing_relations.pair_observation aux bornes declarees ; ratio median publie hors [0,9;1,1] exigé par le garde-fou r51",
+        "swing percu/groove/laid-back JAMAIS inferes du seul patron quantifie (limites CM-320 conservees dans l'unite r50_rythme_swing_subdivisions_ticks)"
+      ],
+      "combinatoire_horizontale": [
+        "paires de croches inegales sequentes : 320/160 ticks (2:1) ou 288/192 ticks (3:2) a PPQ 480, lectures swing_relations aux memes rapports que le temoin OPERC-160"
+      ],
+      "transformations_attestees": [
+        {
+          "nom": "subdivisions concurrentes lues en rapports de ticks (OPERC-160)",
+          "concept_id": "rhythm.subdivision_alternatives",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 56,
+            "concept_id": "rhythm.subdivision_alternatives"
+          }
+        },
+        {
+          "nom": "groupement encode lu en ticks",
+          "concept_id": "rhythm.encoded_grouping",
+          "evidence_ref": {
+            "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+            "line": 59,
+            "concept_id": "rhythm.encoded_grouping"
+          }
+        }
+      ],
+      "incompatibilites_prouvees": [
+        {
+          "description": "Swing percu jamais infere du seul patron quantifie : CM-320 distingue subdivision nominale, rapport mesure, articulation et style/perception.",
+          "evidence_ref": {
+            "path": "docs/courses/berklee/CM-320.md",
+            "line": 242
+          }
+        }
+      ],
+      "preuves": [
+        {
+          "concept_id": "rhythm.subdivision_alternatives",
+          "detector": "rhythmic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 56
+        },
+        {
+          "concept_id": "rhythm.encoded_grouping",
+          "detector": "rhythmic_context",
+          "detector_version": 1,
+          "path": "analysis/examples/r50-preuves-rythme-percussion.md",
+          "line": 59
+        }
+      ],
+      "combinatoire_verticale": "paires de croches inegales 320/160 (2/1) ou 288/192 (3/2) a PPQ 480, onsets deplaces relus dans le MIDI, jamais le swing percu infere"
     }
   ],
   "unites_hypotheses": [
@@ -6252,7 +6615,7 @@
     }
   ],
   "counts": {
-    "unites_prouvees": 55,
+    "unites_prouvees": 61,
     "unites_hypotheses": 5,
     "relations": 39,
     "relations_prouvees": 31,
@@ -6320,6 +6683,130 @@
         "r49_percussion_dispositions"
       ],
       "note": "batterie par defaut r50 : backbeat GM38 temps 2/4 + charleston GM42 croches + pedale GM44 temps 1, superposition bornee au slot (percussion_context v1, unite r50_batterie_canal9_dispersion)"
+    },
+    "riff": {
+      "unites": [
+        "r51_rock_riff_basse_pontee",
+        "motif_reprise_exacte"
+      ],
+      "note": "r51 : cellule [0,0,2,0,0,2,3,0] degres d'accords depuis la racine du creneau, 8 croches, reprise exacte publiee par occurrence"
+    },
+    "riff_transposition": {
+      "unites": [
+        "r51_rock_riff_basse_pontee",
+        "motif_transformation_ordonnee"
+      ],
+      "note": "r51 : meme cellule transposde de 2 degres [2,2,4,2,2,4,5,2], variation nommee distincte"
+    },
+    "riff_augmentation": {
+      "unites": [
+        "r51_rock_riff_basse_pontee",
+        "motif_transformation_ordonnee"
+      ],
+      "note": "r51 : cellule en 4 noires [0,0,2,0], augmentation nommee (durees doublees)"
+    },
+    "riff_fragmentation": {
+      "unites": [
+        "r51_rock_riff_basse_pontee",
+        "motif_transformation_ordonnee"
+      ],
+      "note": "r51 : fragment racine/quinte repete [0,2,0,2,0,2], fragmentation nommee"
+    },
+    "basse_pontee": {
+      "unites": [
+        "r51_rock_riff_basse_pontee",
+        "texture_couches_synchrones"
+      ],
+      "note": "r51 : ostinato d'octaves en croches depuis la racine du creneau, onsets lies au riff, jamais une nappe tenue"
+    },
+    "rock_intro": {
+      "unites": [
+        "r51_rock_batterie_complete",
+        "r50_batterie_canal9_dispersion"
+      ],
+      "note": "r51 batterie complete canal 9 : intro : kick36 t1, snare38 t2/t4, 42 croches, 46 ouvert sur le et du t4 ; touches nominales GM1, une seule touche = echec nomme"
+    },
+    "rock_couplet": {
+      "unites": [
+        "r51_rock_batterie_complete",
+        "r50_batterie_canal9_dispersion"
+      ],
+      "note": "r51 batterie complete canal 9 : couplet : kick36 t1/t3 + et du t4, snare38 t2/t4, 42 croches sauf 46 ouvert au et du t4 ; touches nominales GM1, une seule touche = echec nomme"
+    },
+    "rock_refrain": {
+      "unites": [
+        "r51_rock_batterie_complete",
+        "r50_batterie_canal9_dispersion"
+      ],
+      "note": "r51 batterie complete canal 9 : refrain : kick36 t1/t3 + et du t2, snare38 t2/t4, 46 ouvert t1/t3, 42 autres croches ; touches nominales GM1, une seule touche = echec nomme"
+    },
+    "rock_bridge": {
+      "unites": [
+        "r51_rock_batterie_complete",
+        "r50_batterie_canal9_dispersion"
+      ],
+      "note": "r51 batterie complete canal 9 : bridge : kick36 t1/t3 + et du t4, snare38 t2/t4 + fantome et-du-t1, 42 croches sauf 46 au t3 ; touches nominales GM1, une seule touche = echec nomme"
+    },
+    "cinq_coups_3_2_p7": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "r51 : GM76 ticks cycle 2 mesures [0,720,1440,2400,3120] PPQ480, OMPRD-386 P-7 (pas clave traditionnelle, decision source) ; canal 9 midi_programs"
+    },
+    "cinq_coups_2_3_p7": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "r51 : GM76 ticks cycle 2 mesures [0,960,1920,2640,3360] PPQ480, OMPRD-386 P-7 (pas clave traditionnelle, decision source) ; canal 9 midi_programs"
+    },
+    "p7_3_2_gm42_superpose": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "r51 : deux lignes P-7 superposees dans la source : GM42 huit croches/mesure + GM76 cinq coups 3-2"
+    },
+    "p7_2_3_gm42_superpose": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "r51 : deux lignes P-7 superposees dans la source : GM42 huit croches/mesure + GM76 cinq coups 2-3"
+    },
+    "pr5_maracas_huit": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "r51 : GM70 maracas, huit attaques egales par mesure, OMPRD-386 PR-5 bloc B (substitution timbre grille invariante)"
+    },
+    "pr5_claves_huit": {
+      "unites": [
+        "r50_batterie_canal9_dispersion",
+        "r49_percussion_dispositions"
+      ],
+      "note": "r51 : GM75 claves, huit attaques egales par mesure, OMPRD-386 PR-5 bloc C (substitution timbre grille invariante)"
+    },
+    "montuno_mg_ostinato_md_variation": {
+      "unites": [
+        "texture_couches_synchrones",
+        "sonorite_classes_hauteurs"
+      ],
+      "note": "r51 : OPIAN-300 Q1 roles par ligne (tenor/bass pulsation ostinato, alto arpege variation, soprano squelette) ; aucun tick/pitch source promu, mains/doigte non encodes au-dela des lignes separees"
+    },
+    "walking_bass": {
+      "unites": [
+        "r51_walking_bass_comping"
+      ],
+      "note": "r51 : une note par temps, ligne conjointe avec approche vers la racine suivante, hauteurs publiees par mesure (unite r51_walking_bass_comping ; swing percu jamais infere)"
+    },
+    "comping": {
+      "unites": [
+        "r51_walking_bass_comping"
+      ],
+      "note": "r51 : accords courts en contretemps declares (croches deplacees de la mesure), attaques hors pulsation distinctes du plaque ; dates relues en ticks au garde-fou r51"
     }
   },
   "extension_r49": {
@@ -7036,5 +7523,257 @@
     },
     "schema": "anamu.composition-vocabulary/2 conserve (aucun bump /3 : extension additive promotion_r50, pas de rupture de contrat)",
     "catalogue_apres_r50_note": "catalogue 36->35 (metric_clock promu) ; invariant r48 etendu additivement : catalogue + promus_r48 + promus_r49 + promus_r50_nets = 164 (garde r48 prolonge)"
+  },
+  "extension_r51_genres": {
+    "tache": "r51-corps-moderne-classique",
+    "perimetre": "parametre de plan genre_body_template (jamais de notes, jamais de forme detectee) : gabarits declares branchees par position sur les unites prouvees existantes ; aucun concept nouveau promu en r51, schema /2 conserve",
+    "gabarits_declares": {
+      "moderne_chanson": {
+        "noms_sections": [
+          "intro",
+          "couplet",
+          "refrain",
+          "bridge",
+          "outro"
+        ],
+        "ancrage": "sections declarees par l'Intent (forme rondo/through_composed/... >= 4 sections), noms publies par position (genre_template.nom), jamais une forme chanson detectee (lacune.formes_chanson_intro_couplet_refrain_bridge r50 conservee)",
+        "solo_ecrit": "partie soliste seule >= 4 mesures : modes silence_autres (autres parties en silence verifie en generation/MIDI) ou accompagnement_nommes (patrons nommes declares) ; unite r50_echanges_reciproques_alternance_prouvee (orchestration.reciprocal_exchange) + grille_notation_metrique / r49_figuration_entrees_accompagnement selon le mode ; jamais un role soliste detecte promu (hyp_roles_solo_nommes conservee)"
+      },
+      "sonate_classique": {
+        "forme": "sonata (Intent) : exposition/developpement/reexposition nommes",
+        "themes": "exposition theme_1 region tonique puis theme_2 region dominante distincte ; developpement motif ; reexposition themes repris en region tonique ; unites motif_transformation_ordonnee (motif.direct_pitch_transposition), phrase_hierarchie_harmonique (form.harmonic_phrase_hierarchy), cadence_schema_arrivee en fin de theme, motif_reprise_exacte (motif.exact_recurrence) en reexposition, region_tonale_installation_pivot (harmony.diatonic_pivot / harmony.tonal_installation_evidence) au depart de theme",
+        "figuration_idiomatique": "patrons fermes existants par instrument/section (violon arpege/passage subdivise continu, piano plaque/pulsation/arpege articulations declarees), jamais de patron samba/rock promu"
+      }
+    },
+    "decisions_non_promues_r51": [
+      {
+        "concept_id": "lacune.samba_bossa_clave_montuno_mh252_ar111",
+        "classe": "sans_preuve",
+        "decision": "non promu r51 : aucun patron samba/clave/bossa dans le generateur, aucune piece samba revendiquee ; preuve nouvelle requise (detecteur nouveau gel r43), renvoi extension_r50"
+      },
+      {
+        "concept_id": "lacune.rock_funk",
+        "classe": "sans_preuve",
+        "decision": "non promu r51 : le patron backbeat canal 9 prouve au sens etroit ne prouve aucun groove rock/funk ; promotion par analogie interdite, renvoi extension_r50"
+      },
+      {
+        "concept_id": "lacune.formes_chanson_intro_couplet_refrain_bridge",
+        "classe": "sans_preuve_comme_detection",
+        "decision": "la forme chanson r51 est declaree au plan (parametre) et instanciee par position, jamais detectee ni promue section detectee"
+      },
+      {
+        "concept_id": "lacune.role_solo_nomme",
+        "classe": "sans_preuve_comme_detection",
+        "decision": "le solo r51 est ecrit et declare (partie/span/mode au plan), jamais un role soliste detecte dans une oeuvre"
+      }
+    ],
+    "seuil": "generic_unproven <= 25 % du corps entier hors queue de cadence citee, par piece visee (moderne/sonate), sinon ecart nomme non promu ; repli generique compte dans le taux, jamais relabele"
+  },
+  "extension_r51": {
+    "tache": "r51-patterns-rock",
+    "registre_preuves": "analysis/examples/r51-patterns-rock.md",
+    "sources": [
+      "docs/courses/berklee/MLAN-335.md",
+      "docs/courses/berklee/MHIS-322.md",
+      "docs/courses/berklee/MLAN-233.md",
+      "docs/courses/berklee-online/OPERC-160.md",
+      "docs/courses/berklee-online/OMPRD-386.md"
+    ],
+    "unites_r51": [
+      "r51_rock_riff_basse_pontee",
+      "r51_rock_batterie_complete",
+      "r51_structure_chanson",
+      "r51_grille_blues_12_dominantes",
+      "r51_walking_bass_comping",
+      "r51_swing_ecrit_ticks"
+    ],
+    "perimetre": "patrons composes nommes depuis les fragments cites (couplet/refrain MHIS-322:13, fenetre intro+couplet MHIS-322:35, couplets/reprises/developpements MLAN-335:13, phrase rock originale MLAN-233:15, kick1/3 snare2/4 charleston OPERC-160:28 et OMPRD-386:26) ; aucun concept nouveau cree, concepts deja prouves seulement ; forme chanson declaree au gabarit song, jamais detectee ; piece finale en tache r51-piece-rock ; patterns samba/bossa nommes depuis les seules sources imposees OPIAN-300, OPERC-160, OCOMP-493, OMPRD-386 ; aucun concept nouveau promu (concepts deja prouves (unites r50_batterie existantes)), aucun pattern sans fragment cite promu",
+    "promotion": "promu_uniquement_avec_fragment_et_mesure_relue : chaque patron publie ticks PPQ480 ou roles par ligne cites ; mesure relue par garde-fou r51 (onsets canal 9 +-1 tick, lignes piano, silences section)",
+    "patterns_promus": [
+      {
+        "slug": "cinq_coups_3_2_p7",
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre",
+        "touches": {
+          "76": "hi_wood_block"
+        },
+        "cycle_ticks_ppq480": [
+          0,
+          720,
+          1440,
+          2400,
+          3120
+        ],
+        "canal": 9,
+        "decision_nom": "pas_clave_traditionnelle_source_p7_interdit_ce_nom"
+      },
+      {
+        "slug": "cinq_coups_2_3_p7",
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre",
+        "touches": {
+          "76": "hi_wood_block"
+        },
+        "cycle_ticks_ppq480": [
+          0,
+          960,
+          1920,
+          2640,
+          3360
+        ],
+        "canal": 9,
+        "decision_nom": "pas_clave_traditionnelle_source_p7_interdit_ce_nom"
+      },
+      {
+        "slug": "p7_3_2_gm42_superpose",
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre",
+        "touches": {
+          "42": "closed_hi_hat_huit_croches_par_mesure",
+          "76": "hi_wood_block_cinq_coups_3_2"
+        },
+        "cycle_ticks_ppq480": [
+          0,
+          720,
+          1440,
+          2400,
+          3120
+        ],
+        "canal": 9
+      },
+      {
+        "slug": "p7_2_3_gm42_superpose",
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre",
+        "touches": {
+          "42": "closed_hi_hat_huit_croches_par_mesure",
+          "76": "hi_wood_block_cinq_coups_2_3"
+        },
+        "cycle_ticks_ppq480": [
+          0,
+          960,
+          1920,
+          2640,
+          3360
+        ],
+        "canal": 9
+      },
+      {
+        "slug": "pr5_maracas_huit",
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "Témoin PR-5 — changer la percussion sans changer les attaques ni la dynamique numérique",
+        "touches": {
+          "70": "maracas"
+        },
+        "ticks_par_mesure_ppq480": [
+          0,
+          240,
+          480,
+          720,
+          960,
+          1200,
+          1440,
+          1680
+        ],
+        "canal": 9,
+        "decision_nom": "equivalents_PR5_jamais_rebaptises_surdo_ni_tamborim"
+      },
+      {
+        "slug": "pr5_claves_huit",
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "Témoin PR-5 — changer la percussion sans changer les attaques ni la dynamique numérique",
+        "touches": {
+          "75": "claves"
+        },
+        "ticks_par_mesure_ppq480": [
+          0,
+          240,
+          480,
+          720,
+          960,
+          1200,
+          1440,
+          1680
+        ],
+        "canal": 9
+      },
+      {
+        "slug": "montuno_mg_ostinato_md_variation",
+        "source_path": "docs/courses/berklee-online/OPIAN-300.md",
+        "heading": "Q1 — Une main peut soutenir le cycle pendant que l’autre transforme la phrase",
+        "cellules_par_ligne": {
+          "tenor": "pulsation",
+          "bass": "pulsation",
+          "alto": "arpege",
+          "soprano": "none"
+        },
+        "decision_nom": "mains_non_encodees_au_dela_des_lignes_separees",
+        "limite": "aucun tick/pitch montuno dans le fragment"
+      }
+    ],
+    "silences": {
+      "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+      "heading": "Témoin PR-2 — une arrivée fixe, trois préparations différentes",
+      "detail": "silence d'evenements avant arrivee (tick local 7080, arrivee 7680) ; mecanisme moteur silences_at_slot/patron silence, mesure entiere sans evenement verifiee par absence"
+    },
+    "forme_template": {
+      "slug": "samba_intro_theme_variation_retour",
+      "sections": [
+        "introduction",
+        "theme-a",
+        "variation-b",
+        "retour-a"
+      ],
+      "statut": "gabarit_declare_non_authentifie",
+      "fragments_retour": [
+        {
+          "source_path": "docs/courses/berklee-online/OPIAN-300.md",
+          "heading": "Vérifier sur le retour de « Rosa morena »."
+        },
+        {
+          "source_path": "docs/courses/berklee-online/OCOMP-493.md",
+          "heading": "Une couleur ne se déduit pas d’un accord — Jobim"
+        }
+      ],
+      "decision_nom": "forme_samba_authentique_non_promue"
+    },
+    "lignes_non_promues": [
+      {
+        "nom": "surdo_tamborim_touches_non_nommees_sources_imposees",
+        "detail": "aucun fichier impose ne nomme surdo/tamborim ni touche GM"
+      },
+      {
+        "nom": "teleco_teco_ticks_non_cites",
+        "source_path": "docs/courses/berklee-online/OPIAN-300.md",
+        "detail": "lecon 6 nomme teleco-teco sans ticks ni touche"
+      },
+      {
+        "nom": "bossa_piano_positions_accords_non_cites",
+        "source_path": "docs/courses/berklee-online/OPIAN-300.md",
+        "heading": "Trier les indices avant de nommer le style",
+        "detail": "roles cites sans ticks hauteurs"
+      },
+      {
+        "nom": "clave_traditionnelle_authentifiee",
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre",
+        "detail": "nom interdit par la source pour ces cinq coups"
+      },
+      {
+        "nom": "forme_samba_authentique",
+        "detail": "template declare seulement"
+      },
+      {
+        "nom": "montuno_pitches_ticks_sources_absents",
+        "source_path": "docs/courses/berklee-online/OPIAN-300.md",
+        "heading": "Q1 — Une main peut soutenir le cycle pendant que l’autre transforme la phrase",
+        "detail": "roles par ligne seulement"
+      }
+    ],
+    "decision_mains": "mains/doigte non encodes au-dela des lignes separees tenor/bass/alto/soprano (proxys), jamais de doigte produit",
+    "canal9": "table unique midi_programs (GM_PERCUSSION_KEYS), aucun programme melodique sur canal 9 ; touches 42/70/75/76 relues dans cette table",
+    "preuves": "analysis/examples/r51-patterns-samba-bossa.md + analysis/validation/r51_samba_patterns_guard.py (mesure relue)",
+    "perimetre_r51": "patterns composes branches au planificateur/generateur (grille blues 12 dominantes mesure par mesure, walking bass ligne conjointe publiee par mesure, comping contretemps, swing ecrit en rapports de ticks 320/160 ou 288/192) ; concepts cites deja prouves (aucune promotion nouvelle), preuve d'execution au garde-fou r51_jazz_patterns_guard (MIDI relu en ticks) ; swing percu jamais infere (CM-320 lignes 242+)",
+    "schema": "anamu.composition-vocabulary/2 conserve (extension additive r51, pas de rupture de contrat)"
   }
 }
