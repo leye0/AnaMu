@@ -253,16 +253,17 @@ def _countercases(plan: dict, vocab) -> dict[str, list[str]]:
     # 1. Alternance mécanique labellée prouvée (rouge r49 conservé).
     bad = copy.deepcopy(plan)
     sec = bad["sections"][0]
-    gen = sec.get("generic_unproven_slots") or []
-    if gen:
-        i = int(gen[0])  # ancre initiale : aucun prédécesseur gouverné possible
+    # r52 : rotations prouvées sans slot générique — repeinte
+    # inconditionnelle de la position 0 (aucun prédécesseur gouverné).
+    i = 0
+    if sec.get("label_origins") and sec.get("corps_par_position"):
         sec["label_origins"][i] = {
             "origin": "vocabulary", "unit_id": RETURN_UNIT,
             "concept_id": RETURN_CONCEPT,
             "evidence_ref": {"path": "analysis/examples/contextual-continuation-execution.md",
                              "line": 3, "concept_id": RETURN_CONCEPT},
             "combinatoire_gouvernante": RETURN_COMBINATOIRE}
-        sec["generic_unproven_slots"] = [g for g in sec["generic_unproven_slots"] if g != i]
+        sec["generic_unproven_slots"] = [g for g in (sec.get("generic_unproven_slots") or []) if g != i]
         sec["corps_par_position"][i]["statut_etiquette"] = "prouve"
         sec["corps_par_position"][i]["combinatoire_gouvernante"] = RETURN_COMBINATOIRE
         sec["corps_par_position"][i]["motif_generique"] = None

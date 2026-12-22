@@ -79,6 +79,23 @@ GOVERNING_COMBINATORIES = (
     "continuation_dominante",
     "queue_de_cadence",
     "retour_dominante_tonique",
+    # r52 : rotations nommées depuis unités prouvées (catalogue fermé
+    # _HARMONY_ROTATIONS du planificateur) — admises seulement si la
+    # section publie la même rotation prouvée (harmony_rotation.statut
+    # == "prouvee", unité/concept congrus, degrés publiés) ; vérifié
+    # dans _governing_combinatory ci-dessous. Aucun affaiblissement :
+    # sans ce bloc de section, rouge nommé conservé.
+    "harmonie_depuis_unites_prolongation_tonique",
+    "harmonie_depuis_unites_descente_tierces",
+    "harmonie_depuis_unites_retour_sous_mediante",
+    "harmonie_depuis_unites_ouverture_sous_mediante",
+    "harmonie_depuis_unites_predominant_dominant_preterminal",
+)
+HARMONY_ROTATION_UNIT = "accord_fonction_en_contexte"
+HARMONY_ROTATION_CONCEPT = "harmony.functional_unit_candidate"
+HARMONY_ROTATION_NAMES = (
+    "prolongation_tonique", "descente_tierces", "retour_sous_mediante",
+    "ouverture_sous_mediante", "predominant_dominant_preterminal",
 )
 
 # Demande structurée bornée (même Intent que r44, chemin produit par défaut :
@@ -153,6 +170,27 @@ def _governing_combinatory(section, pos, origin, *, labels, origins) -> str | No
                 and prv.get("combinatoire_gouvernante") == "continuation_dominante":
             return RETURN_COMBINATOIRE
         return None
+    # r52 rotation : accord_fonction_en_contexte sur la tête, seulement si
+    # la section publie la rotation prouvée congruente (nom fermé, statut
+    # prouvee, unité congrue, degrés publiés non vides) et la combinatoire
+    # de l'origine nomme exactement cette rotation.
+    if unit_id == HARMONY_ROTATION_UNIT and concept_id == HARMONY_ROTATION_CONCEPT:
+        rot = section.get("harmony_rotation") or {}
+        rot_name = str(rot.get("nom") or "")
+        comb = str(origin.get("combinatoire_gouvernante") or "")
+        if rot_name not in HARMONY_ROTATION_NAMES:
+            return None
+        if rot.get("statut") != "prouvee" or rot.get("unite") != HARMONY_ROTATION_UNIT:
+            return None
+        if not rot.get("rotation_degrees"):
+            return None
+        if comb != f"harmonie_depuis_unites_{rot_name}":
+            return None
+        # Tête seulement : la queue reste gouvernée par cadence_schema.
+        tail_len = 3 if closing == "final" and n >= 3 else (1 if n else 0)
+        if pos >= n - tail_len:
+            return None
+        return comb
     if unit_id != SCHEMA_UNIT or concept_id not in SCHEMA_CONCEPTS:
         return None
     # Adjacence prédominant→dominant : le prédominant (concept
@@ -394,10 +432,11 @@ def _countercases(plan: dict, vocab) -> dict[str, list[str]]:
     bad = copy.deepcopy(plan)
     if bad.get("sections"):
         sec = bad["sections"][0]
-        gen = sec.get("generic_unproven_slots") or []
         origins = sec.get("label_origins") or []
-        if gen and origins:
-            i = gen[0]
+        if origins:
+            # r52 : rotations prouvées sans slot générique — repeinte
+            # inconditionnelle de la position 0 (sans adjacence gouvernée).
+            i = 0
             origins[i] = {"origin": "vocabulary", "unit_id": SCHEMA_UNIT,
                           "concept_id": "harmony.predominant_path",
                           "evidence_ref": {"path": "analysis/examples/aug6-witnesses-execution.md",
