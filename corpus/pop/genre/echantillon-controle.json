@@ -10,7 +10,7 @@
   },
   "seed_tirage": 20261222,
   "date_generation": "2026-12-22",
-  "relecteur_attendu": "leon (Léon Pelletier, relecteur humain)",
+  "relecteur_attendu": null,
   "resume_comptages": {
     "temoins": 33,
     "par_lot": {
