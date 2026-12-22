@@ -6320,6 +6320,34 @@
         "r49_percussion_dispositions"
       ],
       "note": "batterie par defaut r50 : backbeat GM38 temps 2/4 + charleston GM42 croches + pedale GM44 temps 1, superposition bornee au slot (percussion_context v1, unite r50_batterie_canal9_dispersion)"
+    },
+    "cinq_coups_3_2_p7": {
+      "unites": ["r50_batterie_canal9_dispersion", "r49_percussion_dispositions"],
+      "note": "r51 : GM76 ticks cycle 2 mesures [0,720,1440,2400,3120] PPQ480, OMPRD-386 P-7 (pas clave traditionnelle, decision source) ; canal 9 midi_programs"
+    },
+    "cinq_coups_2_3_p7": {
+      "unites": ["r50_batterie_canal9_dispersion", "r49_percussion_dispositions"],
+      "note": "r51 : GM76 ticks cycle 2 mesures [0,960,1920,2640,3360] PPQ480, OMPRD-386 P-7 (pas clave traditionnelle, decision source) ; canal 9 midi_programs"
+    },
+    "p7_3_2_gm42_superpose": {
+      "unites": ["r50_batterie_canal9_dispersion", "r49_percussion_dispositions"],
+      "note": "r51 : deux lignes P-7 superposees dans la source : GM42 huit croches/mesure + GM76 cinq coups 3-2"
+    },
+    "p7_2_3_gm42_superpose": {
+      "unites": ["r50_batterie_canal9_dispersion", "r49_percussion_dispositions"],
+      "note": "r51 : deux lignes P-7 superposees dans la source : GM42 huit croches/mesure + GM76 cinq coups 2-3"
+    },
+    "pr5_maracas_huit": {
+      "unites": ["r50_batterie_canal9_dispersion", "r49_percussion_dispositions"],
+      "note": "r51 : GM70 maracas, huit attaques egales par mesure, OMPRD-386 PR-5 bloc B (substitution timbre grille invariante)"
+    },
+    "pr5_claves_huit": {
+      "unites": ["r50_batterie_canal9_dispersion", "r49_percussion_dispositions"],
+      "note": "r51 : GM75 claves, huit attaques egales par mesure, OMPRD-386 PR-5 bloc C (substitution timbre grille invariante)"
+    },
+    "montuno_mg_ostinato_md_variation": {
+      "unites": ["texture_couches_synchrones", "sonorite_classes_hauteurs"],
+      "note": "r51 : OPIAN-300 Q1 roles par ligne (tenor/bass pulsation ostinato, alto arpege variation, soprano squelette) ; aucun tick/pitch source promu, mains/doigte non encodes au-dela des lignes separees"
     }
   },
   "extension_r49": {
@@ -7036,5 +7064,31 @@
     },
     "schema": "anamu.composition-vocabulary/2 conserve (aucun bump /3 : extension additive promotion_r50, pas de rupture de contrat)",
     "catalogue_apres_r50_note": "catalogue 36->35 (metric_clock promu) ; invariant r48 etendu additivement : catalogue + promus_r48 + promus_r49 + promus_r50_nets = 164 (garde r48 prolonge)"
+  },
+  "extension_r51": {
+    "perimetre": "patterns samba/bossa nommes depuis les seules sources imposees OPIAN-300, OPERC-160, OCOMP-493, OMPRD-386 ; aucun concept nouveau promu (concepts deja prouves (unites r50_batterie existantes)), aucun pattern sans fragment cite promu",
+    "promotion": "promu_uniquement_avec_fragment_et_mesure_relue : chaque patron publie ticks PPQ480 ou roles par ligne cites ; mesure relue par garde-fou r51 (onsets canal 9 +-1 tick, lignes piano, silences section)",
+    "patterns_promus": [
+      {"slug": "cinq_coups_3_2_p7", "source_path": "docs/courses/berklee-online/OMPRD-386.md", "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre", "touches": {"76": "hi_wood_block"}, "cycle_ticks_ppq480": [0, 720, 1440, 2400, 3120], "canal": 9, "decision_nom": "pas_clave_traditionnelle_source_p7_interdit_ce_nom"},
+      {"slug": "cinq_coups_2_3_p7", "source_path": "docs/courses/berklee-online/OMPRD-386.md", "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre", "touches": {"76": "hi_wood_block"}, "cycle_ticks_ppq480": [0, 960, 1920, 2640, 3360], "canal": 9, "decision_nom": "pas_clave_traditionnelle_source_p7_interdit_ce_nom"},
+      {"slug": "p7_3_2_gm42_superpose", "source_path": "docs/courses/berklee-online/OMPRD-386.md", "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre", "touches": {"42": "closed_hi_hat_huit_croches_par_mesure", "76": "hi_wood_block_cinq_coups_3_2"}, "cycle_ticks_ppq480": [0, 720, 1440, 2400, 3120], "canal": 9},
+      {"slug": "p7_2_3_gm42_superpose", "source_path": "docs/courses/berklee-online/OMPRD-386.md", "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre", "touches": {"42": "closed_hi_hat_huit_croches_par_mesure", "76": "hi_wood_block_cinq_coups_2_3"}, "cycle_ticks_ppq480": [0, 960, 1920, 2640, 3360], "canal": 9},
+      {"slug": "pr5_maracas_huit", "source_path": "docs/courses/berklee-online/OMPRD-386.md", "heading": "Témoin PR-5 — changer la percussion sans changer les attaques ni la dynamique numérique", "touches": {"70": "maracas"}, "ticks_par_mesure_ppq480": [0, 240, 480, 720, 960, 1200, 1440, 1680], "canal": 9, "decision_nom": "equivalents_PR5_jamais_rebaptises_surdo_ni_tamborim"},
+      {"slug": "pr5_claves_huit", "source_path": "docs/courses/berklee-online/OMPRD-386.md", "heading": "Témoin PR-5 — changer la percussion sans changer les attaques ni la dynamique numérique", "touches": {"75": "claves"}, "ticks_par_mesure_ppq480": [0, 240, 480, 720, 960, 1200, 1440, 1680], "canal": 9},
+      {"slug": "montuno_mg_ostinato_md_variation", "source_path": "docs/courses/berklee-online/OPIAN-300.md", "heading": "Q1 — Une main peut soutenir le cycle pendant que l’autre transforme la phrase", "cellules_par_ligne": {"tenor": "pulsation", "bass": "pulsation", "alto": "arpege", "soprano": "none"}, "decision_nom": "mains_non_encodees_au_dela_des_lignes_separees", "limite": "aucun tick/pitch montuno dans le fragment"}
+    ],
+    "silences": {"source_path": "docs/courses/berklee-online/OMPRD-386.md", "heading": "Témoin PR-2 — une arrivée fixe, trois préparations différentes", "detail": "silence d'evenements avant arrivee (tick local 7080, arrivee 7680) ; mecanisme moteur silences_at_slot/patron silence, mesure entiere sans evenement verifiee par absence"},
+    "forme_template": {"slug": "samba_intro_theme_variation_retour", "sections": ["introduction", "theme-a", "variation-b", "retour-a"], "statut": "gabarit_declare_non_authentifie", "fragments_retour": [{"source_path": "docs/courses/berklee-online/OPIAN-300.md", "heading": "Vérifier sur le retour de « Rosa morena »."}, {"source_path": "docs/courses/berklee-online/OCOMP-493.md", "heading": "Une couleur ne se déduit pas d’un accord — Jobim"}], "decision_nom": "forme_samba_authentique_non_promue"},
+    "lignes_non_promues": [
+      {"nom": "surdo_tamborim_touches_non_nommees_sources_imposees", "detail": "aucun fichier impose ne nomme surdo/tamborim ni touche GM"},
+      {"nom": "teleco_teco_ticks_non_cites", "source_path": "docs/courses/berklee-online/OPIAN-300.md", "detail": "lecon 6 nomme teleco-teco sans ticks ni touche"},
+      {"nom": "bossa_piano_positions_accords_non_cites", "source_path": "docs/courses/berklee-online/OPIAN-300.md", "heading": "Trier les indices avant de nommer le style", "detail": "roles cites sans ticks hauteurs"},
+      {"nom": "clave_traditionnelle_authentifiee", "source_path": "docs/courses/berklee-online/OMPRD-386.md", "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre", "detail": "nom interdit par la source pour ces cinq coups"},
+      {"nom": "forme_samba_authentique", "detail": "template declare seulement"},
+      {"nom": "montuno_pitches_ticks_sources_absents", "source_path": "docs/courses/berklee-online/OPIAN-300.md", "heading": "Q1 — Une main peut soutenir le cycle pendant que l’autre transforme la phrase", "detail": "roles par ligne seulement"}
+    ],
+    "decision_mains": "mains/doigte non encodes au-dela des lignes separees tenor/bass/alto/soprano (proxys), jamais de doigte produit",
+    "canal9": "table unique midi_programs (GM_PERCUSSION_KEYS), aucun programme melodique sur canal 9 ; touches 42/70/75/76 relues dans cette table",
+    "preuves": "analysis/examples/r51-patterns-samba-bossa.md + analysis/validation/r51_samba_patterns_guard.py (mesure relue)"
   }
 }

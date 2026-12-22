@@ -124,6 +124,7 @@ FORM_SECTIONS: dict[str, tuple[tuple[str, str, str], ...]] = {
     "ternary": (("A", "exposition", "open"), ("B", "developpement", "middle"), ("A", "reprise", "final")),
     "theme_and_variations": (("theme", "theme", "middle"), ("variation-1", "variation", "middle"), ("variation-2", "variation", "middle"), ("variation-3", "variation", "final")),
     "through_composed": (("section-1", "sequence", "open"), ("section-2", "sequence", "middle"), ("section-3", "sequence", "middle"), ("section-4", "sequence", "final")),
+    "samba_intro_theme_variation_retour": (("introduction", "introduction", "open"), ("theme-a", "theme", "open"), ("variation-b", "variation", "middle"), ("retour-a", "theme", "final")),
 }
 
 # Paramètres de plan (jamais des notes) acceptés d'un candidat LLM ou d'un
@@ -150,7 +151,8 @@ FIGURATION_PARAMETER_ALIAS = "figuration"
 #: et piano (plusieurs lignes du même instrument). ``none`` = squelette
 #: homorythmique historique, conservé par défaut quand le paramètre absent.
 FIGURATION_PATTERNS_MELODIC = ("none", "arpege", "passage", "silence")
-FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation", "silence")
+FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation", "silence",
+                             "montuno_mg_ostinato_md_variation")
 #: Patrons de batterie par section (chantier 50) : touches nominales GM1
 #: canal 9 publiees par le generateur, gouvernees par l'unite prouvee
 #: ``r50_batterie_canal9_dispersion`` (percussion_context v1, temoins
@@ -158,7 +160,10 @@ FIGURATION_PATTERNS_PIANO = ("none", "plaque", "arpege", "pulsation", "silence")
 #: ``charleston`` = GM42 a chaque croche + GM44 pedale au temps 1 ;
 #: ``backbeat_charleston`` = superposition des deux. Jamais de swing percu
 #: promu : les rapports de ticks restent ceux de la grille declaree.
-FIGURATION_PATTERNS_PERCUSSION = ("silence", "backbeat", "charleston", "backbeat_charleston")
+FIGURATION_PATTERNS_PERCUSSION = ("silence", "backbeat", "charleston", "backbeat_charleston",
+                                  "cinq_coups_3_2_p7", "cinq_coups_2_3_p7",
+                                  "p7_3_2_gm42_superpose", "p7_2_3_gm42_superpose",
+                                  "pr5_maracas_huit", "pr5_claves_huit")
 PERCUSSION_PARTS = frozenset({"percussion", "timpani", "drums"})
 FIGURATION_PATTERN_ALIASES = {
     "squelette": "none", "homorythmique": "none", "homorythmic": "none",
@@ -173,8 +178,129 @@ FIGURATION_PATTERN_ALIASES = {
     "charleston_pedale": "charleston",
     "backbeat_charleston": "backbeat_charleston", "batterie": "backbeat_charleston",
     "drums": "backbeat_charleston",
+    "clave_3_2": "cinq_coups_3_2_p7", "clave_2_3": "cinq_coups_2_3_p7",
+    "cinq_coups_3_2": "cinq_coups_3_2_p7", "cinq_coups_2_3": "cinq_coups_2_3_p7",
+    "montuno": "montuno_mg_ostinato_md_variation",
+    "maracas": "pr5_maracas_huit", "claves": "pr5_claves_huit",
 }
 FIGURATION_PIANO_PARTS = frozenset({"piano", "organ", "guitar", "harp"})
+
+#: Patrons r51 samba/bossa promus uniquement sur fragment cite des sources
+#: imposees, mesure relue en ticks PPQ 480 (mesure 4/4 = 1920 ticks, cycle
+#: deux mesures = 3840). Aucune touche/position hors fragment n'est promue :
+#: les lignes sans ticks cites sont nommees dans ``R51_NON_PROMOTED``.
+#: Decision nommee : la source P-7 interdit d'appeler ses cinq coups la
+#: clave traditionnelle 3-2/2-3 ; les slugs publies disent donc
+#: ``cinq_coups_*_p7``, jamais une authenticite de clave.
+_R51_EIGHTHS_2M = [0, 240, 480, 720, 960, 1200, 1440, 1680,
+                   1920, 2160, 2400, 2640, 2880, 3120, 3360, 3600]
+R51_PATTERN_SOURCES: dict[str, dict[str, Any]] = {
+    "cinq_coups_3_2_p7": {
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre",
+        "cycle_ticks_ppq480": [0, 720, 1440, 2400, 3120],
+        "touches_by_tick": {76: [0, 720, 1440, 2400, 3120]},
+        "touches_roles": {"76": "hi_wood_block_cinq_coups_p7"},
+        "canal": 9, "ppq": 480, "mesures_cycle": 2,
+        "decision_nom": "pas_clave_traditionnelle_source_p7",
+    },
+    "cinq_coups_2_3_p7": {
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre",
+        "cycle_ticks_ppq480": [0, 960, 1920, 2640, 3360],
+        "touches_by_tick": {76: [0, 960, 1920, 2640, 3360]},
+        "touches_roles": {"76": "hi_wood_block_cinq_coups_p7"},
+        "canal": 9, "ppq": 480, "mesures_cycle": 2,
+        "decision_nom": "pas_clave_traditionnelle_source_p7",
+    },
+    "p7_3_2_gm42_superpose": {
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre",
+        "cycle_ticks_ppq480": [0, 720, 1440, 2400, 3120],
+        "touches_by_tick": {42: list(_R51_EIGHTHS_2M), 76: [0, 720, 1440, 2400, 3120]},
+        "touches_roles": {"42": "closed_hi_hat_huit_croches_p7",
+                          "76": "hi_wood_block_cinq_coups_p7"},
+        "canal": 9, "ppq": 480, "mesures_cycle": 2,
+        "decision_nom": "deux_lignes_p7_gm42_et_gm76_superposees_dans_la_source",
+    },
+    "p7_2_3_gm42_superpose": {
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre",
+        "cycle_ticks_ppq480": [0, 960, 1920, 2640, 3360],
+        "touches_by_tick": {42: list(_R51_EIGHTHS_2M), 76: [0, 960, 1920, 2640, 3360]},
+        "touches_roles": {"42": "closed_hi_hat_huit_croches_p7",
+                          "76": "hi_wood_block_cinq_coups_p7"},
+        "canal": 9, "ppq": 480, "mesures_cycle": 2,
+        "decision_nom": "deux_lignes_p7_gm42_et_gm76_superposees_dans_la_source",
+    },
+    "pr5_maracas_huit": {
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "Témoin PR-5 — changer la percussion sans changer les attaques ni la dynamique numérique",
+        "cycle_ticks_ppq480": list(_R51_EIGHTHS_2M[:8]),
+        "touches_by_tick": {70: list(_R51_EIGHTHS_2M[:8])},
+        "touches_roles": {"70": "maracas_pr5_huit_attaques_egales_par_mesure"},
+        "canal": 9, "ppq": 480, "mesures_cycle": 1,
+        "decision_nom": "substitution_timbre_pr5_grille_invariante",
+    },
+    "pr5_claves_huit": {
+        "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+        "heading": "Témoin PR-5 — changer la percussion sans changer les attaques ni la dynamique numérique",
+        "cycle_ticks_ppq480": list(_R51_EIGHTHS_2M[:8]),
+        "touches_by_tick": {75: list(_R51_EIGHTHS_2M[:8])},
+        "touches_roles": {"75": "claves_pr5_huit_attaques_egales_par_mesure"},
+        "canal": 9, "ppq": 480, "mesures_cycle": 1,
+        "decision_nom": "substitution_timbre_pr5_grille_invariante",
+    },
+    "montuno_mg_ostinato_md_variation": {
+        "source_path": "docs/courses/berklee-online/OPIAN-300.md",
+        "heading": "Q1 — Une main peut soutenir le cycle pendant que l’autre transforme la phrase",
+        "cycle_ticks_ppq480": None,
+        "touches_by_tick": {},
+        "touches_roles": {},
+        "canal": None, "ppq": 480, "mesures_cycle": 1,
+        "decision_nom": "mains_non_encodees_au_dela_des_lignes_separees",
+        "cellules_par_ligne": {
+            "tenor": "pulsation_mg_ostinato", "bass": "pulsation_mg_ostinato",
+            "alto": "arpege_md_variation", "soprano": "none_squelette_separe"},
+        "limite_source": "aucun tick ni pitch de montuno dans le fragment : "
+                         "subdivision moteur par slot, roles par ligne seulement",
+    },
+}
+R51_DECISION_MAINS = (
+    "decision_mains_non_encodees_au_dela_des_lignes_separees : les lignes "
+    "tenor/bass (ostinato pulsation) et alto (variation arpege) sont des "
+    "proxys de lignes separees, pas des mains ni des doigts encodes ; "
+    "aucun doigte n'est produit (OPIAN-300 Q1/Q2, MIDI_PROXY attaques, "
+    "AUDIO_REQUIRED/CONTEXT_REQUIRED pour geste et style)")
+R51_NON_PROMOTED: tuple[dict[str, Any], ...] = (
+    {"nom": "surdo_tamborim_touches_non_nommees_sources_imposees",
+     "detail": "aucun des quatre fichiers imposes ne nomme surdo/tamborim ni "
+               "leur touche GM : jamais rebaptises depuis GM70/75/76/42, qui "
+               "gardent leurs noms PR-5/P-7"},
+    {"nom": "teleco_teco_ticks_non_cites",
+     "source_path": "docs/courses/berklee-online/OPIAN-300.md",
+     "detail": "lecon 6 nomme le motif teleco-teco sans aucune position tick "
+               "ni touche : ligne non promue, jamais reconstruite"},
+    {"nom": "bossa_piano_positions_accords_non_cites",
+     "source_path": "docs/courses/berklee-online/OPIAN-300.md",
+     "heading": "Trier les indices avant de nommer le style",
+     "detail": "roles grave gauche / accords droite cites sans positions "
+               "ticks ni hauteurs : aucun patron bossa exact promu par analogie"},
+    {"nom": "clave_traditionnelle_authentifiee",
+     "source_path": "docs/courses/berklee-online/OMPRD-386.md",
+     "heading": "P-7 — cinq coups par deux mesures : 3+2 ou 2+3 ne nomme pas un genre",
+     "detail": "la source interdit le nom clave traditionnelle 3-2/2-3 pour "
+               "ces cinq coups : slugs cinq_coups_*_p7 seulement"},
+    {"nom": "forme_samba_authentique",
+     "detail": "le gabarit intro/theme-A/variation-B/retour-A est un template "
+               "declare de sections, pas une forme samba authentifiee par les "
+               "sources imposees (retour A/B cite, nom de genre non cite)"},
+    {"nom": "montuno_pitches_ticks_sources_absents",
+     "source_path": "docs/courses/berklee-online/OPIAN-300.md",
+     "heading": "Q1 — Une main peut soutenir le cycle pendant que l’autre transforme la phrase",
+     "detail": "fraction roles seulement : pitches et ticks du montuno "
+               "historique non cites, non promus ; cellules moteur nommees"},
+)
 
 
 def canonical_figuration_pattern(value: Any) -> Optional[str]:
@@ -1932,7 +2058,12 @@ def _resolve_figuration_pattern(part_key: str, entry: Any,
     if not citations:
         return {**base, "status": "refuse_sans_preuve",
                 "error": f"patron {pattern!r} : unité(s) {unit_ids} sans citation concept_id+preuve"}
-    return {**base, "unit_ids": [str(u) for u in unit_ids], "citations": citations}
+    resolved = {**base, "unit_ids": [str(u) for u in unit_ids], "citations": citations}
+    _r51 = R51_PATTERN_SOURCES.get(str(pattern))
+    if _r51 is not None:
+        resolved["r51_source"] = json.loads(json.dumps(_r51, ensure_ascii=False, default=str))
+        resolved["r51_decision_mains"] = R51_DECISION_MAINS
+    return resolved
 
 
 def _figuration_block_for_section(section_id: str, section_key: str,

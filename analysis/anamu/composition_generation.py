@@ -50,7 +50,7 @@ from typing import Any, Mapping, Optional, Sequence
 
 from anamu.application.model import MusicalDocument
 from anamu.composition_intent import SCHEMA_VERSION as INTENT_SCHEMA_VERSION
-from anamu.composition_plan import PLAN_SCHEMA_VERSION, CompositionPlan
+from anamu.composition_plan import PLAN_SCHEMA_VERSION, R51_DECISION_MAINS, R51_PATTERN_SOURCES, CompositionPlan
 from anamu.integration.adaptateurs import (
     DEFAULT_CLOCK,
     DEFAULT_TICKS_PER_QUARTER,
@@ -221,7 +221,8 @@ def _scale_step_up(pitch: int, tonic_pc: int, mode: str) -> int:
     return pitch + 1
 
 
-def _drum_hits_for_pattern(pattern: str, slot_start: Fraction, slot_duration: Fraction) -> list[tuple[int, Fraction, Fraction]]:
+def _drum_hits_for_pattern(pattern: str, slot_start: Fraction, slot_duration: Fraction,
+                           cycle_measure_index: int = 0) -> list[tuple[int, Fraction, Fraction]]:
     """Coups (touche GM1, debut, duree) d'un patron batterie sur un creneau.
 
     Echelle declaree sur la duree du creneau prise pour une mesure complete :
@@ -230,9 +231,29 @@ def _drum_hits_for_pattern(pattern: str, slot_start: Fraction, slot_duration: Fr
     pedale GM44 au depart (duree 1/8) ; superposition pour
     backbeat_charleston. Un slot sans duree connue ne produit aucun coup
     (refus nomme en amont).
+
+    Patrons r51 : positions relees en ticks PPQ 480 depuis
+    ``R51_PATTERN_SOURCES`` (plan), converties en fraction du slot pris
+    pour une mesure (1920 ticks). Les patrons a cycle de deux mesures
+    (``cinq_coups_*_p7``, ``p7_*_gm42_superpose``) ne frappent que la
+    mesure du cycle designee par ``cycle_measure_index`` (0 puis 1,
+    compteur de mesures sonnantes de la section) : aucun tick hors
+    fragment source n'est produit. Gate publie = 1/8 du slot (convention
+    moteur r50), les onsets seuls sont cites par les sources.
     """
     if slot_duration <= 0:
         return []
+    _r51 = R51_PATTERN_SOURCES.get(pattern)
+    if _r51 is not None and _r51.get("touches_by_tick"):
+        hits_r51: list[tuple[int, Fraction, Fraction]] = []
+        for _touch_str, _ticks in (_r51.get("touches_by_tick") or {}).items():
+            for _tick in _ticks:
+                _meas, _rel = divmod(int(_tick), 1920)
+                if int(_r51.get("mesures_cycle") or 1) == 1 or _meas == int(cycle_measure_index):
+                    hits_r51.append((int(_touch_str),
+                                     slot_start + slot_duration * Fraction(_rel, 1920),
+                                     slot_duration / 8))
+        return sorted(hits_r51, key=lambda h: (h[1], h[0]))
     hits: list[tuple[int, Fraction, Fraction]] = []
     eighth = slot_duration / 8
     quarter = slot_duration / 4
@@ -1104,7 +1125,13 @@ def generate_realisation(
                                   "modal le patron est refusé nommément, jamais inventé"})
                     _pattern = "none"
                 anchor = int(voicing[voice_name])
-                _seq = _figuration_pitches(_pattern, anchor, list(slot.get("pcs") or []),
+                _effective_pattern = _pattern
+                if _pattern == "montuno_mg_ostinato_md_variation":
+                    _effective_pattern = {
+                        "tenor": "pulsation", "bass": "pulsation",
+                        "alto": "arpege", "soprano": "none",
+                    }.get(voice_name, "none")
+                _seq = _figuration_pitches(_effective_pattern, anchor, list(slot.get("pcs") or []),
                                            _tonic_pc, _mode_label)
                 _count = len(_seq)
                 if _slot_duration is None and _count > 1:
@@ -1164,6 +1191,7 @@ def generate_realisation(
             _dkey = str(_dpart.get("instrument_key"))
             _collected: dict[str, dict[str, Any]] = {}
             _dtouches: set[int] = set()
+            _cycle_counter: dict[str, int] = {}
             for _sidx, slot in enumerate(slots):
                 _sstart = _fraction_value(slot.get("start")) or Fraction(0)
                 _sdur = _fraction_value(slot.get("duration"))
@@ -1176,7 +1204,10 @@ def generate_realisation(
                     continue
                 if _pname == "none":
                     _pname = "backbeat_charleston"
-                if _pname not in ("backbeat", "charleston", "backbeat_charleston"):
+                if _pname not in ("backbeat", "charleston", "backbeat_charleston",
+                                  "cinq_coups_3_2_p7", "cinq_coups_2_3_p7",
+                                  "p7_3_2_gm42_superpose", "p7_2_3_gm42_superpose",
+                                  "pr5_maracas_huit", "pr5_claves_huit"):
                     conflicts.append({
                         "kind": "drum_pattern_unknown",
                         "slot_id": slot.get("slot_id"), "part_id": str(_dpart.get("part_id")),
@@ -1190,11 +1221,21 @@ def generate_realisation(
                         "detail": "duree du creneau inconnue : patron batterie refuse nomme "
                                   "(coups non datables)"})
                     continue
+                _pos_in_sec_drum = int(str(slot["slot_id"]).rsplit("-", 1)[-1]) - 1 \
+                    if "-" in str(slot.get("slot_id")) else _sidx
+                if (_sec, _dkey, _pos_in_sec_drum) in _silence_slot_keys:
+                    _sil_entry = _collected.setdefault(_sec, {
+                        "pattern": _pname, "slot_ids": [], "touches": set(), "hits": [],
+                        "silence_positions": []})
+                    _sil_entry.setdefault("silence_positions", []).append(_pos_in_sec_drum)
+                    continue
+                _cycle_idx = _cycle_counter.get(_sec, 0) % 2
+                _cycle_counter[_sec] = _cycle_counter.get(_sec, 0) + 1
                 _sec_entry = _collected.setdefault(_sec, {
                     "pattern": _pname, "slot_ids": [], "touches": set(), "hits": []})
                 _sec_entry["slot_ids"].append(str(slot.get("slot_id")))
                 for _hit_idx, (_touch, _hstart, _hdur) in enumerate(
-                        _drum_hits_for_pattern(_pname, _sstart, _sdur)):
+                        _drum_hits_for_pattern(_pname, _sstart, _sdur, _cycle_idx)):
                     _dtouches.add(int(_touch))
                     _sec_entry["touches"].add(int(_touch))
                     _sec_entry["hits"].append({
@@ -1227,10 +1268,24 @@ def generate_realisation(
                     _sid: {"pattern": _e["pattern"],
                            "touches_gm1": sorted(_e["touches"]),
                            "slot_ids": _e["slot_ids"],
-                           "hits": _e["hits"]}
+                           "hits": _e["hits"],
+                           **({"silence_positions": _e.get("silence_positions") or []}
+                              if _e.get("silence_positions") else {}),
+                           **({"r51_source": json.loads(json.dumps(
+                                R51_PATTERN_SOURCES[_e["pattern"]], default=str))}
+                              if _e["pattern"] in R51_PATTERN_SOURCES else {})}
                     for _sid, _e in sorted(_collected.items())},
             }
         generation_metrics["drum_patterns"] = _drum_patterns_published
+        generation_metrics["r51_samba_bossa_patterns"] = {
+            "decision_mains": R51_DECISION_MAINS,
+            "patterns_by_section": {
+                str(_sid): {str(_pk): str(_pv.get("pattern"))
+                            for _pk, _pv in ((_blk or {}).get("patterns_by_part") or {}).items()
+                            if isinstance(_pv, Mapping)}
+                for _sid, _blk in sorted(_fig_by_section.items())},
+            "drum_patterns": _drum_patterns_published,
+        }
 
         if not modal:
             from anamu.harmony.voices import classify_foreign_tones
