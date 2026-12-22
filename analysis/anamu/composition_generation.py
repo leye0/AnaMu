@@ -890,6 +890,32 @@ def generate_realisation(
                     "detail": f"section {_section.get('section_id')} partie {_part_key!r} : "
                               f"patron {_presolved.get('declared_pattern')!r} sans preuve "
                               f"({_presolved.get('error')}) ; refus nommé"})
+        # r51 : solo écrit déclaré — le mode publié au plan doit être instancié
+        # par la figuration consommée ici (silence des autres parties, ou
+        # accompagnement nommé), jamais seulement déclaré au journal.
+        _genre_blk = _section.get("genre_template") if isinstance(_section.get("genre_template"), Mapping) else {}
+        _solo_blk = _genre_blk.get("solo_ecrit") if isinstance(_genre_blk.get("solo_ecrit"), Mapping) else None
+        if _solo_blk:
+            _patterns_blk = ((_fig or {}).get("patterns_by_part") or {})
+            def _solo_pattern(_pk: str) -> Optional[str]:
+                _pv = _patterns_blk.get(_pk)
+                return str(_pv.get("pattern")) if isinstance(_pv, Mapping) else None
+            _solo_part = str(_solo_blk.get("partie") or "")
+            _others_bad = []
+            for _other in _solo_blk.get("autres_parties") or ():
+                _pat = _solo_pattern(str(_other))
+                if _solo_blk.get("mode") == "silence_autres" and _pat != "silence":
+                    _others_bad.append(str(_other))
+                elif _solo_blk.get("mode") == "accompagnement_nommes" and (not _pat or _pat == "silence"):
+                    _others_bad.append(str(_other))
+            if _others_bad:
+                conflicts.append({
+                    "kind": "solo_ecrit_not_realised_by_figuration",
+                    "section_id": _section.get("section_id"), "part_key": _solo_part,
+                    "detail": f"section {_section.get('section_id')} solo {_solo_part!r} "
+                              f"mode {_solo_blk.get('mode')!r} : parties {_others_bad} sans "
+                              "patron de figuration conforme au mode déclaré ; "
+                              "solo écrit non réalisé, refus nommé"})
 
     genesis = _genesis(plan, seed, "locked_melody" if locked_pitches else "free",
                        {"revision": revision, "parent_sha256": parent_sha256,
@@ -907,7 +933,13 @@ def generate_realisation(
                          "instanciation_hv_piece": dict(
                              (plan.harmonic_trajectory.get("instanciation_hv_piece") or {})
                              if isinstance(plan.harmonic_trajectory, Mapping) else {}),
-                         "declared_parts_allocation": [dict(p) for p in declared_parts],
+                          "declared_parts_allocation": [dict(p) for p in declared_parts],
+                          "genre_body_template": [
+                              {"section_id": s.get("section_id"), "key": s.get("key"),
+                               "nom_gabarit": s.get("nom_gabarit"),
+                               "genre_template": dict(s.get("genre_template") or {})}
+                              for s in plan.sections
+                              if isinstance(s.get("genre_template"), Mapping)],
                          "figuration_by_section": {
                              sid: {"status": blk.get("status"),
                                    "patterns_by_part": blk.get("patterns_by_part") or {}}
@@ -1300,6 +1332,53 @@ def generate_realisation(
               for k, v in sorted(((blk.get("patterns_by_part") or {}).items()))}
         for sid, blk in _fig_by_section.items()}
     _silences_by_section: dict[str, Any] = {}
+    # r51 : spans de solo écrit vérifiés sur les événements réellement
+    # produits (comptage par partie sur l'intervalle exact du span).
+    _solo_spans_verified: list[dict[str, Any]] = []
+    _part_key_by_id = {str(p.get("part_id")): str(p.get("instrument_key") or "")
+                       for p in declared_parts if isinstance(p, Mapping)}
+    _slots_by_section: dict[str, list[Mapping[str, Any]]] = {}
+    for _slot in slots:
+        _slots_by_section.setdefault(str(_slot.get("section_id")), []).append(_slot)
+    for _section in plan.sections:
+        _gblk = _section.get("genre_template") if isinstance(_section.get("genre_template"), Mapping) else {}
+        _solo = _gblk.get("solo_ecrit") if isinstance(_gblk.get("solo_ecrit"), Mapping) else None
+        if not _solo:
+            continue
+        _sec_slots = _slots_by_section.get(str(_section.get("section_id")), [])
+        _s_idx, _e_idx = int(_solo.get("start") or 0), int(_solo.get("end") or 0)
+        if not _sec_slots or _s_idx < 0 or _e_idx > len(_sec_slots) or _e_idx <= _s_idx:
+            _solo_spans_verified.append({"section_id": _section.get("section_id"),
+                                         "partie": _solo.get("partie"), "verified": False,
+                                         "detail": "span solo hors créneaux générés"})
+            continue
+        _span_start = _fraction_value(_sec_slots[_s_idx].get("start")) or Fraction(0)
+        _last_dur = _fraction_value(_sec_slots[_e_idx - 1].get("duration")) or Fraction(0)
+        _span_end = (_fraction_value(_sec_slots[_e_idx - 1].get("start")) or Fraction(0)) + _last_dur
+        _counts: dict[str, int] = {}
+        for _event in events:
+            _estart = _fraction_value(_event.get("start"))
+            _edur = _fraction_value(_event.get("duration")) or Fraction(0)
+            if _estart is None or _estart + _edur <= _span_start or _estart >= _span_end:
+                continue
+            _pid = str(_event.get("part_id") or _voice_part_id.get(
+                str(_event.get("voice") or "soprano"), "unclaimed"))
+            _pkey = _part_key_by_id.get(_pid, _pid)
+            _counts[_pkey] = _counts.get(_pkey, 0) + 1
+        _solo_part = str(_solo.get("partie") or "")
+        _others = [str(o) for o in (_solo.get("autres_parties") or ())]
+        _solo_spans_verified.append({
+            "section_id": _section.get("section_id"), "partie": _solo_part,
+            "mode": _solo.get("mode"), "start_position": _s_idx, "end_position": _e_idx,
+            "mesures": _solo.get("mesures"),
+            "span_quarters": [[_span_start.numerator, _span_start.denominator],
+                              [_span_end.numerator, _span_end.denominator]],
+            "events_by_part_in_span": dict(sorted(_counts.items())),
+            "verified": bool(_counts.get(_solo_part, 0) > 0) and (
+                all(_counts.get(o, 0) == 0 for o in _others)
+                if _solo.get("mode") == "silence_autres"
+                else all(_counts.get(o, 0) > 0 for o in _others)),
+        })
     for _rest in _rests:
         _entry = _silences_by_section.setdefault(str(_rest.get("section_id")), {
             "slot_part_voice_lines": 0, "parts": {}})
@@ -1320,6 +1399,7 @@ def generate_realisation(
         "distinct_onsets": len(_onsets),
         "declared_parts": [dict(p) for p in declared_parts],
         "figuration_patterns_by_section": _figuration_patterns_by_section,
+        "solo_ecrit_spans": _solo_spans_verified,
         "rests": [dict(r) for r in _rests],
         "silences_by_section": _silences_by_section,
         "duration_partition": {

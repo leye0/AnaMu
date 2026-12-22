@@ -7036,5 +7036,28 @@
     },
     "schema": "anamu.composition-vocabulary/2 conserve (aucun bump /3 : extension additive promotion_r50, pas de rupture de contrat)",
     "catalogue_apres_r50_note": "catalogue 36->35 (metric_clock promu) ; invariant r48 etendu additivement : catalogue + promus_r48 + promus_r49 + promus_r50_nets = 164 (garde r48 prolonge)"
+  },
+  "extension_r51_genres": {
+    "tache": "r51-corps-moderne-classique",
+    "perimetre": "parametre de plan genre_body_template (jamais de notes, jamais de forme detectee) : gabarits declares branchees par position sur les unites prouvees existantes ; aucun concept nouveau promu en r51, schema /2 conserve",
+    "gabarits_declares": {
+      "moderne_chanson": {
+        "noms_sections": ["intro", "couplet", "refrain", "bridge", "outro"],
+        "ancrage": "sections declarees par l'Intent (forme rondo/through_composed/... >= 4 sections), noms publies par position (genre_template.nom), jamais une forme chanson detectee (lacune.formes_chanson_intro_couplet_refrain_bridge r50 conservee)",
+        "solo_ecrit": "partie soliste seule >= 4 mesures : modes silence_autres (autres parties en silence verifie en generation/MIDI) ou accompagnement_nommes (patrons nommes declares) ; unite r50_echanges_reciproques_alternance_prouvee (orchestration.reciprocal_exchange) + grille_notation_metrique / r49_figuration_entrees_accompagnement selon le mode ; jamais un role soliste detecte promu (hyp_roles_solo_nommes conservee)"
+      },
+      "sonate_classique": {
+        "forme": "sonata (Intent) : exposition/developpement/reexposition nommes",
+        "themes": "exposition theme_1 region tonique puis theme_2 region dominante distincte ; developpement motif ; reexposition themes repris en region tonique ; unites motif_transformation_ordonnee (motif.direct_pitch_transposition), phrase_hierarchie_harmonique (form.harmonic_phrase_hierarchy), cadence_schema_arrivee en fin de theme, motif_reprise_exacte (motif.exact_recurrence) en reexposition, region_tonale_installation_pivot (harmony.diatonic_pivot / harmony.tonal_installation_evidence) au depart de theme",
+        "figuration_idiomatique": "patrons fermes existants par instrument/section (violon arpege/passage subdivise continu, piano plaque/pulsation/arpege articulations declarees), jamais de patron samba/rock promu"
+      }
+    },
+    "decisions_non_promues_r51": [
+      {"concept_id": "lacune.samba_bossa_clave_montuno_mh252_ar111", "classe": "sans_preuve", "decision": "non promu r51 : aucun patron samba/clave/bossa dans le generateur, aucune piece samba revendiquee ; preuve nouvelle requise (detecteur nouveau gel r43), renvoi extension_r50"},
+      {"concept_id": "lacune.rock_funk", "classe": "sans_preuve", "decision": "non promu r51 : le patron backbeat canal 9 prouve au sens etroit ne prouve aucun groove rock/funk ; promotion par analogie interdite, renvoi extension_r50"},
+      {"concept_id": "lacune.formes_chanson_intro_couplet_refrain_bridge", "classe": "sans_preuve_comme_detection", "decision": "la forme chanson r51 est declaree au plan (parametre) et instanciee par position, jamais detectee ni promue section detectee"},
+      {"concept_id": "lacune.role_solo_nomme", "classe": "sans_preuve_comme_detection", "decision": "le solo r51 est ecrit et declare (partie/span/mode au plan), jamais un role soliste detecte dans une oeuvre"}
+    ],
+    "seuil": "generic_unproven <= 25 % du corps entier hors queue de cadence citee, par piece visee (moderne/sonate), sinon ecart nomme non promu ; repli generique compte dans le taux, jamais relabele"
   }
 }
