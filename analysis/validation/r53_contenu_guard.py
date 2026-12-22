@@ -25,7 +25,11 @@ sans relancer la génération, et exige, relus au MIDI committé (§2-§6, §8) 
 - les vélocités différenciées par partie (écart-type nul ou
   min=médiane=max = ``VELOCITES_UNIFORMES``) ;
 - l'anti-recyclage dur §8 revérifié pièce par pièce contre toutes les
-  suites r46-r52 du dépôt (partage >80 % = ``RECYCLAGE_SUITE`` ;
+  suites publiées des pièces committées r46-r52 du dépôt : r46 (3 plans
+  ``flat_chord_labels``), r48 (2 plans), r49 (pièce moderne) et r50
+  (2 genres, ``chord_labels`` par section concaténés), r51/r52 (suites
+  des run-reports) — 20 suites ; toute suite attendue introuvable =
+  ``SUITE_ANTERIEURE_MANQUANTE`` (partage >80 % = ``RECYCLAGE_SUITE`` ;
   ``generic_unproven`` >25 % du corps = ``GENERIC_EXCESSIF``) ;
 - la promotion seulement avec un WAV committé sha-vérifié contre le MIDI
   committé (``PROMOTION_SANS_WAV_COMMITE`` /
@@ -48,6 +52,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -139,13 +144,113 @@ def _sequence_ratio(a: list[str], b: list[str]) -> float:
 
 
 def _prior_suites() -> dict[str, list[str]]:
-    import importlib.util
+    """Toutes les suites publiées des pièces committées r46-r52 du dépôt.
 
-    spec = importlib.util.spec_from_file_location(
-        "camp_r53", str(HERE.parent / "r53_campaign_piece_alternative.py"))
-    mod = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
-    spec.loader.exec_module(mod)  # type: ignore[union-attr]
-    return mod._prior_suites()
+    - r51/r52 : rapports des campagnes, suites ``suite_degrees`` /
+      ``suite_degres`` / ``degres_suite`` (même découverte que la campagne
+      r53, 12 suites) ;
+    - r46 (pièce-vocale, sonate, trio) et r48 (sonate, trio via
+      vocabulaire) : ``harmonic_trajectory.flat_chord_labels`` des plans ;
+    - r49 (pièce moderne) et r50 (genres jazz-blues, pièce-moderne) :
+      ``chord_labels`` par section des campagnes, concaténés en suite de pièce.
+
+    Les clés r46/r48/r49/r50 sont nommées par pièce ; la complétude est
+    vérifiée par ``SUITES_ATTENDUES`` dans ``evaluate``.
+    """
+    found: dict[str, list[str]] = {}
+
+    def _walk(obj: Any, path: str) -> None:
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in ("suite_degrees", "suite_degres", "degres_suite",
+                         "flat_chord_labels") \
+                        and isinstance(v, list) and v \
+                        and all(isinstance(x, str) for x in v):
+                    key = f"{path}/{k}"
+                    if key not in found:
+                        found[key] = [str(x) for x in v]
+                _walk(v, f"{path}/{k}")
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                _walk(v, f"{path}[{i}]")
+
+    for rel in (
+        "analysis/examples/r52-samba/run-report.json",
+        "analysis/examples/r52-jazz-blues/run-report.json",
+        "analysis/examples/r52-rock/run-report.json",
+        "analysis/examples/r52-moderne-film-voix/run-report.json",
+        "analysis/examples/r52-classique/run-report.json",
+        "analysis/examples/r51-rock/run-report.json",
+        "analysis/examples/r51-jazz-blues/run-report.json",
+        "analysis/examples/r51-samba/run-report.json",
+        "analysis/examples/r51-moderne-classique/run-report.json",
+    ):
+        p = REPO / rel
+        if p.is_file():
+            try:
+                _walk(json.loads(p.read_text(encoding="utf-8")), rel)
+            except (OSError, ValueError):
+                continue
+
+    def _flat(label: str, rel: str) -> None:
+        p = REPO / rel
+        if not p.is_file():
+            return
+        try:
+            suite = (json.loads(p.read_text(encoding="utf-8"))
+                     .get("harmonic_trajectory") or {}).get("flat_chord_labels")
+        except (OSError, ValueError):
+            return
+        if isinstance(suite, list) and suite and all(isinstance(x, str) for x in suite):
+            found[label] = [str(x) for x in suite]
+
+    _flat("r46-piece-vocale:plan/harmonic_trajectory/flat_chord_labels",
+          "analysis/examples/r46-piece-vocale/piece-vocale-plan.json")
+    _flat("r46-sonate:plan/harmonic_trajectory/flat_chord_labels",
+          "analysis/examples/r46-sonate-violon-piano/sonate-violon-piano-plan.json")
+    _flat("r46-trio:plan/harmonic_trajectory/flat_chord_labels",
+          "analysis/examples/r46-trio/trio-plan.json")
+    _flat("r48-sonate:plan/harmonic_trajectory/flat_chord_labels",
+          "analysis/examples/r48-via-vocabulaire/sonate-violon-piano-plan.json")
+    _flat("r48-trio:plan/harmonic_trajectory/flat_chord_labels",
+          "analysis/examples/r48-via-vocabulaire/variation-trio-plan.json")
+
+    def _concat_sections(label: str, rel: str, selecteur: list) -> None:
+        p = REPO / rel
+        if not p.is_file():
+            return
+        try:
+            obj: Any = json.loads(p.read_text(encoding="utf-8"))
+            for k in selecteur:
+                obj = obj.get(k) if isinstance(obj, dict) else None
+        except (OSError, ValueError):
+            return
+        sections = obj.get("relecture_sections") if isinstance(obj, dict) else None
+        if not isinstance(sections, list) or not sections:
+            return
+        suite = [str(c) for s in sections for c in (s.get("chord_labels") or [])]
+        if suite:
+            found[label] = suite
+
+    _concat_sections("r49-piece-moderne:campagne/relecture_sections/chord_labels_concat",
+                     "analysis/examples/r49-piece-moderne/campagne.json", [])
+    _concat_sections("r50-jazz-blues:campagne/pieces/relecture_sections/chord_labels_concat",
+                     "analysis/examples/r50-genres/campagne.json", ["pieces", "jazz-blues"])
+    _concat_sections("r50-piece-moderne:campagne/pieces/relecture_sections/chord_labels_concat",
+                     "analysis/examples/r50-genres/campagne.json", ["pieces", "piece-moderne"])
+    return found
+
+
+SUITES_ATTENDUES = (
+    "r46-piece-vocale:plan/harmonic_trajectory/flat_chord_labels",
+    "r46-sonate:plan/harmonic_trajectory/flat_chord_labels",
+    "r46-trio:plan/harmonic_trajectory/flat_chord_labels",
+    "r48-sonate:plan/harmonic_trajectory/flat_chord_labels",
+    "r48-trio:plan/harmonic_trajectory/flat_chord_labels",
+    "r49-piece-moderne:campagne/relecture_sections/chord_labels_concat",
+    "r50-jazz-blues:campagne/pieces/relecture_sections/chord_labels_concat",
+    "r50-piece-moderne:campagne/pieces/relecture_sections/chord_labels_concat",
+)
 
 
 def _fenetres(slots: list[dict]) -> list[dict]:
@@ -427,8 +532,18 @@ def evaluate() -> tuple[list[str], dict]:
     traj = plan.get("harmonic_trajectory") or {}
     if suite != [str(x) for x in (traj.get("flat_chord_labels") or [])]:
         errs.append("SUITE_DEGREES_DIVERGENTE_PLAN")
-    rec_errs, rec_det = check_recyclage(suite, _prior_suites())
+    priors = _prior_suites()
+    rec_errs, rec_det = check_recyclage(suite, priors)
     errs += rec_errs
+    manquantes = [k for k in SUITES_ATTENDUES if k not in priors]
+    if manquantes:
+        errs.append(f"SUITE_ANTERIEURE_MANQUANTE: découverte r46-r52 incomplète {manquantes}")
+    par_chantier: dict[str, int] = {}
+    for k in priors:
+        m_ch = re.search(r"(r\d+)-", k)
+        chantier = m_ch.group(1) if m_ch else k.split(":")[0]
+        par_chantier[chantier] = par_chantier.get(chantier, 0) + 1
+    rec_det["suites_comparees_par_chantier"] = par_chantier
     generic_part = anti.get("generic_unproven_part_corps")
     errs += check_generic(generic_part)
     publies = anti.get("partages_par_piece_anterieure") or {}
