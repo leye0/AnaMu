@@ -4,6 +4,7 @@ A cover is a mathematical assignment under declared criteria, never a
 reconstruction of a performer's or listener's voices.
 """
 from collections import defaultdict
+from functools import lru_cache
 from heapq import heappush, heappop
 from .texture_relations import synchronized_runs, layer_id
 
@@ -46,6 +47,28 @@ def _minimum_cost_matching(n, edges, excluded=(), forced=None):
     return len(selected)+len(fixed),cost,sorted(selected+fixed)
 
 
+@lru_cache(maxsize=256)
+def _optimal_cover_edges(n, edges):
+    """Reuse the exact assignment for repeated local rhythmic/pitch geometry.
+
+    Edges contain indices and integer costs only: source IDs, absolute dates
+    and transposition are deliberately absent. Every occurrence below still
+    receives its own IDs and gates; no musical passages are merged.
+    """
+    cardinality,cost,rep=_minimum_cost_matching(n,edges)
+    possible=[];mandatory=[]
+    selected=set(rep)
+    for i,j,c in edges:
+        if (i,j) in selected:
+            possible.append((i,j))
+            a,b,_=_minimum_cost_matching(n,edges,excluded=[(i,j)])
+            if (a,b)!=(cardinality,cost):mandatory.append((i,j))
+        else:
+            a,b,_=_minimum_cost_matching(n,edges,forced=(i,j,c))
+            if (a,b)==(cardinality,cost):possible.append((i,j))
+    return cardinality,cost,tuple(rep),tuple(possible),tuple(mandatory)
+
+
 def _scope_cover(notes,ppq,max_notes,max_edges,max_gap,max_leap):
     ns=sorted(notes,key=lambda n:(n['onset_tick'],n['release_tick'],n['id']))
     span=[ns[0]['onset_tick'],max(n['release_tick'] for n in ns)]
@@ -59,16 +82,7 @@ def _scope_cover(notes,ppq,max_notes,max_edges,max_gap,max_leap):
             move=abs(b['midi_key']-a['midi_key'])
             if gap>=0 and move<=max_leap:edges.append((i,j,move*weight+gap))
     if len(edges)>max_edges:return dict(base,status='blocked',reason='edge_budget')
-    cardinality,cost,rep=_minimum_cost_matching(n,edges)
-    possible=[];mandatory=[]
-    for i,j,c in edges:
-        if (i,j) in rep:
-            possible.append((i,j))
-            a,b,_=_minimum_cost_matching(n,edges,excluded=[(i,j)])
-            if (a,b)!=(cardinality,cost):mandatory.append((i,j))
-        else:
-            a,b,_=_minimum_cost_matching(n,edges,forced=(i,j,c))
-            if (a,b)==(cardinality,cost):possible.append((i,j))
+    cardinality,cost,rep,possible,mandatory=_optimal_cover_edges(n,tuple(edges))
     def paths(selected):
         following=dict(selected);incoming={j for i,j in selected};out=[]
         for i in range(n):

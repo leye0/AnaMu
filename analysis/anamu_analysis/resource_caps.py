@@ -80,6 +80,11 @@ MAX_HEAVY_FRACTION = 0.5
 # banque ; les plafonds taille, RAM et CPU restent inchangés.
 BUDGET_TIME_CEILING_SECONDS = 300.0
 BUDGET_SIZE_CEILING_BYTES = 26_214_400
+# Limite RAM absolue hardcodée (décision du propriétaire du projet,
+# 22 décembre 2026) : aucun run lourd ne dépasse 2 Gio de MemoryMax, quelle
+# que soit la fraction déclarée — la machine de développement (8 Gio partagés
+# avec l'IDE) a gelé sous un run au plafond fractionnaire de 50 %.
+HARDCODED_MEMORY_MAX_BYTES = 2 * 1024**3
 MAX_POLL_INTERVAL_SECONDS = 0.5
 DEFAULT_POLL_INTERVAL_SECONDS = 0.25
 DEFAULT_TERM_GRACE_SECONDS = 2.0
@@ -192,7 +197,8 @@ def compute_caps(*, ram_fraction=DEFAULT_FRACTION, cpu_fraction=DEFAULT_FRACTION
     res = resources or detect_resources()
     ram_fraction = _validate_fraction("ram_fraction", ram_fraction, heavy)
     cpu_fraction = _validate_fraction("cpu_fraction", cpu_fraction, heavy)
-    production_memory_max = int(res["ram_total_bytes"] * ram_fraction)
+    production_memory_max = min(int(res["ram_total_bytes"] * ram_fraction),
+                                  HARDCODED_MEMORY_MAX_BYTES)
     absolute = None
     if absolute_memory_max_bytes is not None:
         try:
@@ -200,11 +206,11 @@ def compute_caps(*, ram_fraction=DEFAULT_FRACTION, cpu_fraction=DEFAULT_FRACTION
         except (TypeError, ValueError):
             raise ResourceCapRefused(
                 f"resource_cap_invalid_absolute_memory: {absolute_memory_max_bytes!r} is not an integer byte count")
-        if absolute <= 0 or absolute >= production_memory_max:
+        if absolute <= 0 or absolute > production_memory_max:
             raise ResourceCapRefused(
                 "resource_cap_absolute_refused: absolute MemoryMax must be positive and "
-                f"strictly below the production cap ({production_memory_max} bytes = "
-                f"{ram_fraction} of detected RAM); it exists only for forced-exceedance tests")
+                f"at or below the production cap ({production_memory_max} bytes, "
+                f"hardcoded ceiling {HARDCODED_MEMORY_MAX_BYTES} bytes); it exists only for forced-exceedance tests")
     return {
         "ram_total_bytes": res["ram_total_bytes"],
         "cpu_total_cores": res["cpu_total_cores"],

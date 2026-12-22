@@ -20,6 +20,11 @@ def _fraction(x):
     return [x.numerator,x.denominator]
 
 
+def _rat2(num,den):
+    g=gcd(num,den);num//=g;den//=g
+    return [-num,-den] if den<0 else [num,den]
+
+
 def _notes(member, by_id):
     return [by_id[u] for u in member['note_ids']]
 
@@ -56,10 +61,13 @@ def _anchor_relations(short,long,axis):
         for second in long[1:]:
             if second[axis]!=sign*short[1][axis]+offset:
                 continue
-            scale=Fraction(second['onset_tick']-origin_b,gap)
+            _p,_q=_rat2(second['onset_tick']-origin_b,gap)
             mapping=[]
             for n in short:
-                i=dates.get(scale*(n['onset_tick']-origin_a))
+                _num=_p*(n['onset_tick']-origin_a)
+                if _num%_q:
+                    break
+                i=dates.get(_num//_q)
                 if i is None or long[i][axis]!=sign*n[axis]+offset:
                     break
                 mapping.append(i)
@@ -70,11 +78,11 @@ def _anchor_relations(short,long,axis):
             if not internal:
                 continue
             chromatic=long[0]['midi_key']-sign*short[0]['midi_key']
-            results.append({'pitch_sign':sign,'axis_offset':offset,'time_scale':_fraction(scale),
+            results.append({'pitch_sign':sign,'axis_offset':offset,'time_scale':[_p,_q],
                             'anchor_mapping':[[i,j] for i,j in enumerate(mapping)],
                             'internal_addition_offsets':internal,
                             'trailing_addition_offsets':list(range(mapping[-1]+1,len(long))),
-                            'anchor_duration_matches':[long[j]['release_tick']-long[j]['onset_tick']==scale*(short[i]['release_tick']-short[i]['onset_tick']) for i,j in enumerate(mapping)],
+                            'anchor_duration_matches':[(long[j]['release_tick']-long[j]['onset_tick'])*_q==_p*(short[i]['release_tick']-short[i]['onset_tick']) for i,j in enumerate(mapping)],
                             'chromatic_residuals':[long[j]['midi_key']-sign*short[i]['midi_key']-chromatic for i,j in enumerate(mapping)]})
     return results
 
@@ -89,7 +97,7 @@ def bridge_families(report,runs,min_head_attacks=5,max_windows=60000,max_head_ch
     """
     if min_head_attacks<3 or min(max_windows,max_head_checks,max_family_pairs,max_relations)<=0:
         raise ValueError('invalid family bridge bounds')
-    if report['status']!='observed':
+    if not report.get('families'):
         return {'status':'blocked','reason':'strict_families_blocked'}
     axis=report['axis']; runs=list(runs)
     by_id={n['id']:n for _,ns in runs for n in ns}
@@ -108,16 +116,24 @@ def bridge_families(report,runs,min_head_attacks=5,max_windows=60000,max_head_ch
     lengths=sorted({k[0] for k in seeds})
     windows=sum(max(0,len(ns)-l+1) for _,ns in runs for l in lengths)
     head=[]; checks=0; head_status='observed'
+    _run_arrays=[([n[axis] for n in ns],[n['onset_tick'] for n in ns]) for _,ns in runs]
+    _run_diffs=[([y-x for x,y in zip(ks,ks[1:])],[y-x for x,y in zip(os_,os_[1:])]) for ks,os_ in _run_arrays]
     if windows>max_windows:
         head_status='blocked_window_budget'
     else:
-        for line,ns in runs:
+        for _ri,(line,ns) in enumerate(runs):
+            _idiff,_odiff=_run_diffs[_ri]
             if head_status!='observed': break
             for l in lengths:
                 if head_status!='observed': break
                 for start in range(len(ns)-l+1):
-                    b=ns[start:start+l]; sig=_signature(b,axis)
-                    if not sig: continue
+                    b=ns[start:start+l]
+                    _intervals=tuple(_idiff[start:start+l-1]);_gaps=tuple(_odiff[start:start+l-1])
+                    if not any(_intervals) or min(_gaps)<=0: continue
+                    _mirror=tuple(-v for v in _intervals)
+                    _canon,_orient=(_intervals,1) if _intervals<=_mirror else (_mirror,-1)
+                    _div=gcd(*_gaps[1:])
+                    sig=((l,_canon,tuple(x//_div for x in _gaps[1:])),_orient)
                     ids=tuple(n['id'] for n in b)
                     for fid,orient in seeds.get(sig[0],()):
                         if membership.get(ids)==fid: continue
@@ -155,8 +171,8 @@ def bridge_families(report,runs,min_head_attacks=5,max_windows=60000,max_head_ch
             anchors.append({'short_family':s['family_index'],'long_family':l['family_index'],'disjoint_support_member_indices':witness,
                             'alternatives':options})
     return dict(scope,status='observed' if head_status==anchor_status=='observed' else 'partial_blocked',
-                head={'status':head_status,'window_count':windows,'checks':checks,'relations':head if head_status=='observed' else []},
-                densification={'status':anchor_status,'checked_family_pairs':pairs,'enumerated_family_pairs':enumerated,'relations':anchors if anchor_status=='observed' else []},
+                head={'status':head_status,'window_count':windows,'checks':checks,'relations':head},
+                densification={'status':anchor_status,'checked_family_pairs':pairs,'enumerated_family_pairs':enumerated,'relations':anchors},
                 limits=['strict membership unchanged; links are not equivalence or causal lineage',
                         'head gap variation requires contiguous first gate; suffix exact in pitch and proportional onset',
                         'densification requires first-anchored full shorter path, at least one internal addition and length ratio at most two',
@@ -168,7 +184,7 @@ def summarize_bridges(report):
         return dict(report)
     return {**{k:v for k,v in report.items() if k not in ('head','densification')},
             **{stage:{**{k:v for k,v in report[stage].items() if k!='relations'},
-                      'relation_count':len(report[stage]['relations']) if report[stage]['status']=='observed' else None}
+                      'relation_count':len(report[stage]['relations']) if isinstance(report[stage].get('relations'),list) else None}
                for stage in ('head','densification')}}
 
 

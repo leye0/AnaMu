@@ -1,0 +1,349 @@
+"""Localized musical reading assembled from the engine's literal evidence.
+
+No secondary MIDI parser or external model. Collections and source partitions
+remain distinct from harmonic functions, sounding instruments and formal roles.
+"""
+from bisect import bisect_left, bisect_right
+from collections import Counter, defaultdict
+
+from .percussion_relations import measure_grid
+from .sonority_readings import PC_NAMES, named_readings
+from .tempo_relations import TempoClock
+
+
+SOURCES = [
+    {"path": "docs/courses/berklee/HR-112.md",
+     "heading": "Apprentissage 2 — Tierces et septièmes : notes guides"},
+    {"path": "docs/courses/berklee-online/OCOMP-367.md",
+     "heading": "Q1 — Une suite de sonorités n'implique pas une progression fonctionnelle"},
+    {"path": "docs/courses/berklee/AR-111.md",
+     "heading": "Q3 — Transition et fin : une fonction de section dépend de ce qui précède **et** suit"},
+]
+
+
+def clock_for(features):
+    """Do not silently resolve simultaneous contradictory tempo declarations."""
+    tempos = defaultdict(set)
+    for event in features["tempo_events"]:
+        tempos[event["tick"]].add(event["microseconds_per_quarter"])
+    if any(len(values) > 1 for values in tempos.values()):
+        return None, "conflicting_tempo_events"
+    changes = [(tick, next(iter(values))) for tick, values in sorted(tempos.items())]
+    return (TempoClock(features["ticks_per_quarter"], changes),
+            "tempo_map_with_smf_default" if not tempos or min(tempos) > 0 else "declared_tempo_map")
+
+
+def _seconds(clock, span):
+    return [round(float(clock.at(t) / 1_000_000), 6) for t in span] if clock else None
+
+
+def _collection_runs(rows, clock):
+    runs = []
+    for index, observation, source in rows:
+        observed = observation["observed"]
+        keys = source["midi_keys"] if source is not None else observed["midi_keys"]
+        pcs = sorted({key % 12 for key in keys})
+        span = observation["span_ticks"]
+        readings = source["readings"] if source is not None else named_readings(keys)
+        bass = min(keys)
+        if (runs and runs[-1]["span_ticks"][1] == span[0]
+                and runs[-1]["pitch_classes"] == pcs
+                and runs[-1]["lowest_key_pc"] == bass % 12):
+            row = runs[-1]
+            row["span_ticks"][1] = span[1]
+            row["observation_indices"].append(index)
+            row["source_note_ids"].update(source["active_note_ids"] if source is not None else observed["active_note_ids"])
+            row["lowest_keys"] = sorted(set(row["lowest_keys"]) | {bass})
+        else:
+            runs.append({"span_ticks": list(span), "pitch_classes": pcs,
+                         "lowest_key_pc": bass % 12, "lowest_keys": [bass],
+                         "readings": readings, "observation_indices": [index],
+                         "source_note_ids": set(source["active_note_ids"] if source is not None else observed["active_note_ids"]),
+                         "status": "named_literal_collection" if readings else "unclassified_literal_collection"})
+    for run in runs:
+        run["source_note_ids"] = sorted(run["source_note_ids"])
+        run["span_seconds"] = _seconds(clock, run["span_ticks"])
+    return runs
+
+
+def _collection_names(pcs):
+    # An unregistered pitch-class collection has no observed lowest key.
+    return [{k: value for k, value in row.items()
+             if k != "lowest_key_interval_from_candidate_root"} for row in named_readings(pcs)]
+
+
+def _measure_profiles(runs, grid, clock):
+    starts = [run["span_ticks"][0] for run in runs]
+    ends = [run["span_ticks"][1] for run in runs]
+    profiles = []
+    for i, measure in enumerate(grid):
+        a, b = measure["span_ticks"]
+        support = {}
+        active_ticks = 0
+        for run in runs[bisect_right(ends, a):bisect_left(starts, b)]:
+            overlap = min(b, run["span_ticks"][1]) - max(a, run["span_ticks"][0])
+            if overlap <= 0:
+                continue
+            active_ticks += overlap
+            key = tuple(run["pitch_classes"])
+            row = support.setdefault(key, {"pitch_classes": list(key),
+                "readings": _collection_names(key), "support_ticks": 0, "observation_indices": set()})
+            row["support_ticks"] += overlap
+            row["observation_indices"].update(run["observation_indices"])
+        collections = sorted(support.values(), key=lambda row: (-row["support_ticks"], row["pitch_classes"]))
+        for row in collections:
+            row["observation_indices"] = sorted(row["observation_indices"])
+        top = [row for row in collections if row["support_ticks"] == collections[0]["support_ticks"]]
+        profiles.append({"measure_index": i, **measure, "span_seconds": _seconds(clock, [a, b]),
+            "active_ticks": active_ticks, "silence_ticks": b - a - active_ticks,
+            "collections": collections,
+            "longest_supported_collections": [row["pitch_classes"] for row in top],
+            "basis": "duration_of_literal_collections_not_union_of_successive_notes"})
+    return profiles
+
+
+def _returns(profiles, clock, max_measures=8, max_patterns=24):
+    """Bounded navigation over literal measure profiles, never verse/chorus labels."""
+    tokens = []
+    for profile in profiles:
+        top = profile["longest_supported_collections"]
+        tokens.append(tuple(top[0]) if len(top) == 1 and named_readings(top[0])
+                      and not profile["partial"] else None)
+    candidates = []
+    for length in range(2, min(max_measures, len(tokens)) + 1):
+        occurrences = defaultdict(list)
+        for start in range(len(tokens) - length + 1):
+            pattern = tuple(tokens[start:start + length])
+            if None in pattern or len(set(pattern)) < 2:
+                continue
+            if any(length % d == 0 and pattern == pattern[:d] * (length // d)
+                   for d in range(1, length)):
+                continue  # The primitive cycle already describes this return.
+            if not occurrences[pattern] or start >= occurrences[pattern][-1] + length:
+                occurrences[pattern].append(start)
+        for pattern, starts in occurrences.items():
+            if len(starts) < 2:
+                continue
+            spans = [[profiles[i]["span_ticks"][0], profiles[i + length - 1]["span_ticks"][1]]
+                     for i in starts]
+            candidates.append({"length_measures": length,
+                "collections": [list(pcs) for pcs in pattern],
+                "readings_by_position": [_collection_names(pcs) for pcs in pattern],
+                "measure_start_indices": starts, "spans_ticks": spans,
+                "spans_seconds": [_seconds(clock, span) for span in spans],
+                "basis": "repeated_longest_supported_literal_collections_per_measure",
+                "formal_role": "not_assigned"})
+    candidates.sort(key=lambda row: (-len(row["spans_ticks"]) * row["length_measures"],
+                                     row["length_measures"], row["measure_start_indices"][0]))
+    return {"patterns": candidates[:max_patterns], "eligible_patterns": len(candidates),
+            "omitted_patterns": max(0, len(candidates) - max_patterns),
+            "max_measures": max_measures, "max_patterns": max_patterns,
+            "limits": ["duration prominence is not a harmonic reduction or a section boundary",
+                       "unclassified, tied or partial measures interrupt the search"]}
+
+
+def musical_reading(features, observations, execution, knowledge=None):
+    """Assemble named evidence while retaining competing readings and source IDs."""
+    clock, clock_status = clock_for(features)
+    rows = [(i, observation, None) for i, observation in enumerate(observations)
+            if observation["kind"] == "active_key_sonority"]
+    sources = defaultdict(list)
+    for i, observation, _ in rows:
+        for source in observation["observed"].get("source_partition_readings", []):
+            sources[(source["track"], source["channel_zero_based"])].append((i, observation, source))
+    grid = measure_grid(features)
+    partitions = []
+    for (track, channel), source_rows in sorted(sources.items()):
+        runs = _collection_runs(source_rows, clock)
+        profiles = _measure_profiles(runs, grid, clock)
+        partitions.append({"track": track, "channel_zero_based": channel,
+            "identity": "declared_source_partition_not_a_voice", "runs": runs,
+            "measure_profiles": profiles, "returns": _returns(profiles, clock)})
+    state = next((row for row in execution if row["id"] == "sonority_candidates"), None)
+    from .arrangement_reading import arrangement_reading
+    arrangement = arrangement_reading(features, observations, clock)
+    used_concepts = {"harmony.sonority", "harmony.lowest_pitch", "motif.autonomous_families",
+                     "orchestration.active_texture_density", "form.independent_returns"}
+    bindings = [{"concept_id": concept["id"], "definition": concept["definition"],
+                 "source_refs": concept["sources"], "limits": concept["limits"]}
+                for concept in (knowledge or {}).get("concepts", []) if concept["id"] in used_concepts]
+    source_refs = list(SOURCES)
+    for binding in bindings:
+        for source in binding["source_refs"]:
+            if not any((row["path"], row["heading"]) == (source["path"], source["heading"]) for row in source_refs):
+                source_refs.append(source)
+    return {"schema_version": "anamu.musical-reading/1", "input_sha256": features["sha256"],
+        "coordinate_system": "midi_ticks", "ticks_per_quarter": features["ticks_per_quarter"],
+        "clock_status": clock_status, "span_ticks": [0, features["end_tick"]],
+        "span_seconds": _seconds(clock, [0, features["end_tick"]]),
+        "source_refs": source_refs, "knowledge_bindings": bindings, "sonority_execution": state,
+        "whole_ensemble": {"runs": _collection_runs(rows, clock)},
+        "source_partitions": partitions, "arrangement": arrangement,
+        "limits": ["key-down collections, not acoustic sustain or perceived chords",
+            "enharmonic names are display alternatives, not recovered score spelling",
+            "lowest active key is not an identified bass voice; root alternatives are retained",
+            "open fifths do not establish a major/minor third",
+            "returns do not establish verse, chorus, bridge, tonic or cadence",
+            "source-event IDs retain the reader's explicit FIFO convention"]}
+
+
+def _time(seconds):
+    if seconds is None:
+        return "temps en secondes indéterminé"
+    minutes, remainder = divmod(round(seconds, 1), 60)
+    return f"{int(minutes):02d}:{remainder:04.1f}"
+
+
+def _span_text(row):
+    span = row.get("span_seconds")
+    return (f"{_time(span[0])}–{_time(span[1])}" if span else
+            f"ticks {row['span_ticks'][0]}–{row['span_ticks'][1]}")
+
+
+def render_reading(reading):
+    """French account from stored evidence only, with a localized machine twin."""
+    from .arrangement_reading import pitch_name
+    arrangement = reading.get("arrangement", {})
+    duration = reading["span_seconds"]
+    lines = ["# AnaMu — lecture musicale", "", "## 1. Identification", "",
+        f"Durée de séquence : {_time(duration[1]) if duration else 'indéterminée'}. "
+        "Les secondes suivent la carte de tempo du MIDI."]
+    if reading["clock_status"] == "tempo_map_with_smf_default":
+        lines.append("Avant le premier tempo déclaré, les secondes utilisent la convention SMF de 120 noires/min.")
+    tempos = sorted({round(60_000_000 / event["microseconds_per_quarter"], 2)
+                     for event in arrangement.get("tempo_events", [])})
+    if tempos:
+        lines.append("Tempo de la noire écrite : " + ", ".join(str(value) for value in tempos) +
+                     " BPM. La pulsation perçue peut suivre un autre niveau métrique.")
+    meters = sorted({(event["numerator"], event["denominator"])
+                     for event in arrangement.get("meter_events", [])})
+    lines.append("Métriques déclarées : " + (", ".join(f"{a}/{b}" for a,b in meters) if meters else "non fournies") + ".")
+    lines += ["", "## 2. Parcours et changements de texture", "",
+        "Les passages suivent les changements de couches actives sur la grille de mesures écrite. "
+        "Leurs fonctions de couplet, refrain ou pont restent à interpréter.", "",
+        "| Passage | Couches actives (piste/canal, canaux numérotés dès 1) | Entrées et sorties |",
+        "|---|---|---|"]
+    def layer_names(rows):
+        return ", ".join(f"{track}/{channel + 1}" for track, channel in rows) or "aucune"
+    for passage in arrangement.get("texture_passages", []):
+        change = "+ " + layer_names(passage["entered_layers"]) + "; − " + layer_names(passage["exited_layers"])
+        if passage["unknown_gate_layers"]:
+            change += "; tenues indéterminées : " + layer_names(passage["unknown_gate_layers"])
+        lines.append(f"| {_span_text(passage)} | {layer_names(passage['active_layers'])} | {change} |")
+    lines += ["", "## 3. Lignes mélodiques et registres", "",
+        "Les lignes ci-dessous sont monophoniques dans leurs adresses source ; aucune n'est automatiquement attribuée au chant."]
+    for line in arrangement.get("monophonic_lines", []):
+        low, high = line["pitch_range"]
+        peaks = ", ".join(_time(row["seconds"]) for row in line["highest_occurrences"][:6])
+        lines.append(f"- {line['source_line']} : **{pitch_name(low)}–{pitch_name(high)}**, "
+            f"ambitus {line['ambitus_semitones']} demi-tons ; {line['repeated_note_intervals']} notes répétées, "
+            f"{line['step_intervals_1_2_semitones']} mouvements de 1–2 demi-tons et "
+            f"{line['larger_intervals']} mouvements plus larges sur {line['interval_count']} intervalles. "
+            f"Extrême aigu à {peaks}. Les événements sources sont conservés dans le JSON.")
+    if any(row["source_search_status"] == "blocked" for row in arrangement.get("motifs", {}).get("examples", [])):
+        lines.append("La recherche motivique a atteint une borne : les occurrences ci-dessous sont produites, "
+                     "mais leur inventaire reste partiel.")
+    for motif in arrangement.get("motifs", {}).get("examples", []):
+        pitches = "–".join(pitch_name(key) for key in motif["reference_keys"][:12])
+        if len(motif["reference_keys"]) > 12:
+            pitches += "…"
+        dates = ", ".join(_time(row["span_seconds"][0]) for row in motif["occurrences"] if row["span_seconds"])
+        lines.append(f"- Famille motivique de {motif['attack_count']} attaques, référence {pitches} "
+                     f"({motif['source_line']}) : occurrences candidates à {dates}. "
+                     f"Les transpositions, inversions et échelles de temps restent distinguées dans le JSON "
+                     f"(observation {motif['observation_index']}, famille {motif['family_index']}).")
+    lines += ["", "## 4. Harmonie et retours de matériau", "",
+        "Les noms décrivent les collections simultanées. Une quinte sans tierce reste telle quelle ; "
+        "plusieurs noms compatibles sont conservés."]
+    status = reading.get("sonority_execution") or {}
+    if status.get("status") == "blocked":
+        lines.append("Lecture des sonorités bloquée : " + status.get("reason", "contrat non satisfait") + ".")
+    for partition in reading["source_partitions"]:
+        named = [row for row in partition["runs"] if row["readings"]]
+        if not named:
+            continue
+        name = f"piste {partition['track']}, canal {partition['channel_zero_based'] + 1}"
+        lines += [f"", f"### Couche déclarée : {name}", ""]
+        by_label = defaultdict(list)
+        for row in named:
+            label = " / ".join(candidate["label_fr"] for candidate in row["readings"])
+            by_label[label].append(row)
+        lines.append("Collections nommées rencontrées : " + "; ".join(by_label) + ".")
+        # Show each different collection at its first and last occurrence,
+        # rather than filling the table with the first repeated accompaniment.
+        examples = {id(row): row for group in by_label.values() for row in (group[0], group[-1])}
+        lines += ["", "| Passage | Collection et grave observés | Preuve |", "|---|---|---|"]
+        for row in sorted(examples.values(), key=lambda row: row["span_ticks"][0]):
+            labels = " / ".join(candidate["label_fr"] for candidate in row["readings"])
+            bass = PC_NAMES[row["lowest_key_pc"]]
+            refs = ", ".join(str(index) for index in row["observation_indices"][:4])
+            lines.append(f"| {_span_text(row)} | {labels} ; grave {bass} | observations {refs} |")
+        shown = set()
+        for pattern in partition["returns"]["patterns"]:
+            tokens = tuple(tuple(pcs) for pcs in pattern["collections"])
+            period = next((size for size in range(1, len(tokens) + 1)
+                           if all(tokens[i] == tokens[i % size] for i in range(len(tokens)))), len(tokens))
+            primitive = tokens[:period]
+            rotation = min(primitive[i:] + primitive[:i] for i in range(len(primitive)))
+            if rotation in shown or len(shown) >= 4:
+                continue
+            shown.add(rotation)
+            labels = " → ".join(" / ".join(row["label_fr"] for row in options)
+                                for options in pattern["readings_by_position"])
+            starts = ", ".join(_time(span[0]) for span in pattern["spans_seconds"] if span)
+            lines.append(f"\nRetour de la suite sur {pattern['length_measures']} mesures : **{labels}**, "
+                         f"aux départs {starts}. Il s'agit des collections de plus longue durée métrique "
+                         "de chaque mesure ; leur retour ne nomme pas encore une section.")
+    lines += ["", "## 5. Rythme et groove", ""]
+    rhythmic = arrangement.get("rhythmic_evidence", [])
+    counts = Counter(candidate["pattern"] for row in rhythmic
+                     for candidate in row["observed"].get("evidence", {}).get("candidates", []))
+    if counts:
+        lines.append("Géométries de caisse claire sur la métrique écrite : " +
+                     "; ".join(f"{name} dans {count} fenêtres" for name, count in counts.items()) +
+                     ". Les observations, placements et alternatives restent localisés dans le JSON.")
+    else:
+        lines.append("Aucune géométrie de backbeat nommée n'est établie sur la métrique écrite par ce mécanisme. "
+                     "Les attaques de batterie restent disponibles ; cela ne tranche pas le groove entendu.")
+    lines += ["", "## 6. Orchestration déclarée", ""]
+    for layer in arrangement.get("inventory", []):
+        programs = ", ".join(str(program) for program in layer["programs_seen_zero_based"]) or "non déclaré dans la piste"
+        lines.append(f"- Piste {layer['track']}, canal {layer['channel_zero_based'] + 1} : "
+                     f"{layer['distinct_onset_count']} dates d'attaque ; programme(s) GM indexés dès 0 : {programs}.")
+    lines += ["", "## 7. Densité, registre et culmination", ""]
+    passages = arrangement.get("texture_passages", [])
+    if passages:
+        peak = max(passages, key=lambda row: row["attacks_per_written_quarter"])
+        lines.append(f"Le passage le plus dense parmi ces passages d'activité est {_span_text(peak)} : "
+                     f"{peak['attacks_per_written_quarter']:.2f} commandes de notes par noire écrite. "
+                     "Il s'agit de densité encodée ; le climax musical demande de croiser ce parcours avec les registres et les retours.")
+    lines += ["", "## 8. Paroles", "",
+        f"{arrangement.get('lyric_event_count', 0)} événements de paroles lus. "
+        "Cette lecture symbolique ne détermine pas la présence d'une voix intelligible dans un rendu audio.", "",
+        "## 9. Synthèse", ""]
+    for index in arrangement.get("largest_inventory_drop_passages", [])[:2]:
+        passage = passages[index]
+        lines.append(f"À l'entrée du passage {_span_text(passage)}, la texture se réduit par la sortie "
+                     f"des couches {layer_names(passage['exited_layers'])}. "
+                     f"Les couches encore actives sont {layer_names(passage['active_layers'])}.")
+    for index in arrangement.get("largest_inventory_gain_passages", [])[:2]:
+        passage = passages[index]
+        lines.append(f"À {_span_text(passage)}, l'entrée des couches {layer_names(passage['entered_layers'])} "
+                     "produit l'une des plus fortes expansions d'effectif observées.")
+    melodic = arrangement.get("monophonic_lines", [])
+    if melodic:
+        highest = max(line["pitch_range"][1] for line in melodic)
+        for line in melodic:
+            if line["pitch_range"][1] != highest:
+                continue
+            dates = ", ".join(_time(row["seconds"]) for row in line["highest_occurrences"][:6])
+            lines.append(f"La ligne {line['source_line']} atteint {pitch_name(highest)} à {dates}. "
+                         "Cette culmination de registre est distincte du maximum de densité indiqué plus haut.")
+    lines += ["",
+        "## 10. Portée et sources", "",
+        "Les notes isolées et les collections non classées restent dans le JSON. Les secondes sont celles "
+        "de la séquence MIDI, sans alignement présumé avec un autre rendu. Convention d'octave : Do4 = touche 60.", ""]
+    lines.extend(f"- `{source['path']}` — {source['heading']}" for source in reading["source_refs"])
+    for limit in reading.get("limits", []):
+        lines.append("- " + limit)
+    return "\n".join(lines) + "\n"

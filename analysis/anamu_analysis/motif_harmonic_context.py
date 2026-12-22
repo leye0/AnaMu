@@ -7,8 +7,7 @@ from .melodic_harmony import _readings, _describe
 
 def family_anchor_pairs(report):
     """Reference-to-member comparisons, no new family search."""
-    if report.get('status')!='observed':return
-    for family in report['families']:
+    for family in report.get('families') or []:
         a=family['occurrences'][family['reference_member_index']]
         for i,b in enumerate(family['occurrences']):
             if i==family['reference_member_index'] or set(a['note_ids'])&set(b['note_ids']):continue
@@ -17,9 +16,10 @@ def family_anchor_pairs(report):
 
 
 def rewrite_anchor_pairs(report, source):
-    if report.get('status')!='observed':return
-    for i,row in enumerate(report['relations']):
-        yield dict(source=[source,report['axis'],i],
+    # Partial (blocked) rewrite reports still carry retained relations;
+    # their anchors remain usable evidence, marked by the source status.
+    for i,row in enumerate(report.get('relations') or []):
+        yield dict(source=[source,report.get('axis'),i],
                    pairs=[(a['reference_id'],a['response_id']) for a in row['anchors']])
 
 
@@ -116,7 +116,14 @@ def compare_motif_harmony(comparisons, notes, frames, line_by_id, arrivals=(), e
     def fractional(s,c):return Fraction(s-c['span_ticks'][0],c['span_ticks'][1]-c['span_ticks'][0])
     def rat(x):return [x.numerator,x.denominator]
     pair_index={};pairs=[];rows=[];counts=Counter();links=0
-    def blocked(reason):return dict(status='blocked',reason=reason,max_pairs=max_pairs,max_links=max_links,max_slices=max_slices)
+    def blocked(reason):return dict(status='blocked',reason=reason,max_pairs=max_pairs,max_links=max_links,max_slices=max_slices,
+        pair_count=len(pairs),context_count=len(contexts),comparison_count=len(rows),
+        link_count=links,slice_count=slice_count,unresolved_pair_uses=skipped_pairs,counts=dict(counts),contexts=contexts,pairs=pairs,comparisons=rows,
+        destination_horizon_ticks=destination_horizon_ticks,
+        limits=['target line excluded; dyads do not imply chord roots; candidate readings not unique functions',
+                'gate fractions compare corresponding normalized times, not a continuous time map',
+                'relative support is normalized to each target pitch, not evidence of harmonic equivalence under inversion',
+                'D02 patient roles, exact pair-arrival membership and nearby harmonic arrival candidates are distinct evidence, not inferred destination or phrase closure'])
     for row in comparisons:
         indices=[]
         for u,v in row['pairs']:

@@ -35,7 +35,7 @@ def segmented_rewrites(references,runs,axis='midi_key',scales=((1,2),(1,1),(2,1)
         nonlocal work
         work+=n
         if work>max_work:raise _Budget('work_budget')
-    def blocked(reason):return dict(scope,status='blocked',reason=reason,work=work,block_count=blocks_total)
+    def blocked(reason):return dict(scope,status='blocked',reason=reason,work=work,block_count=blocks_total,evidence_count=evidence,relations=rows)
     def valid(ns):
         return all(isinstance(n.get(axis),int) and isinstance(n.get('midi_key'),int) and isinstance(n.get('onset_tick'),int) and isinstance(n.get('release_tick'),int) and n['release_tick']>n['onset_tick'] for n in ns) and all(x['release_tick']<=y['onset_tick'] for x,y in zip(ns,ns[1:])) and len({n['id'] for n in ns})==len(ns)
     if any(not valid(ns) for _,ns in references+runs):return blocked('invalid_monophonic_coordinates')
@@ -178,4 +178,4 @@ def segmented_rewrites(references,runs,axis='midi_key',scales=((1,2),(1,1),(2,1)
 
 
 def summarize_segmented(report):
-    return dict({k:v for k,v in report.items() if k!='relations'},relation_count=len(report['relations']) if report['status']=='observed' else None)
+    return dict({k:v for k,v in report.items() if k!='relations'},relation_count=len(report['relations']) if isinstance(report.get('relations'),list) else None)

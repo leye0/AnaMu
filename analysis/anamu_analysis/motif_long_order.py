@@ -18,35 +18,46 @@ def maximal_retrogrades(runs, axis='midi_key', minimum=4, max_steps=8000000,
     Source indices increase, target indices decrease. Reflection of sounding
     intervals uses source durations and reversed inter-release gaps; attack
     reversal instead compares inter-onset gaps. No fixed length ceiling.
+    On a budget failure the relations already retained are returned with
+    status 'blocked' (partial, never complete).
     """
     if axis not in ('midi_key','diatonic_index','pitch_class') or minimum<3 or min(max_steps,max_pairs,max_evidence)<=0:
         raise ValueError('invalid scope')
     runs=sorted([(l,list(ns)) for l,ns in runs if ns],key=lambda r:(r[0],r[1][0]['onset_tick'],r[1][0]['id']))
     scope=dict(axis=axis,minimum=minimum,max_steps=max_steps,max_pairs=max_pairs,max_evidence=max_evidence)
-    def blocked(reason):return dict(scope,status='blocked',reason=reason)
+    steps=evidence=0;rows=[];counts=Counter()
+    def blocked(reason):
+        partial=sorted(rows,key=lambda x:(-x['attack_count'],x['source_run'],x['source_start'],x['response_run'],x['response_start'],x['sign'],x['basis']))
+        return dict(scope,status='blocked',reason=reason,relations=partial,counts=dict(counts),steps=steps,evidence_attacks=evidence)
     ids=[n['id'] for _,ns in runs for n in ns]
     if len(ids)!=len(set(ids)):return blocked('reused_note_identifiers')
     if any(n.get('midi_key') is None or (axis=='diatonic_index' and n.get(axis) is None) for _,ns in runs for n in ns):return blocked('missing_coordinate')
     if any(n['release_tick']<=n['onset_tick'] for _,ns in runs for n in ns) or any(a['release_tick']>b['onset_tick'] for _,ns in runs for a,b in zip(ns,ns[1:])):return blocked('invalid_monophonic_intervals')
     mod=lambda v:v%12 if axis=='pitch_class' else v
-    steps=evidence=0;rows=[];counts=Counter()
+    pc=axis=='pitch_class'
+    pitch_runs=[[_pitch(n,axis) for n in ns] for _,ns in runs]
+    onset_runs=[[n['onset_tick'] for n in ns] for _,ns in runs]
+    release_runs=[[n['release_tick'] for n in ns] for _,ns in runs]
     for r,(line,a) in enumerate(runs):
+        _ap,_ao,_ar=pitch_runs[r],onset_runs[r],release_runs[r]
         for s in range(r,len(runs)):
             other,b=runs[s]
+            _bp,_bo,_br=pitch_runs[s],onset_runs[s],release_runs[s]
             for i in range(len(a)-minimum+1):
                 for j in range(minimum-1,len(b)):
                     cap=min(len(a)-i,j+1,(j-i+1)//2 if r==s else len(a))
                     if cap<minimum:continue
+                    attack_num=_bo[j]-_bo[j-1];attack_den=_ao[i+1]-_ao[i]
+                    gate_num=_br[j]-_bo[j];gate_den=_ar[i]-_ao[i]
                     for sign in (1,-1):
-                        c=mod(_pitch(b[j],axis)-sign*_pitch(a[i],axis))
-                        attack=Fraction(b[j]['onset_tick']-b[j-1]['onset_tick'],a[i+1]['onset_tick']-a[i]['onset_tick'])
-                        gate=Fraction(b[j]['release_tick']-b[j]['onset_tick'],a[i]['release_tick']-a[i]['onset_tick'])
-                        def match(u,v,basis):
-                            if mod(_pitch(b[v],axis)-sign*_pitch(a[u],axis))!=c:return False
+                        _d=_bp[j]-sign*_ap[i];c=_d%12 if pc else _d
+                        def match(u,v,basis,_sign=sign,_c=c,_an=attack_num,_ad=attack_den,_gn=gate_num,_gd=gate_den,_i=i,_j=j):
+                            d=_bp[v]-_sign*_ap[u]
+                            if (d%12 if pc else d)!=_c:return False
                             if basis=='pitch':return True
-                            if basis=='attacks':return b[j]['onset_tick']-b[v]['onset_tick']==attack*(a[u]['onset_tick']-a[i]['onset_tick'])
-                            return (b[j]['release_tick']-b[v]['onset_tick']==gate*(a[u]['release_tick']-a[i]['onset_tick']) and
-                                    b[j]['release_tick']-b[v]['release_tick']==gate*(a[u]['onset_tick']-a[i]['onset_tick']))
+                            if basis=='attacks':return (_bo[_j]-_bo[v])*_ad==_an*(_ao[u]-_ao[_i])
+                            return ((_br[_j]-_bo[v])*_gd==_gn*(_ar[u]-_ao[_i]) and
+                                    (_br[_j]-_br[v])*_gd==_gn*(_ao[u]-_ao[_i]))
                         for basis in ('pitch','attacks','intervals'):
                             steps+=1
                             if steps>max_steps:return blocked('step_budget')
@@ -62,6 +73,7 @@ def maximal_retrogrades(runs, axis='midi_key', minimum=4, max_steps=8000000,
                             if len({_pitch(n,axis) for n in aa})<2:continue
                             evidence+=k
                             if len(rows)>=max_pairs or evidence>max_evidence:return blocked('output_or_evidence_budget')
+                            attack=Fraction(attack_num,attack_den);gate=Fraction(gate_num,gate_den)
                             attack_ok=all(match(i+t,j-t,'attacks') for t in range(k))
                             gate_ok=all(match(i+t,j-t,'intervals') for t in range(k))
                             rows.append(dict(basis=basis,source_run=r,response_run=s,source_line=line,response_line=other,
@@ -92,22 +104,37 @@ def rhythmic_permutation(a,b,axis='midi_key',sign=1,offset=0):
     if min(ga+gb+ia+ib)<=0:return None
     mod=lambda v:v%12 if axis=='pitch_class' else v
     x=[mod(sign*_pitch(n,axis)+offset) for n in a];y=[_pitch(n,axis) for n in b]
-    def compare(u,v,scale):
+    def _groups(u,v):
         def token(q):return tuple(q) if isinstance(q,tuple) else (q,)
-        if Counter(u)!=Counter(v):return None
-        return dict(scale=_rat(scale),same_order=u==v,reverse_order=u[::-1]==v,
-                    groups=[dict(token=list(token(k)),source_offsets=[i for i,z in enumerate(u) if z==k],response_offsets=[i for i,z in enumerate(v) if z==k]) for k in sorted(set(v))])
+        src={};dst={}
+        for i,z in enumerate(u):src.setdefault(z,[]).append(i)
+        for i,z in enumerate(v):dst.setdefault(z,[]).append(i)
+        return [dict(token=list(token(k)),source_offsets=src[k],response_offsets=dst[k]) for k in sorted(dst)]
+    def compare_scaled(raw,other,scale,total_raw,total_other):
+        # Multiset equality after scaling, checked on sorted integers:
+        # other == scale*raw (as multisets) iff sorted(other)*total_raw
+        # == sorted(raw)*total_other elementwise (positive scale).
+        if len(raw)!=len(other):return None
+        if any(o*total_raw!=r*total_other for r,o in zip(sorted(raw),sorted(other))):return None
+        scaled=[scale*v for v in raw]
+        return dict(scale=_rat(scale),same_order=scaled==other,reverse_order=scaled[::-1]==other,
+                    groups=_groups(scaled,other))
     gs=Fraction(sum(gb),sum(ga));ts=Fraction(sum(ib),sum(ia))
-    scaled=[gs*v for v in ga];scaled_gaps=[ts*v for v in ia]
+    gate_match=compare_scaled(ga,gb,gs,sum(ga),sum(gb));gap_match=compare_scaled(ia,ib,ts,sum(ia),sum(ib))
     # Integer target coordinates; failed matches never serialize Fractions.
-    gate_match=compare(scaled,gb,gs);gap_match=compare(scaled_gaps,ib,ts)
+    if sorted(zip(x,[v*sum(gb) for v in ga]))==sorted(zip(y,[v*sum(ga) for v in gb])):
+        scaled=[gs*v for v in ga]
+        joint=dict(scale=_rat(gs),same_order=list(zip(x,scaled))==list(zip(y,gb)),reverse_order=list(zip(x,scaled))[::-1]==list(zip(y,gb)),
+                   groups=_groups(list(zip(x,scaled)),list(zip(y,gb))))
+    else:
+        joint=None
     return dict(gates=gate_match,onset_gaps=gap_match,
-                joint_pitch_gates=compare(list(zip(x,scaled)),list(zip(y,gb)),gs),
+                joint_pitch_gates=joint,
                 common_scale=_rat(gs) if gate_match and gap_match and gs==ts else None)
 
 
 def summarize_long_order(report):
-    return dict({k:v for k,v in report.items() if k!='relations'},relation_count=len(report['relations']) if report['status']=='observed' else None)
+    return dict({k:v for k,v in report.items() if k!='relations'},relation_count=len(report['relations']) if isinstance(report.get('relations'),list) else None)
 
 
 def rhythmic_permutation_search(runs, minimum=4, maximum=12, max_windows=60000,
@@ -117,17 +144,20 @@ def rhythmic_permutation_search(runs, minimum=4, maximum=12, max_windows=60000,
     Gate and onset-gap multiset signatures are reduced by their gcd. Both
     direct and reverse exact orders are excluded as permutation-only witnesses.
     Overlapping occurrences are excluded by actual event membership.
+    On a budget failure the relations already retained are returned with
+    status 'blocked' (partial, never complete).
     """
     from math import gcd
     from itertools import combinations
     if not 3<=minimum<=maximum or min(max_windows,max_checks,max_pairs,max_evidence)<=0:raise ValueError('invalid scope')
     runs=sorted([(l,list(ns)) for l,ns in runs if ns],key=lambda r:(r[0],r[1][0]['onset_tick'],r[1][0]['id']))
     scope=dict(minimum=minimum,maximum=maximum,max_windows=max_windows,max_checks=max_checks,max_pairs=max_pairs,max_evidence=max_evidence)
-    def blocked(reason):return dict(scope,status='blocked',reason=reason)
+    count=checks=evidence=0;rows=[]
+    def blocked(reason):return dict(scope,status='blocked',reason=reason,window_count=count,checks=checks,evidence_attacks=evidence,relations=rows)
     ids=[n['id'] for _,ns in runs for n in ns]
     if len(ids)!=len(set(ids)):return blocked('reused_note_identifiers')
     if any(n['release_tick']<=n['onset_tick'] for _,ns in runs for n in ns) or any(a['release_tick']>b['onset_tick'] for _,ns in runs for a,b in zip(ns,ns[1:])):return blocked('invalid_monophonic_intervals')
-    index=defaultdict(list);count=checks=evidence=0;seen=set();rows=[]
+    index=defaultdict(list);seen=set()
     def key(seq):
         divisor=gcd(*seq)
         return tuple(sorted(v//divisor for v in seq))

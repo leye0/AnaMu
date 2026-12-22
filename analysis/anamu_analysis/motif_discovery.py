@@ -5,6 +5,7 @@ perceptual unit. Membership uses exact affine pitch and attack-time evidence;
 no chaining of approximate similarities establishes thematic identity.
 """
 from collections import defaultdict, Counter
+from math import gcd
 from .melodic_relations import interval_signature, compare_realizations, split_at_extended_silences
 
 
@@ -45,8 +46,9 @@ def discover_families(runs, axis='midi_key', min_attacks=4, max_attacks=32,
              'max_windows':max_windows,'max_memberships':max_memberships,
              'max_families':max_families,'max_edges':max_edges,
              'run_count':len(raw),'attack_count':sum(len(ns) for _,ns in raw)}
+    families=[];edges=[]
     def blocked(reason, **counts):
-        return dict(scope,status='blocked',reason=reason,**counts)
+        return dict(scope,status='blocked',reason=reason,families=families,containment_edges=edges,**counts)
     if any(axis not in n for _,ns in raw for n in ns):
         return blocked('missing_pitch_coordinate')
     ids = [n['id'] for _,ns in raw for n in ns]
@@ -58,21 +60,73 @@ def discover_families(runs, axis='midi_key', min_attacks=4, max_attacks=32,
     projected = [[dict(n,midi_key=n[axis]) for n in ns] for _,ns in raw]
     windows = sum(sum(max(0,len(ns)-length+1) for length in range(min_attacks,min(max_attacks,len(ns))+1))
                   for ns in projected)
-    if windows>max_windows:
-        return blocked('window_budget',window_count=windows)
+    _truncated=windows>max_windows
+    parrays=[([n['midi_key'] for n in ns],[n['onset_tick'] for n in ns],[n['release_tick'] for n in ns]) for ns in projected]
+    pdiffs=[([y-x for x,y in zip(ks,ks[1:])],[y-x for x,y in zip(os_,os_[1:])],
+             tuple((v>0)-(v<0) for v in (y-x for x,y in zip(ks,ks[1:])))) for ks,os_,_rl in parrays]
+    rawkeys=[[n['midi_key'] for n in ns] for _,ns in raw]
     index=defaultdict(list); rhythm_counts=Counter(); contour_counts=Counter(); eligible=0
-    for ri,ns in enumerate(projected):
+    if _truncated:
+        _count=0
+        for length in range(max_attacks,min_attacks-1,-1):
+            if _count>=max_windows:break
+            for ri,ns in enumerate(projected):
+                if _count>=max_windows:break
+                if length>len(ns):continue
+                _idiff,_odiff,_signs=pdiffs[ri]
+                for start in range(len(ns)-length+1):
+                    if _count>=max_windows:break
+                    _count+=1
+                    intervals=tuple(_idiff[start:start+length-1])
+                    _gaps=tuple(_odiff[start:start+length-1])
+                    if not _gaps or min(_gaps)<=0 or not any(intervals):
+                        continue
+                    _div=gcd(*_gaps); gaps=tuple(g//_div for g in _gaps)
+                    canonical,orientation=_canonical(intervals)
+                    shape,_=_canonical(tuple(_signs[start:start+length-1]))
+                    rhythm_counts[length,gaps]+=1; contour_counts[length,shape]+=1; eligible+=1
+                    index[length,canonical,gaps].append((ri,start,orientation))
+    for ri,ns in ([] if _truncated else enumerate(projected)):
+        _idiff,_odiff,_signs=pdiffs[ri]
         for length in range(min_attacks,min(max_attacks,len(ns))+1):
             for start in range(len(ns)-length+1):
-                seq=ns[start:start+length]
-                sig=interval_signature(seq)
-                if sig is None:
+                intervals=tuple(_idiff[start:start+length-1])
+                _gaps=tuple(_odiff[start:start+length-1])
+                if not _gaps or min(_gaps)<=0 or not any(intervals):
                     continue
-                intervals,gaps=sig; canonical,orientation=_canonical(intervals)
-                shape,_=_canonical(tuple((v>0)-(v<0) for v in intervals))
+                _div=gcd(*_gaps); gaps=tuple(g//_div for g in _gaps)
+                canonical,orientation=_canonical(intervals)
+                shape,_=_canonical(tuple(_signs[start:start+length-1]))
                 rhythm_counts[length,gaps]+=1; contour_counts[length,shape]+=1; eligible+=1
                 index[length,canonical,gaps].append((ri,start,orientation))
-    families=[]; lookup={}; memberships=0
+    lookup={}; memberships=0
+    def compute_edges(fams):
+        _edges=[]
+        for parent in fams:
+            length=parent['attack_count']-1
+            if length<min_attacks:
+                continue
+            # Immediate subwindows retain their offset and occurrence mapping.
+            for offset in (0,1):
+                mapped=defaultdict(list)
+                for pi,o in enumerate(parent['occurrences']):
+                    hit=lookup.get((o['run_index'],o['start_attack']+offset,length))
+                    if hit is not None:
+                        child,ci=hit;mapped[child].append([pi,ci])
+                for child,pairs in sorted(mapped.items()):
+                    target=fams[child]
+                    all_parent=len(pairs)==len(parent['occurrences'])
+                    all_child=len({p[1] for p in pairs})==len(target['occurrences'])
+                    if len(pairs)<2 or not all_parent:
+                        continue
+                    if len(_edges)>=max_edges:
+                        return _edges,True
+                    if all_child:
+                        target['closed_within_search_bounds']=False
+                    _edges.append({'parent_family':parent['family_index'],'child_family':child,
+                                   'child_offset':offset,'occurrence_mapping':pairs,
+                                   'all_child_occurrences_contained':all_child})
+        return _edges,False
     # Longest first, then lexicographic signature. No arbitrary weighted score.
     for (length,intervals,gaps),sites in sorted(index.items(),key=lambda x:(-x[0][0],x[0][1:])):
         if len(sites)<2:
@@ -82,6 +136,7 @@ def discover_families(runs, axis='midi_key', min_attacks=4, max_attacks=32,
             continue
         memberships+=len(sites)
         if len(families)>=max_families or memberships>max_memberships:
+            edges,_over=compute_edges(families)
             return blocked('family_or_membership_budget',window_count=windows,
                            eligible_windows=eligible,family_count=len(families),memberships=memberships)
         fid=len(families)
@@ -89,15 +144,23 @@ def discover_families(runs, axis='midi_key', min_attacks=4, max_attacks=32,
         ref_run,ref_start,ref_orientation=sites[0]
         reference=projected[ref_run][ref_start:ref_start+length]
         actual_ref=raw[ref_run][1][ref_start:ref_start+length]
+        _rk,_ro,_rr=parrays[ref_run]; _rk=_rk[ref_start:ref_start+length];_ro=_ro[ref_start:ref_start+length];_rr=_rr[ref_start:ref_start+length]
+        _raw_ref=rawkeys[ref_run][ref_start:ref_start+length]
         independent=set(independent); members=[]
         for ri,start,orientation in sites:
             notes=raw[ri][1][start:start+length]
             sign=orientation*ref_orientation
-            relation=compare_realizations(reference,projected[ri][start:start+length],sign)
-            if relation is None:
+            _ck,_co,_cr=parrays[ri]; _ck=_ck[start:start+length];_co=_co[start:start+length];_cr=_cr[start:start+length]
+            _off=_ck[0]-sign*_rk[0]
+            _A1=_ro[1]-_ro[0];_B1=_co[1]-_co[0]
+            _g=gcd(_B1,_A1)
+            if any(_ck[q]!=sign*_rk[q]+_off for q in range(length)) or any((_co[q]-_co[0])*_A1!=_B1*(_ro[q]-_ro[0]) for q in range(length)):
                 raise ValueError('canonical signature inconsistent with affine evaluator')
-            chromatic_offset=notes[0]['midi_key']-sign*actual_ref[0]['midi_key']
-            residuals=[y['midi_key']-sign*x['midi_key']-chromatic_offset for x,y in zip(actual_ref,notes)]
+            relation={'pitch_affine_offset':_off,'time_scale':[_B1//_g,_A1//_g],
+                      'duration_matches_by_attack':[(_cr[q]-_co[q])*_A1==_B1*(_rr[q]-_ro[q]) for q in range(length)]}
+            _raw_notes=rawkeys[ri][start:start+length]
+            chromatic_offset=_raw_notes[0]-sign*_raw_ref[0]
+            residuals=[y-sign*x-chromatic_offset for x,y in zip(_raw_ref,_raw_notes)]
             member={'run_index':ri,'start_attack':start,'line':raw[ri][0],
                     'span_ticks':[notes[0]['onset_tick'],notes[-1]['release_tick']],
                     'note_ids':[n['id'] for n in notes],
@@ -116,31 +179,11 @@ def discover_families(runs, axis='midi_key', min_attacks=4, max_attacks=32,
                          'rhythm_only_window_count':rhythm_counts[length,gaps],
                          'contour_only_window_count':contour_counts[length,shape],
                          'closed_within_search_bounds':True})
-    edges=[]
-    for parent in families:
-        length=parent['attack_count']-1
-        if length<min_attacks:
-            continue
-        # Immediate subwindows retain their offset and occurrence mapping.
-        for offset in (0,1):
-            mapped=defaultdict(list)
-            for pi,o in enumerate(parent['occurrences']):
-                hit=lookup.get((o['run_index'],o['start_attack']+offset,length))
-                if hit is not None:
-                    child,ci=hit;mapped[child].append([pi,ci])
-            for child,pairs in sorted(mapped.items()):
-                target=families[child]
-                all_parent=len(pairs)==len(parent['occurrences'])
-                all_child=len({p[1] for p in pairs})==len(target['occurrences'])
-                if len(pairs)<2 or not all_parent:
-                    continue
-                if len(edges)>=max_edges:
-                    return blocked('edge_budget',window_count=windows,family_count=len(families),edges=len(edges))
-                if all_child:
-                    target['closed_within_search_bounds']=False
-                edges.append({'parent_family':parent['family_index'],'child_family':child,
-                              'child_offset':offset,'occurrence_mapping':pairs,
-                              'all_child_occurrences_contained':all_child})
+    edges,_over=compute_edges(families)
+    if _over:
+        return blocked('edge_budget',window_count=windows,family_count=len(families),edges=len(edges))
+    if _truncated:
+        return blocked('window_budget',window_count=windows,eligible_windows=eligible,memberships=memberships)
     return dict(scope,status='observed',window_count=windows,eligible_windows=eligible,
                 memberships=memberships,families=families,containment_edges=edges,
                 closed_family_count=sum(f['closed_within_search_bounds'] for f in families),

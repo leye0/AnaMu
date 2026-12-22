@@ -47,21 +47,32 @@ def compare_realizations(a,b,sign):
     """Evaluate complete selected sequences under one pitch/time transform."""
     if len(a)!=len(b) or len(a)<2 or sign not in (-1,1):
         return None
-    if interval_signature(a) is None or interval_signature(b) is None:
+    am=[n['midi_key'] for n in a];bm=[n['midi_key'] for n in b]
+    aon=[n['onset_tick'] for n in a];bon=[n['onset_tick'] for n in b]
+    arel=[n['release_tick'] for n in a];brel=[n['release_tick'] for n in b]
+    a_int=[y-x for x,y in zip(am,am[1:])];a_gaps=[y-x for x,y in zip(aon,aon[1:])]
+    b_int=[y-x for x,y in zip(bm,bm[1:])];b_gaps=[y-x for x,y in zip(bon,bon[1:])]
+    if min(a_gaps)<=0 or min(b_gaps)<=0 or not any(a_int) or not any(b_int):
         return None
-    params=affine_parameters(a,b,sign)
-    if not all(matches_note(x,y,params) for x,y in zip(a,b)):
+    offset=bm[0]-sign*am[0]
+    if any(bm[i]!=sign*am[i]+offset for i in range(len(a))):
         return None
-    _,offset,scale,_=params
-    durations=[y['release_tick']-y['onset_tick']==scale*(x['release_tick']-x['onset_tick']) for x,y in zip(a,b)]
+    # Affine time map through the first two attacks, checked by integer
+    # cross-multiplication: bon[i]-bon[0] == (B1/A1)*(aon[i]-aon[0]).
+    A1=a_gaps[0];B1=b_gaps[0]
+    if any((bon[i]-bon[0])*A1!=B1*(aon[i]-aon[0]) for i in range(len(a))):
+        return None
+    g=gcd(B1,A1)
+    scale_num,scale_den=B1//g,A1//g
+    durations=[(brel[i]-bon[i])*A1==B1*(arel[i]-aon[i]) for i in range(len(a))]
     return {'pitch_transform':'direct_transposition' if sign==1 else 'interval_inversion',
             'pitch_affine_sign':sign,'pitch_affine_offset':offset,
-            'first_pitch_difference_semitones':b[0]['midi_key']-a[0]['midi_key'],
-            'time_scale':[scale.numerator,scale.denominator],
+            'first_pitch_difference_semitones':bm[0]-am[0],
+            'time_scale':[scale_num,scale_den],
             'all_key_durations_scale':all(durations),
             'duration_matches_by_attack':durations,
-            'source_intervals_semitones':[y['midi_key']-x['midi_key'] for x,y in zip(a,a[1:])],
-            'response_intervals_semitones':[y['midi_key']-x['midi_key'] for x,y in zip(b,b[1:])]}
+            'source_intervals_semitones':a_int,
+            'response_intervals_semitones':b_int}
 
 
 def occurrence(line,notes):

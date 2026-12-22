@@ -36,6 +36,19 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
 - [x] **Traits calculés sur les 50 morceaux aveugles + texte généré depuis les traits (L2 v1)** : les 24 définitions de `language/traits/` calculées par lecture MIDI directe (`corpus/pop/tools/calculer_traits50.py` → `corpus/pop/genre/traits-calcules-50.json`), phrases générées par gabarits (`generer_texte_traits.py` → `corpus/pop/genre/analyses-depuis-traits/a01-a50.md`). Confrontation mesurable aux 50 aveugles (`confrontation_traits_aveugles.py`) : durée 47/50 et métrique 49/50 concordantes ; tempo écrit 27/50 en ±10 % strict, l'essentiel des écarts étant des ratios ~2× (temps double/demi-temps perçu vs écrit) — ambiguïté réelle, pas un bug de calcul. Limites connues : fichiers type-0 à canal unique dégradant les traits par canal ; gabarits v1 encore inégaux (slots non portés résiduels). **Diagnostic moteur (22 déc.)** : les profils `analyse-piece` lancés sans `--midi-profile gm1` bloquaient 18 détecteurs sur 41 (« pitched/percussive channel semantics not declared », `detectors.py:run_detectors`) — harmonie, forme, motifs, contrepoint muets, 848 traits sur Bad Guy au lieu de 2543 avec gm1 (zéro axe vide, `sonority_candidates` 413 observations, `contrapuntal_context` 355…). Reste bloqué légitimement sans entrées additionnelles : audio_* / spectral_* (audio), score_* (partition), performance_setup. Toute production de profils moteur doit passer `--midi-profile gm1`.
 - [ ] Promotion éventuelle en annotations signées après contrôle (chantier 57, étape verdicts)
 
+## CLI — première lecture musicale intégrée (22 décembre)
+
+- `analyse-piece --midi-profile gm1 --format lecture` : collections nommées
+  localisées, retours, activité des couches, registres/intervalles et familles
+  motiviques du moteur, avec texte français et preuves JSON. Correction des
+  faux blocages dus aux doublons synchrones, reprise des optimisations
+  motiviques locales, cache d'affectations et allocations de rapport réduites.
+  Parcours complets relus sur **a07 et a19 seulement** ; lecture a07 : 90,8 s /
+  0,94 Go, a19 : 109,1 s / 1,23 Go ; JSON historique léger a07 : 124,3 s /
+  1,12 Go. Voir [preuves et limites](analysis/examples/cli-musical-reading-execution.md).
+  Les fonctions de sections, les interprétations harmoniques et la couverture
+  exhaustive des sujets Gemini et des cours restent ouvertes.
+
 ## Restes connus
 
 - Pilote MusicBrainz lot100 : 90/100 en cache privé (124 réponses), abandonné sans fichier de sortie — assumé, voir décision ci-dessus.
