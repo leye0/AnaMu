@@ -10,6 +10,59 @@ from itertools import combinations
 from math import gcd
 
 
+def single_pitch_attack_runs(notes):
+    """Keep single-pitch attack groups; polyphonic attacks are explicit barriers.
+
+    No highest-note selection, gate clipping or voice assignment. Literal
+    unison multiplicity retains every source ID. A run is an attack trajectory,
+    not a certified monophonic sounding voice or a perceived phrase.
+    """
+    groups = defaultdict(list)
+    for note in notes:
+        groups[note['onset_tick']].append(note)
+    runs, current, barriers = [], [], []
+    for tick, group in sorted(groups.items()):
+        keys = sorted({note['midi_key'] for note in group})
+        ids = sorted(note['id'] for note in group)
+        if len(keys) != 1:
+            if current:
+                runs.append(current)
+                current = []
+            barriers.append({'tick': tick, 'midi_keys': keys, 'source_note_ids': ids})
+            continue
+        current.append({'id': ids[0], 'source_note_ids': ids,
+                        'onset_tick': tick, 'midi_key': keys[0]})
+    if current:
+        runs.append(current)
+    return {'runs': runs, 'polyphonic_barriers': barriers,
+            'attack_group_count': len(groups),
+            'single_pitch_group_count': sum(len(run) for run in runs)}
+
+
+def attack_contour(notes):
+    """Chromatic direction and interval counts on a supplied attack trajectory."""
+    intervals = [b['midi_key'] - a['midi_key'] for a, b in zip(notes, notes[1:])]
+    signs = [(delta > 0) - (delta < 0) for delta in intervals if delta]
+    changes = [a != b for a, b in zip(signs, signs[1:])]
+    if not intervals:
+        shape = 'single_attack'
+    elif not signs:
+        shape = 'repeated_pitch'
+    elif all(sign == 1 for sign in signs):
+        shape = 'ascending'
+    elif all(sign == -1 for sign in signs):
+        shape = 'descending'
+    elif sum(changes) == 1:
+        shape = 'arch' if signs[0] == 1 else 'valley'
+    else:
+        shape = 'mixed'
+    return {'shape': shape, 'intervals_semitones': intervals,
+            'repeated_intervals': intervals.count(0),
+            'step_intervals': sum(0 < abs(delta) <= 2 for delta in intervals),
+            'larger_intervals': sum(abs(delta) > 2 for delta in intervals),
+            'direction_changes': sum(changes)}
+
+
 def interval_signature(notes):
     """Signed intervals and reduced positive inter-onset proportions."""
     intervals=tuple(b['midi_key']-a['midi_key'] for a,b in zip(notes,notes[1:]))

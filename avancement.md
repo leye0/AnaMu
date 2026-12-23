@@ -62,6 +62,13 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
   la quinte sans tierce initiale n'est pas complétée. Validation sur a07 et
   a19, JSON historique a07 toujours sous 2 Gio/25 Mio. [Preuves et limites](analysis/examples/observed-chord-cores-execution.md).
 
+- **Retours contextualisés** : cycles harmoniques par source, cellules
+  linéaires concordantes, hypothèses de sections récurrentes et lectures
+  tonales conditionnelles dans le CLI. Sur a19, trois blocs Sol–Ré–La–Fa♯
+  mineur de huit cycles ; 417 attaques à hauteur unique récupérées malgré
+  les attaques polyphoniques. Comparaison des densités et registres par
+  retour, sans score de climax. [Preuves et limites](analysis/examples/contextual-returns-execution.md).
+
 ## Restes connus
 
 - Pilote MusicBrainz lot100 : 90/100 en cache privé (124 réponses), abandonné sans fichier de sortie — assumé, voir décision ci-dessus.

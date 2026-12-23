@@ -259,6 +259,23 @@ relations déjà calculées doivent encore être mobilisées pour ces descriptio
 Les limites de §3.4 restent à examiner ; les données motiviques complètes
 restent volumineuses même si le format lecture évite de toutes les sérialiser.
 
+### Retours contextualisés — progression, fragments et axes indépendants
+
+Le CLI fournit maintenant les cycles d'accords attaqués par source, leurs
+retours synchronisés et des lectures en degrés conditionnelles via le noyau
+tonal commun. Sur a19, trois blocs de huit cycles Sol–Ré–La–Fa♯ mineur sont
+retrouvés ; la grille G–D–A–Bm annoncée par Gemini n'est pas imposée aux notes.
+La concordance avec une deuxième couche harmonique et les cellules linéaires
+répétées soutient une hypothèse de refrain, avec des alternatives explicites.
+Les fins sont des prédictions de grille, distinctes des relâchements MIDI.
+
+Les 417 attaques à hauteur unique de la piste 3 / canal 3 d'a19 sont
+conservées malgré 36 attaques polyphoniques ; aucune voix supérieure n'est
+extraite des accords. Les retours sont comparés séparément par densité,
+registre et couches avec attaques. Cette lecture contextuelle ne modifie
+pas le contrat strict des familles motiviques ni ne résout toute la forme.
+[Résultats, sources académiques, coûts et limites](analysis/examples/contextual-returns-execution.md).
+
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
 Limites moteur mesurées (session du 22 décembre, confrontation §3.2) :

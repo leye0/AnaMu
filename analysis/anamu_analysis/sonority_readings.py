@@ -75,6 +75,21 @@ def observed_core_readings(keys):
         for root, quality, core, additional, extras in _core_readings(pcs)]
 
 
+def chord_options(keys):
+    """Common normalized candidates for literal/complete-core chord streams."""
+    exact = named_readings(keys)
+    if exact:
+        return [{'root_pc': row['candidate_root_pitch_class'],
+                 'quality': (_HISTORICAL_QUALITIES[row['pitch_set_template']].value
+                             if row['pitch_set_template'] in _HISTORICAL_QUALITIES else 'open_fifth'),
+                 'label_fr': row['label_fr'], 'basis': 'exact_attacked_collection',
+                 'additional_pitch_classes': []} for row in exact]
+    return [{'root_pc': row['candidate_root_pitch_class'], 'quality': row['quality'],
+             'label_fr': row['label_fr'], 'basis': 'complete_attacked_core',
+             'additional_pitch_classes': row['additional_pitch_classes']}
+            for row in observed_core_readings(keys)]
+
+
 @lru_cache(maxsize=4096)
 def _pitch_set_readings(pcs):
     """Return every exact match, including symmetric/relative alternatives."""
