@@ -2486,12 +2486,19 @@ def _new_profile_row(name):
             "bytes_by_kind": {}, "observations_by_kind": {}, "error": None}
 
 
-def _profile_finish(row, status, observations, error=None):
+def _profile_finish(row, status, observations, error=None, *, sizes=True):
     row["status"] = status
     row["error"] = error
     if error is not None:
         return row
     row["observations_emitted"] = len(observations)
+    if not sizes:
+        row['serialized_bytes'] = None
+        row['bytes_by_kind'] = {}
+        row['observations_by_kind'] = dict(Counter(
+            item.get('kind', 'unknown') if isinstance(item, dict) else 'unknown'
+            for item in observations))
+        return row
     total = 0
     for item in observations:
         size = _serialized_bytes(item)
@@ -2518,7 +2525,7 @@ def _draw_progress(idx, total, name):
         print(f"[{idx}/{total}] {name}", file=sys.stderr, flush=True)
 
 
-def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None, profile=None, progress=False):
+def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None, profile=None, progress=False, profile_sizes=True):
     result, execution = [], []
     profile_rows = [] if profile is not None else None
     def _begin(name):
@@ -2531,7 +2538,9 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         if row is None:
             return
         row["seconds_wall"] = time.perf_counter() - tick
-        _profile_finish(row, status, list(observations), error)
+        started = time.perf_counter()
+        _profile_finish(row, status, list(observations), error, sizes=profile_sizes)
+        row['instrumentation_seconds_wall'] = time.perf_counter() - started
     cached_observations, jazz_ornament_episodes = {}, []
     for _idx, (name, fn) in enumerate(DETECTORS.items(), 1):
         _row, _tick = _begin(name)
@@ -2618,7 +2627,7 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
             cached_observations["contrapuntal_context"] = contrapuntal_observations
             if _cache_row is not None:
                 _cache_row["seconds_wall"] += time.perf_counter() - _cache_tick
-                _profile_finish(_cache_row, _cache_row["status"] or "executed", contrapuntal_observations)
+                _profile_finish(_cache_row, _cache_row["status"] or "executed", contrapuntal_observations, sizes=profile_sizes)
             jazz_ornament_episodes = [episode for observation in contrapuntal_observations
                 if observation.get("kind") == "pair_ornament_episodes"
                 for episode in observation.get("observed", {}).get("episodes", [])]
@@ -2678,9 +2687,10 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
     if profile_rows is not None:
         profile.clear()
         profile.update({"detectors": profile_rows,
+                        'measurement_mode': 'timings_and_sizes' if profile_sizes else 'timings_and_counts',
                         "total_seconds_wall": sum(r["seconds_wall"] for r in profile_rows),
                         "observations_emitted": sum(r["observations_emitted"] for r in profile_rows),
-                        "serialized_bytes": sum(r["serialized_bytes"] for r in profile_rows)})
+                        "serialized_bytes": sum(r["serialized_bytes"] for r in profile_rows) if profile_sizes else None})
     return result, execution
 
 

@@ -20,10 +20,15 @@ def transform(values, sign, offset, retrograde=False):
 
 def set_transformations(source, target):
     source, target = pitch_classes(source), pitch_classes(target)
+    return [{'sign': sign, 'offset': n} for sign,n in _set_transformations(source,target)]
+
+
+@lru_cache(maxsize=4096)
+def _set_transformations(source, target):
     if not source or len(source) != len(target):
-        return []
-    return [{'sign': sign, 'offset': n} for sign in (1, -1) for n in range(12)
-            if pitch_classes(transform(source, sign, n)) == target]
+        return ()
+    return tuple((sign,n) for sign in (1, -1) for n in range(12)
+                 if pitch_classes(transform(source, sign, n)) == target)
 
 
 def normal_order(values):

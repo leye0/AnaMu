@@ -1,5 +1,11 @@
 # AnaMu — volet indépendant de mise en commun et d'analyse
 
+L'accélérateur natif facultatif s'installe avec
+`python -m pip install -e './analysis[performance]'` depuis la racine.
+`--profile-detectors` mesure les temps et les comptes sans sérialiser les
+preuves pour mesurer leur taille ; `--profile-detector-sizes` ajoute cette
+mesure coûteuse. Voir les [mesures et vérifications musicales](examples/cli-performance-execution.md).
+
 ## Base récupérée — 20 décembre 2026
 
 Le [bilan de reprise](recovery/README.md) décrit la consolidation des branches. Le moteur `anamu_analysis` conserve ses lecteurs, ses concepts et ses parcours. Les opérateurs récupérés sont dans `anamu`, le prototype alternatif est conservé dans le tag d’archive, hors du package actif. Les appels de `anamu_analysis.application_bridge` exposent les données réelles du moteur sous les contrats applicatifs récupérés.

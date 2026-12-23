@@ -1,6 +1,6 @@
 # Avancement — chantiers 101/102 (fichier vivant, tenu par l'orchestrateur)
 
-Mis à jour : 22 décembre 2026 (R3 terminée, 1285/1331 résolues — reste la relecture humaine).
+Mis à jour : 23 décembre 2026 (R3 terminée, 1285/1331 résolues — reste la relecture humaine).
 
 ## Décisions
 
@@ -68,6 +68,14 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
   mineur de huit cycles ; 417 attaques à hauteur unique récupérées malgré
   les attaques polyphoniques. Comparaison des densités et registres par
   retour, sans score de climax. [Preuves et limites](analysis/examples/contextual-returns-execution.md).
+
+- **Vitesse du CLI, 23 décembre** : appariements alternatifs par graphe
+  résiduel, réemploi des géométries rythmiques et de collections,
+  chronométrage dissocié des tailles, extra natif `performance` pour les
+  empreintes compatibles. a07 : lecture 52,2 s, JSON 71,5 s (contre
+  128,6 s pour le précédent JSON instrumenté). Les 11 559 traits décodés
+  sont identiques hors empreintes du code et instrumentation ; objectif
+  10 s encore ouvert. [Mesures et portée](analysis/examples/cli-performance-execution.md).
 
 ## Restes connus
 

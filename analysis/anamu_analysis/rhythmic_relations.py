@@ -1,5 +1,6 @@
 """Exact timing and encoded accent relations, independent of MIDI and perception."""
 from fractions import Fraction
+from functools import lru_cache
 from itertools import combinations
 
 
@@ -38,13 +39,23 @@ def accent_relations(slots):
     return result
 
 
-def nearest_grid(tick, origin, unit):
-    """Signed residuals from an explicitly supplied grid; keep equidistant choices."""
-    pos = Fraction(tick-origin, unit)
+@lru_cache(maxsize=8192, typed=True)
+def _nearest_relative(delta, unit):
+    """Immutable, bounded cache of exact geometry, with no event identity."""
+    pos = Fraction(delta, unit)
     lo = pos.numerator//pos.denominator
-    offsets = [(i, Fraction(tick-origin)-i*unit) for i in (lo, lo+1)]
+    offsets = [(i, Fraction(delta)-i*unit) for i in (lo, lo+1)]
     best = min(abs(delta) for _, delta in offsets)
-    return [(i, delta) for i, delta in offsets if abs(delta)==best]
+    return tuple((i, delta) for i, delta in offsets if abs(delta)==best)
+
+
+def nearest_grid(tick, origin, unit):
+    """Signed residuals from an explicitly supplied grid; keep equidistant choices.
+
+    Return a fresh list: cached immutable pairs never expose mutable state.
+    Numeric argument types remain distinct in the cache.
+    """
+    return list(_nearest_relative(tick-origin, unit))
 
 
 def layer_relation(first, second):

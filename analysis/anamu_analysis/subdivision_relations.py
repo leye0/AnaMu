@@ -1,6 +1,7 @@
 """Exact alternative subdivisions and anchored unequal pairs, without quantization."""
 from fractions import Fraction
 from collections import Counter
+from .rhythmic_relations import nearest_grid
 
 
 DIVISIONS = (2, 3, 4, 5, 6, 8)
@@ -94,33 +95,34 @@ def cell_grid_evidence(dates, start, end, division):
         raise ValueError('positive cell and subdivision >=2 required')
     step=length/division
     assigned=[]
+    choices_by_date=[]
+    errors=[]
+    informative=False
+    half=Fraction(1,2)
     for tick in sorted(dates):
         if not start<=tick<end:
             continue
-        phase=(Fraction(tick)-start)/step
-        lo=phase.numerator//phase.denominator
-        choices=[(i,Fraction(tick)-start-i*step) for i in (lo,lo+1)]
-        best=min(abs(v) for _,v in choices)
-        nearest=[(i,v) for i,v in choices if abs(v)==best]
+        nearest=nearest_grid(tick,start,step)
+        choices_by_date.append(nearest)
+        errors.append(abs(nearest[0][1]))
+        informative=informative or Fraction(tick)!=start
         assigned.append({'tick':rational(tick),'nearest':[
             {'slot':i,'residual_ticks':rational(v)} for i,v in nearest]})
     def complete_with(tolerance):
         slots=[]
-        for item in assigned:
-            options=item['nearest']
-            if len(options)!=1 or abs(Fraction(*options[0]['residual_ticks']))>tolerance:
+        for options,error in zip(choices_by_date,errors):
+            if len(options)!=1 or error>tolerance:
                 return False
-            slots.append(options[0]['slot'])
+            slots.append(options[0][0])
         return len(slots)==division and set(slots)==set(range(division))
-    exact=sum(any(Fraction(*v['residual_ticks'])==0 for v in a['nearest']) for a in assigned)
-    close=sum(any(abs(Fraction(*v['residual_ticks']))<=Fraction(1,2) for v in a['nearest']) for a in assigned)
-    informative=any(Fraction(*a['tick'])!=start for a in assigned)
-    internal_close=[any(0<=v['slot']<division and abs(Fraction(*v['residual_ticks']))<=Fraction(1,2)
-                        for v in a['nearest']) for a in assigned]
-    non_origin_close=any(0<v['slot']<division and abs(Fraction(*v['residual_ticks']))<=Fraction(1,2)
-                         for a in assigned for v in a['nearest'])
+    exact=sum(error==0 for error in errors)
+    close=sum(error<=half for error in errors)
+    internal_close=[error<=half and any(0<=slot<division for slot,_ in options)
+                    for options,error in zip(choices_by_date,errors)]
+    non_origin_close=any(error<=half and any(0<slot<division for slot,_ in options)
+                         for options,error in zip(choices_by_date,errors))
     full=complete_with(0)
-    rounded=complete_with(Fraction(1,2))
+    rounded=complete_with(half)
     # A complete observed lattice also admits multiple ordered factorisations.
     # Keep them only as geometry; no hierarchical accent or written tuplet inferred.
     return {'divisions':division,'step_ticks':rational(step),
