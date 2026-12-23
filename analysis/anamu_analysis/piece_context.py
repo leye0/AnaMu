@@ -5,13 +5,17 @@ It is equally usable to evaluate a proposed repeated progression. MIDI
 adaptation preserves barriers, source partitions and competing chord readings.
 """
 from collections import defaultdict
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 
 from .melodic_relations import single_pitch_attack_runs, attack_contour
 from .sonority_readings import chord_options
+from .section_relations import regional_line_profile, common_preceding_suffix, key_down_gaps
+from .percussion_relations import measure_grid
 
 
 SOURCES = [
+    {"path": "docs/courses/berklee/AR-111.md",
+     "heading": "Q3 — Transition et fin : une fonction de section dépend de ce qui précède **et** suit"},
     {"path": "docs/courses/mcgill/MUCO-242.md",
      "heading": "Q1 — Continuité formelle : de la phrase à une région plus vaste"},
     {"path": "docs/courses/mcgill/MUCO-242.md",
@@ -158,6 +162,7 @@ def _region_profile(layers, starts, span, ppq):
         result.append({'source': list(source), 'note_attack_count': len(selected),
             'attacks_per_written_quarter': len(selected) * ppq / (b - a),
             'pitch_range': [pitches[0], pitches[-1]],
+            'linear_attack_profile': regional_line_profile(selected),
             'source_note_ids': [note['id'] for note in selected]})
     return result
 
@@ -263,6 +268,131 @@ def _section_hypotheses(families, layers, starts, features, seconds):
     return results
 
 
+def _preparation_contexts(sections, families, layers, starts, features, seconds, maximum_measures=8):
+    """Compare bounded, unquantized attack contexts before homologous returns.
+
+    A shared suffix has a located beginning only if earlier contexts differ.
+    Its formal role remains a hypothesis; a repeated accompaniment alone
+    cannot make the entire preceding verse into a prechorus.
+    """
+    grid = measure_grid(features)
+    if not grid:
+        return {'status': 'missing_or_conflicting_measure_grid', 'preparations': []}
+    dates = [m['span_ticks'][0] for m in grid]
+    layouts = {}
+    for source, notes in layers.items():
+        source_rows = []
+        for measure in grid:
+            a, b = measure['span_ticks']
+            selected = notes[bisect_left(starts[source], a):bisect_left(starts[source], b)]
+            source_rows.append((tuple(measure['signature']), b - a,
+                tuple(sorted((n['onset_tick'] - a, n['midi_key']) for n in selected))))
+        layouts[source] = source_rows
+    preparations, interstitials = [], []
+    all_layers = defaultdict(list)
+    for note in features['notes']:
+        all_layers[(note['track'], note['channel'])].append(note)
+    for section in sections:
+        family_index = section['family_index']
+        blocks = families[family_index]['blocks']
+        indices = [bisect_right(dates, block['span_ticks'][0]) - 1 for block in blocks]
+        if any(i <= 0 for i in indices):
+            continue
+        # Do not cross the previous occurrence or an undefined/partial measure.
+        windows = []
+        for k, i in enumerate(indices):
+            lower = blocks[k - 1]['span_ticks'][1] if k else 0
+            begin = i
+            while (begin > 0 and i - begin < maximum_measures and
+                   grid[begin - 1]['span_ticks'][0] >= lower and
+                   not grid[begin - 1]['partial'] and
+                   grid[begin - 1]['span_ticks'][1] == grid[begin]['span_ticks'][0]):
+                begin -= 1
+            windows.append((begin, i))
+        witnesses = []
+        for source, rows in sorted(layouts.items()):
+            relation = common_preceding_suffix([rows[a:b] for a, b in windows])
+            length = relation['length']
+            # Ignore a suffix consisting solely of absent attacks and trim
+            # leading empty bars, whose absence cannot locate preparation.
+            while length and not rows[indices[0] - length][2]:
+                length -= 1
+            if not length or not relation['beginning_observed']:
+                continue
+            spans = [[grid[i - length]['span_ticks'][0], grid[i]['span_ticks'][0]] for i in indices]
+            witnesses.append({'source': list(source), 'shared_measure_count': length,
+                'common_suffix_including_leading_empty_measures': relation['length'],
+                'earlier_differing_measure_contexts': [{
+                    'span_ticks': grid[i - relation['length'] - 1]['span_ticks'],
+                    'signature': list(rows[i - relation['length'] - 1][0]),
+                    'pitch_attacks_relative_to_measure': list(rows[i - relation['length'] - 1][2]),
+                    'source_note_ids': [n['id'] for n in layers[source][
+                        bisect_left(starts[source], grid[i - relation['length'] - 1]['span_ticks'][0]):
+                        bisect_left(starts[source], grid[i - relation['length'] - 1]['span_ticks'][1])]]}
+                    for i in indices],
+                'span_ticks': spans, 'span_seconds': [seconds(span) for span in spans],
+                'match': 'exact_pitch_attack_multiset_and_meter_not_gates_or_velocity',
+                'source_note_ids_by_occurrence': [[n['id'] for n in layers[source][
+                    bisect_left(starts[source], a):bisect_left(starts[source], b)]] for a, b in spans]})
+        if not witnesses:
+            continue
+        length = max(w['shared_measure_count'] for w in witnesses)
+        occurrences = []
+        for block, i in zip(blocks, indices):
+            span = [grid[i - length]['span_ticks'][0], grid[i]['span_ticks'][0]]
+            gaps = key_down_gaps(features['notes'], [span[0], block['span_ticks'][0]])
+            terminal_gaps = []
+            for source, notes in sorted(all_layers.items()):
+                relevant = [n for n in notes if n['onset_tick'] < block['span_ticks'][0] and
+                            (n.get('release_tick') is None or n['release_tick'] > span[0])]
+                if not relevant or any(n.get('release_tick') is None for n in relevant):
+                    continue
+                release = max(n['release_tick'] for n in relevant)
+                if release < block['span_ticks'][0]:
+                    gap_span = [release, block['span_ticks'][0]]
+                    terminal_gaps.append({'source': list(source), 'span_ticks': gap_span,
+                        'span_seconds': seconds(gap_span),
+                        'duration_written_quarters': (gap_span[1] - gap_span[0]) / features['ticks_per_quarter'],
+                        'last_release_note_ids': [n['id'] for n in relevant if n['release_tick'] == release]})
+            occurrences.append({'span_ticks': span, 'span_seconds': seconds(span),
+                'destination_attack_tick': block['span_ticks'][0],
+                'destination_offset_from_measure_start_ticks': block['span_ticks'][0] - span[1],
+                'regional_axes': _region_profile(layers, starts, span, features['ticks_per_quarter']),
+                'key_down_gap_status': gaps['status'],
+                'terminal_source_key_down_gaps': terminal_gaps,
+                'key_down_gaps': [{'span_ticks': gap, 'span_seconds': seconds(gap),
+                    'duration_written_quarters': (gap[1] - gap[0]) / features['ticks_per_quarter']}
+                    for gap in gaps['gaps']]})
+        preparations.append({'family_index': family_index,
+            'candidate_roles': ['preparation_of_recurrent_section', 'preceding_section_suffix'],
+            'role_status': 'contextual_hypothesis_not_confirmed_prechorus',
+            'basis': 'exact_shared_source_suffix_after_differing_earlier_contexts_and_common_destination',
+            'witnesses': witnesses, 'occurrences': occurrences})
+        for k in range(1, len(blocks)):
+            a, b = blocks[k - 1]['span_ticks'][1], occurrences[k]['span_ticks'][0]
+            if b <= a:
+                continue
+            regional = _region_profile(layers, starts, [a, b], features['ticks_per_quarter'])
+            introduced = [row['source'] for row in regional if a <= starts[tuple(row['source'])][0] < b]
+            known_cycles = [{'family_index': j, 'span_ticks': other['span_ticks']}
+                for j, other_family in enumerate(families) for other in other_family['blocks']
+                if a <= other['span_ticks'][0] and other['span_ticks'][1] <= b]
+            interstitials.append({'family_index': family_index, 'before_return_index': k,
+                'span_ticks': [a, b], 'span_seconds': seconds([a, b]),
+                'regional_axes': regional, 'first_appearance_sources': introduced,
+                'contained_harmonic_cycles': known_cycles,
+                'candidate_roles': ['contrasting_interlude', 'bridge', 'extended_transition', 'verse_return'],
+                'role_status': 'unresolved_context_between_homologous_returns_not_automatic_bridge'})
+    return {'status': 'observed', 'maximum_preceding_measures': maximum_measures,
+        'match': 'exact_not_quantized', 'preparations': preparations,
+        'intervening_regions': interstitials,
+        'limits': ['measure contexts are not perceived phrase boundaries',
+            'shared suffixes reaching the search bound do not locate an onset and are omitted',
+            'preparation boundaries use bars; destination attacks retain their literal offsets',
+            'key-down gaps include percussion gates but not sustain, reverberation or acoustic silence',
+            'new sources and intervening position alone do not certify a bridge']}
+
+
 def piece_context(features, clock):
     if features['profile_declared'] != 'gm1':
         return {'status': 'blocked_pitch_percussion_semantics_not_declared', 'source_refs': SOURCES}
@@ -320,6 +450,7 @@ def piece_context(features, clock):
     sections = _section_hypotheses(families, layers, starts, features, seconds)
     return {'status': 'observed', 'source_refs': SOURCES, 'sources': sources,
         'recurring_section_hypotheses': sections,
+        'section_context': _preparation_contexts(sections, families, layers, starts, features, seconds),
         'harmonic_cycle_families': families,
         'search_bounds': {'maximum_chord_changes_per_cycle': 16, 'timing_match': 'exact'},
         'limits': ['source attacks, not all simultaneously sounding notes or inferred voices',

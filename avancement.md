@@ -10,6 +10,8 @@ Mis à jour : 23 décembre 2026 (R3 terminée, 1285/1331 résolues — reste la 
 
 ## Fait et mergé sur `main`
 
+- **Lecture musicale — préparations et contrastes** : suffixes communs avant les retours, trajectoires locales et interruptions de touches par source intégrés au CLI. Sur a19 : trois préparations de quatre mesures, insistance Fa♯3 puis changement de registre, nouvelles couches avant la troisième préparation. Les coupures d'accompagnement sont distinguées du silence global ; les fonctions formelles restent des hypothèses. a19 8,01 s et a07 6,16 s, contenu musical antérieur conservé. [Preuve et limites](analysis/examples/section-preparations-execution.md).
+
 - **Figeage** `c6a53469` + `new_chantiers.md` détaillé (655 lignes) `3115f147`, mergés `ecc02b2f`.
 - **Vague 1** : 101.1 requêtes MusicBrainz normalisées (1331 lignes, rejeu identique) #1265 ; triage LLM 5 chansons/232 affirmations (40 soutenues MIDI, 41 audio-only, 19 connaissance externe, 132 invérifiables) #1266 ; schéma v0 du langage L0/L1/L2 #1267.
 - **Vague 2 (102)** : 24 traits L1 définis et validés contre le schéma (24/24) #1275 ; calculs MIDI sur les 132 invérifiables du triage → 14 soutenues, **66 fausses confirmées**, 52 restantes #1276.
