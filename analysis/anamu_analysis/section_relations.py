@@ -6,6 +6,32 @@ a melody, establish sounding voices or prescribe a verse/chorus form.
 from collections import Counter
 
 from .melodic_relations import single_pitch_attack_runs, attack_contour
+from .reduction_relations import line_elaborations
+
+
+def chord_relative_cell(attacks, core_pitch_classes):
+    """Evaluate three supplied attacks against a declared chord core.
+
+    Reuse the shared chromatic elaboration geometry. Membership is a
+    separate requirement; a stepwise chord tone is not called an ornament.
+    Metric accent, performed duration and formal function remain separate.
+    """
+    if len(attacks) != 3:
+        raise ValueError('A local cell requires three explicitly adjacent attacks')
+    frames = [{'lines': {'target': n['midi_key']}, 'line_note_ids': {'target': n['id']}}
+              for n in attacks]
+    geometry = line_elaborations(*frames)[0]
+    members = [n['midi_key'] % 12 in core_pitch_classes for n in attacks]
+    relation = None
+    if members == [True, False, True] and geometry['relation'] in (
+            'neighbor_elaboration_candidate', 'passing_elaboration_candidate'):
+        relation = geometry['relation']
+    elif all(members) and len({n['midi_key'] % 12 for n in attacks}) == 3 and any(
+            abs(delta) > 2 for delta in geometry['moves_semitones']):
+        relation = 'chord_tone_arpeggiation_candidate'
+    return {'relation': relation, 'geometry': geometry['relation'],
+        'midi_keys': geometry['pitches'], 'moves_semitones': geometry['moves_semitones'],
+        'core_membership': members}
 
 
 def regional_line_profile(notes):

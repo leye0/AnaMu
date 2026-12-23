@@ -10,6 +10,8 @@ Mis à jour : 23 décembre 2026 (R3 terminée, 1285/1331 résolues — reste la 
 
 ## Fait et mergé sur `main`
 
+- **Lecture musicale — lignes et accords actifs** : appartenance aux noyaux, arpégiations, broderies et passages conjoints candidats reliés aux collections actives d'une source indépendante. Relations et noyaux existants réutilisés ; pas de prolongation fictive des cycles ni de multiplication des occurrences par les noms concurrents. a07 6,65 s / a19 8,54 s, contenu antérieur conservé. [Preuve et limites](analysis/examples/melodic-harmony-reading-execution.md).
+
 - **Lecture musicale — percussion par région** : nomenclature GM commune à l'export réutilisée pour décrire les surfaces, espacements, vélocités et changements d'accompagnement. Sur a19, densification de grosse caisse et arrivée de splash aux retours, nouvelles percussions dans la région intermédiaire ; distinction entre commandes observées et timbres décrits par Gemini. a19 8,35 s / a07 6,63 s. [Preuve et limites](analysis/examples/regional-groove-execution.md).
 
 - **Lecture musicale — préparations et contrastes** : suffixes communs avant les retours, trajectoires locales et interruptions de touches par source intégrés au CLI. Sur a19 : trois préparations de quatre mesures, insistance Fa♯3 puis changement de registre, nouvelles couches avant la troisième préparation. Les coupures d'accompagnement sont distinguées du silence global ; les fonctions formelles restent des hypothèses. a19 8,01 s et a07 6,16 s, contenu musical antérieur conservé. [Preuve et limites](analysis/examples/section-preparations-execution.md).
