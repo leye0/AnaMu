@@ -212,7 +212,9 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
             "measure_profiles": profiles, "returns": _returns(profiles, clock)})
     state = next((row for row in execution if row["id"] == "sonority_candidates"), None)
     from .arrangement_reading import arrangement_reading
+    from .piece_context import piece_context
     arrangement = arrangement_reading(features, observations, clock)
+    context = piece_context(features, clock)
     used_concepts = {"harmony.sonority", "harmony.lowest_pitch", "motif.autonomous_families",
                      "orchestration.active_texture_density", "form.independent_returns",
                      "form.harmonic_reduction_metric", "rhythm.subdivision_alternatives",
@@ -221,6 +223,7 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
                  "source_refs": concept["sources"], "limits": concept["limits"]}
                 for concept in (knowledge or {}).get("concepts", []) if concept["id"] in used_concepts]
     source_refs = list(SOURCES)
+    source_refs.extend(context['source_refs'])
     for binding in bindings:
         for source in binding["source_refs"]:
             if not any((row["path"], row["heading"]) == (source["path"], source["heading"]) for row in source_refs):
@@ -235,7 +238,7 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
             sha256((MODULE_ROOT / "anamu" / "sonority" / (name + ".py")).read_bytes())
             for name in ("models", "qualities", "incomplete")},
         "whole_ensemble": {"runs": _collection_runs(rows, clock)},
-        "source_partitions": partitions, "arrangement": arrangement,
+        "source_partitions": partitions, "arrangement": arrangement, "piece_context": context,
         "harmonic_reductions": _supported_harmony(observations, clock),
         "harmonic_arrivals": [dict(row, seconds=_seconds(clock, [row['tick'], row['tick']])[0] if clock else None)
             for overview in harmonic_overviews if overview['coordinate_system'] == 'midi_ticks'
@@ -438,6 +441,74 @@ def render_reading(reading):
         lines.append(f"Le passage le plus dense parmi ces passages d'activité est {_span_text(peak)} : "
                      f"{peak['attacks_per_written_quarter']:.2f} commandes de notes par noire écrite. "
                      "Il s'agit de densité encodée ; le climax musical demande de croiser ce parcours avec les registres et les retours.")
+    context = reading.get('piece_context', {})
+    lines += ['', '### Cycles harmoniques et retours comparés', '']
+    families = context.get('harmonic_cycle_families', [])
+    ranked = sorted(families, key=lambda family: -sum(
+        block['span_ticks'][1] - block['span_ticks'][0] for block in family['blocks']))
+    for family in ranked[:6]:
+        track, channel = family['source']
+        first = family['blocks'][0]
+        progression = ' → '.join('/'.join(option['label_fr'] for option in options)
+                                  for options in first['pattern'])
+        dates = '; '.join(f"{_span_text(block)} ({block['repetitions']} cycles)" for block in family['blocks'])
+        lines.append(f"Piste {track}, canal {channel + 1} : **{progression}** ; {dates}. "
+            "Les fins indiquées prolongent la grille répétée ; les dernières attaques et leurs relâchements "
+            "restent distincts dans le JSON. Ces retours ne suffisent pas à nommer couplet ou refrain.")
+        for center in family['conditional_centers']:
+            mode = 'majeur' if center['mode'] == 'major' else 'mineur naturel'
+            degrees = '–'.join('/'.join(row['label'] for row in options) for options in center['degrees'])
+            lines.append(f"Si le centre est {PC_NAMES[center['tonic_pc']]} {mode}, la lecture des racines/qualités est "
+                         f"{degrees}. Compatibilité conditionnelle, sans preuve de tonique ni de cadence.")
+        for comparison in family['return_comparisons']:
+            index = comparison['compared_block_index']
+            density_up = [row['source'] for row in comparison['shared_source_axes'] if row['attack_density_delta'] > 1e-9]
+            density_down = [row['source'] for row in comparison['shared_source_axes'] if row['attack_density_delta'] < -1e-9]
+            register_up = [row['source'] for row in comparison['shared_source_axes'] if row['upper_register_delta_semitones'] > 0]
+            register_down = [row['source'] for row in comparison['shared_source_axes'] if row['upper_register_delta_semitones'] < 0]
+            floor_up = [row['source'] for row in comparison['shared_source_axes'] if row['lower_register_delta_semitones'] > 0]
+            floor_down = [row['source'] for row in comparison['shared_source_axes'] if row['lower_register_delta_semitones'] < 0]
+            lines.append(f"Retour {_span_text(family['blocks'][index])}, comparé au premier bloc de cette famille : "
+                f"densité d'attaques en hausse sur {layer_names(density_up)}, en baisse sur {layer_names(density_down)} ; "
+                f"plafond de registre en hausse sur {layer_names(register_up)}, en baisse sur {layer_names(register_down)}. "
+                f"Borne grave relevée sur {layer_names(floor_up)}, abaissée sur {layer_names(floor_down)}. "
+                f"Couches avec attaques ajoutées : {layer_names(comparison['entered_attacking_sources'])} ; "
+                f"retirées : {layer_names(comparison['exited_attacking_sources'])}. "
+                "Ces axes indépendants ne sont pas additionnés en un score de climax ou de volume sonore.")
+    if len(ranked) > 6:
+        lines.append(f"{len(ranked) - 6} autres familles de cycles sont détaillées dans le JSON.")
+    for section in context.get('recurring_section_hypotheses', []):
+        family = families[section['family_index']]
+        melodic_sources = sorted({tuple(row['source']) for row in section['melodic_material_matches']})
+        lines.append("\nUne hypothèse de refrain peut être examinée pour les blocs " +
+            '; '.join(_span_text(block) for block in family['blocks']) +
+            f". Le retour du cycle harmonique, les contrastes de contexte et des cellules linéaires "
+            f"identiques sur {layer_names(melodic_sources)} soutiennent l'identité du matériau. "
+            f"Autres pistes harmoniques concordantes : {len(section['synchronized_harmonic_family_indices'])}. "
+            "Ces cellules peuvent appartenir à l'accompagnement ; elles ne désignent pas une mélodie principale. "
+            "Une section instrumentale récurrente ou un couplet répété restent des lectures concurrentes ; "
+            "l'identité du chant et la fonction formelle ne sont pas établies.")
+        tail = section['post_final_return']
+        if tail['span_ticks'][1] > tail['span_ticks'][0]:
+            ending = ("Ce contraste est compatible avec une fin dépouillée" if tail['reaches_piece_end'] and
+                      tail['comparison']['exited_attacking_sources'] else
+                      "Cette région intermédiaire ne reçoit pas automatiquement une fonction de fin")
+            lines.append(f"Après le dernier bloc de cette famille, {_span_text(tail)}, les couches qui n'attaquent plus sont "
+                f"{layer_names(tail['comparison']['exited_attacking_sources'])}. "
+                "Celles qui attaquent encore : " + layer_names([row['source'] for row in tail['regional_axes']]) +
+                f". {ending} ; les queues de notes et le son ne sont pas mesurés ici.")
+    lines += ['', '### Trajectoires conservées malgré des attaques polyphoniques', '']
+    for source in context.get('sources', []):
+        if not source['polyphonic_barriers'] or source['single_pitch_attack_count'] < 2:
+            continue
+        track, channel = source['source']
+        fragments = source['single_pitch_fragments']
+        longest = max(fragments, key=lambda fragment: fragment['attack_count'])
+        lines.append(f"Piste {track}, canal {channel + 1} : {source['single_pitch_attack_count']} attaques à hauteur unique "
+            f"conservées en {len(fragments)} fragments ; {len(source['polyphonic_barriers'])} attaques polyphoniques "
+            f"servent de barrières. Le plus long fragment va de {_span_text(longest)}, "
+            f"avec {longest['attack_count']} attaques et une étendue de {pitch_name(longest['pitch_range'][0])} "
+            f"à {pitch_name(longest['pitch_range'][1])}. Aucun rôle chanté ni phrasé perceptif n'est attribué.")
     lines += ["", "## 8. Paroles", "",
         f"{arrangement.get('lyric_event_count', 0)} événements de paroles lus. "
         "Cette lecture symbolique ne détermine pas la présence d'une voix intelligible dans un rendu audio.", "",
