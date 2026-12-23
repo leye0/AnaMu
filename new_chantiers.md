@@ -288,6 +288,10 @@ dans les détails. Le récit reste déterministe et limité aux relations
 prises en charge ; il ne suffit pas encore à reproduire toute la profondeur
 des analyses Gemini. a19 8,70 s / a07 6,49 s.
 [Lectures produites, méthode et limites](analysis/examples/musical-discourse-execution.md).
+Le récit emploie désormais les noms usuels de refrain, pré-refrain, pont,
+break et outro ; les gestes courts sont datés dans chaque refrain concerné.
+Les frontières encore indécises sont annoncées explicitement, notamment
+entre pré-refrain, refrain et reprise instrumentale sur a07.
 
 **Mélodie et harmonie active (23 décembre) :** la lecture rapproche les
 attaques singleton des noyaux réellement actifs dans une autre source.

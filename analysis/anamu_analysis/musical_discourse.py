@@ -33,6 +33,18 @@ def _date(row):
     return _time(span[0]) if span else f"au tick {row['span_ticks'][0]}"
 
 
+def _cell_moment(cell):
+    """Locate a short gesture without rounding away most of its duration."""
+    if not cell.get('span_seconds'):
+        a, b = cell['span_ticks']
+        return f'aux ticks {a}–{b}'
+    def timestamp(seconds):
+        minutes, remainder = divmod(round(seconds, 1), 60)
+        return f'{int(minutes)}:{remainder:04.1f}'.replace('.', ',')
+    a, b = cell['span_seconds']
+    return f'{timestamp(a)}–{timestamp(b)}'
+
+
 def _note(key):
     return PC_NAMES[key % 12].split('/')[0]
 
@@ -53,6 +65,8 @@ def musical_discourse(reading):
     context = reading.get('piece_context', {})
     families = context.get('harmonic_cycle_families', [])
     sections = context.get('recurring_section_hypotheses', [])
+    preparation_context = context.get('section_context', {})
+    chorus_families = {p['family_index'] for p in preparation_context.get('preparations', [])}
     for i, section in enumerate(sections):
         family_index = section['family_index']
         family = families[family_index]
@@ -60,15 +74,17 @@ def musical_discourse(reading):
         progression = ' – '.join(' ou '.join(_chord(o) for o in opts)
                                   for opts in family['blocks'][0]['pattern'])
         dates = ', '.join(_date(block) for block in family['blocks'])
-        add('return', f"À {dates}, le morceau retrouve une même assise harmonique : {progression}. "
-            "Des figures déjà présentées reviennent avec elle. L'association de cette harmonie et du matériau "
-            "répété donne des points de repère au parcours : les épisodes qui les séparent prennent sens "
-            "par rapport à ce retour. Une lecture en refrain peut s'appuyer sur cette récurrence.",
+        text = (f"Les refrains probables reviennent à {dates}. Ils reprennent la même suite d'accords : {progression}. "
+            "Les figures déjà présentées reviennent avec ces accords et donnent des repères entre les épisodes contrastants."
+            if family_index in chorus_families else
+            f"La suite d'accords {progression} revient à {dates}, avec des figures déjà présentées. "
+            "Ces répétitions donnent des repères dans le morceau. Les frontières entre pré-refrain, refrain "
+            "et reprise instrumentale ne sont pas encore suffisamment établies pour nommer précisément ces passages.")
+        add('return', text,
             [f'/piece_context/recurring_section_hypotheses/{i}',
              f'/piece_context/harmonic_cycle_families/{family_index}'], [CONTINUITY],
             'A recurrent instrumental section or a repeated verse remains possible; vocal identity is unresolved.')
 
-    preparation_context = context.get('section_context', {})
     for i, preparation in enumerate(preparation_context.get('preparations', [])):
         occurrences = preparation['occurrences']
         first = occurrences[0]
@@ -90,7 +106,7 @@ def musical_discourse(reading):
             if count > profile['single_pitch_attack_count'] - count and initial > 1 and initial < len(keys):
                 insistent.append((count, source, pitch, keys[initial] - pitch))
         dates = ', '.join(_date(o) for o in occurrences)
-        text = f"Avant ces retours, à {dates}, une même préparation se remet en place. "
+        text = f"Les pré-refrains, à {dates}, préparent ces refrains. "
         if insistent:
             _, source, pitch, move = max(insistent)
             departure = "s'élance vers l'aigu" if move > 0 else 'descend'
@@ -129,7 +145,7 @@ def musical_discourse(reading):
             if any(row['raw_midi_key'] in kick_keys and
                    row['after_attacks_per_written_quarter'] > row['before_attacks_per_written_quarter'] for row in changes):
                 text += "À la reprise, la grosse caisse devient plus présente. "
-        text += "La répétition du même enchaînement préparation–retour permet de lire ce passage comme une mise en attente."
+        text += "Le même enchaînement pré-refrain–refrain se répète et crée une attente avant chaque reprise."
         add('preparation', text, [f'/piece_context/section_context/preparations/{i}'] +
             [f'/groove/prepared_return_comparisons/{j}' for j in transition_indices], [ARRANGEMENT, CONTINUITY],
             'This may be the end of the previous section; prechorus function and perceived expectation are not certified.')
@@ -146,7 +162,7 @@ def musical_discourse(reading):
         if resume is None:
             continue
         others = " et d'autres couches" if any(s[1] != 9 for s in passage['exited_layers']) else ''
-        add('withdrawal', f"Vers {_date(passage)}, l'arrangement se dénude avec le retrait de la batterie{others}. "
+        add('withdrawal', f"Vers {_date(passage)}, un break allège l'arrangement avec le retrait de la batterie{others}. "
             f"Ce retrait se prolonge jusqu'à {_date(passages[resume])}, où la batterie revient. "
             "Le contraste d'accompagnement dessine ainsi une respiration au milieu du parcours : "
             "la reprise retrouve son relief après ce passage allégé.",
@@ -156,10 +172,9 @@ def musical_discourse(reading):
     for i, region in enumerate(preparation_context.get('intervening_regions', [])):
         if not region['first_appearance_sources']:
             continue
-        add('interlude', f"À partir de {_date(region)}, de nouvelles parties apparaissent entre deux retours "
-            "du matériau connu. Ce renouvellement de l'arrangement ouvre un épisode contrastant, "
-            "avant que la préparation familière ne rétablisse le lien avec la section de retour. "
-            "C'est ce trajet — contraste, préparation, retour — qui soutient ici l'hypothèse d'un pont.",
+        add('interlude', f"Le pont probable commence vers {_date(region)} et fait apparaître de nouvelles parties. "
+            "Il renouvelle l'arrangement avant le pré-refrain suivant, qui ramène au refrain. "
+            "C'est cet enchaînement qui permet de proposer une lecture en pont.",
             [f'/piece_context/section_context/intervening_regions/{i}'], [ARRANGEMENT, CONTINUITY],
             'A longer transition or a verse with changed instrumentation remains possible.')
 
@@ -199,9 +214,21 @@ def musical_discourse(reading):
             key, rows = max(passing.items(), key=lambda item: len({tuple(c['source_note_ids']) for _, c, _ in item[1]}))
             if len({tuple(c['source_note_ids']) for _, c, _ in rows}) > 1:
                 _, cell, _ = rows[0]
+                # Give the first actual occurrence in each supported return,
+                # rather than leaving the reader to locate a whole section.
+                located = {}
+                for section in sections:
+                    for block in families[section['family_index']]['blocks']:
+                        inside = [c for _, c, _ in rows if block['span_ticks'][0] <= c['span_ticks'][0]
+                                  and c['span_ticks'][1] < block['span_ticks'][1]]
+                        if inside:
+                            first_cell = min(inside, key=lambda c: c['span_ticks'])
+                            located[tuple(first_cell['span_ticks'])] = first_cell
+                moments = ', puis '.join(_cell_moment(c) for _, c in sorted(located.items()))
                 names = [_note(k) for k in cell['midi_keys']]
                 direction = 'descend' if cell['moves_semitones'][0] < 0 else 'monte'
-                add('melodic_gesture', f"Dans les sections de retour, une ligne {direction} de {names[0]} "
+                section_name = 'les refrains' if any(s['family_index'] in chorus_families for s in sections) else 'les passages répétés'
+                add('melodic_gesture', f"À {moments}, dans {section_name}, une ligne {direction} de {names[0]} "
                     f"à {names[2]} en passant par {names[1]}. La note intermédiaire relie les sons de l'accord "
                     "par mouvement conjoint. Le retour de ce même dessin contribue à reconnaître la ligne "
                     "au fil des reprises.", [f'/melodic_harmonic_context/local_cells/{i}' for i, _, _ in rows],
@@ -219,7 +246,8 @@ def musical_discourse(reading):
         if higher:
             last = family['blocks'][comparison['compared_block_index']]
             gesture = ('gagne de l’aigu' if higher[0]['upper_register_delta_semitones'] > 0 else 'délaisse le grave')
-            add('transformed_return', f"Au retour de {_date(last)}, une ligne {gesture} sans densifier son dessin. "
+            where = 'Au dernier refrain' if family_index in chorus_families else 'Lors de la reprise'
+            add('transformed_return', f"{where}, vers {_date(last)}, une ligne {gesture} sans densifier son dessin. "
                 "L'harmonie familière accompagne ainsi une présentation mélodique renouvelée.",
                 [f'/piece_context/harmonic_cycle_families/{family_index}/return_comparisons/{comparison_index}'],
                 [CONTINUITY, CONTRAST], 'This is one source trajectory; it does not establish greater loudness or a global climax.')
@@ -231,7 +259,7 @@ def musical_discourse(reading):
         percussion = groove['regions'][whole_index]['surfaces'] if whole_index is not None else []
         percussion_continues = any(row['last_attack_tick'] >= tail['span_ticks'][0] for row in percussion)
         if tail['reaches_piece_end'] and len(tail['regional_axes']) == 1 and tail['comparison']['exited_attacking_sources'] and not percussion_continues:
-            add('ending', f"À {_date(tail)}, après le dernier retour, l'accompagnement s'efface et laisse "
+            add('ending', f"L'outro commence vers {_date(tail)} : l'accompagnement s'efface et laisse "
                 "une courte bribe de ligne achever la pièce. La fin prend ainsi le contre-pied du plein "
                 "arrangement précédent : elle conclut par dépouillement.",
                 [f'/piece_context/recurring_section_hypotheses/{i}/post_final_return'], [ARRANGEMENT, CONTRAST],

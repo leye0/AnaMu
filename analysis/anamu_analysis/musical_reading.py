@@ -714,7 +714,7 @@ def render_reading(reading):
 
     discourse = reading.get('musical_discourse') or musical_discourse(reading)
     lines = ['# AnaMu — lecture musicale', '',
-        "Lecture interprétative du MIDI, avec des fonctions de sections proposées. "
+        "Voici une proposition de lecture du MIDI. Les noms de refrain, pré-refrain ou pont restent à confirmer. "
         "Les observations et leurs limites sont accessibles en fin de texte.", '']
     for paragraph in discourse['paragraphs']:
         lines.extend([paragraph['text'], ''])
