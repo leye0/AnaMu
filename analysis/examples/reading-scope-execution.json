@@ -1,0 +1,266 @@
+{
+  "date": "2026-12-23",
+  "base_commit": "a95a94c315c7f6ece8e1eb37fc6a62e599db3d05",
+  "scope": "current musical reading; full analysis remains available",
+  "normalized_reference_fields": [
+    "observation_index",
+    "observation_indices",
+    "witness_observation_indices"
+  ],
+  "normalized_metadata_fields": [
+    "detector_execution",
+    "detector_profile",
+    "execution_scope",
+    "implementation_sha256"
+  ],
+  "runs": [
+    {
+      "folder": "scoped-a07",
+      "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
+      "scope": "reading",
+      "musical_content_equal_to_complete_reference": true,
+      "reference_folder": "final-a07",
+      "wall_seconds_worker": 6.2982,
+      "wall_seconds_outer_cli": null,
+      "peak_ram_bytes": 171282432,
+      "json_bytes": 2604977,
+      "status": "ok",
+      "command": [
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/.venv/bin/python",
+        "-m",
+        "anamu_analysis",
+        "analyse-piece",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis-blind50/a07.mid",
+        "--midi-profile",
+        "gm1",
+        "--profile-detectors",
+        "--progress",
+        "--resource-caps-mode",
+        "supervisor",
+        "--heavy-lock-dir",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/heavy-lock",
+        "--out",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/worktrees/cli-performance/analysis/.cache/tmp/anamu-resource-staging/analyse-piece-20261223T004753-23417/out"
+      ],
+      "implementation_sha256": {
+        "cli.py": "5cfe9f52c595fa4ea078756fb5d9b20a123659bd8dd7461fa2b2d1d0436a5e02",
+        "engine.py": "8a6083a7f81cd1b238782446b9e0c5b1e975af70730a849c6f55009ac191aa48",
+        "detectors.py": "fb78b0839047cc2c4ad49f5d5faaad85021211f43ed7b0a14015b4417bd66204",
+        "musical_reading.py": "1c2d46b61785f798b9e17dbe6caad3b5029968aa09fb613c189f5a0b5a6c3359"
+      }
+    },
+    {
+      "folder": "scoped-a19",
+      "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
+      "scope": "reading",
+      "musical_content_equal_to_complete_reference": true,
+      "reference_folder": "final-a19",
+      "wall_seconds_worker": 7.75,
+      "wall_seconds_outer_cli": null,
+      "peak_ram_bytes": 195997696,
+      "json_bytes": 3510246,
+      "status": "ok",
+      "command": [
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/.venv/bin/python",
+        "-m",
+        "anamu_analysis",
+        "analyse-piece",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis-blind50/a19.mid",
+        "--midi-profile",
+        "gm1",
+        "--profile-detectors",
+        "--progress",
+        "--resource-caps-mode",
+        "supervisor",
+        "--heavy-lock-dir",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/heavy-lock",
+        "--out",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/worktrees/cli-performance/analysis/.cache/tmp/anamu-resource-staging/analyse-piece-20261223T004839-23812/out"
+      ],
+      "implementation_sha256": {
+        "cli.py": "5cfe9f52c595fa4ea078756fb5d9b20a123659bd8dd7461fa2b2d1d0436a5e02",
+        "engine.py": "8a6083a7f81cd1b238782446b9e0c5b1e975af70730a849c6f55009ac191aa48",
+        "detectors.py": "fb78b0839047cc2c4ad49f5d5faaad85021211f43ed7b0a14015b4417bd66204",
+        "musical_reading.py": "1c2d46b61785f798b9e17dbe6caad3b5029968aa09fb613c189f5a0b5a6c3359"
+      }
+    },
+    {
+      "folder": "timed-a07",
+      "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
+      "scope": "reading",
+      "musical_content_equal_to_complete_reference": true,
+      "reference_folder": "final-a07",
+      "wall_seconds_worker": 6.034,
+      "wall_seconds_outer_cli": 6.38,
+      "peak_ram_bytes": 170606592,
+      "json_bytes": 2604974,
+      "status": "ok",
+      "command": [
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/.venv/bin/python",
+        "-m",
+        "anamu_analysis",
+        "analyse-piece",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis-blind50/a07.mid",
+        "--midi-profile",
+        "gm1",
+        "--profile-detectors",
+        "--progress",
+        "--resource-caps-mode",
+        "supervisor",
+        "--heavy-lock-dir",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/heavy-lock",
+        "--out",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/worktrees/cli-performance/analysis/.cache/tmp/anamu-resource-staging/analyse-piece-20261223T005230-25811/out"
+      ],
+      "implementation_sha256": {
+        "cli.py": "697b4f3b34533199e9800398499e7b582440095c63320c7294e114f5aec1c701",
+        "engine.py": "8a6083a7f81cd1b238782446b9e0c5b1e975af70730a849c6f55009ac191aa48",
+        "detectors.py": "4137b1c377e185bc21092462f1e4da480ad5c917bb80aa8eaf622f0e7054006d",
+        "musical_reading.py": "1c2d46b61785f798b9e17dbe6caad3b5029968aa09fb613c189f5a0b5a6c3359"
+      }
+    },
+    {
+      "folder": "timed-a19",
+      "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
+      "scope": "reading",
+      "musical_content_equal_to_complete_reference": true,
+      "reference_folder": "final-a19",
+      "wall_seconds_worker": 7.847,
+      "wall_seconds_outer_cli": 8.23,
+      "peak_ram_bytes": 182591488,
+      "json_bytes": 3510255,
+      "status": "ok",
+      "command": [
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/.venv/bin/python",
+        "-m",
+        "anamu_analysis",
+        "analyse-piece",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis-blind50/a19.mid",
+        "--midi-profile",
+        "gm1",
+        "--profile-detectors",
+        "--progress",
+        "--resource-caps-mode",
+        "supervisor",
+        "--heavy-lock-dir",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/heavy-lock",
+        "--out",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/worktrees/cli-performance/analysis/.cache/tmp/anamu-resource-staging/analyse-piece-20261223T005237-25887/out"
+      ],
+      "implementation_sha256": {
+        "cli.py": "697b4f3b34533199e9800398499e7b582440095c63320c7294e114f5aec1c701",
+        "engine.py": "8a6083a7f81cd1b238782446b9e0c5b1e975af70730a849c6f55009ac191aa48",
+        "detectors.py": "4137b1c377e185bc21092462f1e4da480ad5c917bb80aa8eaf622f0e7054006d",
+        "musical_reading.py": "1c2d46b61785f798b9e17dbe6caad3b5029968aa09fb613c189f5a0b5a6c3359"
+      }
+    },
+    {
+      "folder": "final-reading-a07",
+      "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
+      "scope": "reading",
+      "musical_content_equal_to_complete_reference": true,
+      "reference_folder": "final-a07",
+      "wall_seconds_worker": 6.0942,
+      "wall_seconds_outer_cli": 6.46,
+      "peak_ram_bytes": 165163008,
+      "json_bytes": 2604979,
+      "status": "ok",
+      "command": [
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/.venv/bin/python",
+        "-m",
+        "anamu_analysis",
+        "analyse-piece",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis-blind50/a07.mid",
+        "--midi-profile",
+        "gm1",
+        "--profile-detectors",
+        "--progress",
+        "--resource-caps-mode",
+        "supervisor",
+        "--heavy-lock-dir",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/heavy-lock",
+        "--out",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/worktrees/cli-performance/analysis/.cache/tmp/anamu-resource-staging/analyse-piece-20261223T005537-27388/out"
+      ],
+      "implementation_sha256": {
+        "cli.py": "190f522f0c08ba068b5fa208c5a1e1b903878c2ae97fc2b3269596046b24f5fa",
+        "engine.py": "8a6083a7f81cd1b238782446b9e0c5b1e975af70730a849c6f55009ac191aa48",
+        "detectors.py": "4137b1c377e185bc21092462f1e4da480ad5c917bb80aa8eaf622f0e7054006d",
+        "musical_reading.py": "1c2d46b61785f798b9e17dbe6caad3b5029968aa09fb613c189f5a0b5a6c3359"
+      }
+    },
+    {
+      "folder": "scoped-a07-complete-control",
+      "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
+      "scope": "complete",
+      "musical_content_equal_to_complete_reference": true,
+      "reference_folder": "final-a07",
+      "wall_seconds_worker": 50.471,
+      "wall_seconds_outer_cli": null,
+      "peak_ram_bytes": 930086912,
+      "json_bytes": 2613815,
+      "status": "ok",
+      "command": [
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/.venv/bin/python",
+        "-m",
+        "anamu_analysis",
+        "analyse-piece",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/corpus/pop/llm-analysis-blind50/a07.mid",
+        "--midi-profile",
+        "gm1",
+        "--format",
+        "lecture",
+        "--complete-analysis",
+        "--profile-detectors",
+        "--progress",
+        "--resource-caps-mode",
+        "supervisor",
+        "--heavy-lock-dir",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/heavy-lock",
+        "--out",
+        "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/worktrees/cli-performance/analysis/.cache/tmp/anamu-resource-staging/analyse-piece-20261223T005021-24608/out"
+      ],
+      "implementation_sha256": {
+        "cli.py": "697b4f3b34533199e9800398499e7b582440095c63320c7294e114f5aec1c701",
+        "engine.py": "8a6083a7f81cd1b238782446b9e0c5b1e975af70730a849c6f55009ac191aa48",
+        "detectors.py": "4137b1c377e185bc21092462f1e4da480ad5c917bb80aa8eaf622f0e7054006d",
+        "musical_reading.py": "1c2d46b61785f798b9e17dbe6caad3b5029968aa09fb613c189f5a0b5a6c3359"
+      }
+    }
+  ],
+  "concept_and_reference_inspection": {
+    "input": "a07.mid",
+    "observations": 1611,
+    "execution_states": {
+      "not_requested": 31,
+      "blocked": 1,
+      "executed": 9
+    },
+    "concept_states": {
+      "limited_observations_available": 12,
+      "mechanism_ran_no_matching_observation": 20,
+      "documented_not_implemented": 17,
+      "not_requested_by_analysis_scope": 189,
+      "blocked_detector_contract": 1
+    },
+    "mislabelled_unrequested_concepts": [],
+    "reference_counts": {
+      "observation_indices": 7853,
+      "witness_observation_indices": 1541,
+      "observation_index": 476
+    },
+    "invalid_observation_references": []
+  },
+  "complete_control": {
+    "complete_reading_equal": true,
+    "complete_detector_execution_equal": true,
+    "complete_observation_count": 11559
+  },
+  "test_suites_created_or_executed": false,
+  "limits": [
+    "two actual MIDI pieces, not a benchmark of all a01-a57",
+    "current musical reading remains incomplete relative to Gemini and academic corpus",
+    "nonconsumed operators deferred, not declared universally irrelevant",
+    "MIDI-only default changes to lecture; explicit trait formats and additional modalities remain complete"
+  ]
+}

@@ -278,6 +278,16 @@ pas le contrat strict des familles motiviques ni ne résout toute la forme.
 
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
+**Lecture à fournisseurs demandés (23 décembre) :** le chemin MIDI courant
+produit la même lecture musicale sur a07/a19 en **6,46 / 8,23 s de commande
+entière**. Il ne demande plus les recherches sans consommateur dans cette
+lecture : réécritures/permutations au-delà des familles, analyses temporelles
+détaillées, voicings et collections, mémoire et recherches formelles
+détaillées. Ces opérations ne sont pas supprimées ni déclarées inutiles
+pour toute autre question. Le mode complet est conservé et contrôlé ; les
+statuts non demandés sont distincts des résultats négatifs.
+[Preuves, choix de sortie et portée](analysis/examples/reading-scope-execution.md).
+
 **Optimisation du 23 décembre :** la même analyse a07 passe à 52,2 s en
 lecture et 71,5 s en JSON avec chronométrage léger. Les 11 559 traits sont
 conservés, ainsi que les lectures et alternatives ; les limites de recherche

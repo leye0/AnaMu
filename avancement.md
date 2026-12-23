@@ -77,6 +77,15 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
   sont identiques hors empreintes du code et instrumentation ; objectif
   10 s encore ouvert. [Mesures et portée](analysis/examples/cli-performance-execution.md).
 
+- **Fournisseurs demandés par la lecture, 23 décembre** : le MIDI seul
+  produit par défaut la lecture JSON/française sans déclencher les recherches
+  non consommées par celle-ci. Commande entière : a07 **6,46 s**, a19
+  **8,23 s**, même contenu musical sur ces deux références, hors métadonnées
+  et renumérotation des observations. `--complete-analysis`, les formats de
+  traits et les modalités supplémentaires gardent le parcours complet.
+  Concepts différés explicitement signalés, aucune règle supprimée.
+  [Dépendances, contrôle complet et limites](analysis/examples/reading-scope-execution.md).
+
 ## Restes connus
 
 - Pilote MusicBrainz lot100 : 90/100 en cache privé (124 réponses), abandonné sans fichier de sortie — assumé, voir décision ci-dessus.

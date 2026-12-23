@@ -314,8 +314,10 @@ def main(argv=None):
     piece.add_argument("--context", type=Path, help="Optional context file (recorded as provided but not interpreted)")
     piece.add_argument("--midi-profile", "--profile", dest="midi_profile", choices=["unknown", "gm1"], default="unknown",
                        help="Declared MIDI profile (unknown unless gm1 is explicitly declared)")
-    piece.add_argument("--format", choices=["json", "md", "both", "lecture"], default="both",
-                       help="Report files: traits JSON, doctoral markdown, both (default), or lecture (localized musical JSON + concise French reading from the same complete detector pass)")
+    piece.add_argument("--format", choices=["json", "md", "both", "lecture"], default=None,
+                       help="Report files: lecture (default: localized musical JSON + French reading), or complete trait reports as json, md, both")
+    piece.add_argument('--complete-analysis', action='store_true',
+                       help='Run every detector even for lecture output. Complete traits, explicit expansions and additional modalities already request this automatically.')
     piece.add_argument("--evidence", choices=["traits", "full"], default="traits",
                        help="Evidence level of the traits report: 'traits' (default, light traits only, <=25 Mio targeted, no full relations/continuations/rhythmic_context) or 'full' (explicit full evidence, identical to the historical expanded reading)")
     piece.add_argument("--expand-trait", action="append", default=[], metavar="TRAIT_ID",
@@ -470,6 +472,10 @@ def main(argv=None):
     from anamu.composition_product import _add_compose_arguments
     _add_compose_arguments(compose)
     args = parser.parse_args(argv)
+    if args.command == 'analyse-piece' and args.format is None:
+        args.format = ('both' if args.evidence == 'full' or args.expand_trait or
+                       args.expand_detector or args.expand_kind or args.score or
+                       args.audio or args.context else 'lecture')
     # Heavy full-piece runs never start in this process: the parent CLI
     # re-executes itself inside the RAM/CPU envelope (resource_caps)
     # around the marked child, which takes the heavy flock, runs the
@@ -908,8 +914,6 @@ def main(argv=None):
                               "out": str(out / written)}, ensure_ascii=False, indent=2))
         elif args.command == "analyse-piece":
             from .engine import analyse as run_engine
-            from .traits import report_from_v1, to_json_value, expand_report as _expand_report
-            from .scan import ExpansionCache as _ECache, ExpansionError as _ScanExpansionError
             if args.midi_profile not in {"unknown", "gm1"}:
                 raise ValueError(f"profile_incompatible: {args.midi_profile!r} (supported: unknown, gm1)")
             for label, supplied in (("midi", args.midi), ("score", args.score),
@@ -929,6 +933,10 @@ def main(argv=None):
                                        {m: getattr(args, m) for m in ["audio", "score", "context"]},
                                        profile_detectors=bool(getattr(args, "profile_detectors", False)),
                                        profile_detector_sizes=bool(getattr(args, "profile_detector_sizes", False)),
+                                       analysis_scope=('reading' if args.format == 'lecture' and
+                                           not args.complete_analysis and args.evidence != 'full' and
+                                           not (args.expand_trait or args.expand_detector or args.expand_kind or
+                                                args.score or args.audio or args.context) else 'complete'),
                                        progress=bool(getattr(args, "progress", False)))
             finally:
                 if heavy_lock is not None:
@@ -950,6 +958,8 @@ def main(argv=None):
                 if _ws is not None:
                     print(json.dumps({"run_workspace": _ws.close()}, ensure_ascii=False))
                 return
+            from .traits import report_from_v1, to_json_value, expand_report as _expand_report
+            from .scan import ExpansionCache as _ECache, ExpansionError as _ScanExpansionError
             level = getattr(args, "evidence", "traits") or "traits"
             targeted = bool(getattr(args, "expand_trait", None)
                             or getattr(args, "expand_detector", None)
