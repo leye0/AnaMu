@@ -278,6 +278,17 @@ pas le contrat strict des familles motiviques ni ne résout toute la forme.
 
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
+**Lecture interprétative en premier (23 décembre) :** la sortie française
+commence désormais par des arguments musicaux reliant matériau, contexte
+et destination. Les méthodes d'AR-111, MUCO-242, CM-103 et HR-215 déjà
+présentes dans les fiches servent à expliquer préparation, contraste,
+retour, gestes de ligne et fin, avec références et autres lectures possibles.
+Les tableaux et le texte détaillé antérieurs sont intégralement conservés
+dans les détails. Le récit reste déterministe et limité aux relations
+prises en charge ; il ne suffit pas encore à reproduire toute la profondeur
+des analyses Gemini. a19 8,70 s / a07 6,49 s.
+[Lectures produites, méthode et limites](analysis/examples/musical-discourse-execution.md).
+
 **Mélodie et harmonie active (23 décembre) :** la lecture rapproche les
 attaques singleton des noyaux réellement actifs dans une autre source.
 Elle fournit des arpégiations, broderies et passages conjoints candidats,
