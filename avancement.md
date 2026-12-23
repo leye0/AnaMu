@@ -49,6 +49,12 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
   Les fonctions de sections, les interprétations harmoniques et la couverture
   exhaustive des sujets Gemini et des cours restent ouvertes.
 
+- **Pulsation et harmonie, suite** : a07 expose maintenant le backbeat 2/4 à
+  130 BPM (demi-noire écrite), tandis qu'a19 soutient le niveau de la noire
+  à 99 BPM. Les réductions harmoniques existantes sont transportées dans la
+  lecture : 27 fenêtres soutenues sur a07, 14 sur a19 ; beaucoup restent à
+  départager. [Confrontation, coûts et limites](analysis/examples/beat-level-harmonic-reading-execution.md).
+
 ## Restes connus
 
 - Pilote MusicBrainz lot100 : 90/100 en cache privé (124 réponses), abandonné sans fichier de sortie — assumé, voir décision ci-dessus.

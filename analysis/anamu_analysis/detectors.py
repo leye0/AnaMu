@@ -54,7 +54,7 @@ from .cadential_trajectory import trajectory_relations
 from .rhythmic_observations import rhythmic_observations
 from .subdivision_relations import subdivision_contexts
 from .swing_relations import swing_contexts
-from .backbeat_relations import backbeat_contexts
+from .backbeat_relations import backbeat_contexts, pulse_level_backbeats
 from .grouping_transitions import accent_grid_profiles, metric_grouping_observations, metric_grouping_context
 from .accent_evidence import accent_contexts
 from .metric_displacement import displacement_observations, ornament_metric_context
@@ -1116,6 +1116,14 @@ def rhythmic_context(features):
                 "cyclic phase alternatives and ordered offsets are not inferred motion across a barline",
                 "subdivision, kick, dynamics, clock and backbeat support are independent",
                 "no perceptual meter, style, tension or expressive intention inferred"]))
+    for relation in pulse_level_backbeats(features):
+        result.append(finding("rhythmic_context", relation["kind"],
+            ["rhythm.interlayer_timing", "rhythm.subdivision_alternatives"],
+            relation, relation["span_ticks"],
+            limits=["explicit GM1 snare sources and complete written 4/4 measures",
+                "neighboring beat levels are hypotheses; no perceived meter or genre selected",
+                "same-source exclusive positions or strict velocity tier, not loudness",
+                "the source tempo and measure declarations are unchanged"]))
     for relation in translation_contexts(features):
         result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing"],
             relation, relation["span_ticks"],

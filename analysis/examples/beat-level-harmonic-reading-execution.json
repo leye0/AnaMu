@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-22",
+  "runs": [
+    {
+      "input": "corpus/pop/llm-analysis-blind50/a07.mid",
+      "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
+      "status": "ok",
+      "wall_seconds": 89.8965,
+      "peak_ram_bytes": 941383680,
+      "json_bytes": 1796311,
+      "knowledge_source_fingerprint": "54ad558e243842f7f58ed3fde0b9dfa2f227fea11560e56bb9650cf3d285f36e",
+      "implementation_sha256": {
+        "arrangement_reading.py": "73786f495c2066ae9d50d8bd372f65d64af071d34a9123f56ecf7a25c0215418",
+        "backbeat_relations.py": "7c8af6de1657401ed5666a1a81d0654a810800cd261f0ed7e73e20c9353bd532",
+        "detectors.py": "9e00cee06f6ca6d7e15a4878bfc07679f01d3582795b6ff1ce1ad8fc09b815c1",
+        "engine.py": "25afad2d1a0df885b3c37a8756be2a0ecac3739b96e859f70572c213232470e3",
+        "musical_reading.py": "dc9e26c6f4ced9fe6f6870da1676aa74953767fe637f1190099948dd30a177be",
+        "partial_layer_timing.py": "6b11054ad6112c598836ea624350577a274ce86eeba96418ebb2a5d6e98a02c4"
+      },
+      "pulse_levels": [
+        {
+          "backbeat_source_windows": 0,
+          "beat_to_written_quarter_ratio": [
+            2,
+            1
+          ],
+          "bpm_values": [],
+          "eligible_source_windows": 71
+        },
+        {
+          "backbeat_source_windows": 0,
+          "beat_to_written_quarter_ratio": [
+            1,
+            1
+          ],
+          "bpm_values": [],
+          "eligible_source_windows": 69
+        },
+        {
+          "backbeat_source_windows": 125,
+          "beat_to_written_quarter_ratio": [
+            1,
+            2
+          ],
+          "bpm_values": [
+            130.00013
+          ],
+          "eligible_source_windows": 137
+        }
+      ],
+      "harmonic_reductions": [
+        {
+          "supported_windows": 27,
+          "unresolved_window_count": 306
+        }
+      ],
+      "harmonic_arrival_count": 0
+    },
+    {
+      "input": "corpus/pop/llm-analysis-blind50/a19.mid",
+      "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
+      "status": "ok",
+      "wall_seconds": 109.4858,
+      "peak_ram_bytes": 1239998464,
+      "json_bytes": 2653396,
+      "knowledge_source_fingerprint": "54ad558e243842f7f58ed3fde0b9dfa2f227fea11560e56bb9650cf3d285f36e",
+      "implementation_sha256": {
+        "arrangement_reading.py": "73786f495c2066ae9d50d8bd372f65d64af071d34a9123f56ecf7a25c0215418",
+        "backbeat_relations.py": "7c8af6de1657401ed5666a1a81d0654a810800cd261f0ed7e73e20c9353bd532",
+        "detectors.py": "9e00cee06f6ca6d7e15a4878bfc07679f01d3582795b6ff1ce1ad8fc09b815c1",
+        "engine.py": "25afad2d1a0df885b3c37a8756be2a0ecac3739b96e859f70572c213232470e3",
+        "musical_reading.py": "dc9e26c6f4ced9fe6f6870da1676aa74953767fe637f1190099948dd30a177be",
+        "partial_layer_timing.py": "6b11054ad6112c598836ea624350577a274ce86eeba96418ebb2a5d6e98a02c4"
+      },
+      "pulse_levels": [
+        {
+          "backbeat_source_windows": 0,
+          "beat_to_written_quarter_ratio": [
+            2,
+            1
+          ],
+          "bpm_values": [],
+          "eligible_source_windows": 98
+        },
+        {
+          "backbeat_source_windows": 86,
+          "beat_to_written_quarter_ratio": [
+            1,
+            1
+          ],
+          "bpm_values": [
+            99.000099
+          ],
+          "eligible_source_windows": 95
+        },
+        {
+          "backbeat_source_windows": 0,
+          "beat_to_written_quarter_ratio": [
+            1,
+            2
+          ],
+          "bpm_values": [],
+          "eligible_source_windows": 189
+        }
+      ],
+      "harmonic_reductions": [
+        {
+          "supported_windows": 14,
+          "unresolved_window_count": 483
+        }
+      ],
+      "harmonic_arrival_count": 0
+    }
+  ],
+  "timing_comparison": {
+    "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
+    "span_ticks": [
+      26880,
+      30720
+    ],
+    "source_layers": [
+      [
+        1,
+        0,
+        -1
+      ],
+      [
+        4,
+        9,
+        38
+      ]
+    ],
+    "old_new_values_equal": true,
+    "original_seconds": 0.0003570039998521679,
+    "cold_seconds": 0.0003311039999971399,
+    "warm_seconds": 2.4527000277885236e-05,
+    "backbeat_source_windows": {
+      "(1, 2)": 125
+    }
+  }
+}

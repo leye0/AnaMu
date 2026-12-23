@@ -9,6 +9,61 @@ from .local_performance import clock_for
 from .tempo_relations import rational
 
 
+def pulse_level_backbeats(features):
+    """Evaluate the existing snare relation at neighboring beat levels.
+
+    Four candidate beats may occupy half, one or two written 4/4 measures.
+    These are explicit metrical hypotheses, never changes to source tempo
+    or assertions of a listener's beat. The same geometric evaluator serves
+    existing/proposed drum parts without a second set of musical rules.
+    """
+    if features.get('profile_declared') != 'gm1':
+        return
+    ppq = features['ticks_per_quarter']
+    grid = measure_grid(features)
+    clock = clock_for(features)
+    snares = defaultdict(list)
+    for note in features['notes']:
+        if note['channel'] == 9 and note['midi_key'] in (38, 40):
+            snares[(note['track'], note['channel'], note['midi_key'])].append(note)
+    for notes in snares.values():
+        notes.sort(key=lambda note: (note['onset_tick'], note['id']))
+    dates = {key: [note['onset_tick'] for note in notes] for key, notes in snares.items()}
+    for i, bar in enumerate(grid):
+        if bar['partial'] or bar['signature'] != [4, 4]:
+            continue
+        a, b = bar['span_ticks']
+        windows = [(a, b, Fraction(ppq), [i])]
+        windows += [(start, start + 2 * ppq, Fraction(ppq, 2), [i])
+                    for start in (a, a + 2 * ppq)]
+        if i + 1 < len(grid):
+            following = grid[i + 1]
+            if (not following['partial'] and following['signature'] == [4, 4]
+                    and following['span_ticks'][0] == b):
+                windows.append((a, following['span_ticks'][1], Fraction(2 * ppq), [i, i + 1]))
+        for start, end, beat, parents in windows:
+            for key, notes in sorted(snares.items()):
+                local = notes[bisect_left(dates[key], start):bisect_left(dates[key], end)]
+                if not local:
+                    continue
+                evidence = backbeat_candidates(local, start, beat)
+                candidates = [{"pattern": row['pattern'], "support": row['support'],
+                    "dominant_relative_ticks": [rational(t) for t in row['dominant_relative_ticks']],
+                    "candidate_beat_phases": row['dominant_quarter_phases'],
+                    "dominant_note_ids": row['dominant_ids'], "other_note_ids": row['other_ids'],
+                    "velocity_contrast": row['velocity_contrast']} for row in evidence['candidates']]
+                bpm = ([round(float(Fraction(60_000_000) / clock.between(start + j * beat, start + (j + 1) * beat)), 6)
+                        for j in range(4)] if clock else None)
+                yield {"kind": "pulse_level_backbeat_context", "span_ticks": [start, end],
+                    "source_measure_indices": parents, "source_signature": [4, 4],
+                    "candidate_meter": [4, 4], "beat_to_written_quarter_ratio": rational(beat / ppq),
+                    "candidate_beat_ticks": rational(beat), "candidate_beat_bpm": bpm,
+                    "snare_source": list(key), "attack_count": len(local),
+                    "source_note_ids": [note['id'] for note in local], "candidates": candidates,
+                    "status": "supported_geometry" if candidates else "no_supported_geometry_at_this_level",
+                    "perceived_beat": "not_selected"}
+
+
 def backbeat_candidates(notes,start,ppq):
     """Exact dominant two-quarter pair or singleton on an explicit 4/4 bar.
 

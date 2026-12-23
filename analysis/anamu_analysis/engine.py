@@ -95,7 +95,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         score=score_notation["score"]
         overviews.append(harmonic_overview(observations,score["end_tick"],score["ticks_per_quarter"],"score_ticks"))
     from .musical_reading import musical_reading
-    reading = musical_reading(features, observations, execution, knowledge)
+    reading = musical_reading(features, observations, execution, knowledge, overviews)
     by_detector = {d["id"]: d for d in execution}
     from .scan import SCAN_VERSION, project_observations
     if light_scan:

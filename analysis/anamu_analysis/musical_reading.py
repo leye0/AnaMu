@@ -142,7 +142,37 @@ def _returns(profiles, clock, max_measures=8, max_patterns=24):
                        "unclassified, tied or partial measures interrupt the search"]}
 
 
-def musical_reading(features, observations, execution, knowledge=None):
+def _supported_harmony(observations, clock):
+    """Expose supported windows from the existing reduction, never re-reduce."""
+    reports = []
+    for index, observation in enumerate(observations):
+        if observation['kind'] != 'metric_harmonic_reduction':
+            continue
+        observed = observation['observed']
+        if observed.get('coordinate_system') != 'midi_ticks':
+            continue
+        windows = observed['windows']
+        selected = [windows[i] for i in observed['coarsest_supported_partition']]
+        supported = []
+        for window in selected:
+            if window['support'] == 'unresolved':
+                continue
+            supported.append({'window_index': window['window_index'],
+                'span_ticks': window['span_ticks'], 'span_seconds': _seconds(clock, window['span_ticks']),
+                'support': window['support'], 'readings': named_readings(window['keys']),
+                'pitch_classes': window['pitch_classes'], 'source_note_ids': window['active_note_ids'],
+                'stable_registered_bass': window['stable_registered_bass'],
+                'lowest_registered_keys': window['lowest_registered_keys'],
+                'silence_ticks': window['silence_ticks'],
+                'repeated_registered_attack_pattern': window['repeated_registered_attack_pattern']})
+        reports.append({'observation_index': index, 'supported_windows': supported,
+            'selected_window_count': len(selected),
+            'unresolved_window_count': sum(window['support'] == 'unresolved' for window in selected),
+            'limits': observation['not_established']})
+    return reports
+
+
+def musical_reading(features, observations, execution, knowledge=None, harmonic_overviews=()):
     """Assemble named evidence while retaining competing readings and source IDs."""
     clock, clock_status = clock_for(features)
     rows = [(i, observation, None) for i, observation in enumerate(observations)
@@ -163,7 +193,9 @@ def musical_reading(features, observations, execution, knowledge=None):
     from .arrangement_reading import arrangement_reading
     arrangement = arrangement_reading(features, observations, clock)
     used_concepts = {"harmony.sonority", "harmony.lowest_pitch", "motif.autonomous_families",
-                     "orchestration.active_texture_density", "form.independent_returns"}
+                     "orchestration.active_texture_density", "form.independent_returns",
+                     "form.harmonic_reduction_metric", "rhythm.subdivision_alternatives",
+                     "rhythm.interlayer_timing"}
     bindings = [{"concept_id": concept["id"], "definition": concept["definition"],
                  "source_refs": concept["sources"], "limits": concept["limits"]}
                 for concept in (knowledge or {}).get("concepts", []) if concept["id"] in used_concepts]
@@ -179,6 +211,10 @@ def musical_reading(features, observations, execution, knowledge=None):
         "source_refs": source_refs, "knowledge_bindings": bindings, "sonority_execution": state,
         "whole_ensemble": {"runs": _collection_runs(rows, clock)},
         "source_partitions": partitions, "arrangement": arrangement,
+        "harmonic_reductions": _supported_harmony(observations, clock),
+        "harmonic_arrivals": [dict(row, seconds=_seconds(clock, [row['tick'], row['tick']])[0] if clock else None)
+            for overview in harmonic_overviews if overview['coordinate_system'] == 'midi_ticks'
+            for row in overview['arrivals']],
         "limits": ["key-down collections, not acoustic sustain or perceived chords",
             "enharmonic names are display alternatives, not recovered score spelling",
             "lowest active key is not an identified bass voice; root alternatives are retained",
@@ -294,6 +330,33 @@ def render_reading(reading):
             lines.append(f"\nRetour de la suite sur {pattern['length_measures']} mesures : **{labels}**, "
                          f"aux départs {starts}. Il s'agit des collections de plus longue durée métrique "
                          "de chaque mesure ; leur retour ne nomme pas encore une section.")
+    for reduction in reading.get("harmonic_reductions", []):
+        windows = reduction["supported_windows"]
+        lines.append(f"\nRéduction harmonique du moteur : {len(windows)} fenêtres soutenues, "
+                     f"{reduction['unresolved_window_count']} encore non départagées "
+                     f"(observation {reduction['observation_index']}). Les fenêtres accumulées "
+                     "restent des projections métriques, distinctes des accords simultanés ci-dessus.")
+        by_name = defaultdict(list)
+        for window in windows:
+            labels = " / ".join(row["label_fr"] for row in window["readings"])
+            if labels:
+                by_name[labels].append(window)
+        for label, examples in by_name.items():
+            first, last = examples[0], examples[-1]
+            lines.append(f"- {label} : {_span_text(first)}" +
+                         (f", puis {_span_text(last)}" if last is not first else "") +
+                         "; appui : " + first["support"] + ".")
+    arrivals = reading.get("harmonic_arrivals", [])
+    centers = defaultdict(list)
+    for arrival in arrivals:
+        for candidate in arrival["center_candidates"]:
+            centers[candidate["pc"], candidate["mode"]].append(arrival)
+    if centers:
+        lines.append("\nCentres d'arrivée candidats du raisonnement existant (sans choisir une tonalité globale) :")
+        for (pc, mode), examples in sorted(centers.items()):
+            mode_fr = {"major": "majeur", "minor": "mineur"}.get(mode, mode)
+            dates = ", ".join(_time(row["seconds"]) for row in examples[:4])
+            lines.append(f"- {PC_NAMES[pc]} {mode_fr}, aux dates {dates} ; lectures concurrentes conservées.")
     lines += ["", "## 5. Rythme et groove", ""]
     rhythmic = arrangement.get("rhythmic_evidence", [])
     counts = Counter(candidate["pattern"] for row in rhythmic
@@ -305,6 +368,18 @@ def render_reading(reading):
     else:
         lines.append("Aucune géométrie de backbeat nommée n'est établie sur la métrique écrite par ce mécanisme. "
                      "Les attaques de batterie restent disponibles ; cela ne tranche pas le groove entendu.")
+    for level in arrangement.get("pulse_level_backbeats", []):
+        if not level["backbeat_source_windows"]:
+            continue
+        ratio = level["beat_to_written_quarter_ratio"]
+        unit = { (1, 2): "demi-noire écrite", (1, 1): "noire écrite", (2, 1): "deux noires écrites" }.get(tuple(ratio), str(ratio))
+        bpm = level["bpm_values"]
+        tempo = (f"{min(bpm):.2f}–{max(bpm):.2f} BPM" if len(bpm) > 1 else f"{bpm[0]:.2f} BPM") if bpm else "tempo indéterminé"
+        examples = ", ".join(_span_text(row) for row in level["examples"][:3])
+        lines.append(f"\nLe placement de caisse claire sur 2 et 4 est soutenu au niveau d'une {unit} "
+                     f"({tempo}) dans {level['backbeat_source_windows']} fenêtres-source sur "
+                     f"{level['eligible_source_windows']} examinées, notamment {examples}. "
+                     "Cette hypothèse de pulsation conserve le tempo écrit et ne choisit pas à elle seule le tempo perçu.")
     lines += ["", "## 6. Orchestration déclarée", ""]
     for layer in arrangement.get("inventory", []):
         programs = ", ".join(str(program) for program in layer["programs_seen_zero_based"]) or "non déclaré dans la piste"
