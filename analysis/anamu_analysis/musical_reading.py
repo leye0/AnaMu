@@ -234,7 +234,7 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
         for source in binding["source_refs"]:
             if not any((row["path"], row["heading"]) == (source["path"], source["heading"]) for row in source_refs):
                 source_refs.append(source)
-    return {"schema_version": "anamu.musical-reading/1", "input_sha256": features["sha256"],
+    reading = {"schema_version": "anamu.musical-reading/1", "input_sha256": features["sha256"],
         "complete_piece_analysis": False, "verification_independante": False,
         "coordinate_system": "midi_ticks", "ticks_per_quarter": features["ticks_per_quarter"],
         "clock_status": clock_status, "span_ticks": [0, features["end_tick"]],
@@ -259,6 +259,9 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
             "a complete core inside a larger collection is a candidate; other notes retain an unassigned function",
             "returns do not establish verse, chorus, bridge, tonic or cadence",
             "source-event IDs retain the reader's explicit FIFO convention"]}
+    from .musical_discourse import musical_discourse
+    reading['musical_discourse'] = musical_discourse(reading)
+    return reading
 
 
 def _time(seconds):
@@ -377,7 +380,7 @@ def _render_melodic_harmony(context):
     return lines
 
 
-def render_reading(reading):
+def render_evidence_reading(reading):
     """French account from stored evidence only, with a localized machine twin."""
     from .arrangement_reading import pitch_name
     arrangement = reading.get("arrangement", {})
@@ -703,3 +706,21 @@ def render_reading(reading):
     for limit in reading.get("limits", []):
         lines.append("- " + limit)
     return "\n".join(lines) + "\n"
+
+
+def render_reading(reading):
+    """Put the contextual interpretation first, with the detailed reading folded."""
+    from .musical_discourse import musical_discourse
+
+    discourse = reading.get('musical_discourse') or musical_discourse(reading)
+    lines = ['# AnaMu — lecture musicale', '',
+        "Lecture interprétative du MIDI, avec des fonctions de sections proposées. "
+        "Les observations et leurs limites sont accessibles en fin de texte.", '']
+    for paragraph in discourse['paragraphs']:
+        lines.extend([paragraph['text'], ''])
+    if not discourse['paragraphs']:
+        lines.extend(["Les observations disponibles ne suffisent pas encore à construire un parcours interprété. "
+            "Le relevé détaillé ci-dessous conserve les phénomènes observés et leurs limites.", ''])
+    lines.extend(['<details>', '<summary>Consulter les observations, les mesures et les sources</summary>', '',
+        render_evidence_reading(reading).removeprefix('# AnaMu — lecture musicale\n'), '', '</details>', ''])
+    return '\n'.join(lines)

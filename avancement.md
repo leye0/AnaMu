@@ -10,6 +10,8 @@ Mis à jour : 23 décembre 2026 (R3 terminée, 1285/1331 résolues — reste la 
 
 ## Fait et mergé sur `main`
 
+- **Lecture interprétative du CLI** : les méthodes des fiches AR-111, MUCO-242, CM-103 et HR-215 organisent désormais un récit reliant matériau, préparation, contraste, retour et fin. Chaque paragraphe conserve preuves et interprétations alternatives dans le JSON. Le relevé détaillé reste intégralement consultable ; a19 8,70 s / a07 6,49 s. Première rédaction contextuelle, encore partielle face à Gemini. [Lectures et limites](analysis/examples/musical-discourse-execution.md).
+
 - **Lecture musicale — lignes et accords actifs** : appartenance aux noyaux, arpégiations, broderies et passages conjoints candidats reliés aux collections actives d'une source indépendante. Relations et noyaux existants réutilisés ; pas de prolongation fictive des cycles ni de multiplication des occurrences par les noms concurrents. a07 6,65 s / a19 8,54 s, contenu antérieur conservé. [Preuve et limites](analysis/examples/melodic-harmony-reading-execution.md).
 
 - **Lecture musicale — percussion par région** : nomenclature GM commune à l'export réutilisée pour décrire les surfaces, espacements, vélocités et changements d'accompagnement. Sur a19, densification de grosse caisse et arrivée de splash aux retours, nouvelles percussions dans la région intermédiaire ; distinction entre commandes observées et timbres décrits par Gemini. a19 8,35 s / a07 6,63 s. [Preuve et limites](analysis/examples/regional-groove-execution.md).
