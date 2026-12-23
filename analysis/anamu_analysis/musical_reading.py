@@ -213,8 +213,10 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
     state = next((row for row in execution if row["id"] == "sonority_candidates"), None)
     from .arrangement_reading import arrangement_reading
     from .piece_context import piece_context
+    from .groove_reading import groove_reading
     arrangement = arrangement_reading(features, observations, clock)
     context = piece_context(features, clock)
+    groove = groove_reading(features, context, arrangement, clock)
     used_concepts = {"harmony.sonority", "harmony.lowest_pitch", "motif.autonomous_families",
                      "orchestration.active_texture_density", "form.independent_returns",
                      "form.harmonic_reduction_metric", "rhythm.subdivision_alternatives",
@@ -224,6 +226,7 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
                 for concept in (knowledge or {}).get("concepts", []) if concept["id"] in used_concepts]
     source_refs = list(SOURCES)
     source_refs.extend(context['source_refs'])
+    source_refs.extend(groove['source_refs'])
     for binding in bindings:
         for source in binding["source_refs"]:
             if not any((row["path"], row["heading"]) == (source["path"], source["heading"]) for row in source_refs):
@@ -237,8 +240,10 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
         "common_sonority_implementation_sha256": {"anamu/sonority/" + name + ".py":
             sha256((MODULE_ROOT / "anamu" / "sonority" / (name + ".py")).read_bytes())
             for name in ("models", "qualities", "incomplete")},
+        "common_percussion_map_sha256": sha256((MODULE_ROOT / "anamu" / "midi_programs.py").read_bytes()),
         "whole_ensemble": {"runs": _collection_runs(rows, clock)},
         "source_partitions": partitions, "arrangement": arrangement, "piece_context": context,
+        "groove": groove,
         "harmonic_reductions": _supported_harmony(observations, clock),
         "harmonic_arrivals": [dict(row, seconds=_seconds(clock, [row['tick'], row['tick']])[0] if clock else None)
             for overview in harmonic_overviews if overview['coordinate_system'] == 'midi_ticks'
@@ -263,6 +268,60 @@ def _span_text(row):
     span = row.get("span_seconds")
     return (f"{_time(span[0])}–{_time(span[1])}" if span else
             f"ticks {row['span_ticks'][0]}–{row['span_ticks'][1]}")
+
+
+def _percussion_text(row):
+    name = row.get('gm_nominal_name')
+    if name is None:
+        return f"touche {row['raw_midi_key']} hors carte GM1 déclarée"
+    return f"{name.replace('_', ' ')} (GM{row['raw_midi_key']})"
+
+
+def _render_groove(groove):
+    """Describe nominal surfaces and regional changes from stored evidence."""
+    if groove.get('status') != 'observed':
+        return []
+    regions = groove['regions']
+    whole_index = groove['whole_piece_region_index']
+    whole = regions[whole_index] if whole_index is not None else {'surfaces': []}
+    lines = ['', '### Surfaces de percussion et changements par région', '',
+        "Les noms ci-dessous sont ceux des commandes GM1, avec les touches non cartographiées conservées. "
+        "Ils ne déterminent ni le timbre acoustique ni le style du groove.", '',
+        '| Surface nominale | Piste/canal | Attaques | Première attaque |',
+        '|---|---|---|---|']
+    for row in whole['surfaces']:
+        track, channel = row['source']
+        lines.append(f"| {_percussion_text(row)} | {track}/{channel + 1} | "
+                     f"{row['note_attack_count']} | {_time(row['first_attack_seconds'])} |")
+    counts = '; '.join(f"GM{row['raw_midi_key']} : {row['note_attack_count']}"
+                       for row in groove['nominal_hi_hat_attack_counts'])
+    lines.append(f"\nCommandes nominales de charleston fermé, à la pédale et ouvert : {counts}.")
+    for transition in groove['prepared_return_comparisons']:
+        before = regions[transition['preparation_region_index']]
+        after = regions[transition['destination_region_index']]
+        changes = transition['comparison']['surface_changes']
+        entered = ', '.join(_percussion_text(row) for row in changes if row['presence'] == 'entered') or 'aucune'
+        exited = ', '.join(_percussion_text(row) for row in changes if row['presence'] == 'exited') or 'aucune'
+        rates = '; '.join(f"{_percussion_text(row)} : "
+            f"{row['before_attacks_per_written_quarter']:.2f} → {row['after_attacks_per_written_quarter']:.2f}"
+            for row in changes if row['presence'] == 'shared' and
+            abs(row['before_attacks_per_written_quarter'] - row['after_attacks_per_written_quarter']) > 1e-9)
+        lines.append(f"\nDe la préparation {_span_text(before)} au retour {_span_text(after)}, "
+            f"surfaces avec attaques ajoutées : {entered} ; retirées : {exited}. "
+            + (f"Densités par noire écrite : {rates}. " if rates else '') +
+            "Ces changements décrivent l'accompagnement encodé ; ils ne mesurent pas le volume sonore.")
+    first_dates = {(tuple(row['source']), row['raw_midi_key']): row['first_attack_tick'] for row in whole['surfaces']}
+    for region in regions:
+        if not any(binding['kind'] == 'intervening_region' for binding in region['bindings']):
+            continue
+        a, b = region['span_ticks']
+        introduced = [row for row in region['surfaces']
+                      if a <= first_dates[(tuple(row['source']), row['raw_midi_key'])] < b]
+        if introduced:
+            labels = '; '.join(f"{_percussion_text(row)} à {_time(row['first_attack_seconds'])}" for row in introduced)
+            lines.append(f"\nDans la région intermédiaire {_span_text(region)}, premières apparitions : {labels}. "
+                "Ce changement de palette ne suffit pas à attribuer une tradition rythmique.")
+    return lines
 
 
 def render_reading(reading):
@@ -479,6 +538,7 @@ def render_reading(reading):
                      f"({tempo}) dans {level['backbeat_source_windows']} fenêtres-source sur "
                      f"{level['eligible_source_windows']} examinées, notamment {examples}. "
                      "Cette hypothèse de pulsation conserve le tempo écrit et ne choisit pas à elle seule le tempo perçu.")
+    lines.extend(_render_groove(reading.get('groove', {})))
     lines += ["", "## 6. Orchestration déclarée", ""]
     for layer in arrangement.get("inventory", []):
         programs = ", ".join(str(program) for program in layer["programs_seen_zero_based"]) or "non déclaré dans la piste"

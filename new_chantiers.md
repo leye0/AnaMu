@@ -278,6 +278,16 @@ pas le contrat strict des familles motiviques ni ne résout toute la forme.
 
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
+**Palette de percussion par région (23 décembre) :** surfaces nominales,
+espacements, vélocités et taux d'attaques par région, comparaisons entre
+préparation et retour et premières apparitions dans les régions intermédiaires
+sont intégrés à la lecture. Sur a19, les retours densifient la grosse caisse
+et ajoutent GM55 splash sans modifier le taux de caisse GM38 ; aucun GM42/44/46
+n'est présent. Les touches 82/85 conservent leur mappage inconnu sous GM1.
+La lecture distingue les changements observés des descriptions acoustiques
+de Gemini. a19 8,35 s / a07 6,63 s ; le groove entendu et les syncopes restent
+à approfondir. [Résultats, sources et limites](analysis/examples/regional-groove-execution.md).
+
 **Préparations et contrastes contextualisés (23 décembre) :** le CLI ajoute
 les suffixes communs précédant les retours, les profils mélodiques locaux,
 les coupures de touches par source et les nouvelles couches dans les

@@ -6,6 +6,54 @@ from collections import Counter, defaultdict
 from fractions import Fraction
 from bisect import bisect_left
 
+from anamu.midi_programs import GM_PERCUSSION_KEYS
+
+
+def percussion_surface_profile(notes, span, ticks_per_quarter):
+    """Nominal GM surfaces of a supplied percussion realization.
+
+    The caller must establish the GM1 percussion contract. Keep unlisted
+    keys, source partitions, velocities and literal spacings; neither a
+    nominal instrument nor a count certifies a gesture or a cultural groove.
+    """
+    names = {number: name for name, number in GM_PERCUSSION_KEYS.items()}
+    a, b = span
+    grouped = defaultdict(list)
+    for n in notes:
+        if a <= n['onset_tick'] < b:
+            grouped[(n['track'], n['channel'], n['midi_key'])].append(n)
+    surfaces = []
+    for (track, channel, key), selected in sorted(grouped.items()):
+        dates = sorted({n['onset_tick'] for n in selected})
+        spacings = Counter(y - x for x, y in zip(dates, dates[1:]))
+        surfaces.append({'source': [track, channel], 'raw_midi_key': key,
+            'gm_nominal_name': names.get(key),
+            'mapping_status': 'declared_gm1' if key in names else 'outside_declared_gm1_map',
+            'note_attack_count': len(selected), 'distinct_onset_count': len(dates),
+            'attacks_per_written_quarter': len(selected) * ticks_per_quarter / (b - a),
+            'first_attack_tick': dates[0], 'last_attack_tick': dates[-1],
+            'inter_onset_histogram_ticks': sorted(spacings.items()),
+            'velocity_histogram': sorted(Counter(n['velocity'] for n in selected).items()),
+            'source_note_ids': [n['id'] for n in selected]})
+    return {'span_ticks': list(span), 'surfaces': surfaces,
+        'note_attack_count': sum(row['note_attack_count'] for row in surfaces)}
+
+
+def compare_percussion_surfaces(before, after):
+    """Compare rates on supplied regions, with separate surface identities."""
+    def index(profile):
+        return {tuple(row['source']) + (row['raw_midi_key'],): row for row in profile['surfaces']}
+    first, second = index(before), index(after)
+    changes = []
+    for key in sorted(first.keys() | second.keys()):
+        old, new = first.get(key), second.get(key)
+        changes.append({'source': list(key[:2]), 'raw_midi_key': key[2],
+            'gm_nominal_name': (new or old)['gm_nominal_name'],
+            'presence': 'entered' if old is None else 'exited' if new is None else 'shared',
+            'before_attacks_per_written_quarter': old['attacks_per_written_quarter'] if old else 0,
+            'after_attacks_per_written_quarter': new['attacks_per_written_quarter'] if new else 0})
+    return {'surface_changes': changes, 'perceived_groove_or_style': None}
+
 
 def source_layer(n):
     return f"track:{n['track']}:channel:{n['channel']}"
