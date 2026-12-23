@@ -1,5 +1,17 @@
 # Passer du relevé à une lecture musicale
 
+**Précision de lecture :** les gestes courts sont maintenant situés par leur
+intervalle temporel, avec une occurrence au début de chaque refrain concerné.
+Sur a19, Mi–Ré–Do♯ se retrouve notamment à 1:13,7–1:14,3,
+2:31,2–2:31,8 et 3:59,7–4:00,3. Le récit emploie les mots usuels
+refrain, pré-refrain, pont, break et outro, avec une forme proposée plutôt
+qu'une certitude implicite. Sur a07, certaines frontières entre pré-refrain,
+refrain et reprise instrumentale restent explicitement non départagées.
+Le parcours CLI a19 réexécuté prend 8,6192 s ; données musicales et texte
+détaillé sont conservés. Le nouvel exemple a07 est rendu depuis ses
+observations réelles déjà conservées, sans nouvelle analyse du MIDI.
+[Repères exacts et relevé de cette correction](musical-discourse-locations-execution.json).
+
 La matière permettant cette étape était déjà présente dans les fiches. La
 lecture courante s'en servait surtout pour calculer et décrire séparément
 des phénomènes. Elle construit maintenant des arguments reliant matériau,

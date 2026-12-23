@@ -1,0 +1,295 @@
+{
+  "scope": "a19_actual_CLI_run_and_a07_render_of_stored_actual_observations_no_test_suite",
+  "implementation_sha256": {
+    "musical_discourse.py": "fd3491c6b4322787e73918e97178c56275fe00a3fdce0ddf030a069fe5fabd4f",
+    "musical_reading.py": "2dd0637868748a0065e6353be03851c65f0d334c7aa28aa599255c446fc42fb9"
+  },
+  "a19_input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
+  "worker_wall_seconds": 8.6192,
+  "previous_musical_data_preserved": true,
+  "previous_detailed_text_preserved": true,
+  "E5_D5_Csharp5_source_track_channel_zero_based": [
+    1,
+    0
+  ],
+  "gesture_occurrences_seconds": [
+    [
+      73.655171,
+      74.261231
+    ],
+    [
+      83.352131,
+      83.958191
+    ],
+    [
+      93.049091,
+      93.655151
+    ],
+    [
+      102.746051,
+      103.352111
+    ],
+    [
+      151.230851,
+      151.836911
+    ],
+    [
+      160.927811,
+      161.533871
+    ],
+    [
+      170.624771,
+      171.230831
+    ],
+    [
+      180.321731,
+      180.927791
+    ],
+    [
+      239.715611,
+      240.321671
+    ],
+    [
+      249.412571,
+      250.018631
+    ],
+    [
+      259.109531,
+      259.715591
+    ],
+    [
+      268.806491,
+      269.412551
+    ]
+  ],
+  "rendered_paragraphs": [
+    {
+      "alternative": "A recurrent instrumental section or a repeated verse remains possible; vocal identity is unresolved.",
+      "evidence_paths": [
+        "/piece_context/recurring_section_hypotheses/0",
+        "/piece_context/harmonic_cycle_families/0"
+      ],
+      "source_refs": [
+        {
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "path": "docs/courses/mcgill/MUCO-242.md"
+        }
+      ],
+      "status": "AnaMu_contextual_interpretation_not_listening_validation",
+      "text": "Les refrains probables reviennent à 1:11, 2:29, 3:57. Ils reprennent la même suite d'accords : Sol majeur – Ré majeur – La majeur – Fa♯ mineur. Les figures déjà présentées reviennent avec ces accords et donnent des repères entre les épisodes contrastants.",
+      "topic": "return"
+    },
+    {
+      "alternative": "This may be the end of the previous section; prechorus function and perceived expectation are not certified.",
+      "evidence_paths": [
+        "/piece_context/section_context/preparations/0",
+        "/groove/prepared_return_comparisons/0"
+      ],
+      "source_refs": [
+        {
+          "heading": "Q3 — Transition et fin : une fonction de section dépend de ce qui précède **et** suit",
+          "path": "docs/courses/berklee/AR-111.md"
+        },
+        {
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "path": "docs/courses/mcgill/MUCO-242.md"
+        }
+      ],
+      "status": "AnaMu_contextual_interpretation_not_listening_validation",
+      "text": "Les pré-refrains, à 1:01, 2:19, 3:47, préparent ces refrains. Une ligne insiste sur Fa♯, puis s'élance vers l'aigu. Une autre ligne intervient plus tard dans cette préparation. Plusieurs couches se retirent avant la reprise, tandis qu'une ligne continue. Cette coupure partielle met en relief le retour de l'accompagnement. À la reprise, la grosse caisse devient plus présente. Le même enchaînement pré-refrain–refrain se répète et crée une attente avant chaque reprise.",
+      "topic": "preparation"
+    },
+    {
+      "alternative": "A longer transition or a verse with changed instrumentation remains possible.",
+      "evidence_paths": [
+        "/piece_context/section_context/intervening_regions/1"
+      ],
+      "source_refs": [
+        {
+          "heading": "Q3 — Transition et fin : une fonction de section dépend de ce qui précède **et** suit",
+          "path": "docs/courses/berklee/AR-111.md"
+        },
+        {
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "path": "docs/courses/mcgill/MUCO-242.md"
+        }
+      ],
+      "status": "AnaMu_contextual_interpretation_not_listening_validation",
+      "text": "Le pont probable commence vers 3:07 et fait apparaître de nouvelles parties. Il renouvelle l'arrangement avant le pré-refrain suivant, qui ramène au refrain. C'est cet enchaînement qui permet de proposer une lecture en pont.",
+      "topic": "interlude"
+    },
+    {
+      "alternative": "This local recurrent figure does not identify a vocal melody or an entire phrase.",
+      "evidence_paths": [
+        "/melodic_harmonic_context/local_cells/0",
+        "/melodic_harmonic_context/local_cells/1",
+        "/melodic_harmonic_context/local_cells/2",
+        "/melodic_harmonic_context/local_cells/3",
+        "/melodic_harmonic_context/local_cells/4",
+        "/melodic_harmonic_context/local_cells/5",
+        "/melodic_harmonic_context/local_cells/6",
+        "/melodic_harmonic_context/local_cells/7",
+        "/melodic_harmonic_context/local_cells/8",
+        "/melodic_harmonic_context/local_cells/9",
+        "/melodic_harmonic_context/local_cells/10",
+        "/melodic_harmonic_context/local_cells/11"
+      ],
+      "source_refs": [
+        {
+          "heading": "Q2 — Analyse note par note : rôle d'une tension mélodique dans un accord",
+          "path": "docs/courses/berklee/HR-215.md"
+        },
+        {
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "path": "docs/courses/mcgill/MUCO-242.md"
+        }
+      ],
+      "status": "AnaMu_contextual_interpretation_not_listening_validation",
+      "text": "À 1:13,7–1:14,3, puis 2:31,2–2:31,8, puis 3:59,7–4:00,3, dans les refrains, une ligne descend de Mi à Do♯ en passant par Ré. La note intermédiaire relie les sons de l'accord par mouvement conjoint. Le retour de ce même dessin contribue à reconnaître la ligne au fil des reprises.",
+      "topic": "melodic_gesture"
+    },
+    {
+      "alternative": "This is one source trajectory; it does not establish greater loudness or a global climax.",
+      "evidence_paths": [
+        "/piece_context/harmonic_cycle_families/0/return_comparisons/1"
+      ],
+      "source_refs": [
+        {
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "path": "docs/courses/mcgill/MUCO-242.md"
+        },
+        {
+          "heading": "Q2 — Densité, registre et dynamique : tester une variable puis leur interaction",
+          "path": "docs/courses/berklee/CM-103.md"
+        }
+      ],
+      "status": "AnaMu_contextual_interpretation_not_listening_validation",
+      "text": "Au dernier refrain, vers 3:57, une ligne gagne de l’aigu sans densifier son dessin. L'harmonie familière accompagne ainsi une présentation mélodique renouvelée.",
+      "topic": "transformed_return"
+    },
+    {
+      "alternative": "This describes remaining note attacks; sustain and acoustic decay are not measured.",
+      "evidence_paths": [
+        "/piece_context/recurring_section_hypotheses/0/post_final_return"
+      ],
+      "source_refs": [
+        {
+          "heading": "Q3 — Transition et fin : une fonction de section dépend de ce qui précède **et** suit",
+          "path": "docs/courses/berklee/AR-111.md"
+        },
+        {
+          "heading": "Q2 — Densité, registre et dynamique : tester une variable puis leur interaction",
+          "path": "docs/courses/berklee/CM-103.md"
+        }
+      ],
+      "status": "AnaMu_contextual_interpretation_not_listening_validation",
+      "text": "L'outro commence vers 4:36 : l'accompagnement s'efface et laisse une courte bribe de ligne achever la pièce. La fin prend ainsi le contre-pied du plein arrangement précédent : elle conclut par dépouillement.",
+      "topic": "ending"
+    }
+  ],
+  "a07_scope": "new wording from stored actual reading, no new full CLI run",
+  "a07_paragraphs": [
+    {
+      "topic": "return",
+      "text": "La suite d'accords Ré majeur – Mi majeur revient à 1:58, 3:12, 4:11, avec des figures déjà présentées. Ces répétitions donnent des repères dans le morceau. Les frontières entre pré-refrain, refrain et reprise instrumentale ne sont pas encore suffisamment établies pour nommer précisément ces passages.",
+      "evidence_paths": [
+        "/piece_context/recurring_section_hypotheses/0",
+        "/piece_context/harmonic_cycle_families/0"
+      ],
+      "source_refs": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées"
+        }
+      ],
+      "alternative": "A recurrent instrumental section or a repeated verse remains possible; vocal identity is unresolved.",
+      "status": "AnaMu_contextual_interpretation_not_listening_validation"
+    },
+    {
+      "topic": "withdrawal",
+      "text": "Vers 3:38, un break allège l'arrangement avec le retrait de la batterie et d'autres couches. Ce retrait se prolonge jusqu'à 4:07, où la batterie revient. Le contraste d'accompagnement dessine ainsi une respiration au milieu du parcours : la reprise retrouve son relief après ce passage allégé.",
+      "evidence_paths": [
+        "/arrangement/texture_passages/21",
+        "/arrangement/texture_passages/22",
+        "/arrangement/texture_passages/23"
+      ],
+      "source_refs": [
+        {
+          "path": "docs/courses/berklee/AR-111.md",
+          "heading": "Q3 — Transition et fin : une fonction de section dépend de ce qui précède **et** suit"
+        },
+        {
+          "path": "docs/courses/berklee/CM-103.md",
+          "heading": "Q2 — Densité, registre et dynamique : tester une variable puis leur interaction"
+        }
+      ],
+      "alternative": "Activity boundaries follow the encoded bar grid; this does not establish an acoustic silence or a bridge by itself.",
+      "status": "AnaMu_contextual_interpretation_not_listening_validation"
+    },
+    {
+      "topic": "melodic_gesture",
+      "text": "Le dessin d'une des lignes associe deux gestes : à 2:09, La–Fa♯–Ré parcourt des sons de l'accord ; à 2:13, Sol♯–La–Sol♯ s'écarte d'une note d'appui pour y revenir. Le premier geste déploie l'harmonie dans la ligne, le second la prolonge par un mouvement de voisinage.",
+      "evidence_paths": [
+        "/melodic_harmonic_context/local_cells/0",
+        "/melodic_harmonic_context/local_cells/1",
+        "/melodic_harmonic_context/local_cells/4",
+        "/melodic_harmonic_context/local_cells/5",
+        "/melodic_harmonic_context/local_cells/8",
+        "/melodic_harmonic_context/local_cells/9",
+        "/melodic_harmonic_context/local_cells/13",
+        "/melodic_harmonic_context/local_cells/14",
+        "/melodic_harmonic_context/local_cells/17",
+        "/melodic_harmonic_context/local_cells/18",
+        "/melodic_harmonic_context/local_cells/21",
+        "/melodic_harmonic_context/local_cells/22",
+        "/melodic_harmonic_context/local_cells/26",
+        "/melodic_harmonic_context/local_cells/27",
+        "/melodic_harmonic_context/local_cells/30",
+        "/melodic_harmonic_context/local_cells/31",
+        "/melodic_harmonic_context/local_cells/34",
+        "/melodic_harmonic_context/local_cells/35",
+        "/melodic_harmonic_context/local_cells/39",
+        "/melodic_harmonic_context/local_cells/40",
+        "/melodic_harmonic_context/local_cells/43",
+        "/melodic_harmonic_context/local_cells/44",
+        "/melodic_harmonic_context/local_cells/47",
+        "/melodic_harmonic_context/local_cells/48",
+        "/melodic_harmonic_context/local_cells/12",
+        "/melodic_harmonic_context/local_cells/25",
+        "/melodic_harmonic_context/local_cells/38",
+        "/melodic_harmonic_context/local_cells/51"
+      ],
+      "source_refs": [
+        {
+          "path": "docs/courses/berklee/HR-215.md",
+          "heading": "Q2 — Analyse note par note : rôle d'une tension mélodique dans un accord"
+        },
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées"
+        }
+      ],
+      "alternative": "These are local chord-relative geometries; phrase function, vocal identity and perceived expression remain open.",
+      "status": "AnaMu_contextual_interpretation_not_listening_validation"
+    },
+    {
+      "topic": "transformed_return",
+      "text": "Lors de la reprise, vers 4:11, une ligne délaisse le grave sans densifier son dessin. L'harmonie familière accompagne ainsi une présentation mélodique renouvelée.",
+      "evidence_paths": [
+        "/piece_context/harmonic_cycle_families/0/return_comparisons/1"
+      ],
+      "source_refs": [
+        {
+          "path": "docs/courses/mcgill/MUCO-242.md",
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées"
+        },
+        {
+          "path": "docs/courses/berklee/CM-103.md",
+          "heading": "Q2 — Densité, registre et dynamique : tester une variable puis leur interaction"
+        }
+      ],
+      "alternative": "This is one source trajectory; it does not establish greater loudness or a global climax.",
+      "status": "AnaMu_contextual_interpretation_not_listening_validation"
+    }
+  ]
+}
