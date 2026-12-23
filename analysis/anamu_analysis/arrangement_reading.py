@@ -173,7 +173,24 @@ def arrangement_reading(features, observations, clock):
         "span_seconds": [_seconds(clock, t) for t in observation["span_ticks"]] if clock else None,
         "observed": observation["observed"]}
         for index, observation in enumerate(observations)
-        if observation["kind"] == "backbeat_placement_context"]
+        if observation["kind"] in ("backbeat_placement_context", "pulse_level_backbeat_context")]
+    pulse_levels = {}
+    for evidence in rhythmic:
+        if evidence['kind'] != 'pulse_level_backbeat_context':
+            continue
+        observed = evidence['observed']
+        ratio = tuple(observed['beat_to_written_quarter_ratio'])
+        level = pulse_levels.setdefault(ratio, {'beat_to_written_quarter_ratio': list(ratio),
+            'eligible_source_windows': 0, 'backbeat_source_windows': 0, 'bpm_values': set(), 'examples': []})
+        level['eligible_source_windows'] += 1
+        if any(row['pattern'] == 'backbeat_2_4' for row in observed['candidates']):
+            level['backbeat_source_windows'] += 1
+            level['bpm_values'].update(observed['candidate_beat_bpm'] or [])
+            level['examples'].append({'observation_index': evidence['observation_index'],
+                'span_ticks': evidence['span_ticks'], 'span_seconds': evidence['span_seconds'],
+                'snare_source': observed['snare_source']})
+    for level in pulse_levels.values():
+        level['bpm_values'] = sorted(level['bpm_values'])
     return {"tempo_events": features["tempo_events"], "meter_events": features["time_signature_events"],
         "inventory": inventory, "texture_passages": passages,
         "passage_basis": "changes_of_key_down_source_activity_on_declared_measure_grid",
@@ -183,7 +200,7 @@ def arrangement_reading(features, observations, clock):
         "largest_inventory_gain_passages": [i for i, passage in enumerate(passages)
             if passage["entered_layers"] and len(passage["entered_layers"]) == max(len(row["entered_layers"]) for row in passages)],
         "motifs": _motif_examples(features, observations, clock),
-        "rhythmic_evidence": rhythmic,
+        "rhythmic_evidence": rhythmic, "pulse_level_backbeats": list(pulse_levels.values()),
         "lyric_event_count": sum(event["type"] == "lyrics" for event in features["text_events"]),
         "limits": ["activity passages are not certified verse/chorus boundaries",
             "tempo is the written quarter, not a selected perceptual beat",

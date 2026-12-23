@@ -1,5 +1,6 @@
 """Local partial order-preserving temporal correspondence, not gesture identity."""
 from collections import defaultdict
+from functools import lru_cache
 from fractions import Fraction
 from itertools import combinations
 from bisect import bisect_left
@@ -20,7 +21,7 @@ def exact_coincidences(first,second):
             'second_only':[{'tick':t,'ids':b[t]} for t in sorted(b.keys()-a.keys())]}
 
 
-def partial_ordered(first,second,bound,minimum_distance=True):
+def _partial_ordered_uncached(first,second,bound,minimum_distance=True):
     """All possible/forced edges among optimal monotone one-to-one date matches.
 
     Maximize number of pairs inside an inclusive absolute lag bound. Optionally
@@ -96,6 +97,36 @@ def partial_ordered(first,second,bound,minimum_distance=True):
             'first_unmatched_min':n-best[0],'second_unmatched_min':m-best[0],
             'possible_pairs':pairs,'forced_pair_count':sum(p['forced_in_all_optima'] for p in pairs),
             'first_states':states(first,a_edges,a_skip),'second_states':states(second,b_edges,b_skip)}
+
+
+@lru_cache(maxsize=128)
+def _partial_geometry(first_offsets, second_offsets, bound, minimum_distance):
+    return _partial_ordered_uncached([(t, ()) for t in first_offsets],
+                                    [(t, ()) for t in second_offsets], bound, minimum_distance)
+
+
+def partial_ordered(first, second, bound, minimum_distance=True):
+    """Reuse repeated timing geometry while attaching each passage's own events.
+
+    Only small local grids enter the bounded cache. Denser comparisons keep
+    the original path and cell budget. No edge or alternative is removed.
+    Cached mutable containers are never exposed to callers.
+    """
+    if ((len(first) + 1) * (len(second) + 1) > 1024
+            or any(not isinstance(t, (int, Fraction)) for seq in (first, second) for t, _ in seq)):
+        return _partial_ordered_uncached(first, second, bound, minimum_distance)
+    origin = min([seq[0][0] for seq in (first, second) if seq] or [0])
+    template = _partial_geometry(tuple(t - origin for t, _ in first),
+                                 tuple(t - origin for t, _ in second), bound, minimum_distance)
+    result = dict(template, bound_ticks=list(template["bound_ticks"]))
+    result["possible_pairs"] = [dict(row,
+        first_tick=first[row["first_index"]][0], second_tick=second[row["second_index"]][0],
+        first_ids=first[row["first_index"]][1], second_ids=second[row["second_index"]][1])
+        for row in template["possible_pairs"]]
+    for field, sequence in (("first_states", first), ("second_states", second)):
+        result[field] = [dict(row, tick=sequence[row["index"]][0], ids=sequence[row["index"]][1],
+            possible_partner_indices=list(row["possible_partner_indices"])) for row in template[field]]
+    return result
 
 
 def shared_date_slots(first,second,origin,step):

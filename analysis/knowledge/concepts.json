@@ -1293,6 +1293,11 @@
           "path": "docs/courses/berklee-online/OCMUS-105.md",
           "heading": "Leçons attestées, deux chemins parallèles : pulsation corporelle puis notation",
           "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
+        },
+        {
+          "path": "docs/courses/berklee/CM-103.md",
+          "heading": "Q1 — Pulsation comme facteur : construire un contraste qui ne change pas tout",
+          "role": "course_document_or_documented_course_level; external comparators remain identified in that document"
         }
       ],
       "limits": [
