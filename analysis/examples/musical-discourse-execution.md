@@ -1,5 +1,17 @@
 # Passer du relevé à une lecture musicale
 
+**Correction d'interprétation :** la phrase présentant le dernier refrain
+comme une « présentation mélodique renouvelée » est retirée. Des différences
+d'extrêmes de registre et de nombre de notes ne suffisent pas à établir ce
+geste musical. Sur a19, la comparaison des attaques, hauteurs, durées et
+vélocités alignées confirme la reprise à l'identique des deux sources
+harmoniques, des deux parties de basse et de la batterie ; une ligne aiguë
+varie localement, notamment vers 4:08 et 4:25. Le refrain reste le même.
+Le récit conserve ces axes dans les détails mais ne les promeut plus, seuls,
+en renouvellement mélodique. L'interprétation écartée et sa preuve manquante
+sont explicites dans le JSON. Parcours a19 : 8,7944 s, données et texte
+détaillé antérieurs conservés. [Comparaison sur le MIDI réel](refrain-variation-interpretation.json).
+
 **Précision de lecture :** les gestes courts sont maintenant situés par leur
 intervalle temporel, avec une occurrence au début de chaque refrain concerné.
 Sur a19, Mi–Ré–Do♯ se retrouve notamment à 1:13,7–1:14,3,
@@ -24,7 +36,7 @@ antérieur reste intégralement consultable dans les détails du même fichier.
 |---|---|---|
 | [AR-111, Q3](../../docs/courses/berklee/AR-111.md) | Examiner une transition avec ce qui précède et ce qui arrive après | Relier insistance, coupure partielle et reprise ; distinguer retrait temporaire et fin effective |
 | [MUCO-242, Q2](../../docs/courses/mcgill/MUCO-242.md) | Comparer matériau commun, contexte et fonctions contrastées | Donner un rôle de repère aux retours ; examiner préparation, épisode contrastant et retour transformé |
-| [CM-103, Q2](../../docs/courses/berklee/CM-103.md) | Confronter les variables et leurs divergences | Expliquer une reprise qui déplace une ligne vers l'aigu sans densifier cette ligne, sans score de climax |
+| [CM-103, Q2](../../docs/courses/berklee/CM-103.md) | Confronter les variables et leurs divergences | Conserver les axes de registre et densité sans leur attribuer, seuls, un renouvellement mélodique ou un climax |
 | [HR-215, Q2](../../docs/courses/berklee/HR-215.md) | Lire la note dans son accord et sa conduite | Expliquer le déploiement de l'accord et le mouvement autour d'un appui, au lieu d'énumérer seulement intervalles et occurrences |
 
 Les sujets de cours et les protocoles AnaMu développés dans les fiches
@@ -48,9 +60,9 @@ Sur **a07**, la lecture suit le retrait de batterie depuis environ 3:38
 jusqu'à sa reprise vers 4:07, en traversant plusieurs passages d'activité.
 Elle propose d'y lire une respiration par contraste d'accompagnement.
 La–Fa♯–Ré et Sol♯–La–Sol♯ servent à expliquer deux gestes de ligne —
-déploiement de sons d'accord et mouvement de voisinage. La reprise suivante
-est discutée par le changement de registre d'une ligne, avec une harmonie
-familière.
+déploiement de sons d'accord et mouvement de voisinage. Les différences de
+registre au retour restent observables dans les détails ; elles ne suffisent
+pas à conclure que la présentation mélodique a été renouvelée.
 
 Les bornes proviennent des observations MIDI déjà exposées. Les passages
 d'activité suivent une grille de mesures ; ce ne sont pas des frontières

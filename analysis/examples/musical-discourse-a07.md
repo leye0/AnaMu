@@ -8,4 +8,3 @@ Vers 3:38, un break allège l'arrangement avec le retrait de la batterie et d'au
 
 Le dessin d'une des lignes associe deux gestes : à 2:09, La–Fa♯–Ré parcourt des sons de l'accord ; à 2:13, Sol♯–La–Sol♯ s'écarte d'une note d'appui pour y revenir. Le premier geste déploie l'harmonie dans la ligne, le second la prolonge par un mouvement de voisinage.
 
-Lors de la reprise, vers 4:11, une ligne délaisse le grave sans densifier son dessin. L'harmonie familière accompagne ainsi une présentation mélodique renouvelée.

@@ -292,6 +292,11 @@ Le récit emploie désormais les noms usuels de refrain, pré-refrain, pont,
 break et outro ; les gestes courts sont datés dans chaque refrain concerné.
 Les frontières encore indécises sont annoncées explicitement, notamment
 entre pré-refrain, refrain et reprise instrumentale sur a07.
+La conclusion de « présentation mélodique renouvelée » fondée sur les seuls
+extrêmes de registre et comptes d'attaques est retirée : une comparaison du
+matériau et une localisation des variantes sont nécessaires. Sur a19, le
+dernier refrain reprend la même grille et le même accompagnement malgré
+des variantes locales dans une ligne aiguë.
 
 **Mélodie et harmonie active (23 décembre) :** la lecture rapproche les
 attaques singleton des noyaux réellement actifs dans une autre source.

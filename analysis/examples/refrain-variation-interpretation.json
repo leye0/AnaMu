@@ -1,0 +1,457 @@
+{
+  "scope": "actual_a19_MIDI_material_comparison_and_CLI_run_no_test_suite",
+  "implementation_sha256": "b0149955762d0d9728da612a8f97dab23e6f78ca135e2d0bdd0f7661c3b57268",
+  "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
+  "worker_wall_seconds": 8.7944,
+  "previous_musical_data_preserved": true,
+  "previous_detailed_text_preserved": true,
+  "refrain_spans_seconds": [
+    [
+      70.927901,
+      109.715741
+    ],
+    [
+      148.503581,
+      187.291421
+    ],
+    [
+      236.988341,
+      275.776181
+    ]
+  ],
+  "aligned_material_comparisons": [
+    {
+      "source_track_channel_zero_based": [
+        1,
+        0
+      ],
+      "note_counts": [
+        119,
+        119,
+        119
+      ],
+      "first_second_equal": true,
+      "first_last_equal": true
+    },
+    {
+      "source_track_channel_zero_based": [
+        2,
+        1
+      ],
+      "note_counts": [
+        124,
+        124,
+        123
+      ],
+      "first_second_equal": true,
+      "first_last_equal": false,
+      "removed_from_first": [
+        [
+          8400,
+          76,
+          233,
+          100
+        ],
+        [
+          8640,
+          78,
+          233,
+          100
+        ],
+        [
+          8880,
+          78,
+          473,
+          100
+        ],
+        [
+          9360,
+          76,
+          233,
+          100
+        ],
+        [
+          9600,
+          78,
+          233,
+          100
+        ],
+        [
+          9840,
+          78,
+          473,
+          100
+        ],
+        [
+          10320,
+          74,
+          233,
+          100
+        ],
+        [
+          10560,
+          73,
+          473,
+          100
+        ],
+        [
+          22080,
+          78,
+          113,
+          100
+        ],
+        [
+          22200,
+          81,
+          113,
+          100
+        ],
+        [
+          22320,
+          78,
+          113,
+          100
+        ],
+        [
+          22440,
+          81,
+          113,
+          100
+        ],
+        [
+          22560,
+          78,
+          113,
+          100
+        ],
+        [
+          22680,
+          81,
+          113,
+          100
+        ],
+        [
+          22800,
+          78,
+          113,
+          100
+        ],
+        [
+          22920,
+          81,
+          113,
+          100
+        ],
+        [
+          23040,
+          71,
+          233,
+          100
+        ],
+        [
+          23280,
+          71,
+          113,
+          100
+        ],
+        [
+          23400,
+          71,
+          113,
+          100
+        ],
+        [
+          23520,
+          74,
+          233,
+          100
+        ],
+        [
+          23760,
+          76,
+          233,
+          100
+        ],
+        [
+          24000,
+          78,
+          233,
+          100
+        ],
+        [
+          24240,
+          78,
+          473,
+          100
+        ],
+        [
+          24720,
+          76,
+          233,
+          100
+        ]
+      ],
+      "added_in_last": [
+        [
+          8400,
+          81,
+          233,
+          100
+        ],
+        [
+          8640,
+          83,
+          53,
+          100
+        ],
+        [
+          8700,
+          81,
+          53,
+          100
+        ],
+        [
+          8760,
+          83,
+          53,
+          100
+        ],
+        [
+          8820,
+          81,
+          53,
+          100
+        ],
+        [
+          8880,
+          83,
+          53,
+          100
+        ],
+        [
+          8940,
+          81,
+          659,
+          100
+        ],
+        [
+          9600,
+          79,
+          465,
+          100
+        ],
+        [
+          10080,
+          78,
+          465,
+          100
+        ],
+        [
+          10560,
+          76,
+          465,
+          100
+        ],
+        [
+          11040,
+          73,
+          465,
+          100
+        ],
+        [
+          22080,
+          81,
+          113,
+          100
+        ],
+        [
+          22200,
+          83,
+          113,
+          100
+        ],
+        [
+          22320,
+          81,
+          113,
+          100
+        ],
+        [
+          22440,
+          83,
+          113,
+          100
+        ],
+        [
+          22560,
+          81,
+          113,
+          100
+        ],
+        [
+          22680,
+          83,
+          113,
+          100
+        ],
+        [
+          22800,
+          81,
+          113,
+          100
+        ],
+        [
+          22920,
+          78,
+          113,
+          64
+        ],
+        [
+          23040,
+          74,
+          465,
+          100
+        ],
+        [
+          23520,
+          83,
+          465,
+          100
+        ],
+        [
+          24000,
+          81,
+          465,
+          100
+        ],
+        [
+          24480,
+          79,
+          465,
+          100
+        ]
+      ],
+      "new_high_notes_seconds": [
+        247.89742108333334,
+        248.04893608333333,
+        248.20045108333332,
+        265.0186160833333,
+        265.32164608333335,
+        265.6246760833333,
+        266.68528108333334
+      ]
+    },
+    {
+      "source_track_channel_zero_based": [
+        3,
+        2
+      ],
+      "note_counts": [
+        98,
+        98,
+        100
+      ],
+      "first_second_equal": true,
+      "first_last_equal": false
+    },
+    {
+      "source_track_channel_zero_based": [
+        5,
+        4
+      ],
+      "note_counts": [
+        96,
+        96,
+        96
+      ],
+      "first_second_equal": true,
+      "first_last_equal": true
+    },
+    {
+      "source_track_channel_zero_based": [
+        6,
+        5
+      ],
+      "note_counts": [
+        96,
+        96,
+        96
+      ],
+      "first_second_equal": true,
+      "first_last_equal": true
+    },
+    {
+      "source_track_channel_zero_based": [
+        7,
+        6
+      ],
+      "note_counts": [
+        148,
+        148,
+        148
+      ],
+      "first_second_equal": true,
+      "first_last_equal": true
+    },
+    {
+      "source_track_channel_zero_based": [
+        8,
+        7
+      ],
+      "note_counts": [
+        32,
+        32,
+        32
+      ],
+      "first_second_equal": true,
+      "first_last_equal": true
+    },
+    {
+      "source_track_channel_zero_based": [
+        9,
+        9
+      ],
+      "note_counts": [
+        212,
+        212,
+        212
+      ],
+      "first_second_equal": true,
+      "first_last_equal": true
+    },
+    {
+      "source_track_channel_zero_based": [
+        14,
+        12
+      ],
+      "note_counts": [
+        0,
+        1,
+        1
+      ],
+      "first_second_equal": false,
+      "first_last_equal": false
+    }
+  ],
+  "withheld_interpretations": [
+    {
+      "evidence_paths": [
+        "/piece_context/harmonic_cycle_families/0/return_comparisons/1"
+      ],
+      "reason": "register_extrema_and_attack_counts_do_not_establish_a_renewed_melodic_presentation",
+      "required_context": "compare_actual_material_and_locate_variants_in_the_repeated_section",
+      "source_refs": [
+        {
+          "heading": "Q2 — Économie des moyens : matériau commun, fonctions contrastées",
+          "path": "docs/courses/mcgill/MUCO-242.md"
+        },
+        {
+          "heading": "Q2 — Densité, registre et dynamique : tester une variable puis leur interaction",
+          "path": "docs/courses/berklee/CM-103.md"
+        }
+      ],
+      "topic": "transformed_return"
+    }
+  ],
+  "a07_scope": "rendered from stored actual observations, not a new full CLI run"
+}
