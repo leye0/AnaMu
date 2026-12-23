@@ -278,6 +278,17 @@ pas le contrat strict des familles motiviques ni ne résout toute la forme.
 
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
+**Mélodie et harmonie active (23 décembre) :** la lecture rapproche les
+attaques singleton des noyaux réellement actifs dans une autre source.
+Elle fournit des arpégiations, broderies et passages conjoints candidats,
+avec métrique, gates, identités et lectures d'accord concurrentes. Sur a07,
+La–Fa♯–Ré et Sol♯–La–Sol♯ sont retrouvés dans leur support, ainsi que des
+figures graves ; sur a19, des descentes conjointes sont localisées sous
+les accords des retours. Les cycles d'attaques ne sont pas prolongés en
+tenues fictives et les alternatives ne multiplient pas les occurrences.
+a07 6,65 s / a19 8,54 s. Les fonctions d'ornement et de phrase restent à
+confirmer en contexte. [Résultats, sources et limites](analysis/examples/melodic-harmony-reading-execution.md).
+
 **Palette de percussion par région (23 décembre) :** surfaces nominales,
 espacements, vélocités et taux d'attaques par région, comparaisons entre
 préparation et retour et premières apparitions dans les régions intermédiaires

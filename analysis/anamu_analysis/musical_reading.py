@@ -214,9 +214,11 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
     from .arrangement_reading import arrangement_reading
     from .piece_context import piece_context
     from .groove_reading import groove_reading
+    from .melodic_harmony_reading import melodic_harmony_reading
     arrangement = arrangement_reading(features, observations, clock)
     context = piece_context(features, clock)
     groove = groove_reading(features, context, arrangement, clock)
+    melody_harmony = melodic_harmony_reading(features, partitions, clock)
     used_concepts = {"harmony.sonority", "harmony.lowest_pitch", "motif.autonomous_families",
                      "orchestration.active_texture_density", "form.independent_returns",
                      "form.harmonic_reduction_metric", "rhythm.subdivision_alternatives",
@@ -227,6 +229,7 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
     source_refs = list(SOURCES)
     source_refs.extend(context['source_refs'])
     source_refs.extend(groove['source_refs'])
+    source_refs.extend(melody_harmony['source_refs'])
     for binding in bindings:
         for source in binding["source_refs"]:
             if not any((row["path"], row["heading"]) == (source["path"], source["heading"]) for row in source_refs):
@@ -244,6 +247,7 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
         "whole_ensemble": {"runs": _collection_runs(rows, clock)},
         "source_partitions": partitions, "arrangement": arrangement, "piece_context": context,
         "groove": groove,
+        "melodic_harmonic_context": melody_harmony,
         "harmonic_reductions": _supported_harmony(observations, clock),
         "harmonic_arrivals": [dict(row, seconds=_seconds(clock, [row['tick'], row['tick']])[0] if clock else None)
             for overview in harmonic_overviews if overview['coordinate_system'] == 'midi_ticks'
@@ -321,6 +325,55 @@ def _render_groove(groove):
             labels = '; '.join(f"{_percussion_text(row)} à {_time(row['first_attack_seconds'])}" for row in introduced)
             lines.append(f"\nDans la région intermédiaire {_span_text(region)}, premières apparitions : {labels}. "
                 "Ce changement de palette ne suffit pas à attribuer une tradition rythmique.")
+    return lines
+
+
+def _render_melodic_harmony(context):
+    from .arrangement_reading import pitch_name
+
+    if context.get('status') != 'observed':
+        return []
+    labels = {'neighbor_elaboration_candidate': 'broderie candidate',
+        'passing_elaboration_candidate': 'passage conjoint candidat',
+        'chord_tone_arpeggiation_candidate': "arpégiation candidate de sons d'accord"}
+    grouped = defaultdict(list)
+    for cell in context['local_cells']:
+        comparison = context['comparisons'][cell['comparison_index']]
+        key = (tuple(comparison['harmonic_source']), tuple(comparison['target_source']),
+               cell['relation'], tuple(cell['midi_keys']))
+        grouped[key].append((cell, comparison))
+    lines = ['', '### Lignes et accords réellement actifs', '',
+        "Les trajectoires sont comparées aux collections actives d'une autre source. "
+        "Les lectures d'accord concurrentes restent conditionnelles, et une note hors noyau n'est pas automatiquement un ornement.", '']
+    shown = Counter()
+    examples = 0
+    for (background, target, relation, keys), rows in sorted(grouped.items(),
+            key=lambda item: (-len({tuple(c['source_note_ids']) for c, _ in item[1]}),
+                              item[1][0][0]['span_ticks'][0], item[0])):
+        pair = (background, target, relation)
+        if shown[pair] >= 2 or examples >= 12:
+            continue
+        shown[pair] += 1
+        examples += 1
+        unique = {tuple(cell['source_note_ids']): cell for cell, _ in rows}
+        occurrences = sorted(unique.values(), key=lambda cell: cell['span_ticks'])
+        dates = '; '.join(_span_text(cell) for cell in occurrences[:4])
+        options = ', '.join(sorted({comparison['chord_option']['label_fr'] for _, comparison in rows}))
+        continuous = sum(cell['continuous_core_support'] for cell in unique.values())
+        description = ' → '.join(pitch_name(key) for key in keys)
+        lines.append(f"- Piste {target[0]}, canal {target[1] + 1}, contre la source "
+            f"{background[0]}/{background[1] + 1} : **{description}**, {labels[relation]} "
+            f"sous {options}. {len(unique)} cellules localisées, notamment {dates} ; "
+            f"{continuous} avec support de touches continu entre les attaques.")
+    if grouped:
+        lines.append('')
+        lines.append(f"{context['distinct_cell_count']} cellules distinctes sont détaillées dans le JSON. "
+            "Les noms d'accord concurrents ne multiplient pas les occurrences d'une cellule. "
+            "Ces cellules peuvent se chevaucher ; durée, métrique, graphie et contexte de phrase restent nécessaires "
+            "pour confirmer une fonction d'ornement.")
+    else:
+        lines.append("Aucune cellule n'est nommée par ce critère local. Les appartenances aux noyaux "
+                     "et les causes d'absence de comparaison restent détaillées dans le JSON.")
     return lines
 
 
@@ -426,6 +479,7 @@ def render_reading(reading):
                      f"({motif['source_line']}) : occurrences candidates à {dates}. "
                      f"Les transpositions, inversions et échelles de temps restent distinguées dans le JSON "
                      f"(observation {motif['observation_index']}, famille {motif['family_index']}).")
+    lines.extend(_render_melodic_harmony(reading.get('melodic_harmonic_context', {})))
     lines += ["", "## 4. Harmonie et retours de matériau", "",
         "Les noms décrivent les collections simultanées. Une quinte sans tierce reste telle quelle ; "
         "plusieurs noms compatibles sont conservés."]
