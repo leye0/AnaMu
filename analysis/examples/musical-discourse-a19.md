@@ -10,7 +10,4 @@ Le pont probable commence vers 3:07 et fait apparaître de nouvelles parties. Il
 
 À 1:13,7–1:14,3, puis 2:31,2–2:31,8, puis 3:59,7–4:00,3, dans les refrains, une ligne descend de Mi à Do♯ en passant par Ré. La note intermédiaire relie les sons de l'accord par mouvement conjoint. Le retour de ce même dessin contribue à reconnaître la ligne au fil des reprises.
 
-Au dernier refrain, vers 3:57, une ligne gagne de l’aigu sans densifier son dessin. L'harmonie familière accompagne ainsi une présentation mélodique renouvelée.
-
 L'outro commence vers 4:36 : l'accompagnement s'efface et laisse une courte bribe de ligne achever la pièce. La fin prend ainsi le contre-pied du plein arrangement précédent : elle conclut par dépouillement.
-

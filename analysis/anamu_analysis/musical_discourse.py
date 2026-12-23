@@ -56,6 +56,7 @@ def _chord(option):
 
 def musical_discourse(reading):
     paragraphs = []
+    withheld = []
 
     def add(topic, text, paths, sources, alternative):
         paragraphs.append({'topic': topic, 'text': text, 'evidence_paths': paths,
@@ -244,13 +245,11 @@ def musical_discourse(reading):
         higher = [row for row in comparison['shared_source_axes'] if row['attack_density_delta'] < 0 and
                   (row['upper_register_delta_semitones'] > 0 or row['lower_register_delta_semitones'] > 0)]
         if higher:
-            last = family['blocks'][comparison['compared_block_index']]
-            gesture = ('gagne de l’aigu' if higher[0]['upper_register_delta_semitones'] > 0 else 'délaisse le grave')
-            where = 'Au dernier refrain' if family_index in chorus_families else 'Lors de la reprise'
-            add('transformed_return', f"{where}, vers {_date(last)}, une ligne {gesture} sans densifier son dessin. "
-                "L'harmonie familière accompagne ainsi une présentation mélodique renouvelée.",
-                [f'/piece_context/harmonic_cycle_families/{family_index}/return_comparisons/{comparison_index}'],
-                [CONTINUITY, CONTRAST], 'This is one source trajectory; it does not establish greater loudness or a global climax.')
+            withheld.append({'topic': 'transformed_return',
+                'reason': 'register_extrema_and_attack_counts_do_not_establish_a_renewed_melodic_presentation',
+                'required_context': 'compare_actual_material_and_locate_variants_in_the_repeated_section',
+                'evidence_paths': [f'/piece_context/harmonic_cycle_families/{family_index}/return_comparisons/{comparison_index}'],
+                'source_refs': [CONTINUITY, CONTRAST]})
 
     for i, section in enumerate(sections):
         tail = section['post_final_return']
@@ -264,7 +263,8 @@ def musical_discourse(reading):
                 "arrangement précédent : elle conclut par dépouillement.",
                 [f'/piece_context/recurring_section_hypotheses/{i}/post_final_return'], [ARRANGEMENT, CONTRAST],
                 'This describes remaining note attacks; sustain and acoustic decay are not measured.')
-    return {'paragraphs': paragraphs, 'method': 'relate_material_context_and_destination_using_existing_course_methods',
+    return {'paragraphs': paragraphs, 'withheld_interpretations': withheld,
+        'method': 'relate_material_context_and_destination_using_existing_course_methods',
         'note_name_convention': 'first_enharmonic_display_label_not_recovered_score_spelling',
         'source_status': 'course_topics_and_AnaMu_procedures_distinguished_not_invented_syllabus',
         'limits': ['proposed interpretation of MIDI relations, not an audio audition',
