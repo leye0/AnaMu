@@ -298,6 +298,53 @@ def render_reading(reading):
         if passage["unknown_gate_layers"]:
             change += "; tenues indéterminées : " + layer_names(passage["unknown_gate_layers"])
         lines.append(f"| {_span_text(passage)} | {layer_names(passage['active_layers'])} | {change} |")
+    context = reading.get('piece_context', {})
+    lines += ['', '### Préparations récurrentes et régions intermédiaires', '']
+    section_context = context.get('section_context', {})
+    for preparation in section_context.get('preparations', []):
+        occurrences = preparation['occurrences']
+        dates = '; '.join(_span_text(row) for row in occurrences)
+        lines.append(f"Une préparation candidate revient à {dates}. "
+            "Des séquences de hauteurs et d'attaques se répètent exactement avant les mêmes retours, "
+            "après des contextes antérieurs différents. Une fin de section précédente reste une autre lecture ; "
+            "la frontière proposée suit les mesures, sans déplacer les attaques de destination.")
+        profiles = {tuple(row['source']): row for row in occurrences[0]['regional_axes']}
+        for witness in preparation['witnesses']:
+            source = tuple(witness['source'])
+            profile = profiles[source]['linear_attack_profile']
+            counts = profile['pitch_attack_counts']
+            if profile['single_pitch_attack_count'] < 2:
+                continue
+            dominant, count = max(counts, key=lambda pair: pair[1])
+            keys = profile['longest_fragment']['midi_keys']
+            reduced = [key for i, key in enumerate(keys) if i == 0 or keys[i - 1] != key]
+            ending = ' → '.join(pitch_name(key) for key in reduced[-8:])
+            lines.append(f"- {layer_names([source])} : correspondance exacte sur les "
+                f"{witness['shared_measure_count']} dernières mesures. Dans la première préparation, "
+                f"{pitch_name(dominant)} revient {count} fois sur {profile['single_pitch_attack_count']} "
+                f"attaques à hauteur unique ; {profile['repeated_intervals']} intervalles répétés, "
+                f"{profile['step_intervals']} mouvements de 1–2 demi-tons et {profile['larger_intervals']} sauts plus grands. "
+                f"Fin du plus long fragment, répétitions contiguës condensées : {ending}. "
+                f"{profile['polyphonic_barrier_count']} barrières polyphoniques conservées ; aucune voix principale choisie.")
+        first = occurrences[0]
+        if first['terminal_source_key_down_gaps']:
+            descriptions = '; '.join(f"{layer_names([gap['source']])} : "
+                f"{gap['duration_written_quarters']:.3f} noires écrites"
+                for gap in first['terminal_source_key_down_gaps'])
+            lines.append(f"Avant la première destination, interruptions terminales des touches par source : "
+                f"{descriptions}. Les autres sources peuvent continuer pendant ces coupures.")
+        if first['key_down_gap_status'] == 'literal_known_key_gates':
+            maximum = max((row['duration_written_quarters'] for row in first['key_down_gaps']), default=0)
+            lines.append(f"Dans la première préparation, le plus long intervalle sans aucune touche maintenue, "
+                f"batterie comprise, dure {maximum:.3f} noire écrite. Les coupures par source sont conservées "
+                "séparément dans le JSON ; une coupure d'accompagnement ne prouve pas un silence global ou acoustique.")
+    for region in section_context.get('intervening_regions', []):
+        if not region['first_appearance_sources']:
+            continue
+        lines.append(f"Entre deux retours, {_span_text(region)}, les sources "
+            f"{layer_names(region['first_appearance_sources'])} attaquent pour la première fois dans la pièce. "
+            "Ce renouvellement d'effectif permet d'examiner une hypothèse de passage contrastant ou de pont, "
+            "avant la préparation suivante ; la seule nouveauté instrumentale ne fixe pas sa fonction.")
     lines += ["", "## 3. Lignes mélodiques et registres", "",
         "Les lignes ci-dessous sont monophoniques dans leurs adresses source ; aucune n'est automatiquement attribuée au chant."]
     for line in arrangement.get("monophonic_lines", []):

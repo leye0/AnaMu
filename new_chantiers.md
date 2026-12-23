@@ -278,6 +278,17 @@ pas le contrat strict des familles motiviques ni ne résout toute la forme.
 
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
+**Préparations et contrastes contextualisés (23 décembre) :** le CLI ajoute
+les suffixes communs précédant les retours, les profils mélodiques locaux,
+les coupures de touches par source et les nouvelles couches dans les
+régions intermédiaires. Sur a19, les trois préparations de quatre mesures
+et le passage contrastant avant la troisième sont localisés ; une coupure
+d'accompagnement reste distincte d'un silence global. Les noms de pré-refrain
+et de pont restent des hypothèses. Sur a07, ce critère exact ne trouve pas
+de préparation commune localisable, sans conclure à son absence musicale.
+Parcours rapides examinés : 8,01 s / 6,16 s.
+[Matière académique, résultats et limites](analysis/examples/section-preparations-execution.md).
+
 **Lecture à fournisseurs demandés (23 décembre) :** le chemin MIDI courant
 produit la même lecture musicale sur a07/a19 en **6,46 / 8,23 s de commande
 entière**. Il ne demande plus les recherches sans consommateur dans cette

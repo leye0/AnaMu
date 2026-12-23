@@ -1,0 +1,1690 @@
+{
+  "scope": "actual_MIDI_CLI_runs_and_localized_source_inspection_no_test_suite",
+  "base_commit": "e846d5708d70c503b1ae95c639f5375a56e9890c",
+  "implementation_sha256": {
+    "section_relations.py": "c2432bb3a7337b763e24bf35408adc0ba211510add107cda31a4e03b20b6a1ff",
+    "piece_context.py": "5f6053164d9fb5f76f2f77919fd09ccf6d5df26c8d1807e9141c8bece68fbcaf",
+    "musical_reading.py": "682f10210d694b9f3508a6dcbd35dc9e4be352f417aca719beeedde3c4fdb39a"
+  },
+  "pieces": {
+    "a19": {
+      "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
+      "reading_sha256": "51585bb9e5e2937b51b657f18fd381177a6ebdc7de9f4c67722ca00ab9d1dc88",
+      "worker_wall_seconds": 8.0077,
+      "peak_ram_bytes": 191045632,
+      "source_note_references_examined": 213,
+      "exact_suffix_comparisons": 10,
+      "literal_gaps_examined": 36,
+      "previous_musical_content_preserved": true,
+      "section_context": {
+        "intervening_regions": [
+          {
+            "before_return_index": 1,
+            "candidate_roles": [
+              "contrasting_interlude",
+              "bridge",
+              "extended_transition",
+              "verse_return"
+            ],
+            "contained_harmonic_cycles": [],
+            "family_index": 0,
+            "first_appearance_sources": [],
+            "role_status": "unresolved_context_between_homologous_returns_not_automatic_bridge",
+            "span_seconds": [
+              109.715741,
+              138.806621
+            ],
+            "span_ticks": [
+              86400,
+              109440
+            ],
+            "first_appearance_source_profiles": []
+          },
+          {
+            "before_return_index": 2,
+            "candidate_roles": [
+              "contrasting_interlude",
+              "bridge",
+              "extended_transition",
+              "verse_return"
+            ],
+            "contained_harmonic_cycles": [],
+            "family_index": 0,
+            "first_appearance_sources": [
+              [
+                10,
+                8
+              ],
+              [
+                11,
+                8
+              ],
+              [
+                12,
+                10
+              ]
+            ],
+            "role_status": "unresolved_context_between_homologous_returns_not_automatic_bridge",
+            "span_seconds": [
+              187.291421,
+              227.291381
+            ],
+            "span_ticks": [
+              147840,
+              179520
+            ],
+            "first_appearance_source_profiles": [
+              {
+                "attacks_per_written_quarter": 2.9393939393939394,
+                "note_attack_count": 194,
+                "pitch_range": [
+                  69,
+                  95
+                ],
+                "source": [
+                  10,
+                  8
+                ]
+              },
+              {
+                "attacks_per_written_quarter": 2.757575757575758,
+                "note_attack_count": 182,
+                "pitch_range": [
+                  42,
+                  71
+                ],
+                "source": [
+                  11,
+                  8
+                ]
+              },
+              {
+                "attacks_per_written_quarter": 0.3181818181818182,
+                "note_attack_count": 21,
+                "pitch_range": [
+                  66,
+                  74
+                ],
+                "source": [
+                  12,
+                  10
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": [
+          "measure contexts are not perceived phrase boundaries",
+          "shared suffixes reaching the search bound do not locate an onset and are omitted",
+          "preparation boundaries use bars; destination attacks retain their literal offsets",
+          "key-down gaps include percussion gates but not sustain, reverberation or acoustic silence",
+          "new sources and intervening position alone do not certify a bridge"
+        ],
+        "match": "exact_not_quantized",
+        "maximum_preceding_measures": 8,
+        "preparations": [
+          {
+            "basis": "exact_shared_source_suffix_after_differing_earlier_contexts_and_common_destination",
+            "candidate_roles": [
+              "preparation_of_recurrent_section",
+              "preceding_section_suffix"
+            ],
+            "family_index": 0,
+            "occurrences": [
+              {
+                "destination_attack_tick": 55680,
+                "destination_offset_from_measure_start_ticks": 0,
+                "key_down_gap_status": "literal_known_key_gates",
+                "key_down_gaps": [
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      62.434223,
+                      62.443061
+                    ],
+                    "span_ticks": [
+                      48953,
+                      48960
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      63.646343,
+                      63.655181
+                    ],
+                    "span_ticks": [
+                      49913,
+                      49920
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      66.070583,
+                      66.079421
+                    ],
+                    "span_ticks": [
+                      51833,
+                      51840
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      67.282703,
+                      67.291541
+                    ],
+                    "span_ticks": [
+                      52793,
+                      52800
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      68.494823,
+                      68.503661
+                    ],
+                    "span_ticks": [
+                      53753,
+                      53760
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.0020833333333333333,
+                    "span_seconds": [
+                      69.714518,
+                      69.715781
+                    ],
+                    "span_ticks": [
+                      54719,
+                      54720
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      70.009973,
+                      70.018811
+                    ],
+                    "span_ticks": [
+                      54953,
+                      54960
+                    ]
+                  }
+                ],
+                "span_seconds": [
+                  61.230941,
+                  70.927901
+                ],
+                "span_ticks": [
+                  48000,
+                  55680
+                ],
+                "terminal_source_key_down_gaps": [
+                  {
+                    "duration_written_quarters": 2.0145833333333334,
+                    "last_release_note_ids": [
+                      "track:2:event:222"
+                    ],
+                    "source": [
+                      2,
+                      1
+                    ],
+                    "span_seconds": [
+                      69.706943,
+                      70.927901
+                    ],
+                    "span_ticks": [
+                      54713,
+                      55680
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 2.002083333333333,
+                    "last_release_note_ids": [
+                      "track:4:event:23"
+                    ],
+                    "source": [
+                      4,
+                      3
+                    ],
+                    "span_seconds": [
+                      69.714518,
+                      70.927901
+                    ],
+                    "span_ticks": [
+                      54719,
+                      55680
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 2.0145833333333334,
+                    "last_release_note_ids": [
+                      "track:8:event:68"
+                    ],
+                    "source": [
+                      8,
+                      7
+                    ],
+                    "span_seconds": [
+                      69.706943,
+                      70.927901
+                    ],
+                    "span_ticks": [
+                      54713,
+                      55680
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 1.5145833333333334,
+                    "last_release_note_ids": [
+                      "track:9:event:290",
+                      "track:9:event:291"
+                    ],
+                    "source": [
+                      9,
+                      9
+                    ],
+                    "span_seconds": [
+                      70.009973,
+                      70.927901
+                    ],
+                    "span_ticks": [
+                      54953,
+                      55680
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "last_release_note_ids": [
+                      "track:14:event:36"
+                    ],
+                    "source": [
+                      14,
+                      12
+                    ],
+                    "span_seconds": [
+                      70.919063,
+                      70.927901
+                    ],
+                    "span_ticks": [
+                      55673,
+                      55680
+                    ]
+                  }
+                ],
+                "witness_line_profiles": [
+                  {
+                    "attacks_per_written_quarter": 1.625,
+                    "linear_attack_profile": {
+                      "fragment_count": 1,
+                      "larger_intervals": 6,
+                      "pitch_attack_counts": [
+                        [
+                          71,
+                          6
+                        ],
+                        [
+                          73,
+                          1
+                        ],
+                        [
+                          74,
+                          3
+                        ],
+                        [
+                          76,
+                          4
+                        ],
+                        [
+                          78,
+                          10
+                        ],
+                        [
+                          81,
+                          2
+                        ]
+                      ],
+                      "polyphonic_barrier_count": 0,
+                      "repeated_intervals": 9,
+                      "single_pitch_attack_count": 26,
+                      "step_intervals": 10,
+                      "condensed_longest_fragment_keys": [
+                        71,
+                        74,
+                        76,
+                        78,
+                        76,
+                        78,
+                        74,
+                        73,
+                        71,
+                        74,
+                        76,
+                        78,
+                        76,
+                        78,
+                        81,
+                        78,
+                        81
+                      ]
+                    },
+                    "note_attack_count": 26,
+                    "pitch_range": [
+                      71,
+                      81
+                    ],
+                    "source": [
+                      2,
+                      1
+                    ]
+                  },
+                  {
+                    "attacks_per_written_quarter": 1.8125,
+                    "linear_attack_profile": {
+                      "fragment_count": 1,
+                      "larger_intervals": 2,
+                      "pitch_attack_counts": [
+                        [
+                          54,
+                          25
+                        ],
+                        [
+                          62,
+                          1
+                        ],
+                        [
+                          66,
+                          1
+                        ],
+                        [
+                          67,
+                          2
+                        ]
+                      ],
+                      "polyphonic_barrier_count": 0,
+                      "repeated_intervals": 25,
+                      "single_pitch_attack_count": 29,
+                      "step_intervals": 1,
+                      "condensed_longest_fragment_keys": [
+                        54,
+                        67,
+                        66,
+                        62
+                      ]
+                    },
+                    "note_attack_count": 29,
+                    "pitch_range": [
+                      54,
+                      67
+                    ],
+                    "source": [
+                      3,
+                      2
+                    ]
+                  },
+                  {
+                    "attacks_per_written_quarter": 0.5625,
+                    "linear_attack_profile": {
+                      "fragment_count": 1,
+                      "larger_intervals": 3,
+                      "pitch_attack_counts": [
+                        [
+                          62,
+                          4
+                        ],
+                        [
+                          64,
+                          3
+                        ],
+                        [
+                          66,
+                          2
+                        ]
+                      ],
+                      "polyphonic_barrier_count": 0,
+                      "repeated_intervals": 0,
+                      "single_pitch_attack_count": 9,
+                      "step_intervals": 5,
+                      "condensed_longest_fragment_keys": [
+                        64,
+                        62,
+                        64,
+                        62,
+                        66,
+                        62,
+                        64,
+                        62,
+                        66
+                      ]
+                    },
+                    "note_attack_count": 9,
+                    "pitch_range": [
+                      62,
+                      66
+                    ],
+                    "source": [
+                      4,
+                      3
+                    ]
+                  },
+                  {
+                    "attacks_per_written_quarter": 0.375,
+                    "linear_attack_profile": {
+                      "fragment_count": 1,
+                      "larger_intervals": 5,
+                      "pitch_attack_counts": [
+                        [
+                          30,
+                          1
+                        ],
+                        [
+                          35,
+                          2
+                        ],
+                        [
+                          38,
+                          2
+                        ],
+                        [
+                          42,
+                          1
+                        ]
+                      ],
+                      "polyphonic_barrier_count": 0,
+                      "repeated_intervals": 0,
+                      "single_pitch_attack_count": 6,
+                      "step_intervals": 0,
+                      "condensed_longest_fragment_keys": [
+                        35,
+                        38,
+                        42,
+                        35,
+                        38,
+                        30
+                      ]
+                    },
+                    "note_attack_count": 6,
+                    "pitch_range": [
+                      30,
+                      42
+                    ],
+                    "source": [
+                      8,
+                      7
+                    ]
+                  },
+                  {
+                    "attacks_per_written_quarter": 0.0625,
+                    "linear_attack_profile": {
+                      "fragment_count": 1,
+                      "larger_intervals": 0,
+                      "pitch_attack_counts": [
+                        [
+                          62,
+                          1
+                        ]
+                      ],
+                      "polyphonic_barrier_count": 0,
+                      "repeated_intervals": 0,
+                      "single_pitch_attack_count": 1,
+                      "step_intervals": 0,
+                      "condensed_longest_fragment_keys": [
+                        62
+                      ]
+                    },
+                    "note_attack_count": 1,
+                    "pitch_range": [
+                      62,
+                      62
+                    ],
+                    "source": [
+                      14,
+                      12
+                    ]
+                  }
+                ]
+              },
+              {
+                "destination_attack_tick": 117120,
+                "destination_offset_from_measure_start_ticks": 0,
+                "key_down_gap_status": "literal_known_key_gates",
+                "key_down_gaps": [
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      140.009903,
+                      140.018741
+                    ],
+                    "span_ticks": [
+                      110393,
+                      110400
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      141.222023,
+                      141.230861
+                    ],
+                    "span_ticks": [
+                      111353,
+                      111360
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      143.646263,
+                      143.655101
+                    ],
+                    "span_ticks": [
+                      113273,
+                      113280
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      144.858383,
+                      144.867221
+                    ],
+                    "span_ticks": [
+                      114233,
+                      114240
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      146.070503,
+                      146.079341
+                    ],
+                    "span_ticks": [
+                      115193,
+                      115200
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.0020833333333333333,
+                    "span_seconds": [
+                      147.290198,
+                      147.291461
+                    ],
+                    "span_ticks": [
+                      116159,
+                      116160
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      147.585653,
+                      147.594491
+                    ],
+                    "span_ticks": [
+                      116393,
+                      116400
+                    ]
+                  }
+                ],
+                "span_seconds": [
+                  138.806621,
+                  148.503581
+                ],
+                "span_ticks": [
+                  109440,
+                  117120
+                ],
+                "terminal_source_key_down_gaps": [
+                  {
+                    "duration_written_quarters": 2.0145833333333334,
+                    "last_release_note_ids": [
+                      "track:2:event:624"
+                    ],
+                    "source": [
+                      2,
+                      1
+                    ],
+                    "span_seconds": [
+                      147.282623,
+                      148.503581
+                    ],
+                    "span_ticks": [
+                      116153,
+                      117120
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 2.002083333333333,
+                    "last_release_note_ids": [
+                      "track:4:event:41"
+                    ],
+                    "source": [
+                      4,
+                      3
+                    ],
+                    "span_seconds": [
+                      147.290198,
+                      148.503581
+                    ],
+                    "span_ticks": [
+                      116159,
+                      117120
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 2.0145833333333334,
+                    "last_release_note_ids": [
+                      "track:8:event:180"
+                    ],
+                    "source": [
+                      8,
+                      7
+                    ],
+                    "span_seconds": [
+                      147.282623,
+                      148.503581
+                    ],
+                    "span_ticks": [
+                      116153,
+                      117120
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 1.5145833333333334,
+                    "last_release_note_ids": [
+                      "track:9:event:932",
+                      "track:9:event:933"
+                    ],
+                    "source": [
+                      9,
+                      9
+                    ],
+                    "span_seconds": [
+                      147.585653,
+                      148.503581
+                    ],
+                    "span_ticks": [
+                      116393,
+                      117120
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "last_release_note_ids": [
+                      "track:14:event:42"
+                    ],
+                    "source": [
+                      14,
+                      12
+                    ],
+                    "span_seconds": [
+                      148.494743,
+                      148.503581
+                    ],
+                    "span_ticks": [
+                      117113,
+                      117120
+                    ]
+                  }
+                ]
+              },
+              {
+                "destination_attack_tick": 187200,
+                "destination_offset_from_measure_start_ticks": 0,
+                "key_down_gap_status": "literal_known_key_gates",
+                "key_down_gaps": [
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      228.494663,
+                      228.503501
+                    ],
+                    "span_ticks": [
+                      180473,
+                      180480
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      229.706783,
+                      229.715621
+                    ],
+                    "span_ticks": [
+                      181433,
+                      181440
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      232.131023,
+                      232.139861
+                    ],
+                    "span_ticks": [
+                      183353,
+                      183360
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      233.343143,
+                      233.351981
+                    ],
+                    "span_ticks": [
+                      184313,
+                      184320
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      234.555263,
+                      234.564101
+                    ],
+                    "span_ticks": [
+                      185273,
+                      185280
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.0020833333333333333,
+                    "span_seconds": [
+                      235.774958,
+                      235.776221
+                    ],
+                    "span_ticks": [
+                      186239,
+                      186240
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "span_seconds": [
+                      236.070413,
+                      236.079251
+                    ],
+                    "span_ticks": [
+                      186473,
+                      186480
+                    ]
+                  }
+                ],
+                "span_seconds": [
+                  227.291381,
+                  236.988341
+                ],
+                "span_ticks": [
+                  179520,
+                  187200
+                ],
+                "terminal_source_key_down_gaps": [
+                  {
+                    "duration_written_quarters": 2.0145833333333334,
+                    "last_release_note_ids": [
+                      "track:2:event:986"
+                    ],
+                    "source": [
+                      2,
+                      1
+                    ],
+                    "span_seconds": [
+                      235.767383,
+                      236.988341
+                    ],
+                    "span_ticks": [
+                      186233,
+                      187200
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 2.002083333333333,
+                    "last_release_note_ids": [
+                      "track:4:event:114"
+                    ],
+                    "source": [
+                      4,
+                      3
+                    ],
+                    "span_seconds": [
+                      235.774958,
+                      236.988341
+                    ],
+                    "span_ticks": [
+                      186239,
+                      187200
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 2.0145833333333334,
+                    "last_release_note_ids": [
+                      "track:8:event:344"
+                    ],
+                    "source": [
+                      8,
+                      7
+                    ],
+                    "span_seconds": [
+                      235.767383,
+                      236.988341
+                    ],
+                    "span_ticks": [
+                      186233,
+                      187200
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 1.5145833333333334,
+                    "last_release_note_ids": [
+                      "track:9:event:2018",
+                      "track:9:event:2019"
+                    ],
+                    "source": [
+                      9,
+                      9
+                    ],
+                    "span_seconds": [
+                      236.070413,
+                      236.988341
+                    ],
+                    "span_ticks": [
+                      186473,
+                      187200
+                    ]
+                  },
+                  {
+                    "duration_written_quarters": 0.014583333333333334,
+                    "last_release_note_ids": [
+                      "track:14:event:46"
+                    ],
+                    "source": [
+                      14,
+                      12
+                    ],
+                    "span_seconds": [
+                      236.979503,
+                      236.988341
+                    ],
+                    "span_ticks": [
+                      187193,
+                      187200
+                    ]
+                  }
+                ]
+              }
+            ],
+            "role_status": "contextual_hypothesis_not_confirmed_prechorus",
+            "witnesses": [
+              {
+                "common_suffix_including_leading_empty_measures": 4,
+                "earlier_differing_measure_contexts": [
+                  {
+                    "pitch_attacks_relative_to_measure": [
+                      [
+                        720,
+                        71
+                      ],
+                      [
+                        960,
+                        78
+                      ],
+                      [
+                        1080,
+                        79
+                      ],
+                      [
+                        1200,
+                        78
+                      ],
+                      [
+                        1320,
+                        79
+                      ],
+                      [
+                        1440,
+                        78
+                      ]
+                    ],
+                    "signature": [
+                      4,
+                      4
+                    ],
+                    "source_note_ids": [
+                      "track:2:event:160",
+                      "track:2:event:162",
+                      "track:2:event:164",
+                      "track:2:event:166",
+                      "track:2:event:168",
+                      "track:2:event:170"
+                    ],
+                    "span_ticks": [
+                      46080,
+                      48000
+                    ]
+                  },
+                  {
+                    "pitch_attacks_relative_to_measure": [
+                      [
+                        720,
+                        71
+                      ],
+                      [
+                        960,
+                        78
+                      ],
+                      [
+                        1080,
+                        79
+                      ],
+                      [
+                        1200,
+                        78
+                      ],
+                      [
+                        1320,
+                        79
+                      ],
+                      [
+                        1440,
+                        78
+                      ]
+                    ],
+                    "signature": [
+                      4,
+                      4
+                    ],
+                    "source_note_ids": [
+                      "track:2:event:562",
+                      "track:2:event:564",
+                      "track:2:event:566",
+                      "track:2:event:568",
+                      "track:2:event:570",
+                      "track:2:event:572"
+                    ],
+                    "span_ticks": [
+                      107520,
+                      109440
+                    ]
+                  },
+                  {
+                    "pitch_attacks_relative_to_measure": [],
+                    "signature": [
+                      2,
+                      4
+                    ],
+                    "source_note_ids": [],
+                    "span_ticks": [
+                      178560,
+                      179520
+                    ]
+                  }
+                ],
+                "match": "exact_pitch_attack_multiset_and_meter_not_gates_or_velocity",
+                "shared_measure_count": 4,
+                "source": [
+                  2,
+                  1
+                ],
+                "source_note_ids_by_occurrence": [
+                  [
+                    "track:2:event:172",
+                    "track:2:event:174",
+                    "track:2:event:176",
+                    "track:2:event:178",
+                    "track:2:event:180",
+                    "track:2:event:182",
+                    "track:2:event:184",
+                    "track:2:event:186",
+                    "track:2:event:188",
+                    "track:2:event:190",
+                    "track:2:event:192",
+                    "track:2:event:194",
+                    "track:2:event:196",
+                    "track:2:event:198",
+                    "track:2:event:200",
+                    "track:2:event:202",
+                    "track:2:event:204",
+                    "track:2:event:206",
+                    "track:2:event:208",
+                    "track:2:event:210",
+                    "track:2:event:212",
+                    "track:2:event:214",
+                    "track:2:event:216",
+                    "track:2:event:218",
+                    "track:2:event:220",
+                    "track:2:event:222"
+                  ],
+                  [
+                    "track:2:event:574",
+                    "track:2:event:576",
+                    "track:2:event:578",
+                    "track:2:event:580",
+                    "track:2:event:582",
+                    "track:2:event:584",
+                    "track:2:event:586",
+                    "track:2:event:588",
+                    "track:2:event:590",
+                    "track:2:event:592",
+                    "track:2:event:594",
+                    "track:2:event:596",
+                    "track:2:event:598",
+                    "track:2:event:600",
+                    "track:2:event:602",
+                    "track:2:event:604",
+                    "track:2:event:606",
+                    "track:2:event:608",
+                    "track:2:event:610",
+                    "track:2:event:612",
+                    "track:2:event:614",
+                    "track:2:event:616",
+                    "track:2:event:618",
+                    "track:2:event:620",
+                    "track:2:event:622",
+                    "track:2:event:624"
+                  ],
+                  [
+                    "track:2:event:936",
+                    "track:2:event:938",
+                    "track:2:event:940",
+                    "track:2:event:942",
+                    "track:2:event:944",
+                    "track:2:event:946",
+                    "track:2:event:948",
+                    "track:2:event:950",
+                    "track:2:event:952",
+                    "track:2:event:954",
+                    "track:2:event:956",
+                    "track:2:event:958",
+                    "track:2:event:960",
+                    "track:2:event:962",
+                    "track:2:event:964",
+                    "track:2:event:966",
+                    "track:2:event:968",
+                    "track:2:event:970",
+                    "track:2:event:972",
+                    "track:2:event:974",
+                    "track:2:event:976",
+                    "track:2:event:978",
+                    "track:2:event:980",
+                    "track:2:event:982",
+                    "track:2:event:984",
+                    "track:2:event:986"
+                  ]
+                ],
+                "span_seconds": [
+                  [
+                    61.230941,
+                    70.927901
+                  ],
+                  [
+                    138.806621,
+                    148.503581
+                  ],
+                  [
+                    227.291381,
+                    236.988341
+                  ]
+                ],
+                "span_ticks": [
+                  [
+                    48000,
+                    55680
+                  ],
+                  [
+                    109440,
+                    117120
+                  ],
+                  [
+                    179520,
+                    187200
+                  ]
+                ]
+              },
+              {
+                "common_suffix_including_leading_empty_measures": 4,
+                "earlier_differing_measure_contexts": [
+                  {
+                    "pitch_attacks_relative_to_measure": [
+                      [
+                        120,
+                        62
+                      ]
+                    ],
+                    "signature": [
+                      4,
+                      4
+                    ],
+                    "source_note_ids": [
+                      "track:3:event:127"
+                    ],
+                    "span_ticks": [
+                      46080,
+                      48000
+                    ]
+                  },
+                  {
+                    "pitch_attacks_relative_to_measure": [
+                      [
+                        120,
+                        62
+                      ]
+                    ],
+                    "signature": [
+                      4,
+                      4
+                    ],
+                    "source_note_ids": [
+                      "track:3:event:463"
+                    ],
+                    "span_ticks": [
+                      107520,
+                      109440
+                    ]
+                  },
+                  {
+                    "pitch_attacks_relative_to_measure": [],
+                    "signature": [
+                      2,
+                      4
+                    ],
+                    "source_note_ids": [],
+                    "span_ticks": [
+                      178560,
+                      179520
+                    ]
+                  }
+                ],
+                "match": "exact_pitch_attack_multiset_and_meter_not_gates_or_velocity",
+                "shared_measure_count": 4,
+                "source": [
+                  3,
+                  2
+                ],
+                "source_note_ids_by_occurrence": [
+                  [
+                    "track:3:event:129",
+                    "track:3:event:131",
+                    "track:3:event:133",
+                    "track:3:event:135",
+                    "track:3:event:137",
+                    "track:3:event:139",
+                    "track:3:event:141",
+                    "track:3:event:143",
+                    "track:3:event:145",
+                    "track:3:event:147",
+                    "track:3:event:149",
+                    "track:3:event:151",
+                    "track:3:event:153",
+                    "track:3:event:155",
+                    "track:3:event:157",
+                    "track:3:event:159",
+                    "track:3:event:161",
+                    "track:3:event:163",
+                    "track:3:event:165",
+                    "track:3:event:167",
+                    "track:3:event:169",
+                    "track:3:event:171",
+                    "track:3:event:173",
+                    "track:3:event:175",
+                    "track:3:event:177",
+                    "track:3:event:179",
+                    "track:3:event:181",
+                    "track:3:event:183",
+                    "track:3:event:185"
+                  ],
+                  [
+                    "track:3:event:465",
+                    "track:3:event:467",
+                    "track:3:event:469",
+                    "track:3:event:471",
+                    "track:3:event:473",
+                    "track:3:event:475",
+                    "track:3:event:477",
+                    "track:3:event:479",
+                    "track:3:event:481",
+                    "track:3:event:483",
+                    "track:3:event:485",
+                    "track:3:event:487",
+                    "track:3:event:489",
+                    "track:3:event:491",
+                    "track:3:event:493",
+                    "track:3:event:495",
+                    "track:3:event:497",
+                    "track:3:event:499",
+                    "track:3:event:501",
+                    "track:3:event:503",
+                    "track:3:event:505",
+                    "track:3:event:507",
+                    "track:3:event:509",
+                    "track:3:event:511",
+                    "track:3:event:513",
+                    "track:3:event:515",
+                    "track:3:event:517",
+                    "track:3:event:519",
+                    "track:3:event:521"
+                  ],
+                  [
+                    "track:3:event:719",
+                    "track:3:event:721",
+                    "track:3:event:723",
+                    "track:3:event:725",
+                    "track:3:event:727",
+                    "track:3:event:729",
+                    "track:3:event:731",
+                    "track:3:event:733",
+                    "track:3:event:735",
+                    "track:3:event:737",
+                    "track:3:event:739",
+                    "track:3:event:741",
+                    "track:3:event:743",
+                    "track:3:event:745",
+                    "track:3:event:747",
+                    "track:3:event:749",
+                    "track:3:event:751",
+                    "track:3:event:753",
+                    "track:3:event:755",
+                    "track:3:event:757",
+                    "track:3:event:759",
+                    "track:3:event:761",
+                    "track:3:event:763",
+                    "track:3:event:765",
+                    "track:3:event:767",
+                    "track:3:event:769",
+                    "track:3:event:771",
+                    "track:3:event:773",
+                    "track:3:event:775"
+                  ]
+                ],
+                "span_seconds": [
+                  [
+                    61.230941,
+                    70.927901
+                  ],
+                  [
+                    138.806621,
+                    148.503581
+                  ],
+                  [
+                    227.291381,
+                    236.988341
+                  ]
+                ],
+                "span_ticks": [
+                  [
+                    48000,
+                    55680
+                  ],
+                  [
+                    109440,
+                    117120
+                  ],
+                  [
+                    179520,
+                    187200
+                  ]
+                ]
+              },
+              {
+                "common_suffix_including_leading_empty_measures": 4,
+                "earlier_differing_measure_contexts": [
+                  {
+                    "pitch_attacks_relative_to_measure": [],
+                    "signature": [
+                      4,
+                      4
+                    ],
+                    "source_note_ids": [],
+                    "span_ticks": [
+                      46080,
+                      48000
+                    ]
+                  },
+                  {
+                    "pitch_attacks_relative_to_measure": [],
+                    "signature": [
+                      4,
+                      4
+                    ],
+                    "source_note_ids": [],
+                    "span_ticks": [
+                      107520,
+                      109440
+                    ]
+                  },
+                  {
+                    "pitch_attacks_relative_to_measure": [],
+                    "signature": [
+                      2,
+                      4
+                    ],
+                    "source_note_ids": [],
+                    "span_ticks": [
+                      178560,
+                      179520
+                    ]
+                  }
+                ],
+                "match": "exact_pitch_attack_multiset_and_meter_not_gates_or_velocity",
+                "shared_measure_count": 3,
+                "source": [
+                  4,
+                  3
+                ],
+                "source_note_ids_by_occurrence": [
+                  [
+                    "track:4:event:7",
+                    "track:4:event:9",
+                    "track:4:event:11",
+                    "track:4:event:13",
+                    "track:4:event:15",
+                    "track:4:event:17",
+                    "track:4:event:19",
+                    "track:4:event:21",
+                    "track:4:event:23"
+                  ],
+                  [
+                    "track:4:event:25",
+                    "track:4:event:27",
+                    "track:4:event:29",
+                    "track:4:event:31",
+                    "track:4:event:33",
+                    "track:4:event:35",
+                    "track:4:event:37",
+                    "track:4:event:39",
+                    "track:4:event:41"
+                  ],
+                  [
+                    "track:4:event:98",
+                    "track:4:event:100",
+                    "track:4:event:102",
+                    "track:4:event:104",
+                    "track:4:event:106",
+                    "track:4:event:108",
+                    "track:4:event:110",
+                    "track:4:event:112",
+                    "track:4:event:114"
+                  ]
+                ],
+                "span_seconds": [
+                  [
+                    63.655181,
+                    70.927901
+                  ],
+                  [
+                    141.230861,
+                    148.503581
+                  ],
+                  [
+                    229.715621,
+                    236.988341
+                  ]
+                ],
+                "span_ticks": [
+                  [
+                    49920,
+                    55680
+                  ],
+                  [
+                    111360,
+                    117120
+                  ],
+                  [
+                    181440,
+                    187200
+                  ]
+                ]
+              },
+              {
+                "common_suffix_including_leading_empty_measures": 4,
+                "earlier_differing_measure_contexts": [
+                  {
+                    "pitch_attacks_relative_to_measure": [
+                      [
+                        0,
+                        30
+                      ]
+                    ],
+                    "signature": [
+                      4,
+                      4
+                    ],
+                    "source_note_ids": [
+                      "track:8:event:56"
+                    ],
+                    "span_ticks": [
+                      46080,
+                      48000
+                    ]
+                  },
+                  {
+                    "pitch_attacks_relative_to_measure": [
+                      [
+                        0,
+                        30
+                      ]
+                    ],
+                    "signature": [
+                      4,
+                      4
+                    ],
+                    "source_note_ids": [
+                      "track:8:event:168"
+                    ],
+                    "span_ticks": [
+                      107520,
+                      109440
+                    ]
+                  },
+                  {
+                    "pitch_attacks_relative_to_measure": [],
+                    "signature": [
+                      2,
+                      4
+                    ],
+                    "source_note_ids": [],
+                    "span_ticks": [
+                      178560,
+                      179520
+                    ]
+                  }
+                ],
+                "match": "exact_pitch_attack_multiset_and_meter_not_gates_or_velocity",
+                "shared_measure_count": 4,
+                "source": [
+                  8,
+                  7
+                ],
+                "source_note_ids_by_occurrence": [
+                  [
+                    "track:8:event:58",
+                    "track:8:event:60",
+                    "track:8:event:62",
+                    "track:8:event:64",
+                    "track:8:event:66",
+                    "track:8:event:68"
+                  ],
+                  [
+                    "track:8:event:170",
+                    "track:8:event:172",
+                    "track:8:event:174",
+                    "track:8:event:176",
+                    "track:8:event:178",
+                    "track:8:event:180"
+                  ],
+                  [
+                    "track:8:event:334",
+                    "track:8:event:336",
+                    "track:8:event:338",
+                    "track:8:event:340",
+                    "track:8:event:342",
+                    "track:8:event:344"
+                  ]
+                ],
+                "span_seconds": [
+                  [
+                    61.230941,
+                    70.927901
+                  ],
+                  [
+                    138.806621,
+                    148.503581
+                  ],
+                  [
+                    227.291381,
+                    236.988341
+                  ]
+                ],
+                "span_ticks": [
+                  [
+                    48000,
+                    55680
+                  ],
+                  [
+                    109440,
+                    117120
+                  ],
+                  [
+                    179520,
+                    187200
+                  ]
+                ]
+              },
+              {
+                "common_suffix_including_leading_empty_measures": 4,
+                "earlier_differing_measure_contexts": [
+                  {
+                    "pitch_attacks_relative_to_measure": [
+                      [
+                        1200,
+                        62
+                      ]
+                    ],
+                    "signature": [
+                      4,
+                      4
+                    ],
+                    "source_note_ids": [
+                      "track:14:event:34"
+                    ],
+                    "span_ticks": [
+                      46080,
+                      48000
+                    ]
+                  },
+                  {
+                    "pitch_attacks_relative_to_measure": [
+                      [
+                        1200,
+                        62
+                      ]
+                    ],
+                    "signature": [
+                      4,
+                      4
+                    ],
+                    "source_note_ids": [
+                      "track:14:event:40"
+                    ],
+                    "span_ticks": [
+                      107520,
+                      109440
+                    ]
+                  },
+                  {
+                    "pitch_attacks_relative_to_measure": [],
+                    "signature": [
+                      2,
+                      4
+                    ],
+                    "source_note_ids": [],
+                    "span_ticks": [
+                      178560,
+                      179520
+                    ]
+                  }
+                ],
+                "match": "exact_pitch_attack_multiset_and_meter_not_gates_or_velocity",
+                "shared_measure_count": 1,
+                "source": [
+                  14,
+                  12
+                ],
+                "source_note_ids_by_occurrence": [
+                  [
+                    "track:14:event:36"
+                  ],
+                  [
+                    "track:14:event:42"
+                  ],
+                  [
+                    "track:14:event:46"
+                  ]
+                ],
+                "span_seconds": [
+                  [
+                    68.503661,
+                    70.927901
+                  ],
+                  [
+                    146.079341,
+                    148.503581
+                  ],
+                  [
+                    234.564101,
+                    236.988341
+                  ]
+                ],
+                "span_ticks": [
+                  [
+                    53760,
+                    55680
+                  ],
+                  [
+                    115200,
+                    117120
+                  ],
+                  [
+                    185280,
+                    187200
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "status": "observed"
+      }
+    },
+    "a07": {
+      "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
+      "reading_sha256": "925ad04e882126800744603ba230f727f8903d48eeef1004b3d454123ab29f9b",
+      "worker_wall_seconds": 6.1586,
+      "peak_ram_bytes": 162492416,
+      "source_note_references_examined": 0,
+      "exact_suffix_comparisons": 0,
+      "literal_gaps_examined": 0,
+      "previous_musical_content_preserved": true,
+      "section_context": {
+        "intervening_regions": [],
+        "limits": [
+          "measure contexts are not perceived phrase boundaries",
+          "shared suffixes reaching the search bound do not locate an onset and are omitted",
+          "preparation boundaries use bars; destination attacks retain their literal offsets",
+          "key-down gaps include percussion gates but not sustain, reverberation or acoustic silence",
+          "new sources and intervening position alone do not certify a bridge"
+        ],
+        "match": "exact_not_quantized",
+        "maximum_preceding_measures": 8,
+        "preparations": [],
+        "status": "observed"
+      }
+    }
+  },
+  "inspection_errors": [],
+  "projection": "localized inspected witnesses; full regional axes and trajectories remain in the CLI reading, identified by its SHA256"
+}
