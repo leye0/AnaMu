@@ -1,5 +1,15 @@
 # AnaMu — volet indépendant de mise en commun et d'analyse
 
+`anamu-analyze analyse-piece morceau.mid --midi-profile gm1` produit par
+défaut `lecture.json` et `lecture.md`. Pour une entrée MIDI seule, ce parcours
+demande les fournisseurs de la lecture actuelle, avec un statut explicite
+pour les recherches non demandées. `--complete-analysis` exécute tous les
+détecteurs avant cette même lecture ; `--format both` ou `--format json`
+conserve les rapports de traits et l'analyse complète. Les modalités
+supplémentaires, preuves complètes et expansions demandent aussi ce parcours
+complet. L'API `engine.analyse` reste complète par défaut.
+Voir la [comparaison musicale des deux portées](examples/reading-scope-execution.md).
+
 L'accélérateur natif facultatif s'installe avec
 `python -m pip install -e './analysis[performance]'` depuis la racine.
 `--profile-detectors` mesure les temps et les comptes sans sérialiser les

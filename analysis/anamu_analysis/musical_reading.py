@@ -275,6 +275,9 @@ def render_reading(reading):
         "Les secondes suivent la carte de tempo du MIDI."]
     if reading["clock_status"] == "tempo_map_with_smf_default":
         lines.append("Avant le premier tempo déclaré, les secondes utilisent la convention SMF de 120 noires/min.")
+    if reading.get('execution_scope', {}).get('name') == 'reading':
+        lines.append("Portée : fournisseurs de cette lecture musicale. Les recherches détaillées non demandées "
+                     "restent disponibles avec `--complete-analysis` ; elles ne constituent pas des résultats négatifs.")
     tempos = sorted({round(60_000_000 / event["microseconds_per_quarter"], 2)
                      for event in arrangement.get("tempo_events", [])})
     if tempos:

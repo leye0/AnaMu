@@ -7,12 +7,17 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .detectors import DETECTORS, run_detectors
+from .detectors import DETECTORS, run_detectors, concept_requested
 from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, sha256
 from .midi_io import read_midi
 
 
-def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None, spectral_setup=None, harmonic_intent=None, profile_detectors=False, light_scan=False, progress=False, profile_detector_sizes=False):
+def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None, spectral_setup=None, harmonic_intent=None, profile_detectors=False, light_scan=False, progress=False, profile_detector_sizes=False, analysis_scope='complete'):
+    if analysis_scope not in ('complete', 'reading'):
+        raise ValueError('Unknown analysis scope: ' + str(analysis_scope))
+    if analysis_scope == 'reading' and (any((extra_inputs or {}).values()) or any(
+            value is not None for value in (performance_setup, audio_spec, audio_reference, spectral_setup, harmonic_intent))):
+        raise ValueError('Additional modalities and declared evaluation requests require complete analysis')
     repo = repo.resolve()
     knowledge = compile_knowledge(repo)
     for concept in knowledge["concepts"]:
@@ -73,7 +78,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
     detector_profile = {} if profile_detectors or profile_detector_sizes else None
     if progress:
         print("[analyse] étape : détecteurs...", file=sys.stderr, flush=True)
-    observations, execution = run_detectors(features, setup, score_notation, audio_signal, spectral_voicing, profile=detector_profile, progress=progress, profile_sizes=profile_detector_sizes)
+    observations, execution = run_detectors(features, setup, score_notation, audio_signal, spectral_voicing, profile=detector_profile, progress=progress, profile_sizes=profile_detector_sizes, analysis_scope=analysis_scope)
     intent_report=None
     if harmonic_intent is not None:
         from .harmonic_intent import evaluate_harmonic_intent
@@ -96,6 +101,11 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         overviews.append(harmonic_overview(observations,score["end_tick"],score["ticks_per_quarter"],"score_ticks"))
     from .musical_reading import musical_reading
     reading = musical_reading(features, observations, execution, knowledge, overviews)
+    execution_scope = {'name': analysis_scope,
+        'deferred_detectors': [row['id'] for row in execution if row['status'] == 'not_requested'],
+        'partial_detector_requests': {row['id']: row['requested_concepts'] for row in execution if 'requested_concepts' in row},
+        'meaning': 'not requested is not absence; complete analysis remains available'}
+    reading['execution_scope'] = execution_scope
     by_detector = {d["id"]: d for d in execution}
     from .scan import SCAN_VERSION, project_observations
     if light_scan:
@@ -109,6 +119,8 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         missing = [name for name in concept["requires"] if modalities[name]["state"] != "parsed"]
         if not concept["detectors"]:
             state = "documented_not_implemented"
+        elif not concept_requested(concept, analysis_scope):
+            state = 'not_requested_by_analysis_scope'
         elif missing:
             state = "blocked_missing_interpreted_inputs"
         elif concept["id"] == "notation.exact_score_midi_alignment" and profile != "gm1":
@@ -133,6 +145,7 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
             "linked_concepts": [{"id": c, "state": by_concept[c]["state"]} for c in course["concept_ids"]],
             "complete_course_analysis": False})
     report = {"schema_version": 1, "engine_version": __version__,
+        'execution_scope': execution_scope,
         "implementation_sha256": {p.name: sha256(p.read_bytes()) for p in sorted((MODULE_ROOT / "anamu_analysis").glob("*.py"))},
         "knowledge_source_fingerprint": knowledge["source_fingerprint"],
         "coverage": knowledge["coverage"], "input_modalities": modalities,

@@ -1025,7 +1025,30 @@ def cadential_context(features):
     return result
 
 
-def rhythmic_context(features):
+def _backbeat_findings(features):
+    """The same backbeat evidence for the full and literary-reading requests."""
+    result = []
+    for relation in backbeat_contexts(features):
+        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing","rhythm.subdivision_alternatives"],
+            relation, relation["span_ticks"],
+            limits=["explicit complete 4/4 and GM1 snare commands; strict same-source velocity tier",
+                "cyclic phase alternatives and ordered offsets are not inferred motion across a barline",
+                "subdivision, kick, dynamics, clock and backbeat support are independent",
+                "no perceptual meter, style, tension or expressive intention inferred"]))
+    for relation in pulse_level_backbeats(features):
+        result.append(finding("rhythmic_context", relation["kind"],
+            ["rhythm.interlayer_timing", "rhythm.subdivision_alternatives"],
+            relation, relation["span_ticks"],
+            limits=["explicit GM1 snare sources and complete written 4/4 measures",
+                "neighboring beat levels are hypotheses; no perceived meter or genre selected",
+                "same-source exclusive positions or strict velocity tier, not loudness",
+                "the source tempo and measure declarations are unchanged"]))
+    return result
+
+
+def rhythmic_context(features, *, reading_only=False):
+    if reading_only:
+        return _backbeat_findings(features)
     result = []
     rows = list(rhythmic_observations(features))
     for row in rows:
@@ -1112,21 +1135,7 @@ def rhythmic_context(features):
             relation, relation["span_ticks"], limits=["ordinal correspondence is conditional, not a matched gesture",
                 "attack dates and multiplicities only; no pitch, velocity, gate or acoustic identity",
                 "no perceived groove, intention or formal resolution inferred"]))
-    for relation in backbeat_contexts(features):
-        result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing","rhythm.subdivision_alternatives"],
-            relation, relation["span_ticks"],
-            limits=["explicit complete 4/4 and GM1 snare commands; strict same-source velocity tier",
-                "cyclic phase alternatives and ordered offsets are not inferred motion across a barline",
-                "subdivision, kick, dynamics, clock and backbeat support are independent",
-                "no perceptual meter, style, tension or expressive intention inferred"]))
-    for relation in pulse_level_backbeats(features):
-        result.append(finding("rhythmic_context", relation["kind"],
-            ["rhythm.interlayer_timing", "rhythm.subdivision_alternatives"],
-            relation, relation["span_ticks"],
-            limits=["explicit GM1 snare sources and complete written 4/4 measures",
-                "neighboring beat levels are hypotheses; no perceived meter or genre selected",
-                "same-source exclusive positions or strict velocity tier, not loudness",
-                "the source tempo and measure declarations are unchanged"]))
+    result.extend(_backbeat_findings(features))
     for relation in translation_contexts(features):
         result.append(finding("rhythmic_context", relation["kind"], ["rhythm.interlayer_timing"],
             relation, relation["span_ticks"],
@@ -1276,7 +1285,7 @@ def motif_direct_transposition_context(features):
             "bounded pair enumeration and evidence; blocked is not absence of transposition"])]
 
 
-def motif_family_context(features):
+def motif_family_context(features, *, reading_only=False):
     lines, excluded = motif_family_lines(features)
     runs = midi_family_runs(lines)
     report = discover_families(runs)
@@ -1290,6 +1299,8 @@ def motif_family_context(features):
         candidates=candidates, limits=["strict monophonic lines plus greedy nearest-pitch recovered lines (coverage >= 0.45) from polyphonic channels; extended rests split search runs",
             "no inferred subject boundaries, formal function, causal descent or perceptual identity",
             "window, family, membership and edge budgets; blocked is not empty success"])]
+    if reading_only:
+        return results
     bridges = bridge_families(report, runs, max_family_pairs=20000)
     evidence = [bridges] if has_bridge_evidence(bridges) else []
     results.append(finding("motif_family_context", "motif_family_variation_bridges" if evidence else "motif_family_bridge_scope",
@@ -2361,6 +2372,32 @@ def audio_rhythm_context(report):
     return result
 
 
+# Execution dependencies of musical_reading/arrangement_reading, not a music
+# relevance classifier. None means the entire existing detector; explicit
+# concept sets identify the two narrower requests below. New consumers must
+# extend their dependencies here rather than silently relying on omitted data.
+READING_DETECTORS = {
+    'motif_family_context': frozenset({'motif.autonomous_families'}),
+    'sonority_candidates': None,
+    'tonal_continuation': None,
+    'tonal_context': None,
+    'cadential_context': None,
+    'rhythmic_context': frozenset({'rhythm.interlayer_timing', 'rhythm.subdivision_alternatives'}),
+    'event_inventory': None,
+    'notated_timing': None,
+    'velocity_commands': None,
+    'sustain_commands': None,
+}
+
+
+def concept_requested(concept, analysis_scope):
+    if analysis_scope == 'complete':
+        return True
+    return any(detector in READING_DETECTORS and
+               (READING_DETECTORS[detector] is None or concept['id'] in READING_DETECTORS[detector])
+               for detector in concept['detectors'])
+
+
 DETECTORS = {
     "motif_development_context": motif_development_context,
     "motif_family_context": motif_family_context,
@@ -2525,7 +2562,9 @@ def _draw_progress(idx, total, name):
         print(f"[{idx}/{total}] {name}", file=sys.stderr, flush=True)
 
 
-def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None, profile=None, progress=False, profile_sizes=True):
+def run_detectors(features, performance_setup=None, score_notation=None, audio_signal=None, spectral_voicing=None, profile=None, progress=False, profile_sizes=True, analysis_scope='complete'):
+    if analysis_scope not in ('complete', 'reading'):
+        raise ValueError('Unknown analysis scope: ' + str(analysis_scope))
     result, execution = [], []
     profile_rows = [] if profile is not None else None
     def _begin(name):
@@ -2545,7 +2584,13 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
     for _idx, (name, fn) in enumerate(DETECTORS.items(), 1):
         _row, _tick = _begin(name)
         if progress:
-            _draw_progress(_idx, len(DETECTORS), name)
+            label = name + (' (not requested)' if analysis_scope == 'reading' and name not in READING_DETECTORS else '')
+            _draw_progress(_idx, len(DETECTORS), label)
+        if analysis_scope == 'reading' and name not in READING_DETECTORS:
+            execution.append({'id': name, 'status': 'not_requested',
+                'reason': 'not consumed by the current musical reading; available in complete analysis'})
+            _end(_row, _tick, 'not_requested')
+            continue
         if name == "score_motif_context":
             execution.append({"id": name, "status": "blocked", "reason": "Written pitch coordinates require the score-motifs command"})
             _end(_row, _tick, "blocked")
@@ -2632,7 +2677,9 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
                 if observation.get("kind") == "pair_ornament_episodes"
                 for episode in observation.get("observed", {}).get("episodes", [])]
         try:
-            if name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:
+            if analysis_scope == 'reading' and name in ('motif_family_context', 'rhythmic_context'):
+                observations = fn(features, reading_only=True)
+            elif name in {"audio_signal_context","audio_pair_context","audio_midi_clock_context","audio_gate_context","spectral_pitch_context","audio_rhythm_context"}:
                 observations = fn(audio_signal)
             elif name == "spectral_voicing_context":
                 observations = fn(spectral_voicing)
@@ -2679,6 +2726,11 @@ def run_detectors(features, performance_setup=None, score_notation=None, audio_s
         execution.append({"id": name, "status": "executed", "observation_count": len(observations),
                           "empty_result_means": "no observation under this limited mechanism, not absence of the musical concept"})
         _end(_row, _tick, "executed", observations)
+    if analysis_scope == 'reading':
+        for row in execution:
+            if row['id'] in READING_DETECTORS and READING_DETECTORS[row['id']] is not None:
+                row['requested_concepts'] = sorted(READING_DETECTORS[row['id']])
+                row['subanalysis_scope'] = 'current_musical_reading_consumers_only'
     if progress:
         _draw_progress(len(DETECTORS), len(DETECTORS), "terminé")
         if sys.stderr.isatty():
