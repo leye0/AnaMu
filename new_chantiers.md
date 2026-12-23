@@ -278,6 +278,14 @@ pas le contrat strict des familles motiviques ni ne résout toute la forme.
 
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
+**Optimisation du 23 décembre :** la même analyse a07 passe à 52,2 s en
+lecture et 71,5 s en JSON avec chronométrage léger. Les 11 559 traits sont
+conservés, ainsi que les lectures et alternatives ; les limites de recherche
+ne sont pas diminuées. Le coût des tailles est désormais explicite via
+`--profile-detector-sizes`, l'accélérateur facultatif via `[performance]`.
+[Preuves, protocoles et limites](analysis/examples/cli-performance-execution.md).
+L'objectif de 10 s reste ouvert ; les anciens coûts ci-dessous sont datés.
+
 Limites moteur mesurées (session du 22 décembre, confrontation §3.2) :
 
 - **Taille de rapport** : les findings de `motif_family_context` seuls font

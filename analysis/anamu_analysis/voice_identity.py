@@ -56,16 +56,63 @@ def _optimal_cover_edges(n, edges):
     receives its own IDs and gates; no musical passages are merged.
     """
     cardinality,cost,rep=_minimum_cost_matching(n,edges)
-    possible=[];mandatory=[]
     selected=set(rep)
+    source,sink=2*n,2*n+1
+    residual=[]
+    used_left={i for i,j in rep};used_right={j for i,j in rep}
+    for i in range(n):
+        residual.append((i,source,0) if i in used_left else (source,i,0))
+        residual.append((sink,n+i,0) if i in used_right else (n+i,sink,0))
     for i,j,c in edges:
+        residual.append((n+j,i,-c) if (i,j) in selected else (i,n+j,c))
+    # A super-source with zero arcs to every vertex gives feasible potentials
+    # even for components unreachable from the original source. Exact integer
+    # costs: no numerical tolerance or loss of tied optimal alternatives.
+    size=2*n+2
+    potential=[0]*size
+    for _ in range(size):
+        changed=False
+        for u,v,c in residual:
+            candidate=potential[u]+c
+            if candidate<potential[v]:
+                potential[v]=candidate;changed=True
+        if not changed:break
+    else:
+        raise ValueError('negative cycle in an allegedly optimal matching')
+    zero=[[] for _ in range(size)];reverse=[[] for _ in range(size)]
+    for u,v,c in residual:
+        if c+potential[u]-potential[v]==0:
+            zero[u].append(v);reverse[v].append(u)
+    # Kosaraju on zero reduced-cost arcs. An arc can change at unchanged
+    # cardinality/cost iff it belongs to a zero-cost residual cycle: its
+    # endpoints must share an SCC and the arc itself must have zero cost.
+    seen=set();order=[]
+    for root in range(size):
+        if root in seen:continue
+        seen.add(root);stack=[(root,iter(zero[root]))]
+        while stack:
+            u,neighbors=stack[-1]
+            v=next(neighbors,None)
+            if v is None:
+                order.append(u);stack.pop()
+            elif v not in seen:
+                seen.add(v);stack.append((v,iter(zero[v])))
+    components=[None]*size
+    for root in reversed(order):
+        if components[root] is not None:continue
+        components[root]=root;stack=[root]
+        while stack:
+            for v in reverse[stack.pop()]:
+                if components[v] is None:
+                    components[v]=root;stack.append(v)
+    possible=[];mandatory=[]
+    for i,j,c in edges:
+        exchangeable=(components[i]==components[n+j] and c+potential[i]-potential[n+j]==0)
         if (i,j) in selected:
             possible.append((i,j))
-            a,b,_=_minimum_cost_matching(n,edges,excluded=[(i,j)])
-            if (a,b)!=(cardinality,cost):mandatory.append((i,j))
-        else:
-            a,b,_=_minimum_cost_matching(n,edges,forced=(i,j,c))
-            if (a,b)==(cardinality,cost):possible.append((i,j))
+            if not exchangeable:mandatory.append((i,j))
+        elif exchangeable:
+            possible.append((i,j))
     return cardinality,cost,tuple(rep),tuple(possible),tuple(mandatory)
 
 

@@ -327,6 +327,9 @@ def main(argv=None):
     piece.add_argument("--profile-detectors", action="store_true",
                        help="Maintenir l'instrumentation r43 des timings par détecteur dans le run (detector_profile sur le rapport v1 source ; mesure seule, aucun finding modifié — exclue des empreintes pré-scan)")
     piece.add_argument("--out", type=Path, default=default_out("analyse-piece"))
+    for command_parser in (analyse, piece):
+        command_parser.add_argument('--profile-detector-sizes', action='store_true',
+            help='Also measure canonical observation byte sizes (expensive); implies --profile-detectors. Without this flag profiling records timings and counts only.')
     _add_heavy_run_options(analyse)
     _add_heavy_run_options(piece)
     for modality in ["audio", "score", "lyrics", "context"]:
@@ -925,6 +928,7 @@ def main(argv=None):
                 v1_report = run_engine(args.midi, args.midi_profile, args.repo,
                                        {m: getattr(args, m) for m in ["audio", "score", "context"]},
                                        profile_detectors=bool(getattr(args, "profile_detectors", False)),
+                                       profile_detector_sizes=bool(getattr(args, "profile_detector_sizes", False)),
                                        progress=bool(getattr(args, "progress", False)))
             finally:
                 if heavy_lock is not None:
@@ -935,7 +939,7 @@ def main(argv=None):
                 reading["detector_execution"] = v1_report["detector_execution"]
                 reading["implementation_sha256"] = v1_report["implementation_sha256"]
                 reading["knowledge_source_fingerprint"] = v1_report["knowledge_source_fingerprint"]
-                if args.profile_detectors:
+                if args.profile_detectors or args.profile_detector_sizes:
                     reading["detector_profile"] = v1_report["detector_profile"]
                 out = output_directory(args.out, args.repo)
                 write_json(out / "lecture.json", reading, pretty=args.pretty)
@@ -974,7 +978,7 @@ def main(argv=None):
                     cache.close()
             else:
                 traits_report = report_from_v1(v1_report, evidence_level=level)
-            if bool(getattr(args, "profile_detectors", False)):
+            if bool(getattr(args, "profile_detectors", False) or getattr(args, "profile_detector_sizes", False)):
                 # Timings r43 maintenus dans le run : portés par la
                 # provenance du rapport doctoral (mesure seule ;
                 # l'empreinte source des traits exclut detector_profile
@@ -1078,6 +1082,7 @@ def main(argv=None):
                 report = run(args.midi, args.midi_profile, args.repo,
                              {m: getattr(args, m) for m in ["audio", "score", "lyrics", "context"]}, args.performance_setup, args.audio_spec, args.audio_reference, args.spectral_setup, args.harmonic_intent,
                              profile_detectors=bool(getattr(args, "profile_detectors", False)),
+                             profile_detector_sizes=bool(getattr(args, "profile_detector_sizes", False)),
                              progress=bool(getattr(args, "progress", False)))
             finally:
                 if heavy_lock is not None:

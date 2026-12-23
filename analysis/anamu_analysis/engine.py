@@ -12,7 +12,7 @@ from .knowledge import MODULE_ROOT, REPO_ROOT, compile_knowledge, sha256
 from .midi_io import read_midi
 
 
-def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None, spectral_setup=None, harmonic_intent=None, profile_detectors=False, light_scan=False, progress=False):
+def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=None, performance_setup=None, audio_spec=None, audio_reference=None, spectral_setup=None, harmonic_intent=None, profile_detectors=False, light_scan=False, progress=False, profile_detector_sizes=False):
     repo = repo.resolve()
     knowledge = compile_knowledge(repo)
     for concept in knowledge["concepts"]:
@@ -70,10 +70,10 @@ def analyse(path: Path, profile="unknown", repo: Path = REPO_ROOT, extra_inputs=
         raw = Path(spectral_setup).read_bytes()
         spectral_voicing = analyze_spectral_voicing(features,json.loads(raw))
         spectral_voicing["setup_sha256"] = sha256(raw)
-    detector_profile = {} if profile_detectors else None
+    detector_profile = {} if profile_detectors or profile_detector_sizes else None
     if progress:
         print("[analyse] étape : détecteurs...", file=sys.stderr, flush=True)
-    observations, execution = run_detectors(features, setup, score_notation, audio_signal, spectral_voicing, profile=detector_profile, progress=progress)
+    observations, execution = run_detectors(features, setup, score_notation, audio_signal, spectral_voicing, profile=detector_profile, progress=progress, profile_sizes=profile_detector_sizes)
     intent_report=None
     if harmonic_intent is not None:
         from .harmonic_intent import evaluate_harmonic_intent

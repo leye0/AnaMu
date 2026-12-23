@@ -19,14 +19,19 @@ def grid_projection(attacks, origin, step):
     if step <= 0:
         raise ValueError('positive grid step required')
     targets, proposals = defaultdict(list), []
+    by_tick = {}
     for note in sorted(attacks, key=lambda n: (n['onset_tick'], n['id'])):
-        choices = nearest_grid(note['onset_tick'], origin, step)
+        tick = note['onset_tick']
+        if tick not in by_tick:
+            by_tick[tick] = tuple((s, tuple(ratio(origin+s*step)), tuple(ratio(-d)))
+                                 for s,d in nearest_grid(tick, origin, step))
+        choices = by_tick[tick]
         source = (note['track'], note['channel'], note['midi_key'])
         p = {'note_id':note['id'], 'onset_tick':note['onset_tick'],
-             'source':list(source), 'targets':[{'slot':s, 'tick':ratio(origin+s*step),
-                                              'delta_ticks':ratio(-d)} for s,d in choices]}
+             'source':list(source), 'targets':[{'slot':s, 'tick':list(target),
+                                              'delta_ticks':list(delta)} for s,target,delta in choices]}
         proposals.append(p)
-        for s,_ in choices:
+        for s,_,_ in choices:
             targets[(source,s)].append(p)
     collisions = []
     for (source,s), ps in sorted(targets.items()):

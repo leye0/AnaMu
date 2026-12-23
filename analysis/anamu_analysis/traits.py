@@ -93,6 +93,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+try:
+    import orjson as _orjson
+except ImportError:
+    _orjson = None
+
 SCHEMA_VERSION = "anamu.doctoral-analysis/1"
 TRAITS_SCHEMA_VERSION = "anamu.doctoral-analysis/2"
 TRAIT_DERIVATION = "v1_observations_to_traits/1"
@@ -194,6 +199,40 @@ def _jsonable_slow(value: Any) -> Any:
     return str(value)
 
 
+def _integer_canonical_bytes(value):
+    """Native encoding only where bytes match the historical JSON contract.
+
+    Floats keep stdlib formatting (including exponents and nonfinite values).
+    Non-string keys keep the historical stringification/collision policy.
+    The bounded chunk caller avoids building a whole-piece byte buffer.
+    """
+    if _orjson is None:
+        return None
+    stack=[value]
+    while stack:
+        item=stack.pop();kind=type(item)
+        if kind in (str,int,bool) or item is None or kind is Fraction:
+            continue
+        if kind is dict:
+            if any(type(key) is not str for key in item):return None
+            stack.extend(item.values())
+        elif kind in (list,tuple,set,frozenset):
+            stack.extend(item)
+        else:
+            return None
+    def default(item):
+        if isinstance(item,Fraction):
+            return {'$fraction':[item.numerator,item.denominator]}
+        if isinstance(item,(set,frozenset)):
+            return sorted(item,key=repr)
+        raise TypeError(type(item).__name__)
+    try:
+        return _orjson.dumps(value,default=default,option=_orjson.OPT_SORT_KEYS)
+    except (TypeError,OverflowError):
+        # Includes integers outside orjson's range and unsupported nesting.
+        return None
+
+
 def _canonical_chunks(value, depth=0):
     # Split the outer report and its observation list before normalizing.
     # The former path cloned and serialized the complete evidence graph at
@@ -216,14 +255,15 @@ def _canonical_chunks(value, depth=0):
             yield from _canonical_chunks(item, depth + 1)
         yield "]"
     else:
-        yield json.dumps(_jsonable(value), ensure_ascii=False, sort_keys=True,
-                         separators=(",", ":"))
+        native=_integer_canonical_bytes(value)
+        yield native if native is not None else json.dumps(
+            _jsonable(value), ensure_ascii=False, sort_keys=True,separators=(",", ":"))
 
 
 def canonical_fingerprint(value: Any) -> str:
     digest = hashlib.sha256()
     for chunk in _canonical_chunks(value):
-        digest.update(chunk.encode("utf-8"))
+        digest.update(chunk if isinstance(chunk,bytes) else chunk.encode("utf-8"))
     return "sha256:" + digest.hexdigest()
 
 

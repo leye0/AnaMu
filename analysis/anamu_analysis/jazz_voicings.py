@@ -1,5 +1,7 @@
 """Registered voicings and conditional chord/scale readings, not chord labels."""
 from collections import Counter, defaultdict
+from copy import deepcopy
+from functools import lru_cache
 from .pitch_class_relations import pitch_classes, collection_relation, transform
 from .tonal_relations import tendency_motion
 from .tonal_context import TONAL_SCALE_VARIANTS
@@ -149,7 +151,14 @@ def chord_candidates(keys):
     keys = list(keys)
     if not keys:
         return []
-    pcs = set(pitch_classes(keys))
+    # Callers attach passage-specific note evidence to these candidates.
+    # Never expose the cached mutable template or retain source-event IDs.
+    return deepcopy(_chord_geometry(pitch_classes(keys), min(keys)%12))
+
+
+@lru_cache(maxsize=4096)
+def _chord_geometry(pitch_set, bass_pc):
+    pcs = set(pitch_set)
     if len(pcs)<2:
         return []
     out = []
@@ -165,7 +174,7 @@ def chord_candidates(keys):
                           if pcs<=set(transform(scale,1,root))]
             present = sorted(rel-core)
             out.append({'root_pc':root,'quality':quality,'root_present':0 in rel,
-                        'bass_is_root':min(keys)%12==root,'fifth_interval':fifth,
+                        'bass_is_root':bass_pc==root,'fifth_interval':fifth,
                         'missing_core_intervals':sorted(core-rel),
                         'shell_intervals':list(shell),'extension_intervals':present,
                         'compatible_scales':compatible,
