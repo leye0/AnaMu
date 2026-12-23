@@ -71,8 +71,8 @@ Les onze modèles stricts historiques sont identiques après convergence ;
 les lectures strictes coïncident sur les **1 245 tranches réelles d'a07**.
 Les nouvelles informations sont additives. Compilation Python effectuée ;
 aucune suite de tests créée ou exécutée. Le relevé complémentaire du format
-JSON historique réussit aussi sur a07 : 126.0468 s 
-1 179 934 720 octets de RAM et 23 827 132 octets de JSON 
+JSON historique réussit aussi sur a07 : 126,0468 s,
+1 179 934 720 octets de RAM et 23 827 132 octets de JSON,
 sous 2 Gio et 25 Mio (détails dans le fichier d'exécution ci-dessous).
 
 Relevé et empreintes du noyau partagé :
