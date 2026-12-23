@@ -7,7 +7,8 @@ from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 
 from .percussion_relations import measure_grid
-from .sonority_readings import PC_NAMES, named_readings
+from .knowledge import MODULE_ROOT, sha256
+from .sonority_readings import PC_NAMES, named_readings, observed_core_readings
 from .tempo_relations import TempoClock
 
 
@@ -45,6 +46,7 @@ def _collection_runs(rows, clock):
         pcs = sorted({key % 12 for key in keys})
         span = observation["span_ticks"]
         readings = source["readings"] if source is not None else named_readings(keys)
+        cores = source.get("core_candidates", []) if source is not None else observed.get("harmonic_core_candidates", [])
         bass = min(keys)
         if (runs and runs[-1]["span_ticks"][1] == span[0]
                 and runs[-1]["pitch_classes"] == pcs
@@ -57,7 +59,7 @@ def _collection_runs(rows, clock):
         else:
             runs.append({"span_ticks": list(span), "pitch_classes": pcs,
                          "lowest_key_pc": bass % 12, "lowest_keys": [bass],
-                         "readings": readings, "observation_indices": [index],
+                         "readings": readings, "core_candidates": cores, "observation_indices": [index],
                          "source_note_ids": set(source["active_note_ids"] if source is not None else observed["active_note_ids"]),
                          "status": "named_literal_collection" if readings else "unclassified_literal_collection"})
     for run in runs:
@@ -72,7 +74,7 @@ def _collection_names(pcs):
              if k != "lowest_key_interval_from_candidate_root"} for row in named_readings(pcs)]
 
 
-def _measure_profiles(runs, grid, clock):
+def _measure_profiles(runs, grid, clock, observation_spans=None):
     starts = [run["span_ticks"][0] for run in runs]
     ends = [run["span_ticks"][1] for run in runs]
     profiles = []
@@ -89,14 +91,32 @@ def _measure_profiles(runs, grid, clock):
             row = support.setdefault(key, {"pitch_classes": list(key),
                 "readings": _collection_names(key), "support_ticks": 0, "observation_indices": set()})
             row["support_ticks"] += overlap
-            row["observation_indices"].update(run["observation_indices"])
+            row["observation_indices"].update(index for index in run["observation_indices"]
+                if observation_spans is None or (observation_spans[index][0] < b and a < observation_spans[index][1]))
         collections = sorted(support.values(), key=lambda row: (-row["support_ticks"], row["pitch_classes"]))
         for row in collections:
             row["observation_indices"] = sorted(row["observation_indices"])
+        core_support = {}
+        for row in collections:
+            for core in observed_core_readings(row["pitch_classes"]):
+                key = core["candidate_root_pitch_class"], core["quality"]
+                state = core_support.setdefault(key, {"candidate_root_pitch_class": key[0],
+                    "quality": key[1], "label_fr": core["label_fr"],
+                    "core_pitch_classes": core["core_pitch_classes"], "complete_core_support_ticks": 0,
+                    "witness_observation_indices": set(), "other_pitch_classes": set()})
+                state["complete_core_support_ticks"] += row["support_ticks"]
+                state["witness_observation_indices"].update(row["observation_indices"])
+                state["other_pitch_classes"].update(core["additional_pitch_classes"])
+        for state in core_support.values():
+            state["witness_observation_indices"] = sorted(state["witness_observation_indices"])
+            state["other_pitch_classes"] = sorted(state["other_pitch_classes"])
+            state["class_presence_ticks"] = [{"pitch_class": pc,
+                "support_ticks": sum(row["support_ticks"] for row in collections if pc in row["pitch_classes"])}
+                for pc in state["core_pitch_classes"]]
         top = [row for row in collections if row["support_ticks"] == collections[0]["support_ticks"]]
         profiles.append({"measure_index": i, **measure, "span_seconds": _seconds(clock, [a, b]),
             "active_ticks": active_ticks, "silence_ticks": b - a - active_ticks,
-            "collections": collections,
+            "collections": collections, "observed_core_support": list(core_support.values()),
             "longest_supported_collections": [row["pitch_classes"] for row in top],
             "basis": "duration_of_literal_collections_not_union_of_successive_notes"})
     return profiles
@@ -183,9 +203,10 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
             sources[(source["track"], source["channel_zero_based"])].append((i, observation, source))
     grid = measure_grid(features)
     partitions = []
+    observation_spans = {index: observation["span_ticks"] for index, observation, _ in rows}
     for (track, channel), source_rows in sorted(sources.items()):
         runs = _collection_runs(source_rows, clock)
-        profiles = _measure_profiles(runs, grid, clock)
+        profiles = _measure_profiles(runs, grid, clock, observation_spans)
         partitions.append({"track": track, "channel_zero_based": channel,
             "identity": "declared_source_partition_not_a_voice", "runs": runs,
             "measure_profiles": profiles, "returns": _returns(profiles, clock)})
@@ -205,10 +226,14 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
             if not any((row["path"], row["heading"]) == (source["path"], source["heading"]) for row in source_refs):
                 source_refs.append(source)
     return {"schema_version": "anamu.musical-reading/1", "input_sha256": features["sha256"],
+        "complete_piece_analysis": False, "verification_independante": False,
         "coordinate_system": "midi_ticks", "ticks_per_quarter": features["ticks_per_quarter"],
         "clock_status": clock_status, "span_ticks": [0, features["end_tick"]],
         "span_seconds": _seconds(clock, [0, features["end_tick"]]),
         "source_refs": source_refs, "knowledge_bindings": bindings, "sonority_execution": state,
+        "common_sonority_implementation_sha256": {"anamu/sonority/" + name + ".py":
+            sha256((MODULE_ROOT / "anamu" / "sonority" / (name + ".py")).read_bytes())
+            for name in ("models", "qualities", "incomplete")},
         "whole_ensemble": {"runs": _collection_runs(rows, clock)},
         "source_partitions": partitions, "arrangement": arrangement,
         "harmonic_reductions": _supported_harmony(observations, clock),
@@ -219,6 +244,7 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
             "enharmonic names are display alternatives, not recovered score spelling",
             "lowest active key is not an identified bass voice; root alternatives are retained",
             "open fifths do not establish a major/minor third",
+            "a complete core inside a larger collection is a candidate; other notes retain an unassigned function",
             "returns do not establish verse, chorus, bridge, tonic or cadence",
             "source-event IDs retain the reader's explicit FIFO convention"]}
 
@@ -330,6 +356,26 @@ def render_reading(reading):
             lines.append(f"\nRetour de la suite sur {pattern['length_measures']} mesures : **{labels}**, "
                          f"aux départs {starts}. Il s'agit des collections de plus longue durée métrique "
                          "de chaque mesure ; leur retour ne nomme pas encore une section.")
+    for partition in reading["source_partitions"]:
+        examples = defaultdict(list)
+        for row in partition["runs"]:
+            for candidate in row.get("core_candidates", []):
+                examples[candidate["label_fr"]].append((row, candidate))
+        if not examples:
+            continue
+        lines += ["", f"### Noyaux présents avec d'autres notes — piste {partition['track']}, canal {partition['channel_zero_based'] + 1}", "",
+            "Chaque noyau ci-dessous est complet dans les touches observées. Les autres notes "
+            "restent explicites ; elles ne sont pas automatiquement des ornements. "
+            "Les lectures compatibles sont conservées ensemble.", "",
+            "| Passage | Noyau observé | Autres classes présentes | Preuve |", "|---|---|---|---|"]
+        for label, occurrences in examples.items():
+            chosen = [occurrences[0]]
+            if occurrences[-1][0] is not occurrences[0][0]:
+                chosen.append(occurrences[-1])
+            for row, candidate in chosen:
+                others = ", ".join(PC_NAMES[pc] for pc in candidate["additional_pitch_classes"]) or "aucune"
+                refs = ", ".join(str(index) for index in row["observation_indices"][:4])
+                lines.append(f"| {_span_text(row)} | {label} | {others} | observations {refs} |")
     for reduction in reading.get("harmonic_reductions", []):
         windows = reduction["supported_windows"]
         lines.append(f"\nRéduction harmonique du moteur : {len(windows)} fenêtres soutenues, "

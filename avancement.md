@@ -55,6 +55,13 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
   lecture : 27 fenêtres soutenues sur a07, 14 sur a19 ; beaucoup restent à
   départager. [Confrontation, coûts et limites](analysis/examples/beat-level-harmonic-reading-execution.md).
 
+- **Noyaux harmoniques, suite** : le CLI réutilise la complétude de
+  `anamu.sonority` pour nommer les noyaux présents malgré d'autres notes,
+  en conservant ces notes et les alternatives. Sur la guitare d'a07,
+  Fa♯ mineur avec Si et Mi majeur avec Fa♯/La deviennent localisables ;
+  la quinte sans tierce initiale n'est pas complétée. Validation sur a07 et
+  a19, JSON historique a07 toujours sous 2 Gio/25 Mio. [Preuves et limites](analysis/examples/observed-chord-cores-execution.md).
+
 ## Restes connus
 
 - Pilote MusicBrainz lot100 : 90/100 en cache privé (124 réponses), abandonné sans fichier de sortie — assumé, voir décision ci-dessus.

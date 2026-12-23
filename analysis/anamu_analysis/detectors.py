@@ -15,7 +15,7 @@ from .harmonic_geometry import six_four_evidence, augmented_triad_context
 from .six_four_inventory import inventory as six_four_inventory, figure_key as six_four_figure_key
 from .modal_bass_context import modal_bass_context, confront_bass_cadence, bass_free_modal_windows, modal_borrowing_candidates
 from .tonal_relations import contextual_relations
-from .sonority_readings import CHORD_TEMPLATES, sonority_readings, named_readings
+from .sonority_readings import CHORD_TEMPLATES, sonority_readings, named_readings, observed_core_readings
 from .chromatic_relations import diminished_relations, augmented_sixth_relations
 from .tonal_context import tonal_context_relations, SCALES
 from .predominant_relations import predominant_relations
@@ -179,6 +179,8 @@ def sonority_candidates(features):
             readings = named_readings(keys)
             source_readings.append({"track": track, "channel_zero_based": channel,
                 "midi_keys": keys, "readings": readings,
+                "core_candidates": observed_core_readings(keys) if not readings else [],
+                "core_search_basis": "fully_observed_cores_only_when_no_exact_named_collection",
                 "active_note_ids": sorted(n["id"] for n in notes)})
         concepts = ["harmony.sonority", "harmony.lowest_pitch"]
         if any(c["pitch_set_template"] == "augmented_triad" for c in candidates):
@@ -190,6 +192,7 @@ def sonority_candidates(features):
              "lowest_active_key": pitches[0], "profile_assumption": "gm1; channel 9 excluded",
              "time_basis": "key-down intervals; not acoustical sounding intervals",
              "source_partition_readings": source_readings,
+             "harmonic_core_candidates": observed_core_readings(pitches) if not candidates else [],
              "note_identity_basis": "FIFO convention; same-key occupancy does not depend on which duplicate is released"},
             [tick, ticks[i + 1]], candidates=candidates,
             limits=["spelling", "established tonic", "harmonic function", "cadential function", "bass voice assignment", "perceptual fusion"]))
