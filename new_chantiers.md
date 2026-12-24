@@ -276,6 +276,21 @@ pas le contrat strict des familles motiviques ni ne résout toute la forme.
 
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
+**Brief musical déterministe et génération homogène (24 décembre,
+correction du pipeline précédent) :** le JSON brut du moteur n’est plus
+jamais envoyé au LLM (l’essai Carbon/JSON — 34 pièces, 10.15 $ — est
+abandonné). `analysis/anamu_analysis/musical_brief.py` produit un
+**brief anglais déterministe** où la musique est le sujet : mm:ss
+seulement, accords/registres/motifs datés, sons en langage courant,
+paroles horodatées citées pour les 14 pièces porteuses, limites en
+phrases musicales — zéro `file`/`declared`/tick/canal/programme/hash
+(vérifié par script). Prompt v2.1 verrouillé en conséquence, modèle
+**meta/muse-ember-1.1** (Carbon réservé aux originales audio).
+**49/49 régénérées pour 0.067 $ au total** ; confrontation déterministe
+49/49 : rubriques 10/10, horodatages rappel 0.963, tempo concordant ou
+équivalent 39/49, accords rappel 0.444, paroles couverture 0.898.
+[Résultats, correction et limites](analysis/examples/generation-confrontation-execution.md).
+
 **Générateur LLM aval branché (24 décembre) :**
 `corpus/pop/tools/generer_texte_depuis_culturel.py` écrit la prose type
 Gemini (10 rubriques, prompt aveugle sans titre/artiste, garde-fous

@@ -1,0 +1,29 @@
+1. Identification
+Duration 0:00–2:40. Written tempo 120 BPM. Meter 4/4 throughout 0:00–2:40. Character is bounded to the facts below: an instrumental texture using flute, grand piano and trombones sounds, with hand clap, closed hi-hat, high tom, ride cymbal and an unmapped drum sound. Genre, composer intention and perceived emotion are not established in the brief and are not inferred.
+
+2. Structure, section by section
+0:00–0:02: sparse; flute and grand piano enter. 0:02–0:16: sparse, with grand piano repeatedly entering and exiting in 2-second spans at 0:04–0:06, 0:08–0:10 and 0:12–0:14, and exiting at 0:02–0:04, 0:06–0:08, 0:10–0:12 and 0:14–0:16. 0:16–0:48: density alternates between dense, moderate and sparse, with grand piano entrances and exits at 0:16–0:18, 0:18–0:20, 0:20–0:22, 0:22–0:24, 0:24–0:26, 0:26–0:28, 0:28–0:30, 0:30–0:32, 0:32–0:34, 0:34–0:36, 0:36–0:38, 0:38–0:40, 0:40–0:42, 0:42–0:44, 0:44–0:46 and 0:46–0:48. 0:48–1:04: sparse; trombones enter and flute exits. 1:04–1:06: sparse; flute and grand piano enter and trombones exit. 1:06–1:52: the sparse-to-dense alternation with repeated grand piano entrances and exits resumes, including dense spans at 1:20–1:22, 1:26–1:30, 1:34–1:38, 1:42–1:46 and 1:50–1:52. 1:52–2:08: sparse; grand piano and trombones enter, flute and grand piano exit. 2:08–2:10: dense; flute and grand piano enter and trombones exit. 2:10–2:40: sparse, moderate and dense spans alternate with repeated grand piano entrances and exits, ending dense at 2:38–2:40. Eleven independent formal return spans are recorded, the first spanning 0:00–2:38; sixty drum-layout spans are recorded, the first at 0:00–0:02.
+
+3. Melody and lines
+One single-note line ranges from E1 to B1, a span of 7 semitones, with highest notes at 0:07.5, 0:15.5, 1:43.5 and 1:51.5. A second single-note line ranges from E2 to B2, also 7 semitones, with highest notes at 0:23.5, 0:31.5, 0:39.5, 0:47.5, 0:55.5, 1:03.5, 1:11.5, 1:19.5, 1:27.5, 1:35.5, 1:59.5, 2:07.5, 2:15.5, 2:31.5 and 2:39.5. Neither line is presented as a singing voice. No further melodic motif is established in the brief; motif identity beyond these ranges and dated peaks is a named limit. Ranges describe written pitches only; playable tessitura for a real instrument or voice is not established.
+
+4. Harmony
+No recurring chord cycle was established for 0:00–2:40. No decided tonal centre is stated in the brief, so no chord degrees under a decided centre can be presented; alternative centres remain open as a named limit. Note spelling is not recovered: pitch classes only are available, and enharmonic alternatives remain display alternatives. A tonic arrival is not a proven cadence; local functions, where applicable, would state their conditions, and none are established here.
+
+5. Rhythm and groove
+Meter is 4/4 from 0:00–2:40 at 120 BPM. Hand clap is regular, first at 0:01.0. An unmapped drum sound is regular, first at 0:01.2. Closed hi-hat is frequent, first at 0:16.0, and hi-hat writing present is closed hi-hat. Ride cymbal 1 is occasional, first at 0:16.0. High tom is occasional, first at 0:09.2. A snare backbeat on beats 2 and 4 could not be measured reliably for this music; that groove feature is therefore not established.
+
+6. Orchestration and sounds
+Sounds used are flute, grand piano and trombones, plus the drum sounds named in section 5. Flute and grand piano enter at 0:00–0:02. Trombones enter at 0:48–1:04 as flute exits, return at 1:52–2:08 with grand piano, and exit at 2:08–2:10 as flute and grand piano enter. Grand piano entrances and exits recur throughout 0:00–2:40. Written notes are not proof of sounding timbre, loudness or a perceived climax.
+
+7. Dynamics, texture and climax
+Density figures describe the encoding, not loudness or a perceived climax, and are therefore stated conditionally. If density corresponds to fuller texture, then sparse encoding at 0:00–0:16, 0:48–1:04, 1:04–1:20 and 1:52–2:08 would present thinner textures, while dense encoding at 0:22–0:26, 0:30–0:48, 1:20–1:22, 1:26–1:30, 1:34–1:38, 1:42–1:46, 1:50–1:52, 2:08–2:10, 2:14–2:18, 2:24–2:26, 2:30–2:34 and 2:38–2:40 would present fuller textures. Moderate encoding occurs intermittently, including 0:20–0:22, 0:28–0:30, 1:24–1:26, 1:32–1:34, 1:40–1:42, 1:48–1:50, 2:12–2:14, 2:20–2:22, 2:28–2:30 and 2:36–2:38. No loudness contour or perceived climax is established.
+
+8. Lyrics
+There are no sung words and no sung phrases at any point in 0:00–2:40. No sung voice or vocal line is claimed. Sung-word alignment is not established.
+
+9. Critical synthesis
+The established forces are a 120 BPM 4/4 span from 0:00–2:40 built from flute, grand piano and trombones sounds, recurring grand piano entrances and exits, two narrow single-note lines spanning 7 semitones each with dated peaks from 0:07.5 to 2:39.5, and a drum layer featuring regular hand clap from 0:01.0 and regular unmapped drum sound from 0:01.2, frequent closed hi-hat from 0:16.0, occasional ride cymbal from 0:16.0 and occasional high tom from 0:09.2. The limits are equally definite: no recurring chord cycle, no decided centre, no reliably measured snare backbeat on beats 2 and 4, no recovered note spelling, no proof that written notes establish sounding timbre, loudness or perceived climax, and no sung words.
+
+10. Certainty level
+Established: duration 0:00–2:40, tempo 120 BPM, meter 4/4, absence of sung words, the timed entrances, exits and density spans, the two single-note ranges and dated peaks, and the named drum sounds with their first occurrences. Probable: nothing beyond the established facts is upgraded to probable in the brief. Not established: recurring chord cycle, decided tonal centre and cadence, snare backbeat on beats 2 and 4, note spelling beyond pitch classes, playable tessitura, sounding timbre and loudness as proof from written notes, perceived climax, genre, composer intention, perceived emotion and sung-word alignment.

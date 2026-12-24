@@ -1,0 +1,29 @@
+1. Identification
+Duration 0:00–3:04. Written tempo 100 BPM and 160 BPM are both stated, with no resolution in the brief between them. Meter is 4/4 throughout 0:00–3:04. Character is bounded to the timed facts below; genre, composer intention and perceived emotion are not inferred — named limit.
+
+2. Structure, section by section
+0:00–0:02 sparse, 4/4. 0:02–0:03 sparse, a sound without a name enters. 0:03–0:04 dense, a mid-range sound enters. 0:04–0:08 moderate, flute enters. 0:08–0:10 moderate, jazz electric guitar enters and flute exits. 0:10–0:12 sparse, flute enters. 0:12–0:14 sparse, the mid-range sound and jazz electric guitar exit. 0:14–0:15 dense, the mid-range sound and jazz electric guitar enter and flute exits. 0:15–0:16 dense, fingered electric bass and flute enter. 0:16–0:18 sparse, jazz electric guitar exits. 0:18–0:20 sparse, the mid-range sound and fingered electric bass exit. 0:20–0:21 dense, the mid-range sound and fingered electric bass enter and flute exits. 0:21–0:24 moderate, flute enters. 0:24–0:26 moderate, the mid-range sound and fingered electric bass exit. 0:26–0:27 dense, the mid-range sound enters. 0:27–0:28 dense, fingered electric bass and synth choir enter and flute exits. 0:28–0:45 dense, the mid-range sound and flute enter. 0:45–0:46 sparse, the mid-range sound exits. 0:46–3:04 sparse, with exits listed for the mid-range sound, fingered electric bass, flute, synth choir and a sound without a name. Seven independent formal return spans are recorded, the first spanning 0:00–3:05; thirty drum-layout spans are recorded, the first at 0:02–0:03. No further formal segmentation is established in the brief — named limit.
+
+3. Melody and lines
+A single-note line ranges from C4 to D4, a span of 2 semitones, with its highest notes at 0:35. This line is not presented as the singing voice. Ranges describe written pitches only; playable tessitura for a real instrument or voice is not established, and note spelling is not recovered, pitch classes only with enharmonic alternatives remaining display alternatives — named limits. No other melodic lines or motifs are established in the brief — named limit.
+
+4. Harmony
+No recurring chord cycle was established at any point in 0:00–3:04. No decided centre is stated in the brief, so no centre is presented and no alternative centres are kept open on the evidence given — named limit. A tonic arrival is not a proven cadence; local functions, if any, would state their conditions, and none are established here — named limit.
+
+5. Rhythm and groove
+Meter is 4/4 from 0:00–3:04. Acoustic bass drum is regular, first at 0:03. Acoustic snare is regular, first at 0:04. Closed hi-hat is regular, first at 0:01. Open hi-hat is occasional, first at 0:05. Hi-hat writing present comprises closed hi-hat and open hi-hat. Snare backbeat on beats 2 and 4 is present in 27 of 27 measures with drums present, with a median of 2 snare strikes per measure.
+
+6. Orchestration and sounds
+Sounds used are: a mid-range sound, fingered electric bass, flute, synth choir, jazz electric guitar, and a sound without a name. Timed entrances and exits for these sounds are given in section 2, from the unnamed sound at 0:02–0:03 through the synth choir entrance at 0:27–0:28 and the flute re-entrance at 0:28–0:45. Written notes are not proof of sounding timbre — named limit.
+
+7. Dynamics, texture and climax
+Density describes the encoding, not loudness or a perceived climax, and is therefore stated conditionally. Sparse encoding is listed at 0:00–0:03, 0:10–0:14, 0:16–0:20, 0:45–3:04. Moderate encoding is listed at 0:04–0:10 and 0:21–0:26. Dense encoding is listed at 0:03–0:04, 0:14–0:16, 0:20–0:21, 0:26–0:45. If density were heard as texture, the longest dense span would be 0:28–0:45 and the longest sparse span 0:46–3:04, but loudness and a perceived climax are not established — named limit.
+
+8. Lyrics
+Sung phrases with times are present, seven in total: 0:05 “It might seem crazy what I’m about to say”; 0:07 “Sunshine she’s here, you can take a break”; 0:13 “I’m a hot air balloon that could go to space”; 0:19 “With the air, like I don’t care baby by the way”; 0:25 “Clap along if you feel like a room without a roof”; 0:33 “Clap along if you feel like happiness is the truth”; 0:39 “Clap along if you know what happiness is to you”. No lyric phrases beyond 0:39 are listed in the brief — named limit.
+
+9. Critical synthesis
+The established forces are a 4/4 framework over 0:00–3:04, a regular drum pattern with snare backbeat on beats 2 and 4 in all 27 drum-present measures, a narrow single-note written line from C4 to D4 peaking at 0:35, seven timed lyric phrases between 0:05 and 0:39, and a rotating set of named sounds — mid-range sound, fingered electric bass, flute, synth choir, jazz electric guitar and an unnamed sound — whose entrances and exits shape the sparse, moderate and dense spans from 0:00 to 3:04. The limits are equally definite: no recurring chord cycle, centre or proven cadence is established; tempo is stated as both 100 BPM and 160 BPM; density is encoding only, not loudness or climax; written pitches do not establish timbre, spelling or playable tessitura; and genre, intention and perceived emotion are not inferred.
+
+10. Certainty level
+Established: duration 0:00–3:04, meter 4/4, the stated tempos, timed density spans and sound entrances/exits, drum regularity and backbeat counts, the C4–D4 written range with highest notes at 0:35, and the seven lyric phrases at 0:05–0:39. Probable: nothing beyond the established facts is warranted by the brief. Not established: a decided harmonic centre, chord cycle or cadence, sounding timbre, loudness, perceived climax, note spelling, playable tessitura, genre, composer intention and perceived emotion.

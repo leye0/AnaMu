@@ -1,0 +1,34 @@
+{
+ "code": "a23",
+ "entree": "/mnt/new-home/leon-linux/home/leon/projects/devagent/data/work/anamu/analysis/.cache/gen49/out/a23/lecture.json",
+ "brief_octets": 6990,
+ "rubriques_couvertes": 10,
+ "phrases_paroles": 0,
+ "modele": "meta/muse-ember-1.1",
+ "prompt": "aveugle_depuis_brief_musical_anglais_sans_titre_ni_artiste",
+ "elapsed_s": 8.5,
+ "chars": 9555,
+ "usage": {
+  "prompt_tokens": 3233,
+  "completion_tokens": 4081,
+  "total_tokens": 7314,
+  "cost": 0.001629364,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 372,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.001629364,
+   "upstream_inference_prompt_cost": 0.000201014,
+   "upstream_inference_completions_cost": 0.00142835
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 439,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ }
+}

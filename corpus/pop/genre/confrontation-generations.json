@@ -1,0 +1,2508 @@
+{
+ "schema_version": "anamu.confrontation-generations/1",
+ "date": "2026-12-24",
+ "methode": "Métriques déterministes sans appel LLM : rubriques, horodatages (tolérance 15 s), tempo (10 % ou niveau double/demi), accords normalisés, couverture lexicale des phrases de paroles du paquet, proxy d'invention d'instruments (terme français sans programme GM correspondant dans l'inventaire du paquet).",
+ "agregees": {
+  "pieces_confrontees": 49,
+  "pieces_sans_generation": [],
+  "rubriques_communes_moyenne": 10.0,
+  "ts_rappel_moyen": 0.963,
+  "ts_precision_moyen": 0.972,
+  "tempo_statuts": {
+   "concordant": 32,
+   "equivalent_niveau_double_demi": 7,
+   "divergent": 10,
+   "absent": 0
+  },
+  "accords_rappel_moyen": 0.444,
+  "paroles_pieces": 14,
+  "paroles_couverture_moyenne": 0.898,
+  "pieces_avec_flags_invention": 21
+ },
+ "pieces": [
+  {
+   "code": "a01",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 13,
+   "ts_gen": 41,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    131.0,
+    131.0,
+    131.0
+   ],
+   "tempo_gen": [
+    40.0,
+    40.0,
+    40.0
+   ],
+   "tempo_statut": "divergent",
+   "accords_blind": 12,
+   "accords_gen": 7,
+   "accords_rappel": 0.417,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a02",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 20,
+   "ts_gen": 14,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.929,
+   "tempo_blind": [
+    83.0,
+    86.0,
+    85.0
+   ],
+   "tempo_gen": [
+    80.0,
+    80.0,
+    80.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 13,
+   "accords_gen": 1,
+   "accords_rappel": 0.077,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a04",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 27,
+   "ts_gen": 73,
+   "ts_rappel_15s": 0.963,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    106.0,
+    106.0
+   ],
+   "tempo_gen": [
+    106.0,
+    106.0,
+    106.0,
+    106.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 13,
+   "accords_gen": 4,
+   "accords_rappel": 0.308,
+   "paroles_phrases_paquet": 83,
+   "paroles_couverture_lexicale": 1.0,
+   "paroles_mots_distincts": 5,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a05",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 15,
+   "ts_gen": 58,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    130.0,
+    130.0
+   ],
+   "tempo_gen": [
+    128.0,
+    128.0,
+    128.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 9,
+   "accords_gen": 9,
+   "accords_rappel": 0.556,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a06",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 21,
+   "ts_gen": 107,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.972,
+   "tempo_blind": [
+    138.0,
+    138.0
+   ],
+   "tempo_gen": [
+    132.0,
+    132.0,
+    132.0,
+    132.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 15,
+   "accords_gen": 5,
+   "accords_rappel": 0.333,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a08",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 11,
+   "ts_gen": 78,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.846,
+   "tempo_blind": [
+    120.0,
+    120.0
+   ],
+   "tempo_gen": [
+    120.0,
+    120.0,
+    120.0,
+    120.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 12,
+   "accords_gen": 2,
+   "accords_rappel": 0.167,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a09",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 22,
+   "ts_gen": 25,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    145.0,
+    145.0
+   ],
+   "tempo_gen": [
+    145.0,
+    145.0,
+    145.0,
+    145.0,
+    145.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 10,
+   "accords_gen": 1,
+   "accords_rappel": 0.1,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a10",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 27,
+   "ts_gen": 32,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.969,
+   "tempo_blind": [
+    84.0,
+    83.0
+   ],
+   "tempo_gen": [
+    96.0,
+    96.0,
+    96.0
+   ],
+   "tempo_statut": "divergent",
+   "accords_blind": 15,
+   "accords_gen": 2,
+   "accords_rappel": 0.133,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a11",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 39,
+   "ts_gen": 34,
+   "ts_rappel_15s": 0.821,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    134.0,
+    134.0
+   ],
+   "tempo_gen": [
+    130.0,
+    130.0,
+    130.0,
+    130.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 20,
+   "accords_gen": 11,
+   "accords_rappel": 0.45,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a13",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 29,
+   "ts_gen": 148,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    106.0,
+    106.0
+   ],
+   "tempo_gen": [
+    104.0,
+    104.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 9,
+   "accords_gen": 7,
+   "accords_rappel": 0.778,
+   "paroles_phrases_paquet": 91,
+   "paroles_couverture_lexicale": 1.0,
+   "paroles_mots_distincts": 7,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a14",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 30,
+   "ts_gen": 25,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    136.0,
+    68.0,
+    136.0,
+    136.0
+   ],
+   "tempo_gen": [
+    68.0,
+    68.0,
+    68.0,
+    68.0
+   ],
+   "tempo_statut": "equivalent_niveau_double_demi",
+   "accords_blind": 15,
+   "accords_gen": 7,
+   "accords_rappel": 0.4,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a15",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 11,
+   "ts_gen": 225,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.813,
+   "tempo_blind": [
+    137.0,
+    137.0
+   ],
+   "tempo_gen": [
+    138.0,
+    138.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 14,
+   "accords_gen": 9,
+   "accords_rappel": 0.643,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a16",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 15,
+   "ts_gen": 64,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    80.0,
+    80.0,
+    80.0
+   ],
+   "tempo_gen": [
+    160.0,
+    160.0,
+    160.0
+   ],
+   "tempo_statut": "equivalent_niveau_double_demi",
+   "accords_blind": 9,
+   "accords_gen": 4,
+   "accords_rappel": 0.444,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a18",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 19,
+   "ts_gen": 118,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.729,
+   "tempo_blind": [
+    122.0,
+    122.0
+   ],
+   "tempo_gen": [
+    123.0,
+    123.0,
+    123.0,
+    123.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 12,
+   "accords_gen": 6,
+   "accords_rappel": 0.5,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a19",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 26,
+   "ts_gen": 136,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.949,
+   "tempo_blind": [
+    122.0,
+    122.0
+   ],
+   "tempo_gen": [
+    96.0,
+    99.0,
+    96.0,
+    99.0
+   ],
+   "tempo_statut": "divergent",
+   "accords_blind": 11,
+   "accords_gen": 8,
+   "accords_rappel": 0.455,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a20",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 21,
+   "ts_gen": 42,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.881,
+   "tempo_blind": [
+    80.0,
+    80.0,
+    80.0,
+    80.0
+   ],
+   "tempo_gen": [
+    160.0,
+    160.0,
+    160.0
+   ],
+   "tempo_statut": "equivalent_niveau_double_demi",
+   "accords_blind": 7,
+   "accords_gen": 5,
+   "accords_rappel": 0.429,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a22",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 28,
+   "ts_gen": 105,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.981,
+   "tempo_blind": [
+    120.0,
+    120.0,
+    120.0
+   ],
+   "tempo_gen": [
+    120.0,
+    120.0,
+    120.0,
+    120.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 12,
+   "accords_gen": 7,
+   "accords_rappel": 0.417,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a23",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 20,
+   "ts_gen": 59,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    126.0,
+    126.0
+   ],
+   "tempo_gen": [
+    122.0,
+    122.0,
+    122.0,
+    122.0,
+    122.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 12,
+   "accords_gen": 7,
+   "accords_rappel": 0.5,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a25",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 26,
+   "ts_gen": 61,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.967,
+   "tempo_blind": [
+    124.0,
+    124.0
+   ],
+   "tempo_gen": [
+    40.0,
+    40.0,
+    40.0,
+    40.0
+   ],
+   "tempo_statut": "divergent",
+   "accords_blind": 13,
+   "accords_gen": 8,
+   "accords_rappel": 0.615,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a26",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 29,
+   "ts_gen": 65,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    65.0,
+    60.0,
+    64.0
+   ],
+   "tempo_gen": [
+    80.0,
+    80.0,
+    80.0
+   ],
+   "tempo_statut": "divergent",
+   "accords_blind": 19,
+   "accords_gen": 3,
+   "accords_rappel": 0.105,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a27",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 27,
+   "ts_gen": 47,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    114.0,
+    114.0
+   ],
+   "tempo_gen": [
+    130.0,
+    130.0,
+    130.0
+   ],
+   "tempo_statut": "divergent",
+   "accords_blind": 13,
+   "accords_gen": 10,
+   "accords_rappel": 0.538,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a28",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 45,
+   "ts_gen": 72,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    122.0,
+    122.0
+   ],
+   "tempo_gen": [
+    124.0,
+    124.0,
+    124.0,
+    124.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 9,
+   "accords_gen": 5,
+   "accords_rappel": 0.556,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a30",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 31,
+   "ts_gen": 5,
+   "ts_rappel_15s": 0.323,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    140.0,
+    70.0,
+    140.0,
+    140.0,
+    70.0
+   ],
+   "tempo_gen": [
+    143.0,
+    143.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 17,
+   "accords_gen": 2,
+   "accords_rappel": 0.118,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a31",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 36,
+   "ts_gen": 173,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.919,
+   "tempo_blind": [
+    118.0,
+    118.0
+   ],
+   "tempo_gen": [
+    120.0,
+    120.0,
+    120.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 24,
+   "accords_gen": 7,
+   "accords_rappel": 0.292,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a32",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 27,
+   "ts_gen": 39,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    112.0,
+    112.0
+   ],
+   "tempo_gen": [
+    116.0,
+    116.0,
+    116.0,
+    116.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 13,
+   "accords_gen": 4,
+   "accords_rappel": 0.308,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a33",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 10,
+   "ts_gen": 99,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.96,
+   "tempo_blind": [
+    88.0,
+    88.0
+   ],
+   "tempo_gen": [
+    174.0,
+    174.0,
+    174.0,
+    174.0
+   ],
+   "tempo_statut": "equivalent_niveau_double_demi",
+   "accords_blind": 12,
+   "accords_gen": 7,
+   "accords_rappel": 0.5,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a35",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 25,
+   "ts_gen": 170,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.994,
+   "tempo_blind": [
+    124.0,
+    124.0,
+    124.0
+   ],
+   "tempo_gen": [
+    146.0,
+    148.0,
+    146.0,
+    148.0
+   ],
+   "tempo_statut": "divergent",
+   "accords_blind": 11,
+   "accords_gen": 7,
+   "accords_rappel": 0.545,
+   "paroles_phrases_paquet": 58,
+   "paroles_couverture_lexicale": 1.0,
+   "paroles_mots_distincts": 6,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a36",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 36,
+   "ts_gen": 93,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    105.0,
+    105.0
+   ],
+   "tempo_gen": [
+    102.5,
+    102.5,
+    102.5,
+    102.5
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 10,
+   "accords_gen": 3,
+   "accords_rappel": 0.3,
+   "paroles_phrases_paquet": 87,
+   "paroles_couverture_lexicale": 0.286,
+   "paroles_mots_distincts": 7,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a37",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 35,
+   "ts_gen": 118,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    100.0,
+    100.0
+   ],
+   "tempo_gen": [
+    100.0,
+    100.0,
+    100.0,
+    100.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 9,
+   "accords_gen": 8,
+   "accords_rappel": 0.667,
+   "paroles_phrases_paquet": 82,
+   "paroles_couverture_lexicale": 1.0,
+   "paroles_mots_distincts": 4,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a38",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 35,
+   "ts_gen": 108,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    84.0,
+    168.0,
+    84.0
+   ],
+   "tempo_gen": [
+    134.0,
+    134.0
+   ],
+   "tempo_statut": "divergent",
+   "accords_blind": 15,
+   "accords_gen": 6,
+   "accords_rappel": 0.4,
+   "paroles_phrases_paquet": 88,
+   "paroles_couverture_lexicale": 1.0,
+   "paroles_mots_distincts": 4,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a39",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 15,
+   "ts_gen": 11,
+   "ts_rappel_15s": 0.933,
+   "ts_precision_15s": 0.909,
+   "tempo_blind": [
+    70.0,
+    70.0
+   ],
+   "tempo_gen": [
+    71.0,
+    71.0,
+    71.0,
+    71.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 14,
+   "accords_gen": 8,
+   "accords_rappel": 0.357,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a40",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 51,
+   "ts_gen": 37,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    60.0,
+    120.0,
+    60.0,
+    120.0,
+    120.0,
+    120.0
+   ],
+   "tempo_gen": [
+    124.0,
+    124.0,
+    124.0,
+    124.0
+   ],
+   "tempo_statut": "equivalent_niveau_double_demi",
+   "accords_blind": 16,
+   "accords_gen": 9,
+   "accords_rappel": 0.5,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a41",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 23,
+   "ts_gen": 86,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    96.0,
+    96.0,
+    96.0
+   ],
+   "tempo_gen": [
+    96.0,
+    96.0,
+    96.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 9,
+   "accords_gen": 7,
+   "accords_rappel": 0.778,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a42",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 20,
+   "ts_gen": 112,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.991,
+   "tempo_blind": [
+    73.0,
+    73.0
+   ],
+   "tempo_gen": [
+    148.0,
+    148.0
+   ],
+   "tempo_statut": "equivalent_niveau_double_demi",
+   "accords_blind": 16,
+   "accords_gen": 8,
+   "accords_rappel": 0.438,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a43",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 27,
+   "ts_gen": 106,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    124.0,
+    124.0
+   ],
+   "tempo_gen": [
+    125.0,
+    125.0,
+    125.0,
+    125.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 15,
+   "accords_gen": 6,
+   "accords_rappel": 0.4,
+   "paroles_phrases_paquet": 95,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a44",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 27,
+   "ts_gen": 30,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    134.0,
+    134.0
+   ],
+   "tempo_gen": [
+    100.0,
+    160.0,
+    100.0,
+    160.0
+   ],
+   "tempo_statut": "divergent",
+   "accords_blind": 16,
+   "accords_gen": 2,
+   "accords_rappel": 0.125,
+   "paroles_phrases_paquet": 7,
+   "paroles_couverture_lexicale": 1.0,
+   "paroles_mots_distincts": 12,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a45",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 33,
+   "ts_gen": 70,
+   "ts_rappel_15s": 0.97,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    106.0,
+    106.0
+   ],
+   "tempo_gen": [
+    105.0,
+    105.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 16,
+   "accords_gen": 7,
+   "accords_rappel": 0.375,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a46",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 25,
+   "ts_gen": 59,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.915,
+   "tempo_blind": [
+    80.0,
+    80.0
+   ],
+   "tempo_gen": [
+    80.0,
+    80.0,
+    80.0,
+    80.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 11,
+   "accords_gen": 7,
+   "accords_rappel": 0.364,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a47",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 12,
+   "ts_gen": 34,
+   "ts_rappel_15s": 0.917,
+   "ts_precision_15s": 0.941,
+   "tempo_blind": [
+    105.0,
+    105.0
+   ],
+   "tempo_gen": [
+    104.0,
+    150.0,
+    104.0,
+    150.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 10,
+   "accords_gen": 8,
+   "accords_rappel": 0.6,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a48",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 16,
+   "ts_gen": 145,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 0.979,
+   "tempo_blind": [
+    124.0,
+    124.0
+   ],
+   "tempo_gen": [
+    125.0,
+    125.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 13,
+   "accords_gen": 6,
+   "accords_rappel": 0.462,
+   "paroles_phrases_paquet": 36,
+   "paroles_couverture_lexicale": 1.0,
+   "paroles_mots_distincts": 17,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a49",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 32,
+   "ts_gen": 192,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    100.0,
+    100.0
+   ],
+   "tempo_gen": [
+    100.0,
+    100.0,
+    100.0,
+    100.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 9,
+   "accords_gen": 9,
+   "accords_rappel": 0.556,
+   "paroles_phrases_paquet": 68,
+   "paroles_couverture_lexicale": 1.0,
+   "paroles_mots_distincts": 9,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a50",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 26,
+   "ts_gen": 130,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    96.0,
+    96.0
+   ],
+   "tempo_gen": [
+    96.0,
+    96.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 11,
+   "accords_gen": 7,
+   "accords_rappel": 0.636,
+   "paroles_phrases_paquet": 90,
+   "paroles_couverture_lexicale": 1.0,
+   "paroles_mots_distincts": 10,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a51",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 22,
+   "ts_gen": 33,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    108.0,
+    108.0
+   ],
+   "tempo_gen": [
+    60.0,
+    81.0,
+    60.0,
+    81.0,
+    81.0
+   ],
+   "tempo_statut": "divergent",
+   "accords_blind": 16,
+   "accords_gen": 4,
+   "accords_rappel": 0.25,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a52",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 36,
+   "ts_gen": 157,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    136.0,
+    136.0
+   ],
+   "tempo_gen": [
+    130.0,
+    130.0,
+    130.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 8,
+   "accords_gen": 11,
+   "accords_rappel": 0.875,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a53",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 20,
+   "ts_gen": 137,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    90.0,
+    90.0
+   ],
+   "tempo_gen": [
+    91.0,
+    91.0,
+    91.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 8,
+   "accords_gen": 6,
+   "accords_rappel": 0.625,
+   "paroles_phrases_paquet": 122,
+   "paroles_couverture_lexicale": 0.818,
+   "paroles_mots_distincts": 11,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a54",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 26,
+   "ts_gen": 77,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    70.0,
+    71.0
+   ],
+   "tempo_gen": [
+    150.0,
+    150.0,
+    150.0,
+    150.0
+   ],
+   "tempo_statut": "equivalent_niveau_double_demi",
+   "accords_blind": 13,
+   "accords_gen": 7,
+   "accords_rappel": 0.538,
+   "paroles_phrases_paquet": 35,
+   "paroles_couverture_lexicale": 1.0,
+   "paroles_mots_distincts": 13,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a55",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 35,
+   "ts_gen": 72,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    75.0,
+    75.0,
+    1.0
+   ],
+   "tempo_gen": [
+    75.0,
+    75.0,
+    75.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 8,
+   "accords_gen": 7,
+   "accords_rappel": 0.75,
+   "paroles_phrases_paquet": 38,
+   "paroles_couverture_lexicale": 0.571,
+   "paroles_mots_distincts": 14,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  },
+  {
+   "code": "a56",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 13,
+   "ts_gen": 59,
+   "ts_rappel_15s": 1.0,
+   "ts_precision_15s": 1.0,
+   "tempo_blind": [
+    139.0,
+    139.0
+   ],
+   "tempo_gen": [
+    140.0,
+    140.0,
+    140.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 14,
+   "accords_gen": 9,
+   "accords_rappel": 0.571,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": []
+  },
+  {
+   "code": "a57",
+   "rubriques_blind": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_gen": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "rubriques_communes": 10,
+   "ts_blind": 18,
+   "ts_gen": 26,
+   "ts_rappel_15s": 0.278,
+   "ts_precision_15s": 0.962,
+   "tempo_blind": [
+    115.0,
+    115.0
+   ],
+   "tempo_gen": [
+    120.0,
+    120.0,
+    120.0
+   ],
+   "tempo_statut": "concordant",
+   "accords_blind": 10,
+   "accords_gen": 7,
+   "accords_rappel": 0.5,
+   "paroles_phrases_paquet": 0,
+   "paroles_couverture_lexicale": null,
+   "paroles_mots_distincts": 0,
+   "instruments_sans_programme_paquet": [
+    "synthe"
+   ]
+  }
+ ]
+}
