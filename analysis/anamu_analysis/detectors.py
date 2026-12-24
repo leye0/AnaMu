@@ -2387,6 +2387,15 @@ READING_DETECTORS = {
     'notated_timing': None,
     'velocity_commands': None,
     'sustain_commands': None,
+    # Couverture top-down des rubriques Gemini (structure/dynamique) :
+    # détecteurs complets déjà existants, coût mesuré sur a19
+    # formal 4.4s, orchestral_texture 6.0s, percussion 0.2s,
+    # exact_recurrence 0.1s, maximal_recurrence 0.8s.
+    'formal_context': None,
+    'orchestral_texture_context': None,
+    'percussion_context': None,
+    'exact_recurrence': None,
+    'maximal_recurrence_context': None,
 }
 
 

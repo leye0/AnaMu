@@ -271,6 +271,31 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
             'motif_detail': f'projection L1 indisponible: {type(exc).__name__}: {exc}',
             'chanson': {'identifiant': features.get('name') or 'sans_nom',
                         'midi_sha256': features['sha256']}}]
+    def _structure_projection():
+        wanted = {
+            "formal_context": ("axes_formels_independants", 40),
+            "exact_recurrence": ("recurrences_exactes", 40),
+            "maximal_recurrence_context": ("recurrences_maximales", 40),
+            "orchestral_texture_context": ("texture_orchestrale", 60),
+            "percussion_context": ("disposition_percussion", 60),
+        }
+        out = {}
+        for detector, (key, cap) in wanted.items():
+            rows = []
+            for obs in observations:
+                if obs.get("detector") != detector:
+                    continue
+                rows.append({"kind": obs.get("kind"),
+                             "span_ticks": obs.get("span_ticks"),
+                             "span_secondes": _seconds(clock, obs["span_ticks"]) if obs.get("span_ticks") else None,
+                             "concepts": obs.get("concept_ids") or [],
+                             "claim_level": obs.get("claim_level")})
+                if len(rows) >= cap:
+                    break
+            out[key] = {"bornes": cap, "trou": not rows,
+                        "observations": rows}
+        return out
+
     try:
         from .functional_inference import infer_functional_reading
         reading['functional_inference'] = infer_functional_reading(reading)
@@ -278,6 +303,7 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
         reading['functional_inference'] = {
             'schema_version': 'anamu.functional-inference/1', 'cycles': [],
             'limites': [f'inférence fonctionnelle indisponible: {type(exc).__name__}: {exc}']}
+    reading['structure_findings'] = _structure_projection()
     from .musical_discourse import musical_discourse
     reading['musical_discourse'] = musical_discourse(reading)
     return reading

@@ -46,7 +46,8 @@ GM_PROGRAM_NAMES = {
 # Bloc lecture -> concept(s) de concepts.json dont le vocabulaire nomme les faits.
 BLOCK_CONCEPTS = {
     "identification": ["rhythm.notated_grid", "notation.key_events"],
-    "structure": ["form.independent_returns", "orchestration.layer_inventory_transition",
+    "structure": ["form.independent_returns", "motif.exact_recurrence",
+                  "orchestration.layer_inventory_transition",
                   "orchestration.active_texture_density"],
     "melodie": ["motif.autonomous_families", "pitch.support_attacks",
                 "orchestration.register"],
@@ -122,8 +123,8 @@ def _trous(concepts):
 RUBRIC_MINIMUM = {
     "1_identification": ("durée, tempos écrits, métriques déclarées, horloge de tempo",
                          ["identification"]),
-    "2_structure": ("passages datés + retours harmoniques datés + préparations datées",
-                    ["structure", "cycles_harmoniques"]),
+    "2_structure": ("passages datés + retours harmoniques datés + préparations datées + axes formels/récurrences",
+                    ["structure", "cycles_harmoniques", "structure_findings.axes_formels_independants.observations"]),
     "3_melodie": ("lignes monophoniques (registre/ambitus/extrême aigu daté) + motifs datés",
                   ["lignes_monophoniques", "motifs_exemples"]),
     "4_harmonie": ("cycles nommés datés avec centres conditionnels et alternatives",
@@ -132,8 +133,8 @@ RUBRIC_MINIMUM = {
                         ["groove", "traits_l1"]),
     "6_orchestration": ("inventaire GM par piste/canal (programmes déclarés nommés)",
                         ["orchestration_gm_declaree"]),
-    "7_dynamique_climax": ("densité d'attaques par passage daté",
-                           ["structure.passages_texture"]),
+    "7_dynamique_climax": ("densité d'attaques par passage daté + texture orchestrale bornée",
+                           ["structure.passages_texture", "structure_findings.texture_orchestrale.observations"]),
     "8_paroles": ("nombre d'événements de paroles lus (0 = fait du fichier)",
                   ["identification.evenements_paroles_lus"]),
     "9_synthese": ("discours interprétatif déjà sourcé (paragraphes + alternatives)",
@@ -162,6 +163,12 @@ def _rubric_status(blocs, trous):
             "sources_paquet": paths if ok else [],
         }
     return status
+
+
+def _structure_findings(reading):
+    """Projection bornée des findings structure/dynamique déjà calculée
+    dans la lecture (``reading['structure_findings']``) ; vide sinon."""
+    return reading.get("structure_findings") or {}
 
 
 def cultural_elements(reading):
@@ -274,6 +281,7 @@ def cultural_elements(reading):
             "surfaces_nominales": percussions,
             "emplois_charleston": groove.get("nominal_hi_hat_attack_counts") or []},
         "orchestration_gm_declaree": inventaire,
+        "structure_findings": _structure_findings(reading),
         "traits_l1": reading.get("l1_trait_results") or [],
         "inference_fonctionnelle": reading.get("functional_inference") or {},
         "discours_interpretatif": reading.get("musical_discourse") or {},

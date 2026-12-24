@@ -276,6 +276,18 @@ pas le contrat strict des familles motiviques ni ne résout toute la forme.
 
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
+**Scope lecture élargi (24 décembre) :** les cinq détecteurs
+structure/dynamique/percussion/récurrence (`formal_context`,
+`orchestral_texture_context`, `percussion_context`, `exact_recurrence`,
+`maximal_recurrence_context`) sont ouverts en lecture rapide — détecteurs
+déjà existants, coût mesuré a19 : lecture 5.7 s → 17.8 s (complet 65 s),
+29 concepts avec observations. Les findings sont projetés bornés dans
+la lecture (`structure_findings`) puis le paquet culturel ; les pièces
+à appariement ambigu (ex. a01, `overlapping_same_key`) publient des
+trous nommés plutôt qu’un vide. La couverture affirmations de la grille
+passe de 61 % à ~94 % en capacité lecture (hors pièces bloquées par le
+contrat d’appariement). [Coûts, bornes et limites](analysis/examples/scope-lecture-elargi-execution.md).
+
 **Inférence fonctionnelle académique (23 décembre, décision
 propriétaire : les interdits sont levés quand les conditions des cours
 sont réunies) :** `harmony.function`/`harmony.cadence` encodés depuis
