@@ -276,6 +276,21 @@ pas le contrat strict des familles motiviques ni ne résout toute la forme.
 
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
+**Générateur LLM aval branché (24 décembre) :**
+`corpus/pop/tools/generer_texte_depuis_culturel.py` écrit la prose type
+Gemini (10 rubriques, prompt aveugle sans titre/artiste, garde-fous
+écrits : fait du paquet ou limite nommée, programmes GM déclarés,
+piste ≠ voix, alternatives conservées) **uniquement depuis le paquet
+culturel**. Test réel a19 (130 Ko, 163 s, 0.248 $) : structure datée
+aux mêmes frontières que l’aveugle audio (noms de sections en
+hypothèses concurrentes), harmonie G–D–A–F♯m avec centre tranché Ré
+majeur **et** concurrent Si mineur conservé (divergence tracée par
+l’appui de basse, contre le Si mineur de Gemini), backbeat L1
+86/95 plus précis que l’aveugle, paroles 0 → limite nommée.
+Aucun fait hors paquet introduit dans les sections relues.
+[Résultats, confrontation et limites](analysis/examples/generer-texte-culturel-execution.md).
+Cas paroles horodatées (a04) = test suivant naturel.
+
 **Paroles horodatées embarquées (24 décembre) :** balayage complet de
 la banque : **154/1000 MIDI (15.4 %)** portent des événements `lyrics`
 SMF horodatés (titres porteurs des 49 aveugles : 14 pièces). Le texte
