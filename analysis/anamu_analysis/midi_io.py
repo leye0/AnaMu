@@ -114,9 +114,14 @@ def read_midi(path: Path, profile: str = "unknown") -> dict:
                     "notated_32nd_notes_per_beat": event.notated_32nd_notes_per_beat})
             elif event.type in ("lyrics", "text", "marker", "key_signature"):
                 content = event.text if hasattr(event, "text") else event.key
-                # Preserve provenance without reproducing a lyric corpus in every report.
-                text_events.append({"event_id": uid, "track": ti, "tick": tick, "type": event.type,
-                                    "characters": len(content), "content_sha256": sha256(content.encode())})
+                row = {"event_id": uid, "track": ti, "tick": tick, "type": event.type,
+                       "characters": len(content), "content_sha256": sha256(content.encode())}
+                # Les paroles horodatées embarquées (meta lyrics) sont un fait
+                # du fichier analysé : leur texte est exposé pour reconstruction
+                # en phrases datées. Les autres types restent hashés.
+                if event.type == "lyrics":
+                    row["text"] = content
+                text_events.append(row)
             elif event.type == "sysex":
                 warnings.append({"kind": "sysex_not_interpreted", "event_id": uid,
                                  "meaning": "Device resets or profiles may affect instrument and channel interpretation"})

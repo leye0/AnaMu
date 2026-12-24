@@ -254,7 +254,8 @@ def cultural_elements(reading):
                                            if e.get("microseconds_per_quarter")}),
             "metriques_declarees": sorted({f"{m['numerator']}/{m['denominator']}"
                                             for m in arr.get("meter_events") or []}),
-            "evenements_paroles_lus": arr.get("lyric_event_count")},
+            "evenements_paroles_lus": arr.get("lyric_event_count"),
+            "phrases_horodatees": arr.get("lyric_phrases") or []},
         "structure": {
             "passages_texture": passages,
             "preparations": [[_span(o) for o in p.get("occurrences") or []]

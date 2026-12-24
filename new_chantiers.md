@@ -276,6 +276,16 @@ pas le contrat strict des familles motiviques ni ne résout toute la forme.
 
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
+**Paroles horodatées embarquées (24 décembre) :** balayage complet de
+la banque : **154/1000 MIDI (15.4 %)** portent des événements `lyrics`
+SMF horodatés (titres porteurs des 49 aveugles : 14 pièces). Le texte
+de ces événements est désormais exposé par `midi_io` et reconstruit en
+phrases datées (`arrangement.lyric_phrases` → paquet culturel),
+convention SMF bornée déclarée. Test a04 : 489 événements → 83 phrases
+datées. Les 85 % sans lyrics embarqués gardent le compte publié (0) ;
+les `.txt` séparés de la banque (919, sans temps) attendent la passe
+d’alignement. [Mesures, convention et limites](analysis/examples/paroles-horodatees-execution.md).
+
 **Scope lecture élargi (24 décembre) :** les cinq détecteurs
 structure/dynamique/percussion/récurrence (`formal_context`,
 `orchestral_texture_context`, `percussion_context`, `exact_recurrence`,

@@ -15,6 +15,47 @@ def pitch_name(key):
     return PC_NAMES[key % 12] + str(key // 12 - 1)
 
 
+def _lyric_phrases(features, clock):
+    """Reconstruit les phrases des événements lyrics embarqués horodatés.
+
+    Convention SMF (bornée, déclarée) : les événements se concatènent ;
+    une phrase se termine sur une fin de ponctuation (. ! ?) ou au
+    changement de ligne explicite (retour chariot / saut de ligne dans
+    le texte de l'événement), qui est la frontière éditoriale du
+    fichier. Aucun alignement inventé : le tick vient du fichier.
+    """
+    events = [e for e in features.get("text_events") or []
+              if e.get("type") == "lyrics" and e.get("text") is not None]
+    events.sort(key=lambda e: (e["tick"], e["track"]))
+    phrases, current, start = [], "", None
+
+    def flush(end_tick, source_track):
+        nonlocal current, start
+        text = " ".join(current.split())
+        if text:
+            phrases.append({"texte": text, "tick_debut": start,
+                            "tick_fin": end_tick,
+                            "secondes_debut": _seconds(clock, start),
+                            "source_track": source_track})
+        current, start = "", None
+
+    for event in events:
+        if start is None:
+            start = event["tick"]
+        text = event["text"]
+        parts = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+        for index, part in enumerate(parts):
+            current += part
+            if index < len(parts) - 1:
+                flush(event["tick"], event["track"])
+                start = event["tick"]
+            elif part.rstrip().endswith((".", "!", "?")):
+                flush(event["tick"], event["track"])
+    if current.strip() and events:
+        flush(events[-1]["tick"], events[-1]["track"])
+    return phrases
+
+
 def _seconds(clock, tick):
     return round(float(clock.at(tick) / 1_000_000), 6) if clock else None
 
@@ -202,6 +243,7 @@ def arrangement_reading(features, observations, clock):
         "motifs": _motif_examples(features, observations, clock),
         "rhythmic_evidence": rhythmic, "pulse_level_backbeats": list(pulse_levels.values()),
         "lyric_event_count": sum(event["type"] == "lyrics" for event in features["text_events"]),
+        "lyric_phrases": _lyric_phrases(features, clock),
         "limits": ["activity passages are not certified verse/chorus boundaries",
             "tempo is the written quarter, not a selected perceptual beat",
             "encoded velocity and attack density are not loudness or perceived climax",
