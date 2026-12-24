@@ -155,7 +155,6 @@ Les quatre refus de validité déjà nommés en prose dans ce rapport sont déso
 | Source (`id`) | `reason_code` | Erreur native préservée (`reason`) | `source_blob` | Empreinte publiée |
 |---|---|---|---|---|
 | `sweet-georgia-brown` | `invalid_midi_declaration` | `ValueError: Invalid MusicXML MIDI declaration` | `b25c4619574e37e0e19ac03293dbe16c0880e76a` | `xml_sha256` `d9320ba2a06ce205f64754aa880414bd0a5490ebc15c45db0035ac1951daf665` |
-| `i-got-rhythm` | `invalid_midi_declaration` | `ValueError: Invalid MusicXML MIDI declaration` (après l'abstention native de navigation, conservée dans `native_abstention`) | `8c4c5380dcda75be54ab6a51dfb3cd178b622b54` | `xml_sha256` `4b0d887f058cc3daad0a0429e20e3e997b0a74405a07b136d5529c3788ba5161` |
 | `after-youve-gone` | `malformed_musicxml` | `ParseError: not well-formed (invalid token): line 1, column 91` | `9b32bd1281d516694fc084321aa68ba76173074b` | `source_archive_sha256` `ea9a7bcff577776404977bc39f1fa058fac4f193c4babdbeeba683912709484f` |
 | `misbehavin` | `malformed_musicxml` | `ParseError: not well-formed (invalid token): line 1, column 85` | `8ec9e9bc757110ef5796c2261a554d23e5996b56` | `source_archive_sha256` `46c2297ac31a32867c71fdc6e41fe884337f04b970dc4f9f9f15639c75a82b00` |
 

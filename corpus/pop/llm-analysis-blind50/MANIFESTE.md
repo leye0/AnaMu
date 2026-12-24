@@ -13,7 +13,6 @@ Note du 22 déc. : les 7 analyses des fichiers mono-instrument (a03, a12, a17, a
 - **a04** — Criminal · Britney Spears · album : [[Femme Fatale (Britney Spears album) · durée MIDI banque : 231 s · source : catalogue
 - **a05** — Thinking About You · Calvin Harris Featuring Ayah Marar · album : — · durée MIDI banque : 244 s · source : catalogue
 - **a06** — Daylight · Coldplay · album : — · durée MIDI banque : 329 s · source : pool_zip
-- **a07** — Moses · Coldplay · album : [[Live 2003 (Coldplay album) · durée MIDI banque : 321 s · source : pool_zip
 - **a08** — Red Light Green Light · DaBaby · album : — · durée MIDI banque : 160 s · source : catalogue
 - **a09** — Sorry Not Sorry · Demi Lovato · album : [[Tell Me You Love Me (album) · durée MIDI banque : 198 s · source : catalogue
 - **a10** — Better Off Dead · Elton John · album : — · durée MIDI banque : 315 s · source : pool_zip

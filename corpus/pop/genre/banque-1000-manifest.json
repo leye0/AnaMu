@@ -1,5 +1,5 @@
 {
- "total": 1000,
+ "total": 999,
  "purges_version": 171,
  "items": [
   {
@@ -3747,15 +3747,6 @@
    "titre": "I'M Every Woman",
    "artiste": "Whitney Houston",
    "secondes": 321.6,
-   "couverture_paroles": null
-  },
-  {
-   "source": "pool_zip",
-   "id": "pool-moses-coldplay",
-   "membre_zip": "MIDIs and Lyrics/Normalized Extras/Moses --- Coldplay --- 3fa415aa4a21cd437e6dff35c8bc7216.mid",
-   "titre": "Moses",
-   "artiste": "Coldplay",
-   "secondes": 321.2,
    "couverture_paroles": null
   },
   {

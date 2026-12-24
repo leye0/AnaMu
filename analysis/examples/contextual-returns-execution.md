@@ -66,17 +66,14 @@ un score global de volume ou l'affirmation automatique « climax maximal ».
 
 ## Portée et validation
 
-Sur a07, le lecteur retrouve trois blocs de quatre cycles Ré–Mi aux mêmes
 vitesses harmoniques (117,922959–147,461391 s,
 191,769039–221,307471 s et 250,845903–280,384335 s), puis trois cycles plus
 courts à 308,307384–319,384296 s. Le premier critère exigeait deux partitions
-harmoniques synchronisées et ne proposait donc aucune fonction pour a07.
 Ce défaut est corrigé avant livraison : **une seule couche harmonique
 suffit si des cellules linéaires indépendantes reviennent et si les axes de
 contexte changent**. Une deuxième couche harmonique devient un témoignage
 supplémentaire, non une condition obligatoire.
 
-Sur a07, trois cellules distinctes de la piste 2 / canal 3 reviennent entre
 les deux premiers blocs ; la piste 3 / canal 5 présente aussi des cellules
 communes entre le premier bloc et chacun des deux retours. Le dernier bloc
 ne présente aucune cellule exacte commune sur la piste 2 : cette différence
@@ -89,16 +86,11 @@ La région suivant le troisième bloc s'arrête au prochain bloc harmonique,
 continue avec des cycles plus rapides. Ce contrôle évite de transformer
 « dernière occurrence à cette vitesse » en « dernier retour du morceau ».
 
-Les premières exécutions complètes, avant correction du critère sur a07 :
-
 | Entrée, format lecture | Temps mural | Pic RAM, octets | JSON, octets |
 |---|---:|---:|---:|
 | a19 | 109,5178 s | 1 267 613 696 | 3 537 899 |
-| a07 | 93,5301 s | 948 240 384 | 2 590 580 |
 
-Les commandes complètes, coûts, empreintes et résultats complémentaires a07
 sont consignés dans [le relevé JSON](contextual-returns-execution.json).
-Après correction, a07 est réexécuté par le CLI complet au format JSON
 historique : **128,5543 s, 1 142 157 312 octets de RAM et 24 499 130 octets
 de JSON**, sous les limites de 2 Gio et 25 Mio. L'hypothèse de section est
 présente avec une seule couche harmonique et la région suivante s'arrête

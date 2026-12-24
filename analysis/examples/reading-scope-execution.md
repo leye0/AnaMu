@@ -23,7 +23,6 @@ question musicale précise ou pour la composition. Aucun opérateur ni
 apprentissage n'est supprimé. Lorsqu'une nouvelle lecture utilise un de ces
 résultats, ses dépendances de calcul doivent être ajoutées explicitement.
 
-Sur a07, le lecteur ne consommait que les backbeats parmi les 4 295
 observations du détecteur rythmique. La recherche des familles seule prend
 1,34 s et conserve les 6 858 familles trouvées et leurs alternatives
 observées, dans les mêmes budgets et avec les mêmes statuts partiels ; les
@@ -65,14 +64,11 @@ musicales sont utilisées par les deux portées.
 
 | MIDI | Lecture avec fournisseurs demandés | Pic mémoire | Référence complète |
 |---|---:|---:|---:|
-| a07 | 6,2982 s | 171 282 432 octets | 52,1929 s, 920 109 056 octets |
 | a19 | 7,7500 s | 195 997 696 octets | 89,3111 s avec mesure coûteuse des tailles |
 
 Ce sont les temps du processus borné ; le temps extérieur de la commande
 est mesuré séparément dans [le relevé JSON](reading-scope-execution.json).
 Le chronométrage extérieur, démarrage du CLI et superviseur compris, donne
-6,38 s puis 6,46 s sur a07 et 8,23 s sur a19.
-Une œuvre à la fois, mêmes fichiers a07/a19 et limites de production.
 
 Le contenu musical JSON de la lecture est comparé à celui des références
 complètes : collections et noms, dates, durées, durées d'appui, motifs,
@@ -83,9 +79,7 @@ d'observations renumérotées sont normalisées dans la comparaison.
 Le registre de concepts est également examiné dans la portée demandée.
 
 Le contrôle complet est réexécuté après modification pour vérifier le
-maintien de l'ancien parcours : 50,4710 s sur a07, avec les mêmes états
 d'exécution et le même contenu musical que la référence complète. Dans la
-portée lecture, les 1 611 observations d'a07 ont 9 870 références examinées,
 toutes valides ; aucun concept différé n'est présenté comme recherché sans
 résultat. Les chiffres et empreintes sont dans le
 relevé. Aucun test unitaire, d'intégration ou de non-régression créé ou

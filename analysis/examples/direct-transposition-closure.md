@@ -14,7 +14,6 @@ Cinq partitions complètes, récupérées individuellement, sans archive :
 
 | Fichier | Source | Blob Git vérifié |
 |---|---|---|
-| usa01.krn | [Essen, ballade de Nouvelle-Angleterre](https://github.com/ccarh/essen-folksong-collection/blob/2d0ca75e87dc7a725556c8090e3681c1fa3a0452/america/usa/usa01.krn) | 8973f6595056ceb7c52e60710df10d1547a0798f |
 | danmark2.krn | [Essen, ballade danoise](https://github.com/ccarh/essen-folksong-collection/blob/2d0ca75e87dc7a725556c8090e3681c1fa3a0452/europa/danmark/danmark2.krn) | fbe23b5c791e4f74f726249f9dc047fbea05f0f7 |
 | arabic01.krn | [Essen, Muwaschah Lamma Bada](https://github.com/ccarh/essen-folksong-collection/blob/2d0ca75e87dc7a725556c8090e3681c1fa3a0452/africa/arabic01.krn) | 84a395ca94abcf67b9d29e929c9f349bbf37a0d6 |
 | china08.krn | [Essen, chant de travail du Sichuan, métadonnées du corpus](https://github.com/ccarh/essen-folksong-collection/blob/2d0ca75e87dc7a725556c8090e3681c1fa3a0452/asia/china/xinhua/china08.krn) | 687d1176e0a9abc5c6812b5cc709c923cb0eb2d6 |

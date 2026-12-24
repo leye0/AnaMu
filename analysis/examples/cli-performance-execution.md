@@ -1,6 +1,5 @@
 # Réduire le coût du CLI sans réduire son analyse
 
-Exécutions musicales réelles du 23 décembre 2026, sur a07 puis a19, une
 œuvre à la fois. Aucun détecteur supprimé, aucun budget de recherche réduit,
 aucune suite de tests créée ou exécutée. L'objectif de dix secondes reste
 un objectif, pas un résultat acquis.
@@ -12,13 +11,11 @@ un objectif, pas un résultat acquis.
   résiduel de coût réduit nul. Les arêtes possibles et obligatoires sont
   retrouvées sans résoudre à nouveau l'appariement pour chaque arête.
   Cardinalité, coût, représentant et alternatives gardent leur ordre et leur
-  sens. Sur a07, le contexte complet est identique : 5 294 couvertures
   conditionnelles, 236 géométries distinctes ; 11,879 s contre 0,615 s pour
   cette opération isolée.
 - **Grilles et subdivisions** : cache borné de géométries rationnelles
   immuables, réemploi des cibles à une même date et suppression de conversions
   rationnelles aller-retour. Aucun arrondi ni suppression de cible équidistante.
-  Les 4 295 observations rythmiques d'a07 sont identiques avant/après.
 - **Collections et voicings** : caches bornés sur les classes de hauteur,
   avec copies distinctes des candidats auxquels les appelants ajoutent les
   événements du passage. Les identités de notes ne sont pas mises en cache.
@@ -41,7 +38,6 @@ python -m pip install -e './analysis[performance]'
 
 ## Qualité et mesures
 
-Sur a07, la première comparaison avec échantillonnage externe des deux côtés
 passe de **70,7287 s à 56,0021 s**. La lecture entière et les états des
 détecteurs sont identiques, hors empreintes du code.
 
@@ -64,11 +60,8 @@ résultats de production sont :
 
 | Parcours | Temps mural | Pic RAM, octets | Instrumentation |
 |---|---:|---:|---|
-| a07, lecture | 52,1929 s | 920 109 056 | temps + comptes |
-| a07, JSON | 71,4627 s | 1 166 123 008 | temps + comptes |
 | a19, lecture | 89,3111 s | 1 237 663 744 | temps + tailles complètes, volontairement coûteux |
 
-Le JSON a07 fait 24 497 003 octets. Le contexte complet des voix possibles
 d'a19 est aussi identique, avec 756 couvertures conditionnelles et
 243 géométries : 14,158 s avant, 0,290 s après. La lecture a19 est identique
 à la référence complète antérieure après réapplication de la correction

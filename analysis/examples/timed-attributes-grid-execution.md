@@ -8,8 +8,6 @@ Le lecteur MusicXML conserve les blocs d'attributs à leur coordonnée rationnel
 
 ## Exécution réelle
 
-[GitHub Actions 48226127844](https://github.com/leye0/AnaMu/actions/runs/48226127844), commit `d07bf6662724d14b17199ae2afe6b140e8aea7ae`, quatre parcours réussis. Les observations ci-dessous proviennent des journaux du vrai moteur, pas d'une suite de tests. Voir [requête](../validation/requests/architecture-a07-grilles.json).
-
 | Parcours | Résultat examiné |
 |---|---|
 | OMPRD-386, partition de batterie 1 et MIDI existants ; re-encodage temporaire | 419/419 événements (dont 416 attaques) conservés à l'identique en dates rationnelles, identités, durées et instruments ; PPQ 480 → 960. 416 paires partition–MIDI avant et après ; 525 événements MIDI non appariés et 416 différences de durée demeurent inchangés. |

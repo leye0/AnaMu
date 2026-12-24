@@ -35,7 +35,8 @@ def main():
         t0 = time.time()
         proc = subprocess.run(
             ["python3", "-m", "anamu_analysis.cli", "analyse-piece", str(midi),
-             "--format", "both", "--out", str(out), "--heavy-lock-dir", str(LOCK)],
+             "--format", "both", "--out", str(out), "--heavy-lock-dir", str(LOCK),
+             "--resource-ram-fraction", "0.26"],
             env=env, capture_output=True, text=True, timeout=400)
         duree = round(time.time() - t0, 1)
         if proc.returncode == 0 and (out / "traits.json").exists():

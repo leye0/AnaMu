@@ -21,7 +21,6 @@ l'écoute humaine qui doit trancher ci-dessous.
 
 | Pièce | WAV committé | Durée | sha256 WAV | sha256 MIDI d'entrée |
 |---|---|---:|---|---|
-| samba (tentative non promue) | `r52-samba/samba-mix.wav` | 40,0 s | `a11b07d08db24f546029e429f3826e48942802f2f9b7f2f625cab4999fdb9e3f` | `2ef7b210519bd7bf48a6be6b0a9d6bc1fa848ae10a1da8caa07d17d0c2788b86` |
 | jazz-blues | `r52-jazz-blues/jazz-blues-mix.wav` | 98,0 s | `8bd8e531a974ad686ee51837722aadd3171f2b63a01d66f633998845014c3524` | `708cd71a36b62591ed2416ee9a48d5863b1e57734bf9a7e1af6ea83bcb6705e4` |
 | rock | `r52-rock/rock-mix.wav` | 43,5 s | `8d70e78916e7188a99eb12ec761a03c7724044664d97f7d8cd616c5c993b109a` | `a0e865b22d78431e67371001fc50161e0600add7269297534d3030e264646bcb` |
 | moderne | `r52-moderne-film-voix/moderne-mix.wav` | 81,5 s | `77112c23bebaccc044489517b08e8ed5bf6da086c392cc564225206f2c17ee9a` | `436df0f986f80d20689a197eefea5d3e80f7fbbbd31877d04da1c597b2e943a8` |

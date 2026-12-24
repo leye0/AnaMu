@@ -1,4 +1,3 @@
-# Groove local et palette de percussion — a19 puis a07
 
 Gemini décrit des changements d'accompagnement par section. Le CLI
 exposait surtout des backbeats globaux : il fournit maintenant les surfaces
@@ -41,7 +40,6 @@ une autre preuve de mappage. Le CLI livre les commandes observées plutôt
 que d'adopter la description sonore comme vérité. Un cowbell ne suffit
 pas à attribuer un style ou une tradition.
 
-Sur a07, le même parcours trouve bien **351 GM42**, **24 GM46** et
 **670 GM59** : il distingue le charleston nominal et la ride de la splash
 d'a19, sans règle particulière au titre de la pièce.
 
@@ -68,7 +66,6 @@ changements ; elle ne clôt pas l'analyse du groove.
 
 ## Exécutions et inspection
 
-Commandes MIDI réelles, a19 puis a07 séparément, avec le profil `gm1`, les
 limites de production et la commande `analyse-piece` par défaut. Même
 configuration de `TMPDIR`, `ANAMU_RUN_ROOT` et `PYTHONPATH` que le
 [parcours des préparations](section-preparations-execution.md), sorties
@@ -77,7 +74,6 @@ dans `analysis/.cache/regional-groove/`.
 | MIDI | Processus borné | Pic mémoire | Régions distinctes | Attaques de percussion dans l'œuvre |
 |---|---:|---:|---:|---:|
 | a19 | 8,3482 s | 193 744 896 octets | 71 | 1 218 |
-| a07 | 6,6264 s | 171 151 360 octets | 36 | 1 810 |
 
 Les 3 533 / 4 225 références régionales sont examinées dans les notes
 sources, chaque région couvrant exactement ses attaques de percussion,
