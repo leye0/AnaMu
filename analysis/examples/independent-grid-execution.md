@@ -6,7 +6,6 @@ La lecture de MusicXML distingue désormais les conteneurs de mesures de chaque 
 Sources: [OCMUS-105, apprentissages 1 et 3 et leçons 5–7, 11–12](../../docs/courses/berklee-online/OCMUS-105.md), [CM-320, Q1–Q3](../../docs/courses/berklee/CM-320.md). Les groupes et frontières relèvent de l'écriture; la battue ressentie, les accents et les intentions stylistiques demandent des preuves supplémentaires. Les objets locaux sont disponibles pour les futurs raisonnements métriques ou la composition; les consommateurs qui supposent des mesures globales ne sont pas appelés sur ce chemin.
 
 ## Exécution musicale examinée
-[Run 48228706912](https://github.com/leye0/AnaMu/actions/runs/48228706912), commit `20e64828756c2b048f3c364630b4a9d09e876e37`, [requête](../validation/requests/architecture-a07-independent-grids.json), trois cas réussis; résultats relevés dans le journal du job 148046797809.
 
 | Parcours | Observations |
 | --- | --- |

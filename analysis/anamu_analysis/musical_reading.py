@@ -259,6 +259,25 @@ def musical_reading(features, observations, execution, knowledge=None, harmonic_
             "a complete core inside a larger collection is a candidate; other notes retain an unassigned function",
             "returns do not establish verse, chorus, bridge, tonic or cadence",
             "source-event IDs retain the reader's explicit FIFO convention"]}
+    try:
+        from .l1_backbeat import backbeat_trait_result
+        reading['l1_trait_results'] = [backbeat_trait_result(
+            features, observations, clock, clock_status)]
+    except Exception as exc:  # projection is additive: the reading survives
+        reading['l1_trait_results'] = [{
+            'type_document': 'resultat_trait',
+            'trait_id': 'rythme.backbeat_caisse_claire',
+            'statut': 'indetermine', 'motif': 'autre_motif_nomme',
+            'motif_detail': f'projection L1 indisponible: {type(exc).__name__}: {exc}',
+            'chanson': {'identifiant': features.get('name') or 'sans_nom',
+                        'midi_sha256': features['sha256']}}]
+    try:
+        from .functional_inference import infer_functional_reading
+        reading['functional_inference'] = infer_functional_reading(reading)
+    except Exception as exc:  # additive: the reading survives an inference failure
+        reading['functional_inference'] = {
+            'schema_version': 'anamu.functional-inference/1', 'cycles': [],
+            'limites': [f'inférence fonctionnelle indisponible: {type(exc).__name__}: {exc}']}
     from .musical_discourse import musical_discourse
     reading['musical_discourse'] = musical_discourse(reading)
     return reading
@@ -377,6 +396,29 @@ def _render_melodic_harmony(context):
     else:
         lines.append("Aucune cellule n'est nommée par ce critère local. Les appartenances aux noyaux "
                      "et les causes d'absence de comparaison restent détaillées dans le JSON.")
+    return lines
+
+
+def _render_l1_traits(reading):
+    """L1 trait results (declarative definitions) above the groove evidence."""
+    rows = reading.get('l1_trait_results') or []
+    if not rows:
+        return []
+    lines = ['', '### Traits déclaratifs L1 (définitions en données)', '',
+             "Chaque trait est défini en données dans "
+             "`analysis/knowledge/language/traits/` ; le résultat ci-dessous "
+             "est projeté des findings déjà émis, sans calcul supplémentaire, "
+             "et cite la version exacte de la définition.", '']
+    for row in rows:
+        phrase = (row.get('rendu_fr') or {}).get('phrase')
+        if phrase:
+            lines.append(f"- **{row['trait_id']}** (v{row.get('version', '?')}, "
+                         f"statut {row['statut']}) : {phrase}")
+        else:
+            lines.append(f"- **{row['trait_id']}** : statut {row['statut']} "
+                         f"({row.get('motif_detail', '')})")
+        if row.get('motif_detail'):
+            lines.append(f"  Motif : {row['motif_detail']}")
     return lines
 
 
@@ -595,6 +637,7 @@ def render_evidence_reading(reading):
                      f"({tempo}) dans {level['backbeat_source_windows']} fenêtres-source sur "
                      f"{level['eligible_source_windows']} examinées, notamment {examples}. "
                      "Cette hypothèse de pulsation conserve le tempo écrit et ne choisit pas à elle seule le tempo perçu.")
+    lines.extend(_render_l1_traits(reading))
     lines.extend(_render_groove(reading.get('groove', {})))
     lines += ["", "## 6. Orchestration déclarée", ""]
     for layer in arrangement.get("inventory", []):

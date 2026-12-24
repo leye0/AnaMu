@@ -1,879 +1,689 @@
 {
-  "scope": "actual_MIDI_CLI_runs_and_source_inspection_no_test_suite",
-  "base_commit": "3d28d07e804bfd0bc64cb082da38039e6a7e5ac7",
-  "implementation_sha256": {
-    "groove_reading.py": "7d7431f9255a04c761ec91ef19dd1f2915a89f6c3a58447eaa1e7532608e246e",
-    "percussion_relations.py": "781a678372065ff677f2a610f82b2b83eb2eb03be94fab19ddd78f4417945e84",
-    "musical_reading.py": "c17f30d8745588fce4c292e26a76157074b5bdb876c10434b680847fb0960b0d"
-  },
-  "pieces": {
-    "a19": {
-      "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
-      "reading_sha256": "f752328fa5edfdae89482c26b7dcce501eb429f52c653fd8b2e0d78a4195dc8f",
-      "worker_wall_seconds": 8.3482,
-      "peak_ram_bytes": 193744896,
-      "reading_bytes": 3756304,
-      "region_count": 71,
-      "source_note_references_examined": 3533,
-      "previous_musical_content_preserved": true,
-      "whole_piece_percussion_attack_count": 1218,
-      "whole_piece_surfaces": [
-        {
-          "attacks_per_written_quarter": 1.1485068057154466,
-          "distinct_onset_count": 530,
-          "first_attack_seconds": 30.927941,
-          "first_attack_tick": 24000,
-          "gm_nominal_name": "bass_drum_1",
-          "last_attack_seconds": 275.624666,
-          "last_attack_tick": 217800,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 530,
-          "raw_midi_key": 36,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:12",
-            "track:9:event:2444"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.39222590912169025,
-          "distinct_onset_count": 181,
-          "first_attack_seconds": 27.594611,
-          "first_attack_tick": 21360,
-          "gm_nominal_name": "acoustic_snare",
-          "last_attack_seconds": 275.170121,
-          "last_attack_tick": 217440,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 181,
-          "raw_midi_key": 38,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:6",
-            "track:9:event:2438"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.10834969865240063,
-          "distinct_onset_count": 50,
-          "first_attack_seconds": 187.897481,
-          "first_attack_tick": 148320,
-          "gm_nominal_name": "hand_clap",
-          "last_attack_seconds": 223.048961,
-          "last_attack_tick": 176160,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 50,
-          "raw_midi_key": 39,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:1363",
-            "track:9:event:1903"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.04117288548791224,
-          "distinct_onset_count": 19,
-          "first_attack_seconds": 207.291401,
-          "first_attack_tick": 163680,
-          "gm_nominal_name": "electric_snare",
-          "last_attack_seconds": 227.139866,
-          "last_attack_tick": 179400,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 19,
-          "raw_midi_key": 40,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:1588",
-            "track:9:event:1974"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.030337915622672174,
-          "distinct_onset_count": 14,
-          "first_attack_seconds": 30.927941,
-          "first_attack_tick": 24000,
-          "gm_nominal_name": "low_floor_tom",
-          "last_attack_seconds": 235.776221,
-          "last_attack_tick": 186240,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 14,
-          "raw_midi_key": 41,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:13",
-            "track:9:event:2019"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.006500981919144037,
-          "distinct_onset_count": 3,
-          "first_attack_seconds": 206.382311,
-          "first_attack_tick": 162960,
-          "gm_nominal_name": "high_floor_tom",
-          "last_attack_seconds": 226.230776,
-          "last_attack_tick": 178680,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 3,
-          "raw_midi_key": 43,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:1568",
-            "track:9:event:1966"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.008667975892192049,
-          "distinct_onset_count": 4,
-          "first_attack_seconds": 206.079281,
-          "first_attack_tick": 162720,
-          "gm_nominal_name": "low_tom",
-          "last_attack_seconds": 215.927756,
-          "last_attack_tick": 170520,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 4,
-          "raw_midi_key": 45,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:1561",
-            "track:9:event:1754"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.0043339879460960245,
-          "distinct_onset_count": 2,
-          "first_attack_seconds": 196.988381,
-          "first_attack_tick": 155520,
-          "gm_nominal_name": "crash_cymbal_1",
-          "last_attack_seconds": 206.685341,
-          "last_attack_tick": 163200,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 2,
-          "raw_midi_key": 49,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:1423",
-            "track:9:event:1580"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.4507347463939866,
-          "distinct_onset_count": 208,
-          "first_attack_seconds": 32.140061,
-          "first_attack_tick": 24960,
-          "gm_nominal_name": "splash_cymbal",
-          "last_attack_seconds": 275.170121,
-          "last_attack_tick": 217440,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 208,
-          "raw_midi_key": 55,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:20",
-            "track:9:event:2439"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.09534773481411254,
-          "distinct_onset_count": 44,
-          "first_attack_seconds": 196.988381,
-          "first_attack_tick": 155520,
-          "gm_nominal_name": "cowbell",
-          "last_attack_seconds": 223.048961,
-          "last_attack_tick": 176160,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 44,
-          "raw_midi_key": 56,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:1421",
-            "track:9:event:1902"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.05850883727229634,
-          "distinct_onset_count": 27,
-          "first_attack_seconds": 32.140061,
-          "first_attack_tick": 24960,
-          "gm_nominal_name": "crash_cymbal_2",
-          "last_attack_seconds": 266.079221,
-          "last_attack_tick": 210240,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 27,
-          "raw_midi_key": 57,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:18",
-            "track:9:event:2340"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.25137130087356946,
-          "distinct_onset_count": 116,
-          "first_attack_seconds": 196.988381,
-          "first_attack_tick": 155520,
-          "gm_nominal_name": null,
-          "last_attack_seconds": 223.503506,
-          "last_attack_tick": 176520,
-          "mapping_status": "outside_declared_gm1_map",
-          "note_attack_count": 116,
-          "raw_midi_key": 82,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:1420",
-            "track:9:event:1914"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.04333987946096025,
-          "distinct_onset_count": 20,
-          "first_attack_seconds": 187.897481,
-          "first_attack_tick": 148320,
-          "gm_nominal_name": null,
-          "last_attack_seconds": 194.412626,
-          "last_attack_tick": 153480,
-          "mapping_status": "outside_declared_gm1_map",
-          "note_attack_count": 20,
-          "raw_midi_key": 85,
-          "source": [
-            9,
-            9
-          ],
-          "representative_note_ids": [
-            "track:9:event:1362",
-            "track:9:event:1412"
-          ]
-        }
-      ],
-      "nominal_hi_hat_attack_counts": [
-        {
-          "note_attack_count": 0,
-          "raw_midi_key": 42
-        },
-        {
-          "note_attack_count": 0,
-          "raw_midi_key": 44
-        },
-        {
-          "note_attack_count": 0,
-          "raw_midi_key": 46
-        }
-      ],
-      "prepared_return_comparisons": [
-        {
-          "before_span_seconds": [
-            61.230941,
-            70.927901
-          ],
-          "after_span_seconds": [
-            70.927901,
-            109.715741
-          ],
-          "comparison": {
-            "perceived_groove_or_style": null,
-            "surface_changes": [
-              {
-                "after_attacks_per_written_quarter": 1.75,
-                "before_attacks_per_written_quarter": 0.8125,
-                "gm_nominal_name": "bass_drum_1",
-                "presence": "shared",
-                "raw_midi_key": 36,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 0.5,
-                "before_attacks_per_written_quarter": 0.5,
-                "gm_nominal_name": "acoustic_snare",
-                "presence": "shared",
-                "raw_midi_key": 38,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 0,
-                "before_attacks_per_written_quarter": 0.0625,
-                "gm_nominal_name": "low_floor_tom",
-                "presence": "exited",
-                "raw_midi_key": 41,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 1.0,
-                "before_attacks_per_written_quarter": 0,
-                "gm_nominal_name": "splash_cymbal",
-                "presence": "entered",
-                "raw_midi_key": 55,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 0.0625,
-                "before_attacks_per_written_quarter": 0.0625,
-                "gm_nominal_name": "crash_cymbal_2",
-                "presence": "shared",
-                "raw_midi_key": 57,
-                "source": [
-                  9,
-                  9
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "before_span_seconds": [
-            138.806621,
-            148.503581
-          ],
-          "after_span_seconds": [
-            148.503581,
-            187.291421
-          ],
-          "comparison": {
-            "perceived_groove_or_style": null,
-            "surface_changes": [
-              {
-                "after_attacks_per_written_quarter": 1.75,
-                "before_attacks_per_written_quarter": 0.8125,
-                "gm_nominal_name": "bass_drum_1",
-                "presence": "shared",
-                "raw_midi_key": 36,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 0.5,
-                "before_attacks_per_written_quarter": 0.5,
-                "gm_nominal_name": "acoustic_snare",
-                "presence": "shared",
-                "raw_midi_key": 38,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 0,
-                "before_attacks_per_written_quarter": 0.0625,
-                "gm_nominal_name": "low_floor_tom",
-                "presence": "exited",
-                "raw_midi_key": 41,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 1.0,
-                "before_attacks_per_written_quarter": 0,
-                "gm_nominal_name": "splash_cymbal",
-                "presence": "entered",
-                "raw_midi_key": 55,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 0.0625,
-                "before_attacks_per_written_quarter": 0.0625,
-                "gm_nominal_name": "crash_cymbal_2",
-                "presence": "shared",
-                "raw_midi_key": 57,
-                "source": [
-                  9,
-                  9
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "before_span_seconds": [
-            227.291381,
-            236.988341
-          ],
-          "after_span_seconds": [
-            236.988341,
-            275.776181
-          ],
-          "comparison": {
-            "perceived_groove_or_style": null,
-            "surface_changes": [
-              {
-                "after_attacks_per_written_quarter": 1.75,
-                "before_attacks_per_written_quarter": 0.8125,
-                "gm_nominal_name": "bass_drum_1",
-                "presence": "shared",
-                "raw_midi_key": 36,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 0.5,
-                "before_attacks_per_written_quarter": 0.5,
-                "gm_nominal_name": "acoustic_snare",
-                "presence": "shared",
-                "raw_midi_key": 38,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 0,
-                "before_attacks_per_written_quarter": 0.0625,
-                "gm_nominal_name": "low_floor_tom",
-                "presence": "exited",
-                "raw_midi_key": 41,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 1.0,
-                "before_attacks_per_written_quarter": 0,
-                "gm_nominal_name": "splash_cymbal",
-                "presence": "entered",
-                "raw_midi_key": 55,
-                "source": [
-                  9,
-                  9
-                ]
-              },
-              {
-                "after_attacks_per_written_quarter": 0.0625,
-                "before_attacks_per_written_quarter": 0.0625,
-                "gm_nominal_name": "crash_cymbal_2",
-                "presence": "shared",
-                "raw_midi_key": 57,
-                "source": [
-                  9,
-                  9
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "intervening_region_first_appearances": [
-        {
-          "span_seconds": [
-            109.715741,
-            138.806621
-          ],
-          "first_appearance_surfaces": []
-        },
-        {
-          "span_seconds": [
-            187.291421,
-            227.291381
-          ],
-          "first_appearance_surfaces": [
-            {
-              "attacks_per_written_quarter": 0.7575757575757576,
-              "distinct_onset_count": 50,
-              "first_attack_seconds": 187.897481,
-              "first_attack_tick": 148320,
-              "gm_nominal_name": "hand_clap",
-              "last_attack_seconds": 223.048961,
-              "last_attack_tick": 176160,
-              "mapping_status": "declared_gm1",
-              "note_attack_count": 50,
-              "raw_midi_key": 39,
-              "source": [
-                9,
-                9
-              ],
-              "representative_note_ids": [
-                "track:9:event:1363",
-                "track:9:event:1903"
-              ]
-            },
-            {
-              "attacks_per_written_quarter": 0.2878787878787879,
-              "distinct_onset_count": 19,
-              "first_attack_seconds": 207.291401,
-              "first_attack_tick": 163680,
-              "gm_nominal_name": "electric_snare",
-              "last_attack_seconds": 227.139866,
-              "last_attack_tick": 179400,
-              "mapping_status": "declared_gm1",
-              "note_attack_count": 19,
-              "raw_midi_key": 40,
-              "source": [
-                9,
-                9
-              ],
-              "representative_note_ids": [
-                "track:9:event:1588",
-                "track:9:event:1974"
-              ]
-            },
-            {
-              "attacks_per_written_quarter": 0.045454545454545456,
-              "distinct_onset_count": 3,
-              "first_attack_seconds": 206.382311,
-              "first_attack_tick": 162960,
-              "gm_nominal_name": "high_floor_tom",
-              "last_attack_seconds": 226.230776,
-              "last_attack_tick": 178680,
-              "mapping_status": "declared_gm1",
-              "note_attack_count": 3,
-              "raw_midi_key": 43,
-              "source": [
-                9,
-                9
-              ],
-              "representative_note_ids": [
-                "track:9:event:1568",
-                "track:9:event:1966"
-              ]
-            },
-            {
-              "attacks_per_written_quarter": 0.06060606060606061,
-              "distinct_onset_count": 4,
-              "first_attack_seconds": 206.079281,
-              "first_attack_tick": 162720,
-              "gm_nominal_name": "low_tom",
-              "last_attack_seconds": 215.927756,
-              "last_attack_tick": 170520,
-              "mapping_status": "declared_gm1",
-              "note_attack_count": 4,
-              "raw_midi_key": 45,
-              "source": [
-                9,
-                9
-              ],
-              "representative_note_ids": [
-                "track:9:event:1561",
-                "track:9:event:1754"
-              ]
-            },
-            {
-              "attacks_per_written_quarter": 0.030303030303030304,
-              "distinct_onset_count": 2,
-              "first_attack_seconds": 196.988381,
-              "first_attack_tick": 155520,
-              "gm_nominal_name": "crash_cymbal_1",
-              "last_attack_seconds": 206.685341,
-              "last_attack_tick": 163200,
-              "mapping_status": "declared_gm1",
-              "note_attack_count": 2,
-              "raw_midi_key": 49,
-              "source": [
-                9,
-                9
-              ],
-              "representative_note_ids": [
-                "track:9:event:1423",
-                "track:9:event:1580"
-              ]
-            },
-            {
-              "attacks_per_written_quarter": 0.6666666666666666,
-              "distinct_onset_count": 44,
-              "first_attack_seconds": 196.988381,
-              "first_attack_tick": 155520,
-              "gm_nominal_name": "cowbell",
-              "last_attack_seconds": 223.048961,
-              "last_attack_tick": 176160,
-              "mapping_status": "declared_gm1",
-              "note_attack_count": 44,
-              "raw_midi_key": 56,
-              "source": [
-                9,
-                9
-              ],
-              "representative_note_ids": [
-                "track:9:event:1421",
-                "track:9:event:1902"
-              ]
-            },
-            {
-              "attacks_per_written_quarter": 1.7575757575757576,
-              "distinct_onset_count": 116,
-              "first_attack_seconds": 196.988381,
-              "first_attack_tick": 155520,
-              "gm_nominal_name": null,
-              "last_attack_seconds": 223.503506,
-              "last_attack_tick": 176520,
-              "mapping_status": "outside_declared_gm1_map",
-              "note_attack_count": 116,
-              "raw_midi_key": 82,
-              "source": [
-                9,
-                9
-              ],
-              "representative_note_ids": [
-                "track:9:event:1420",
-                "track:9:event:1914"
-              ]
-            },
-            {
-              "attacks_per_written_quarter": 0.30303030303030304,
-              "distinct_onset_count": 20,
-              "first_attack_seconds": 187.897481,
-              "first_attack_tick": 148320,
-              "gm_nominal_name": null,
-              "last_attack_seconds": 194.412626,
-              "last_attack_tick": 153480,
-              "mapping_status": "outside_declared_gm1_map",
-              "note_attack_count": 20,
-              "raw_midi_key": 85,
-              "source": [
-                9,
-                9
-              ],
-              "representative_note_ids": [
-                "track:9:event:1362",
-                "track:9:event:1412"
-              ]
-            }
-          ]
-        }
-      ],
-      "common_percussion_map_sha256": "1537e8d1e083dfbd9ba3f6a3e1ddbdf6ea0e4db9bdbb0b9f7a5a935b1b3a8050"
+ "scope": "actual_MIDI_CLI_runs_and_source_inspection_no_test_suite",
+ "base_commit": "3d28d07e804bfd0bc64cb082da38039e6a7e5ac7",
+ "implementation_sha256": {
+  "groove_reading.py": "7d7431f9255a04c761ec91ef19dd1f2915a89f6c3a58447eaa1e7532608e246e",
+  "percussion_relations.py": "781a678372065ff677f2a610f82b2b83eb2eb03be94fab19ddd78f4417945e84",
+  "musical_reading.py": "c17f30d8745588fce4c292e26a76157074b5bdb876c10434b680847fb0960b0d"
+ },
+ "pieces": {
+  "a19": {
+   "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
+   "reading_sha256": "f752328fa5edfdae89482c26b7dcce501eb429f52c653fd8b2e0d78a4195dc8f",
+   "worker_wall_seconds": 8.3482,
+   "peak_ram_bytes": 193744896,
+   "reading_bytes": 3756304,
+   "region_count": 71,
+   "source_note_references_examined": 3533,
+   "previous_musical_content_preserved": true,
+   "whole_piece_percussion_attack_count": 1218,
+   "whole_piece_surfaces": [
+    {
+     "attacks_per_written_quarter": 1.1485068057154466,
+     "distinct_onset_count": 530,
+     "first_attack_seconds": 30.927941,
+     "first_attack_tick": 24000,
+     "gm_nominal_name": "bass_drum_1",
+     "last_attack_seconds": 275.624666,
+     "last_attack_tick": 217800,
+     "mapping_status": "declared_gm1",
+     "note_attack_count": 530,
+     "raw_midi_key": 36,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:12",
+      "track:9:event:2444"
+     ]
     },
-    "a07": {
-      "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
-      "reading_sha256": "e96df7f2cbb8d8eeef660c691f42095fd0b8338a4f68ee3d4617ec7c20be9740",
-      "worker_wall_seconds": 6.6264,
-      "peak_ram_bytes": 171151360,
-      "reading_bytes": 2757368,
-      "region_count": 36,
-      "source_note_references_examined": 4225,
-      "previous_musical_content_preserved": true,
-      "whole_piece_percussion_attack_count": 1810,
-      "whole_piece_surfaces": [
-        {
-          "attacks_per_written_quarter": 1.1896551724137931,
-          "distinct_onset_count": 414,
-          "first_attack_seconds": 24.461514,
-          "first_attack_tick": 25440,
-          "gm_nominal_name": "acoustic_bass_drum",
-          "last_attack_seconds": 305.768925,
-          "last_attack_tick": 318000,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 414,
-          "raw_midi_key": 35,
-          "source": [
-            4,
-            9
-          ],
-          "representative_note_ids": [
-            "track:4:event:26",
-            "track:4:event:3616"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.022988505747126436,
-          "distinct_onset_count": 8,
-          "first_attack_seconds": 0.0,
-          "first_attack_tick": 0,
-          "gm_nominal_name": "side_stick",
-          "last_attack_seconds": 10.153836,
-          "last_attack_tick": 10560,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 8,
-          "raw_midi_key": 37,
-          "source": [
-            4,
-            9
-          ],
-          "representative_note_ids": [
-            "track:4:event:9",
-            "track:4:event:23"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.8620689655172413,
-          "distinct_onset_count": 300,
-          "first_attack_seconds": 24.461514,
-          "first_attack_tick": 25440,
-          "gm_nominal_name": "acoustic_snare",
-          "last_attack_seconds": 306.345847,
-          "last_attack_tick": 318600,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 300,
-          "raw_midi_key": 38,
-          "source": [
-            4,
-            9
-          ],
-          "representative_note_ids": [
-            "track:4:event:25",
-            "track:4:event:3627"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 1.0086206896551724,
-          "distinct_onset_count": 351,
-          "first_attack_seconds": 40.846113,
-          "first_attack_tick": 42480,
-          "gm_nominal_name": "closed_hi_hat",
-          "last_attack_seconds": 187.615197,
-          "last_attack_tick": 195120,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 351,
-          "raw_midi_key": 42,
-          "source": [
-            4,
-            9
-          ],
-          "representative_note_ids": [
-            "track:4:event:269",
-            "track:4:event:2349"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.017241379310344827,
-          "distinct_onset_count": 6,
-          "first_attack_seconds": 143.538318,
-          "first_attack_tick": 149280,
-          "gm_nominal_name": "high_floor_tom",
-          "last_attack_seconds": 276.692031,
-          "last_attack_tick": 287760,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 6,
-          "raw_midi_key": 43,
-          "source": [
-            4,
-            9
-          ],
-          "representative_note_ids": [
-            "track:4:event:1721",
-            "track:4:event:3194"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.06896551724137931,
-          "distinct_onset_count": 24,
-          "first_attack_seconds": 42.230727,
-          "first_attack_tick": 43920,
-          "gm_nominal_name": "open_hi_hat",
-          "last_attack_seconds": 187.845966,
-          "last_attack_tick": 195360,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 24,
-          "raw_midi_key": 46,
-          "source": [
-            4,
-            9
-          ],
-          "representative_note_ids": [
-            "track:4:event:289",
-            "track:4:event:2353"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 0.10632183908045977,
-          "distinct_onset_count": 37,
-          "first_attack_seconds": 25.846128,
-          "first_attack_tick": 26880,
-          "gm_nominal_name": "crash_cymbal_1",
-          "last_attack_seconds": 299.076624,
-          "last_attack_tick": 311040,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 37,
-          "raw_midi_key": 49,
-          "source": [
-            4,
-            9
-          ],
-          "representative_note_ids": [
-            "track:4:event:49",
-            "track:4:event:3521"
-          ]
-        },
-        {
-          "attacks_per_written_quarter": 1.9252873563218391,
-          "distinct_onset_count": 670,
-          "first_attack_seconds": 26.076897,
-          "first_attack_tick": 27120,
-          "gm_nominal_name": "ride_cymbal_2",
-          "last_attack_seconds": 306.230463,
-          "last_attack_tick": 318480,
-          "mapping_status": "declared_gm1",
-          "note_attack_count": 670,
-          "raw_midi_key": 59,
-          "source": [
-            4,
-            9
-          ],
-          "representative_note_ids": [
-            "track:4:event:53",
-            "track:4:event:3623"
-          ]
-        }
-      ],
-      "nominal_hi_hat_attack_counts": [
-        {
-          "note_attack_count": 351,
-          "raw_midi_key": 42
-        },
-        {
-          "note_attack_count": 0,
-          "raw_midi_key": 44
-        },
-        {
-          "note_attack_count": 24,
-          "raw_midi_key": 46
-        }
-      ],
-      "prepared_return_comparisons": [],
-      "intervening_region_first_appearances": [],
-      "common_percussion_map_sha256": "1537e8d1e083dfbd9ba3f6a3e1ddbdf6ea0e4db9bdbb0b9f7a5a935b1b3a8050"
+    {
+     "attacks_per_written_quarter": 0.39222590912169025,
+     "distinct_onset_count": 181,
+     "first_attack_seconds": 27.594611,
+     "first_attack_tick": 21360,
+     "gm_nominal_name": "acoustic_snare",
+     "last_attack_seconds": 275.170121,
+     "last_attack_tick": 217440,
+     "mapping_status": "declared_gm1",
+     "note_attack_count": 181,
+     "raw_midi_key": 38,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:6",
+      "track:9:event:2438"
+     ]
+    },
+    {
+     "attacks_per_written_quarter": 0.10834969865240063,
+     "distinct_onset_count": 50,
+     "first_attack_seconds": 187.897481,
+     "first_attack_tick": 148320,
+     "gm_nominal_name": "hand_clap",
+     "last_attack_seconds": 223.048961,
+     "last_attack_tick": 176160,
+     "mapping_status": "declared_gm1",
+     "note_attack_count": 50,
+     "raw_midi_key": 39,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:1363",
+      "track:9:event:1903"
+     ]
+    },
+    {
+     "attacks_per_written_quarter": 0.04117288548791224,
+     "distinct_onset_count": 19,
+     "first_attack_seconds": 207.291401,
+     "first_attack_tick": 163680,
+     "gm_nominal_name": "electric_snare",
+     "last_attack_seconds": 227.139866,
+     "last_attack_tick": 179400,
+     "mapping_status": "declared_gm1",
+     "note_attack_count": 19,
+     "raw_midi_key": 40,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:1588",
+      "track:9:event:1974"
+     ]
+    },
+    {
+     "attacks_per_written_quarter": 0.030337915622672174,
+     "distinct_onset_count": 14,
+     "first_attack_seconds": 30.927941,
+     "first_attack_tick": 24000,
+     "gm_nominal_name": "low_floor_tom",
+     "last_attack_seconds": 235.776221,
+     "last_attack_tick": 186240,
+     "mapping_status": "declared_gm1",
+     "note_attack_count": 14,
+     "raw_midi_key": 41,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:13",
+      "track:9:event:2019"
+     ]
+    },
+    {
+     "attacks_per_written_quarter": 0.006500981919144037,
+     "distinct_onset_count": 3,
+     "first_attack_seconds": 206.382311,
+     "first_attack_tick": 162960,
+     "gm_nominal_name": "high_floor_tom",
+     "last_attack_seconds": 226.230776,
+     "last_attack_tick": 178680,
+     "mapping_status": "declared_gm1",
+     "note_attack_count": 3,
+     "raw_midi_key": 43,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:1568",
+      "track:9:event:1966"
+     ]
+    },
+    {
+     "attacks_per_written_quarter": 0.008667975892192049,
+     "distinct_onset_count": 4,
+     "first_attack_seconds": 206.079281,
+     "first_attack_tick": 162720,
+     "gm_nominal_name": "low_tom",
+     "last_attack_seconds": 215.927756,
+     "last_attack_tick": 170520,
+     "mapping_status": "declared_gm1",
+     "note_attack_count": 4,
+     "raw_midi_key": 45,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:1561",
+      "track:9:event:1754"
+     ]
+    },
+    {
+     "attacks_per_written_quarter": 0.0043339879460960245,
+     "distinct_onset_count": 2,
+     "first_attack_seconds": 196.988381,
+     "first_attack_tick": 155520,
+     "gm_nominal_name": "crash_cymbal_1",
+     "last_attack_seconds": 206.685341,
+     "last_attack_tick": 163200,
+     "mapping_status": "declared_gm1",
+     "note_attack_count": 2,
+     "raw_midi_key": 49,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:1423",
+      "track:9:event:1580"
+     ]
+    },
+    {
+     "attacks_per_written_quarter": 0.4507347463939866,
+     "distinct_onset_count": 208,
+     "first_attack_seconds": 32.140061,
+     "first_attack_tick": 24960,
+     "gm_nominal_name": "splash_cymbal",
+     "last_attack_seconds": 275.170121,
+     "last_attack_tick": 217440,
+     "mapping_status": "declared_gm1",
+     "note_attack_count": 208,
+     "raw_midi_key": 55,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:20",
+      "track:9:event:2439"
+     ]
+    },
+    {
+     "attacks_per_written_quarter": 0.09534773481411254,
+     "distinct_onset_count": 44,
+     "first_attack_seconds": 196.988381,
+     "first_attack_tick": 155520,
+     "gm_nominal_name": "cowbell",
+     "last_attack_seconds": 223.048961,
+     "last_attack_tick": 176160,
+     "mapping_status": "declared_gm1",
+     "note_attack_count": 44,
+     "raw_midi_key": 56,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:1421",
+      "track:9:event:1902"
+     ]
+    },
+    {
+     "attacks_per_written_quarter": 0.05850883727229634,
+     "distinct_onset_count": 27,
+     "first_attack_seconds": 32.140061,
+     "first_attack_tick": 24960,
+     "gm_nominal_name": "crash_cymbal_2",
+     "last_attack_seconds": 266.079221,
+     "last_attack_tick": 210240,
+     "mapping_status": "declared_gm1",
+     "note_attack_count": 27,
+     "raw_midi_key": 57,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:18",
+      "track:9:event:2340"
+     ]
+    },
+    {
+     "attacks_per_written_quarter": 0.25137130087356946,
+     "distinct_onset_count": 116,
+     "first_attack_seconds": 196.988381,
+     "first_attack_tick": 155520,
+     "gm_nominal_name": null,
+     "last_attack_seconds": 223.503506,
+     "last_attack_tick": 176520,
+     "mapping_status": "outside_declared_gm1_map",
+     "note_attack_count": 116,
+     "raw_midi_key": 82,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:1420",
+      "track:9:event:1914"
+     ]
+    },
+    {
+     "attacks_per_written_quarter": 0.04333987946096025,
+     "distinct_onset_count": 20,
+     "first_attack_seconds": 187.897481,
+     "first_attack_tick": 148320,
+     "gm_nominal_name": null,
+     "last_attack_seconds": 194.412626,
+     "last_attack_tick": 153480,
+     "mapping_status": "outside_declared_gm1_map",
+     "note_attack_count": 20,
+     "raw_midi_key": 85,
+     "source": [
+      9,
+      9
+     ],
+     "representative_note_ids": [
+      "track:9:event:1362",
+      "track:9:event:1412"
+     ]
     }
-  },
-  "inspection_errors": []
+   ],
+   "nominal_hi_hat_attack_counts": [
+    {
+     "note_attack_count": 0,
+     "raw_midi_key": 42
+    },
+    {
+     "note_attack_count": 0,
+     "raw_midi_key": 44
+    },
+    {
+     "note_attack_count": 0,
+     "raw_midi_key": 46
+    }
+   ],
+   "prepared_return_comparisons": [
+    {
+     "before_span_seconds": [
+      61.230941,
+      70.927901
+     ],
+     "after_span_seconds": [
+      70.927901,
+      109.715741
+     ],
+     "comparison": {
+      "perceived_groove_or_style": null,
+      "surface_changes": [
+       {
+        "after_attacks_per_written_quarter": 1.75,
+        "before_attacks_per_written_quarter": 0.8125,
+        "gm_nominal_name": "bass_drum_1",
+        "presence": "shared",
+        "raw_midi_key": 36,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 0.5,
+        "before_attacks_per_written_quarter": 0.5,
+        "gm_nominal_name": "acoustic_snare",
+        "presence": "shared",
+        "raw_midi_key": 38,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 0,
+        "before_attacks_per_written_quarter": 0.0625,
+        "gm_nominal_name": "low_floor_tom",
+        "presence": "exited",
+        "raw_midi_key": 41,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 1.0,
+        "before_attacks_per_written_quarter": 0,
+        "gm_nominal_name": "splash_cymbal",
+        "presence": "entered",
+        "raw_midi_key": 55,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 0.0625,
+        "before_attacks_per_written_quarter": 0.0625,
+        "gm_nominal_name": "crash_cymbal_2",
+        "presence": "shared",
+        "raw_midi_key": 57,
+        "source": [
+         9,
+         9
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "before_span_seconds": [
+      138.806621,
+      148.503581
+     ],
+     "after_span_seconds": [
+      148.503581,
+      187.291421
+     ],
+     "comparison": {
+      "perceived_groove_or_style": null,
+      "surface_changes": [
+       {
+        "after_attacks_per_written_quarter": 1.75,
+        "before_attacks_per_written_quarter": 0.8125,
+        "gm_nominal_name": "bass_drum_1",
+        "presence": "shared",
+        "raw_midi_key": 36,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 0.5,
+        "before_attacks_per_written_quarter": 0.5,
+        "gm_nominal_name": "acoustic_snare",
+        "presence": "shared",
+        "raw_midi_key": 38,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 0,
+        "before_attacks_per_written_quarter": 0.0625,
+        "gm_nominal_name": "low_floor_tom",
+        "presence": "exited",
+        "raw_midi_key": 41,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 1.0,
+        "before_attacks_per_written_quarter": 0,
+        "gm_nominal_name": "splash_cymbal",
+        "presence": "entered",
+        "raw_midi_key": 55,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 0.0625,
+        "before_attacks_per_written_quarter": 0.0625,
+        "gm_nominal_name": "crash_cymbal_2",
+        "presence": "shared",
+        "raw_midi_key": 57,
+        "source": [
+         9,
+         9
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "before_span_seconds": [
+      227.291381,
+      236.988341
+     ],
+     "after_span_seconds": [
+      236.988341,
+      275.776181
+     ],
+     "comparison": {
+      "perceived_groove_or_style": null,
+      "surface_changes": [
+       {
+        "after_attacks_per_written_quarter": 1.75,
+        "before_attacks_per_written_quarter": 0.8125,
+        "gm_nominal_name": "bass_drum_1",
+        "presence": "shared",
+        "raw_midi_key": 36,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 0.5,
+        "before_attacks_per_written_quarter": 0.5,
+        "gm_nominal_name": "acoustic_snare",
+        "presence": "shared",
+        "raw_midi_key": 38,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 0,
+        "before_attacks_per_written_quarter": 0.0625,
+        "gm_nominal_name": "low_floor_tom",
+        "presence": "exited",
+        "raw_midi_key": 41,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 1.0,
+        "before_attacks_per_written_quarter": 0,
+        "gm_nominal_name": "splash_cymbal",
+        "presence": "entered",
+        "raw_midi_key": 55,
+        "source": [
+         9,
+         9
+        ]
+       },
+       {
+        "after_attacks_per_written_quarter": 0.0625,
+        "before_attacks_per_written_quarter": 0.0625,
+        "gm_nominal_name": "crash_cymbal_2",
+        "presence": "shared",
+        "raw_midi_key": 57,
+        "source": [
+         9,
+         9
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "intervening_region_first_appearances": [
+    {
+     "span_seconds": [
+      109.715741,
+      138.806621
+     ],
+     "first_appearance_surfaces": []
+    },
+    {
+     "span_seconds": [
+      187.291421,
+      227.291381
+     ],
+     "first_appearance_surfaces": [
+      {
+       "attacks_per_written_quarter": 0.7575757575757576,
+       "distinct_onset_count": 50,
+       "first_attack_seconds": 187.897481,
+       "first_attack_tick": 148320,
+       "gm_nominal_name": "hand_clap",
+       "last_attack_seconds": 223.048961,
+       "last_attack_tick": 176160,
+       "mapping_status": "declared_gm1",
+       "note_attack_count": 50,
+       "raw_midi_key": 39,
+       "source": [
+        9,
+        9
+       ],
+       "representative_note_ids": [
+        "track:9:event:1363",
+        "track:9:event:1903"
+       ]
+      },
+      {
+       "attacks_per_written_quarter": 0.2878787878787879,
+       "distinct_onset_count": 19,
+       "first_attack_seconds": 207.291401,
+       "first_attack_tick": 163680,
+       "gm_nominal_name": "electric_snare",
+       "last_attack_seconds": 227.139866,
+       "last_attack_tick": 179400,
+       "mapping_status": "declared_gm1",
+       "note_attack_count": 19,
+       "raw_midi_key": 40,
+       "source": [
+        9,
+        9
+       ],
+       "representative_note_ids": [
+        "track:9:event:1588",
+        "track:9:event:1974"
+       ]
+      },
+      {
+       "attacks_per_written_quarter": 0.045454545454545456,
+       "distinct_onset_count": 3,
+       "first_attack_seconds": 206.382311,
+       "first_attack_tick": 162960,
+       "gm_nominal_name": "high_floor_tom",
+       "last_attack_seconds": 226.230776,
+       "last_attack_tick": 178680,
+       "mapping_status": "declared_gm1",
+       "note_attack_count": 3,
+       "raw_midi_key": 43,
+       "source": [
+        9,
+        9
+       ],
+       "representative_note_ids": [
+        "track:9:event:1568",
+        "track:9:event:1966"
+       ]
+      },
+      {
+       "attacks_per_written_quarter": 0.06060606060606061,
+       "distinct_onset_count": 4,
+       "first_attack_seconds": 206.079281,
+       "first_attack_tick": 162720,
+       "gm_nominal_name": "low_tom",
+       "last_attack_seconds": 215.927756,
+       "last_attack_tick": 170520,
+       "mapping_status": "declared_gm1",
+       "note_attack_count": 4,
+       "raw_midi_key": 45,
+       "source": [
+        9,
+        9
+       ],
+       "representative_note_ids": [
+        "track:9:event:1561",
+        "track:9:event:1754"
+       ]
+      },
+      {
+       "attacks_per_written_quarter": 0.030303030303030304,
+       "distinct_onset_count": 2,
+       "first_attack_seconds": 196.988381,
+       "first_attack_tick": 155520,
+       "gm_nominal_name": "crash_cymbal_1",
+       "last_attack_seconds": 206.685341,
+       "last_attack_tick": 163200,
+       "mapping_status": "declared_gm1",
+       "note_attack_count": 2,
+       "raw_midi_key": 49,
+       "source": [
+        9,
+        9
+       ],
+       "representative_note_ids": [
+        "track:9:event:1423",
+        "track:9:event:1580"
+       ]
+      },
+      {
+       "attacks_per_written_quarter": 0.6666666666666666,
+       "distinct_onset_count": 44,
+       "first_attack_seconds": 196.988381,
+       "first_attack_tick": 155520,
+       "gm_nominal_name": "cowbell",
+       "last_attack_seconds": 223.048961,
+       "last_attack_tick": 176160,
+       "mapping_status": "declared_gm1",
+       "note_attack_count": 44,
+       "raw_midi_key": 56,
+       "source": [
+        9,
+        9
+       ],
+       "representative_note_ids": [
+        "track:9:event:1421",
+        "track:9:event:1902"
+       ]
+      },
+      {
+       "attacks_per_written_quarter": 1.7575757575757576,
+       "distinct_onset_count": 116,
+       "first_attack_seconds": 196.988381,
+       "first_attack_tick": 155520,
+       "gm_nominal_name": null,
+       "last_attack_seconds": 223.503506,
+       "last_attack_tick": 176520,
+       "mapping_status": "outside_declared_gm1_map",
+       "note_attack_count": 116,
+       "raw_midi_key": 82,
+       "source": [
+        9,
+        9
+       ],
+       "representative_note_ids": [
+        "track:9:event:1420",
+        "track:9:event:1914"
+       ]
+      },
+      {
+       "attacks_per_written_quarter": 0.30303030303030304,
+       "distinct_onset_count": 20,
+       "first_attack_seconds": 187.897481,
+       "first_attack_tick": 148320,
+       "gm_nominal_name": null,
+       "last_attack_seconds": 194.412626,
+       "last_attack_tick": 153480,
+       "mapping_status": "outside_declared_gm1_map",
+       "note_attack_count": 20,
+       "raw_midi_key": 85,
+       "source": [
+        9,
+        9
+       ],
+       "representative_note_ids": [
+        "track:9:event:1362",
+        "track:9:event:1412"
+       ]
+      }
+     ]
+    }
+   ],
+   "common_percussion_map_sha256": "1537e8d1e083dfbd9ba3f6a3e1ddbdf6ea0e4db9bdbb0b9f7a5a935b1b3a8050"
+  }
+ },
+ "inspection_errors": []
 }

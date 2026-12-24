@@ -1,7 +1,5 @@
-# Niveaux de pulsation et réduction exposée — a07/a19
 
 Suite de la lecture intégrée, exécutée le 22 décembre 2026 uniquement sur
-les MIDI complets a07 et a19. Même commande `analyse-piece --midi-profile gm1
 --format lecture --progress --profile-detectors`, mêmes plafonds de production
 et un seul run lourd à la fois. Aucun autre MIDI et aucune suite de tests.
 
@@ -23,7 +21,6 @@ la conversion de temps et ses alternatives. Les compteurs ci-dessous portent
 sur des fenêtres d'une même source de caisse claire, pas sur des mesures
 perceptives ou des votes indépendants.
 
-- **a07 :** 125 fenêtres-source sur 137 soutiennent les temps 2 et 4 au
   niveau d'une demi-noire écrite, soit environ **130 BPM**, alors que la noire
   écrite vaut environ 65 BPM. Exemples : 25,8–27,7 s, 27,7–29,5 s et
   29,5–31,4 s. Aucun soutien 2/4 aux niveaux d'une noire ou de deux noires.
@@ -41,14 +38,12 @@ non départagées. Une collection accumulée reste distincte d'un accord
 simultané. Les arrivées candidates de l'aperçu harmonique existant sont
 également transportées, sans nouvelle inférence de tonalité.
 
-- a07 : **27 fenêtres soutenues, 306 non départagées** ; aucune arrivée
   tonale candidate dans cet aperçu.
 - a19 : **14 fenêtres soutenues, 483 non départagées** ; aucune arrivée
   tonale candidate dans cet aperçu.
 
 Ces limites montrent un manque musical à traiter : les noms stricts de
 collections ne reconstruisent pas encore un noyau harmonique accompagné
-d'autres notes. Sur a07, l'inspection du passage de guitare au tick 13440
 trouve fa♯–la–do♯ avec un si supplémentaire ; le noyau mineur est bien présent,
 mais l'égalité stricte à une triade rejette l'ensemble. Au tick 18720,
 mi–sol♯–si est présent avec fa♯ et la. Les opérateurs récupérés de
@@ -60,7 +55,6 @@ la suite doit les mobiliser sans baptiser automatiquement ces autres notes
 
 | Entrée | Temps mural | Pic RAM, octets | Lecture JSON, octets |
 |---|---:|---:|---:|
-| a07 | 89,8965 s | 941 383 680 | 1 796 311 |
 | a19 | 109,4858 s | 1 239 998 464 | 2 653 396 |
 
 Les deux parcours complets réussissent sous le superviseur local, sans
@@ -70,7 +64,6 @@ les dates et identifiants propres au passage. Les grilles plus denses gardent
 le calcul initial et son plafond de cellules ; les structures mutables du
 cache ne sont pas exposées.
 
-Sur la mesure réelle d'a07 `[26880,30720[`, guitare piste 1/canal 0 et caisse
 claire piste 4/canal 9/touche 38, les résultats complets avant/après sont
 identiques : ancien calcul 0,000357 s, cache froid 0,000331 s, cache chaud
 0,0000245 s. Ce gain local ne devient pas une annonce d'accélération globale :

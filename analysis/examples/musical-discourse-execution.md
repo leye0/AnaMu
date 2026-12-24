@@ -5,10 +5,8 @@ intervalle temporel, avec une occurrence au début de chaque refrain concerné.
 Sur a19, Mi–Ré–Do♯ se retrouve notamment à 1:13,7–1:14,3,
 2:31,2–2:31,8 et 3:59,7–4:00,3. Le récit emploie les mots usuels
 refrain, pré-refrain, pont, break et outro, avec une forme proposée plutôt
-qu'une certitude implicite. Sur a07, certaines frontières entre pré-refrain,
 refrain et reprise instrumentale restent explicitement non départagées.
 Le parcours CLI a19 réexécuté prend 8,6192 s ; données musicales et texte
-détaillé sont conservés. Le nouvel exemple a07 est rendu depuis ses
 observations réelles déjà conservées, sans nouvelle analyse du MIDI.
 [Repères exacts et relevé de cette correction](musical-discourse-locations-execution.json).
 
@@ -44,7 +42,6 @@ préparation familière qui suit et le retour connu auquel elle conduit :
 cette destination donne une raison de discuter un pont. La fin dépouillée
 est distinguée d'un retrait temporaire.
 
-Sur **a07**, la lecture suit le retrait de batterie depuis environ 3:38
 jusqu'à sa reprise vers 4:07, en traversant plusieurs passages d'activité.
 Elle propose d'y lire une respiration par contraste d'accompagnement.
 La–Fa♯–Ré et Sol♯–La–Sol♯ servent à expliquer deux gestes de ligne —
@@ -67,7 +64,6 @@ mobilisée et une autre lecture possible. La nouvelle lecture ne nécessite
 aucun nouveau détecteur ni nouvelle lecture de corpus.
 
 Les liens de preuve d'a19 relient notamment la préparation à la comparaison
-de percussion au retour. Ceux d'a07 conservent tous les passages traversés
 durant le retrait, au lieu de ramener la respiration à la seule mesure où
 des couches disparaissent. L'absence de coups de percussion après le
 dernier retour est contrôlée avant de proposer une fin sur une ligne seule.
@@ -89,7 +85,6 @@ de production conservées. Répertoires temporaires et sorties sous
 | MIDI | Processus borné | Pic mémoire | Références d'observation résolues |
 |---|---:|---:|---:|
 | a19 | 8,7013 s | 201 916 416 octets | 19 |
-| a07 | 6,4896 s | 169 668 608 octets | 34 |
 
 Tous les champs musicaux antérieurs sont conservés ; le texte détaillé
 antérieur est identique, octet pour octet, quand on l'extrait du nouveau
@@ -100,5 +95,4 @@ créée ou exécutée. Ces temps ne garantissent pas dix secondes sur tout le
 corpus.
 
 Lire les sorties courtes réellement produites : [a19](musical-discourse-a19.md)
-et [a07](musical-discourse-a07.md). Le [relevé JSON](musical-discourse-execution.json)
 conserve les paragraphes, leurs alternatives, les preuves et les empreintes.

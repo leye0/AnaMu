@@ -1,4 +1,3 @@
-# Mélodie et support harmonique réel — a07 puis a19
 
 Le CLI décrivait séparément les accords et les intervalles mélodiques. Il
 relie maintenant les attaques singleton d'une source aux collections
@@ -11,10 +10,6 @@ section française « Lignes et accords réellement actifs ».
 
 | Passage MIDI | Observation produite | Interprétation permise |
 |---|---|---|
-| a07, 129,231–129,692 s, puis retours | La4–Fa♯4–Ré4, piste 2 / canal 3, contre la source 1 / canal 1 | Arpégiation candidate de sons d'accord. La collection d'accompagnement admet Ré avec sixte et Si mineur septième ; les deux noms restent concurrents |
-| a07, 132,923–133,384 s ; 140,308–140,769 s et retours | Sol♯4–La4–Sol♯4 sur Mi majeur | Broderie candidate : les extrémités appartiennent au noyau, La est hors de ce noyau, les deux mouvements sont conjoints et opposés |
-| a07, 249,692–250,615 s et retours | Ré5–Do♯5–Si4 sur les lectures Ré avec sixte / Si mineur septième | Passage conjoint candidat, conservé sous les deux lectures sans compter deux occurrences |
-| a07, dès 28,385 s, source 3 / canal 5 | Fa♯2–Mi2–Fa♯2 sur Fa♯ mineur | La même relation peut décrire une figure grave ; elle ne dépend pas de l'identification d'un chant |
 | a19, 73,655–74,261 s et retours | Mi5–Ré5–Do♯5, source 1 / canal 1, sur La majeur de la source 5 / canal 5 | Descente conjointe avec note centrale hors noyau, distincte d'une arpégiation entièrement dans l'accord |
 
 Canaux numérotés dès 1 dans cette table, dès 0 dans le JSON. Convention
@@ -26,7 +21,6 @@ une question à examiner, pas la source des notes ou des noms d'accords.
 ## Pourquoi les collections actives comptent
 
 Un cycle d'attaques n'est pas une tenue d'accord jusqu'au changement
-suivant. Sur a07, une autre adresse source ponctue le cycle avec des
 accords courts, dont les touches sont déjà relâchées pendant une grande
 partie de la ligne. Ce cycle est pertinent pour les retours mais ne donne
 pas à lui seul le support harmonique de chaque attaque mélodique.
@@ -79,17 +73,14 @@ le parcours rapide ; aucun budget musical n'est diminué.
 ## Exécution et examen des événements
 
 Commandes `analyse-piece --midi-profile gm1` par défaut, MIDI originaux
-a07 puis a19 séparément, avec les limites de production. Même configuration
 de `TMPDIR`, `ANAMU_RUN_ROOT` et `PYTHONPATH` que les précédents
 [parcours de lecture](regional-groove-execution.md), sorties sous
 `analysis/.cache/melodic-context/`.
 
 | MIDI | Processus borné | Pic mémoire | Comparaisons locales | Cellules distinctes |
 |---|---:|---:|---:|---:|
-| a07 | 6,6531 s | 178 917 376 octets | 214 | 86 |
 | a19 | 8,5438 s | 201 187 328 octets | 507 | 47 |
 
-Sur a07 : 48 arpégiations, 34 broderies et quatre passages candidats
 distincts. Les 126 lectures brutes comprennent plusieurs noms pour une
 même cellule : elles ne sont pas additionnées en autant d'occurrences.
 Sur a19 : 16 arpégiations, douze broderies et 19 passages candidats.

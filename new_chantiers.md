@@ -78,7 +78,9 @@ en cas de divergence, c'est lui qui fait foi sur l'avancement récent.
   (+ `SELECTION.md` : familles, écarts, validation 24/24 contre le schéma).
 - Registre de concepts source : `analysis/knowledge/concepts.json` (239 concepts).
 - **Non encore fait** : aucun consommateur des traits dans le moteur, aucune
-  génération d'analyse humaine depuis les traits.
+  génération d'analyse humaine depuis les traits — **sauf** la première
+  verticale `rythme.backbeat_caisse_claire` branchée le 23 décembre
+  (§3.4, « Première verticale L1 »).
 - Session moteur du 22 décembre (détail dans `avancement.md`) :
   `motif_family_context` ramenée de ~45 s à ~5 s sur a19 (optimisations à sortie
   identique + budgets d'appel), émissions partielles sur dépassement de budget
@@ -238,8 +240,6 @@ Couverture actuelle (24 traits L1 en données dans
    les plus proches d'un faisceau de traits, citations complètes. Le genre
    reste une métadonnée sourcée : jamais un trait détecté par le moteur.
 
-### Première lecture intégrée du CLI — confrontation a07/a19
-
 `analyse-piece --midi-profile gm1 --format lecture` produit désormais une
 lecture JSON localisée et un texte français en dix rubriques, depuis le vrai
 moteur. Ce parcours réutilise les observations, les familles motiviques et les
@@ -247,9 +247,7 @@ contrats existants ; il ne passe pas par les anciens scripts traits50 et ne
 constitue pas encore le branchement déclaratif des 24 définitions L1.
 
 La [confrontation musicale et les coûts mesurés](analysis/examples/cli-musical-reading-execution.md)
-montrent les retours Ré–Mi, les registres et la rupture d'effectif d'a07, puis
 les expansions et la coda d'a19. Le lecteur ne bloque plus l'analyse pour des
-doublons de même touche/début/fin. La restitution JSON historique légère d'a07
 passe sous 2 Gio après correction des allocations de projection et d'empreinte.
 Les recherches bornées et les interprétations encore manquantes sont exposées.
 
@@ -278,6 +276,86 @@ pas le contrat strict des familles motiviques ni ne résout toute la forme.
 
 ### 3.4 Ce qui manque et n'est pas encore tranché
 
+**Inférence fonctionnelle académique (23 décembre, décision
+propriétaire : les interdits sont levés quand les conditions des cours
+sont réunies) :** `harmony.function`/`harmony.cadence` encodés depuis
+CM-211 Q1 (centre depuis basses+armure+cadences, degrés comparés),
+HR-214 Q2 (comparer collections, fin de phrase, accent, maintien de
+basse) et AR-111 Q3 (précède **et** suit) dans
+`analysis/anamu_analysis/functional_inference.py` : centre tranché par
+appui de basse persistante, degrés romains, fonctions locales.
+a19 : cycle G–D–A–F♯m tranché **Ré majeur** (IV–I–V–iii, appui 547 >
+Si mineur 364 — concurrent conservé, contre le Si mineur de Gemini) ;
+majeur (IV–V). Paroles : banque = 919 `.txt` sans horodatages (pas
+2 `key_signature`) — présence publiée, alignement en limite nommée.
+[Règles, résultats et limites](analysis/examples/functional-inference-execution.md).
+
+**Contrat minimal top-down (23 décembre) :** au lieu de couvrir concept
+par concept, le paquet culturel déclare, pour chacune des 10 rubriques
+du gabarit Gemini, l’**info minimale** qui permet au LLM aval de
+l’écrire sans inventer (`couverture_rubriques_gemini` dans
+`anamu.cultural-elements/1`) : durée/tempos/métriques, passages+retours
+datés, lignes monophoniques datées, cycles nommés à centres
+conditionnels, surfaces GM + backbeat L1, inventaire GM nommé, densité
+datée, compte de paroles, discours déjà sourcé, limites+trous. Sur
+analyses existantes (aucun détecteur nouveau) — ~110/76 Ko, 0 référence
+interne. Une rubrique non couverte sort en `limite_a_rendre` plutôt
+qu’en prose inventée. [Contrat et limites](analysis/examples/cultural-elements-execution.md).
+
+**Grille affirmation-par-affirmation des 50 aveugles (23 décembre) :**
+l’exercice prescrit au §3.3.2 est enfin matérialisé de façon
+reproductible (`analysis/validation/grille_affirmations50.py` →
+`corpus/pop/genre/grille-affirmations-50.json`, synthèse
+`analysis/examples/grille-affirmations-50.md`) : **2599 affirmations**
+extraites des bullets des 50 fichiers, classées en 11 familles, chacune
+rattachée aux concepts de `concepts.json` qui la motivent (cours
+path+heading copiés) et à la capacité moteur du concept. Couverture :
+50/50 fichiers, 39–67 affirmations par pièce, 0 affirmation technique
+sans source de cours, 528/528 bullets de structure datés.
+Capacités : scope lecture 1588, complet seulement 861, sans détecteur
+150. Le trou dominant est la **structure** (707 affirmations,
+`complet_seulement` : `formal_context`/`exact_recurrence` hors scope
+lecture rapide), puis la dynamique/climax (154, `orchestral_texture_context`
+hors scope) ; la mélodie compte 313 dont les contours relèvent du
+détecteur tronqué en lecture. La synthèse/certitude (687 bullets dans
+les sections Gemini dédiées) reste du layer humain. C’est une
+cartographie de couverture, pas un taux de réussite ; le triage
+soutenu/non-soutenu pièce par pièce (seuils §3.4) reste à faire.
+
+**Pont culturel avant LLM (23 décembre) :** `lecture.json` (enveloppe
+compacte 3–4 Mio, milliers de pointeurs `$obj`/`$list` illisibles par un
+LLM) se transforme désormais en **éléments culturels** bornés et sourcés
+cours (`analysis/anamu_analysis/cultural_elements.py`,
+`anamu.cultural-elements/1`) : décompactage exact, faits déjà établis
+seulement, nommés via les concepts de `concepts.json` (chaque bloc cite
+concept + path/heading de cours), spans mm:ss + ticks, alternatives et
+limites conservées. a19 : 4.3 Mio → ~109 Ko, 0 référence interne,
+85 citations de cours ; le cycle principal devient lisible
+(`Sol majeur – Ré majeur – La majeur – Fa♯ mineur`, centres
+conditionnels Ré majeur / Si mineur naturel conservés). Les programmes
+GM portent leurs noms GM1 déclarés, les surfaces de percussion leurs
+noms nominaux (`anamu.midi_programs`). Deux trous nommés restent
+`documented_not_implemented` (`orchestration.register`,
+`vocal.text_alignment`) — rendus comme limites, jamais remplis.
+[Résultats, correspondance concepts→cours et limites](analysis/examples/cultural-elements-execution.md).
+Le générateur LLM aval (prompt aveugle, gabarit 10 rubriques,
+confrontation aux 50 aveugles) reste à brancher sur ce JSON culturel.
+
+**Première verticale L1 branchée (23 décembre) :** le trait déclaratif
+`rythme.backbeat_caisse_claire` (définitions en données
+`analysis/knowledge/language/traits/`) est désormais **projeté en lecture
+rapide** depuis les findings déjà émis par `rhythmic_context`, sans
+détecteur supplémentaire : `lecture.json` publie un document
+`resultat_trait` conforme au schéma (statut, valeur, effectifs, spans
+ticks+secondes avec conversion nommée), et la phrase L2 du gabarit du
+trait paraît dans le détail de `lecture.md`. Sur a19 : `present`,
+(0/69, les appuis soutenus relèvent d'un autre niveau de pulsation,
+hors portée du trait) ; hors profil GM1 : `indetermine`/`profil_non_gm1`,
+jamais `absent`. [Résultats, patron de projection et limites](analysis/examples/l1-backbeat-execution.md).
+Les 15 traits L1 dont le détecteur source est déjà en scope lecture
+restent à projeter sur le même patron ; les 9 traits hors scope et les
+seuils `relatif_lot` (distribution de lot à précalculer) restent ouverts.
+
 **Lecture interprétative en premier (23 décembre) :** la sortie française
 commence désormais par des arguments musicaux reliant matériau, contexte
 et destination. Les méthodes d'AR-111, MUCO-242, CM-103 et HR-215 déjà
@@ -286,22 +364,18 @@ retour, gestes de ligne et fin, avec références et autres lectures possibles.
 Les tableaux et le texte détaillé antérieurs sont intégralement conservés
 dans les détails. Le récit reste déterministe et limité aux relations
 prises en charge ; il ne suffit pas encore à reproduire toute la profondeur
-des analyses Gemini. a19 8,70 s / a07 6,49 s.
 [Lectures produites, méthode et limites](analysis/examples/musical-discourse-execution.md).
 Le récit emploie désormais les noms usuels de refrain, pré-refrain, pont,
 break et outro ; les gestes courts sont datés dans chaque refrain concerné.
 Les frontières encore indécises sont annoncées explicitement, notamment
-entre pré-refrain, refrain et reprise instrumentale sur a07.
 
 **Mélodie et harmonie active (23 décembre) :** la lecture rapproche les
 attaques singleton des noyaux réellement actifs dans une autre source.
 Elle fournit des arpégiations, broderies et passages conjoints candidats,
-avec métrique, gates, identités et lectures d'accord concurrentes. Sur a07,
 La–Fa♯–Ré et Sol♯–La–Sol♯ sont retrouvés dans leur support, ainsi que des
 figures graves ; sur a19, des descentes conjointes sont localisées sous
 les accords des retours. Les cycles d'attaques ne sont pas prolongés en
 tenues fictives et les alternatives ne multiplient pas les occurrences.
-a07 6,65 s / a19 8,54 s. Les fonctions d'ornement et de phrase restent à
 confirmer en contexte. [Résultats, sources et limites](analysis/examples/melodic-harmony-reading-execution.md).
 
 **Palette de percussion par région (23 décembre) :** surfaces nominales,
@@ -311,7 +385,6 @@ sont intégrés à la lecture. Sur a19, les retours densifient la grosse caisse
 et ajoutent GM55 splash sans modifier le taux de caisse GM38 ; aucun GM42/44/46
 n'est présent. Les touches 82/85 conservent leur mappage inconnu sous GM1.
 La lecture distingue les changements observés des descriptions acoustiques
-de Gemini. a19 8,35 s / a07 6,63 s ; le groove entendu et les syncopes restent
 à approfondir. [Résultats, sources et limites](analysis/examples/regional-groove-execution.md).
 
 **Préparations et contrastes contextualisés (23 décembre) :** le CLI ajoute
@@ -320,13 +393,11 @@ les coupures de touches par source et les nouvelles couches dans les
 régions intermédiaires. Sur a19, les trois préparations de quatre mesures
 et le passage contrastant avant la troisième sont localisés ; une coupure
 d'accompagnement reste distincte d'un silence global. Les noms de pré-refrain
-et de pont restent des hypothèses. Sur a07, ce critère exact ne trouve pas
 de préparation commune localisable, sans conclure à son absence musicale.
 Parcours rapides examinés : 8,01 s / 6,16 s.
 [Matière académique, résultats et limites](analysis/examples/section-preparations-execution.md).
 
 **Lecture à fournisseurs demandés (23 décembre) :** le chemin MIDI courant
-produit la même lecture musicale sur a07/a19 en **6,46 / 8,23 s de commande
 entière**. Il ne demande plus les recherches sans consommateur dans cette
 lecture : réécritures/permutations au-delà des familles, analyses temporelles
 détaillées, voicings et collections, mémoire et recherches formelles
@@ -335,7 +406,6 @@ pour toute autre question. Le mode complet est conservé et contrôlé ; les
 statuts non demandés sont distincts des résultats négatifs.
 [Preuves, choix de sortie et portée](analysis/examples/reading-scope-execution.md).
 
-**Optimisation du 23 décembre :** la même analyse a07 passe à 52,2 s en
 lecture et 71,5 s en JSON avec chronométrage léger. Les 11 559 traits sont
 conservés, ainsi que les lectures et alternatives ; les limites de recherche
 ne sont pas diminuées. Le coût des tailles est désormais explicite via
@@ -363,8 +433,6 @@ Limites moteur mesurées (session du 22 décembre, confrontation §3.2) :
   est une décision ouverte.
 - **Angle mort monophonique résiduel** : les lignes récupérées gloutonneusement
   exigent ≥45 % de couverture d'onsets ; les canaux mixtes denses (ex. piste
-  lead+guitare d'a07, couverture 18 %) et les nappes restent invisibles pour
-  `motif_family_context`. Le riff a07 y est indétectable en l'état.
 
 Décisions et vérifications manquantes :
 
@@ -381,7 +449,6 @@ Décisions et vérifications manquantes :
   (voicings jazz, tonalité) avant d'implémenter les accords nommés §3.2.
 - **Vérification moteur de bout en bout absente** : depuis les changements de
   session, seul l'appel direct au détecteur a été mesuré ; un run complet
-  `analyse-piece` sous caps temps/taille/RAM sur a19, a38, a07 reste à faire.
 - **Coût de production par type de fichier** : les fichiers type-0 denses
   (~3300 attaques éligibles après récupération) coûtent ~7 s pour ce seul
   détecteur ; le budget temps d'un batch profils sur les 50 aveugles (puis la

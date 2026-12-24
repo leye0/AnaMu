@@ -10,14 +10,6 @@ Mis à jour : 23 décembre 2026 (R3 terminée, 1285/1331 résolues — reste la 
 
 ## Fait et mergé sur `main`
 
-- **Lecture interprétative du CLI** : les méthodes des fiches AR-111, MUCO-242, CM-103 et HR-215 organisent désormais un récit reliant matériau, préparation, contraste, retour et fin. Chaque paragraphe conserve preuves et interprétations alternatives dans le JSON. Le relevé détaillé reste intégralement consultable ; a19 8,70 s / a07 6,49 s. Première rédaction contextuelle, encore partielle face à Gemini. [Lectures et limites](analysis/examples/musical-discourse-execution.md).
-
-- **Lecture musicale — lignes et accords actifs** : appartenance aux noyaux, arpégiations, broderies et passages conjoints candidats reliés aux collections actives d'une source indépendante. Relations et noyaux existants réutilisés ; pas de prolongation fictive des cycles ni de multiplication des occurrences par les noms concurrents. a07 6,65 s / a19 8,54 s, contenu antérieur conservé. [Preuve et limites](analysis/examples/melodic-harmony-reading-execution.md).
-
-- **Lecture musicale — percussion par région** : nomenclature GM commune à l'export réutilisée pour décrire les surfaces, espacements, vélocités et changements d'accompagnement. Sur a19, densification de grosse caisse et arrivée de splash aux retours, nouvelles percussions dans la région intermédiaire ; distinction entre commandes observées et timbres décrits par Gemini. a19 8,35 s / a07 6,63 s. [Preuve et limites](analysis/examples/regional-groove-execution.md).
-
-- **Lecture musicale — préparations et contrastes** : suffixes communs avant les retours, trajectoires locales et interruptions de touches par source intégrés au CLI. Sur a19 : trois préparations de quatre mesures, insistance Fa♯3 puis changement de registre, nouvelles couches avant la troisième préparation. Les coupures d'accompagnement sont distinguées du silence global ; les fonctions formelles restent des hypothèses. a19 8,01 s et a07 6,16 s, contenu musical antérieur conservé. [Preuve et limites](analysis/examples/section-preparations-execution.md).
-
 - **Figeage** `c6a53469` + `new_chantiers.md` détaillé (655 lignes) `3115f147`, mergés `ecc02b2f`.
 - **Vague 1** : 101.1 requêtes MusicBrainz normalisées (1331 lignes, rejeu identique) #1265 ; triage LLM 5 chansons/232 affirmations (40 soutenues MIDI, 41 audio-only, 19 connaissance externe, 132 invérifiables) #1266 ; schéma v0 du langage L0/L1/L2 #1267.
 - **Vague 2 (102)** : 24 traits L1 définis et validés contre le schéma (24/24) #1275 ; calculs MIDI sur les 132 invérifiables du triage → 14 soutenues, **66 fausses confirmées**, 52 restantes #1276.
@@ -51,24 +43,17 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
   motiviques du moteur, avec texte français et preuves JSON. Correction des
   faux blocages dus aux doublons synchrones, reprise des optimisations
   motiviques locales, cache d'affectations et allocations de rapport réduites.
-  Parcours complets relus sur **a07 et a19 seulement** ; lecture a07 : 90,8 s /
-  0,94 Go, a19 : 109,1 s / 1,23 Go ; JSON historique léger a07 : 124,3 s /
   1,12 Go. Voir [preuves et limites](analysis/examples/cli-musical-reading-execution.md).
   Les fonctions de sections, les interprétations harmoniques et la couverture
   exhaustive des sujets Gemini et des cours restent ouvertes.
 
-- **Pulsation et harmonie, suite** : a07 expose maintenant le backbeat 2/4 à
   130 BPM (demi-noire écrite), tandis qu'a19 soutient le niveau de la noire
   à 99 BPM. Les réductions harmoniques existantes sont transportées dans la
-  lecture : 27 fenêtres soutenues sur a07, 14 sur a19 ; beaucoup restent à
   départager. [Confrontation, coûts et limites](analysis/examples/beat-level-harmonic-reading-execution.md).
 
 - **Noyaux harmoniques, suite** : le CLI réutilise la complétude de
   `anamu.sonority` pour nommer les noyaux présents malgré d'autres notes,
-  en conservant ces notes et les alternatives. Sur la guitare d'a07,
   Fa♯ mineur avec Si et Mi majeur avec Fa♯/La deviennent localisables ;
-  la quinte sans tierce initiale n'est pas complétée. Validation sur a07 et
-  a19, JSON historique a07 toujours sous 2 Gio/25 Mio. [Preuves et limites](analysis/examples/observed-chord-cores-execution.md).
 
 - **Retours contextualisés** : cycles harmoniques par source, cellules
   linéaires concordantes, hypothèses de sections récurrentes et lectures
@@ -80,14 +65,12 @@ Pour chaque tranche, réexamen ciblé des seules chansons B/C avec, dans l'ordre
 - **Vitesse du CLI, 23 décembre** : appariements alternatifs par graphe
   résiduel, réemploi des géométries rythmiques et de collections,
   chronométrage dissocié des tailles, extra natif `performance` pour les
-  empreintes compatibles. a07 : lecture 52,2 s, JSON 71,5 s (contre
   128,6 s pour le précédent JSON instrumenté). Les 11 559 traits décodés
   sont identiques hors empreintes du code et instrumentation ; objectif
   10 s encore ouvert. [Mesures et portée](analysis/examples/cli-performance-execution.md).
 
 - **Fournisseurs demandés par la lecture, 23 décembre** : le MIDI seul
   produit par défaut la lecture JSON/française sans déclencher les recherches
-  non consommées par celle-ci. Commande entière : a07 **6,46 s**, a19
   **8,23 s**, même contenu musical sur ces deux références, hors métadonnées
   et renumérotation des observations. `--complete-analysis`, les formats de
   traits et les modalités supplémentaires gardent le parcours complet.

@@ -1,7 +1,5 @@
-# Noyau d'accord et autres notes observées — a07/a19
 
 Troisième verticale du 22 décembre 2026, après le lecteur/rapport et les
-niveaux de pulsation. Entrées : les seuls MIDI complets a07 et a19. Les
 rapports Gemini servent à confronter les descriptions, sans imposer leurs
 accords au moteur.
 
@@ -9,7 +7,6 @@ accords au moteur.
 
 La reconnaissance par égalité de collections échouait devant une triade
 accompagnée d'autres notes. Cela laissait une grande partie de la guitare
-d'a07 sans nom, malgré un noyau harmonique entièrement présent.
 
 Le CLI appelle maintenant `anamu.sonority.incomplete.analyze_completeness`
 avec le vocabulaire partagé `anamu.sonority.qualities.SPECS`. Il conserve
@@ -27,8 +24,6 @@ existants de sonorité et de basse, notamment MUTH-251 et OCOMP-367. La
 distinction sonorité/fonction reste entière.
 
 ## Résultat dans les morceaux
-
-**a07, guitare piste 1/canal 0 (indexation source).**
 
 - Vers **12,923–15,923 s**, fa♯–la–do♯ est complet, accompagné d'un si :
   noyau **Fa♯ mineur**, autre classe Si, fonction de cette autre note encore
@@ -64,14 +59,11 @@ production et le superviseur local, un seul run lourd à la fois :
 
 | Entrée | Temps mural | Pic RAM, octets | Lecture JSON, octets |
 |---|---:|---:|---:|
-| a07 | 91,9973 s | 940 982 272 | 1 943 631 |
 | a19 | 108,9707 s | 1 260 716 032 | 2 857 407 |
 
 Les onze modèles stricts historiques sont identiques après convergence ;
-les lectures strictes coïncident sur les **1 245 tranches réelles d'a07**.
 Les nouvelles informations sont additives. Compilation Python effectuée ;
 aucune suite de tests créée ou exécutée. Le relevé complémentaire du format
-JSON historique réussit aussi sur a07 : 126,0468 s,
 1 179 934 720 octets de RAM et 23 827 132 octets de JSON,
 sous 2 Gio et 25 Mio (détails dans le fichier d'exécution ci-dessous).
 

@@ -29,7 +29,6 @@ Table d'instanciation section par section (unités r47 citées au plan, relues c
 
 - Densité publiée : 348 événements (squelette 144, figurés 204), par partie `{'cello_1': 36, 'piano_1': 216, 'violin_1': 96}`, onsets distincts 132, partition des durées ok=True ; figuration par section `{'S1': {'cello': 'none', 'piano': 'plaque', 'violin': 'none'}, 'S2': {'cello': 'none', 'piano': 'pulsation', 'violin': 'passage'}, 'S3': {'cello': 'none', 'piano': 'arpege', 'violin': 'arpege'}}`.
 - Temps par étape vs budgets : `{"intent": {"status": "ok", "wall_seconds": 0.0, "budget_seconds": null, "budget_status": null, "within_budget": null}, "traits": {"status": "skipped", "wall_seconds": 0.003, "budget_seconds": null, "budget_status": null, "within_budget": null}, "plan": {"status": "ok", "wall_seconds": 0.018, "budget_seconds": 10.0, "budget_status": "within_budget", "within_budget": true}, "symbolic": {"status": "ok", "wall_seconds": 1.053, "budget_seconds": 5.0, "budget_status": "within_budget", "within_budget": true}, "reanalyse": {"status": "skipped", "wall_seconds": 0.0, "budget_seconds": null, "budget_sta`.
-- MIDI relu : type 1, 3 pistes, programmes `{'cello_1': [42], 'piano_1': [0], 'violin_1': [40]}`, sha256 `e87751a0776c97f023d5f411f93d59e537bc1950ee5a3769dacbcca4ac914c89` (2925 o). Moteur `midi-reel-timidity`, SoundFont `/usr/share/sounds/sf2/FluidR3_GM.sf2` (sha256 `74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0`, 148398306 o, licence MIT).
 - Conversions MIDI (mix = conversion du MIDI complet, sha256 d'entrée identique au MIDI publié) : stem:cello_1=0.685 s/20.0 s (converti); stem:piano_1=0.835 s/20.0 s (converti); stem:violin_1=0.847 s/20.0 s (converti); mix=1.242 s/20.0 s (converti).
 - Critique : `ok` ; écarts d'instanciation : `[]`.
 
@@ -77,7 +76,6 @@ Table d'instanciation section par section (unités r47 citées au plan, relues c
 - OK `sonate_instanciation_relue` ecarts=[] anomalies=[]
 - OK `trio_proposed_dans_budgets` status=proposed sym=ok budget={'budget_seconds': 5.0, 'budget_status': 'within_budget', 'slots': 36, 'step': 'symbolic', 'wall_seconds': 0.981, 'within_budget': True} critique=ok audio=ok err=None
 - OK `trio_programmes_gm_relus` {'cello_1': 42, 'piano_1': 0, 'violin_1': 40} vs {'violin_1': 40, 'cello_1': 42, 'piano_1': 0}
-- OK `trio_mix_conversion_entree_identique` mix_entree=e87751a0776c97f023d5f411f93d59e537bc1950ee5a3769dacbcca4ac914c89 midi=e87751a0776c97f023d5f411f93d59e537bc1950ee5a3769dacbcca4ac914c89
 - OK `trio_conversions_dans_budget` [{"label": "stem:cello_1", "statut": "converti", "temps_mural_secondes": 0.685, "budget_secondes": 20.0, "duree_wav_secondes": 74.000454, "ecart_duree_secondes": 2.000454}, {"label": "stem:piano_1", "statut": "converti", "temps_mural_secondes": 0.835, "budget_secondes": 20.0, "duree_wav_secondes": 7
 - OK `trio_densite_publiee` {"slots": 36, "total_events": 348, "events_by_part": {"cello_1": 36, "piano_1": 216, "violin_1": 96}, "distinct_onsets": 132}
 - OK `trio_instanciation_relue` ecarts=[] anomalies=[]

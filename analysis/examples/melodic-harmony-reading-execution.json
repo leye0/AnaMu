@@ -1,2715 +1,1856 @@
 {
-  "scope": "actual_MIDI_CLI_runs_and_source_inspection_no_test_suite",
-  "base_commit": "4bd6201bc1155b37ef99602fbfbdb327f7856019",
-  "implementation_sha256": {
-    "melodic_harmony_reading.py": "b7740bdbd08cdb934e22820a697314235d5768b78a8ed93acf0a773a45aa61cd",
-    "section_relations.py": "e24015c5ea8c3c3bc0ee1b3347a6261596e69760425f26f55fdc4674d5573684",
-    "musical_reading.py": "1959eb2b0b2229daedab41203e7ee6e36aba0917aea9aea6604441119a08a3f2"
-  },
-  "pieces": {
-    "a07": {
-      "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
-      "reading_sha256": "130c1f6b793590b4a586751ad0229742dd48606f9265aeb44180c71f7ceb5e8d",
-      "worker_wall_seconds": 6.6531,
-      "peak_ram_bytes": 178917376,
-      "reading_bytes": 3276174,
-      "previous_musical_content_preserved": true,
-      "comparison_count": 214,
-      "target_note_references_examined": 1525,
-      "candidate_reading_count": 126,
-      "distinct_cell_count": 86,
-      "distinct_cell_counts_by_relation": {
-        "chord_tone_arpeggiation_candidate": 48,
-        "neighbor_elaboration_candidate": 34,
-        "passing_elaboration_candidate": 4
-      },
-      "continuous_core_support_reading_count": 126,
-      "selected_cells": [
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 24,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              true,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 1,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 0,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                3840
-              ]
-            },
-            "geometry": "retained_motion",
-            "inter_attack_key_gaps_ticks": [
-              0,
-              0
-            ],
-            "middle_note_id": "track:2:event:391",
-            "midi_keys": [
-              69,
-              66,
-              62
-            ],
-            "moves_semitones": [
-              -3,
-              -4
-            ],
-            "relation": "chord_tone_arpeggiation_candidate",
-            "source_note_ids": [
-              "track:2:event:389",
-              "track:2:event:391",
-              "track:2:event:393"
-            ],
-            "span_seconds": [
-              129.23064,
-              129.692178
-            ],
-            "span_ticks": [
-              134400,
-              134880
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              120
-            ]
-          },
-          "harmonic_source": [
-            1,
-            0
-          ],
-          "target_source": [
-            2,
-            2
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Ré majeur avec sixte",
-            "quality": "maj6",
-            "root_pc": 2
-          },
-          "core_pitch_classes": [
-            2,
-            6,
-            9,
-            11
-          ],
-          "background_observation_indices": [
-            465,
-            466,
-            467,
-            468,
-            469,
-            470,
-            471,
-            472,
-            473,
-            474,
-            475,
-            476,
-            477,
-            478,
-            479
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 25,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              true,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 1,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 0,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                3840
-              ]
-            },
-            "geometry": "retained_motion",
-            "inter_attack_key_gaps_ticks": [
-              0,
-              0
-            ],
-            "middle_note_id": "track:2:event:391",
-            "midi_keys": [
-              69,
-              66,
-              62
-            ],
-            "moves_semitones": [
-              -3,
-              -4
-            ],
-            "relation": "chord_tone_arpeggiation_candidate",
-            "source_note_ids": [
-              "track:2:event:389",
-              "track:2:event:391",
-              "track:2:event:393"
-            ],
-            "span_seconds": [
-              129.23064,
-              129.692178
-            ],
-            "span_ticks": [
-              134400,
-              134880
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              120
-            ]
-          },
-          "harmonic_source": [
-            1,
-            0
-          ],
-          "target_source": [
-            2,
-            2
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Si septième mineure",
-            "quality": "min7",
-            "root_pc": 11
-          },
-          "core_pitch_classes": [
-            2,
-            6,
-            9,
-            11
-          ],
-          "background_observation_indices": [
-            465,
-            466,
-            467,
-            468,
-            469,
-            470,
-            471,
-            472,
-            473,
-            474,
-            475,
-            476,
-            477,
-            478,
-            479
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 26,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 1,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 0,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                3840
-              ]
-            },
-            "geometry": "neighbor_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              0,
-              0
-            ],
-            "middle_note_id": "track:2:event:417",
-            "midi_keys": [
-              68,
-              69,
-              68
-            ],
-            "moves_semitones": [
-              1,
-              -1
-            ],
-            "relation": "neighbor_elaboration_candidate",
-            "source_note_ids": [
-              "track:2:event:415",
-              "track:2:event:417",
-              "track:2:event:419"
-            ],
-            "span_seconds": [
-              132.922944,
-              133.384482
-            ],
-            "span_ticks": [
-              138240,
-              138720
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              122
-            ]
-          },
-          "harmonic_source": [
-            1,
-            0
-          ],
-          "target_source": [
-            2,
-            2
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [
-              6,
-              9
-            ],
-            "basis": "complete_attacked_core",
-            "label_fr": "Mi majeur",
-            "quality": "maj",
-            "root_pc": 4
-          },
-          "core_pitch_classes": [
-            4,
-            8,
-            11
-          ],
-          "background_observation_indices": [
-            481,
-            482,
-            483,
-            484,
-            485,
-            486,
-            487,
-            488,
-            489,
-            490,
-            491,
-            492,
-            493,
-            494,
-            495
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 29,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 1,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 0,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                3840
-              ]
-            },
-            "geometry": "neighbor_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              0,
-              0
-            ],
-            "middle_note_id": "track:2:event:475",
-            "midi_keys": [
-              68,
-              69,
-              68
-            ],
-            "moves_semitones": [
-              1,
-              -1
-            ],
-            "relation": "neighbor_elaboration_candidate",
-            "source_note_ids": [
-              "track:2:event:473",
-              "track:2:event:475",
-              "track:2:event:477"
-            ],
-            "span_seconds": [
-              140.307552,
-              140.76909
-            ],
-            "span_ticks": [
-              145920,
-              146400
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              126
-            ]
-          },
-          "harmonic_source": [
-            1,
-            0
-          ],
-          "target_source": [
-            2,
-            2
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [
-              6,
-              9
-            ],
-            "basis": "complete_attacked_core",
-            "label_fr": "Mi majeur",
-            "quality": "maj",
-            "root_pc": 4
-          },
-          "core_pitch_classes": [
-            4,
-            8,
-            11
-          ],
-          "background_observation_indices": [
-            513,
-            514,
-            515,
-            516,
-            517,
-            518,
-            519,
-            520,
-            521,
-            522,
-            523,
-            524,
-            525,
-            526,
-            527
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 60,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 4,
-              "on_encoded_beat": true,
-              "on_encoded_measure_start": false,
-              "origin_tick": 0,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                0,
-                3840
-              ]
-            },
-            "geometry": "passing_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              0,
-              0
-            ],
-            "middle_note_id": "track:2:event:1126",
-            "midi_keys": [
-              74,
-              73,
-              71
-            ],
-            "moves_semitones": [
-              -1,
-              -2
-            ],
-            "relation": "passing_elaboration_candidate",
-            "source_note_ids": [
-              "track:2:event:1124",
-              "track:2:event:1126",
-              "track:2:event:1128"
-            ],
-            "span_seconds": [
-              249.692058,
-              250.615134
-            ],
-            "span_ticks": [
-              259680,
-              260640
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              224
-            ]
-          },
-          "harmonic_source": [
-            1,
-            0
-          ],
-          "target_source": [
-            2,
-            2
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Ré majeur avec sixte",
-            "quality": "maj6",
-            "root_pc": 2
-          },
-          "core_pitch_classes": [
-            2,
-            6,
-            9,
-            11
-          ],
-          "background_observation_indices": [
-            949,
-            950,
-            951,
-            952,
-            953,
-            954,
-            955,
-            956,
-            957,
-            958,
-            959,
-            960,
-            961,
-            962,
-            963
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 61,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 4,
-              "on_encoded_beat": true,
-              "on_encoded_measure_start": false,
-              "origin_tick": 0,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                0,
-                3840
-              ]
-            },
-            "geometry": "passing_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              0,
-              0
-            ],
-            "middle_note_id": "track:2:event:1126",
-            "midi_keys": [
-              74,
-              73,
-              71
-            ],
-            "moves_semitones": [
-              -1,
-              -2
-            ],
-            "relation": "passing_elaboration_candidate",
-            "source_note_ids": [
-              "track:2:event:1124",
-              "track:2:event:1126",
-              "track:2:event:1128"
-            ],
-            "span_seconds": [
-              249.692058,
-              250.615134
-            ],
-            "span_ticks": [
-              259680,
-              260640
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              224
-            ]
-          },
-          "harmonic_source": [
-            1,
-            0
-          ],
-          "target_source": [
-            2,
-            2
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Si septième mineure",
-            "quality": "min7",
-            "root_pc": 11
-          },
-          "core_pitch_classes": [
-            2,
-            6,
-            9,
-            11
-          ],
-          "background_observation_indices": [
-            949,
-            950,
-            951,
-            952,
-            953,
-            954,
-            955,
-            956,
-            957,
-            958,
-            959,
-            960,
-            961,
-            962,
-            963
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 102,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 4,
-              "on_encoded_beat": true,
-              "on_encoded_measure_start": false,
-              "origin_tick": 0,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                0,
-                3840
-              ]
-            },
-            "geometry": "neighbor_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              0,
-              0
-            ],
-            "middle_note_id": "track:3:event:33",
-            "midi_keys": [
-              42,
-              40,
-              42
-            ],
-            "moves_semitones": [
-              -2,
-              2
-            ],
-            "relation": "neighbor_elaboration_candidate",
-            "source_note_ids": [
-              "track:3:event:31",
-              "track:3:event:33",
-              "track:3:event:35"
-            ],
-            "span_seconds": [
-              28.384587,
-              29.076894
-            ],
-            "span_ticks": [
-              29520,
-              30240
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              18
-            ]
-          },
-          "harmonic_source": [
-            1,
-            0
-          ],
-          "target_source": [
-            3,
-            4
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [
-              11
-            ],
-            "basis": "complete_attacked_core",
-            "label_fr": "Fa♯/Sol♭ mineur",
-            "quality": "min",
-            "root_pc": 6
-          },
-          "core_pitch_classes": [
-            1,
-            6,
-            9
-          ],
-          "background_observation_indices": [
-            64,
-            65,
-            66,
-            67,
-            68,
-            69,
-            70,
-            71,
-            72,
-            73,
-            74,
-            75,
-            76
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 102,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 1,
-              "on_encoded_beat": true,
-              "on_encoded_measure_start": true,
-              "origin_tick": 0,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                0,
-                3840
-              ]
-            },
-            "geometry": "neighbor_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              0,
-              0
-            ],
-            "middle_note_id": "track:3:event:37",
-            "midi_keys": [
-              42,
-              40,
-              42
-            ],
-            "moves_semitones": [
-              -2,
-              2
-            ],
-            "relation": "neighbor_elaboration_candidate",
-            "source_note_ids": [
-              "track:3:event:35",
-              "track:3:event:37",
-              "track:3:event:39"
-            ],
-            "span_seconds": [
-              29.076894,
-              29.769201
-            ],
-            "span_ticks": [
-              30240,
-              30960
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              18
-            ]
-          },
-          "harmonic_source": [
-            1,
-            0
-          ],
-          "target_source": [
-            3,
-            4
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [
-              11
-            ],
-            "basis": "complete_attacked_core",
-            "label_fr": "Fa♯/Sol♭ mineur",
-            "quality": "min",
-            "root_pc": 6
-          },
-          "core_pitch_classes": [
-            1,
-            6,
-            9
-          ],
-          "background_observation_indices": [
-            64,
-            65,
-            66,
-            67,
-            68,
-            69,
-            70,
-            71,
-            72,
-            73,
-            74,
-            75,
-            76
-          ]
-        }
+ "scope": "actual_MIDI_CLI_runs_and_source_inspection_no_test_suite",
+ "base_commit": "4bd6201bc1155b37ef99602fbfbdb327f7856019",
+ "implementation_sha256": {
+  "melodic_harmony_reading.py": "b7740bdbd08cdb934e22820a697314235d5768b78a8ed93acf0a773a45aa61cd",
+  "section_relations.py": "e24015c5ea8c3c3bc0ee1b3347a6261596e69760425f26f55fdc4674d5573684",
+  "musical_reading.py": "1959eb2b0b2229daedab41203e7ee6e36aba0917aea9aea6604441119a08a3f2"
+ },
+ "pieces": {
+  "a19": {
+   "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
+   "reading_sha256": "976efdcbf6bfb8e5d6cc69e78ddde5b03fed994102306442910b3d9d123e95d6",
+   "worker_wall_seconds": 8.5438,
+   "peak_ram_bytes": 201187328,
+   "reading_bytes": 4398739,
+   "previous_musical_content_preserved": true,
+   "comparison_count": 507,
+   "target_note_references_examined": 1622,
+   "candidate_reading_count": 47,
+   "distinct_cell_count": 47,
+   "distinct_cell_counts_by_relation": {
+    "passing_elaboration_candidate": 19,
+    "neighbor_elaboration_candidate": 12,
+    "chord_tone_arpeggiation_candidate": 16
+   },
+   "continuous_core_support_reading_count": 47,
+   "selected_cells": [
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 2,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
       ],
-      "reuse_for_declared_context_evaluation": {
-        "candidate_notes_from_actual_cell": [
-          "track:2:event:389",
-          "track:2:event:391",
-          "track:2:event:393"
-        ],
-        "observed_context": {
-          "additional_pitch_classes": [],
-          "basis": "exact_attacked_collection",
-          "label_fr": "Ré majeur avec sixte",
-          "quality": "maj6",
-          "root_pc": 2
-        },
-        "observed_evaluation": {
-          "relation": "chord_tone_arpeggiation_candidate",
-          "geometry": "retained_motion",
-          "midi_keys": [
-            69,
-            66,
-            62
-          ],
-          "moves_semitones": [
-            -3,
-            -4
-          ],
-          "core_membership": [
-            true,
-            true,
-            true
-          ]
-        },
-        "alternative_context": {
-          "additional_pitch_classes": [
-            6,
-            9
-          ],
-          "basis": "complete_attacked_core",
-          "label_fr": "Mi majeur",
-          "quality": "maj",
-          "root_pc": 4
-        },
-        "alternative_evaluation": {
-          "relation": null,
-          "geometry": "retained_motion",
-          "midi_keys": [
-            69,
-            66,
-            62
-          ],
-          "moves_semitones": [
-            -3,
-            -4
-          ],
-          "core_membership": [
-            false,
-            false,
-            false
-          ]
-        },
-        "alternative_context_was_not_observed_simultaneously": true
-      }
-    },
-    "a19": {
-      "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
-      "reading_sha256": "976efdcbf6bfb8e5d6cc69e78ddde5b03fed994102306442910b3d9d123e95d6",
-      "worker_wall_seconds": 8.5438,
-      "peak_ram_bytes": 201187328,
-      "reading_bytes": 4398739,
-      "previous_musical_content_preserved": true,
-      "comparison_count": 507,
-      "target_note_references_examined": 1622,
-      "candidate_reading_count": 47,
-      "distinct_cell_count": 47,
-      "distinct_cell_counts_by_relation": {
-        "passing_elaboration_candidate": 19,
-        "neighbor_elaboration_candidate": 12,
-        "chord_tone_arpeggiation_candidate": 16
+      "encoded_metric_position": {
+       "notated_beat_number": 2,
+       "on_encoded_beat": true,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        0,
+        1920
+       ]
       },
-      "continuous_core_support_reading_count": 47,
-      "selected_cells": [
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 2,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 2,
-              "on_encoded_beat": true,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                0,
-                1920
-              ]
-            },
-            "geometry": "passing_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:1:event:201",
-            "midi_keys": [
-              76,
-              74,
-              73
-            ],
-            "moves_semitones": [
-              -2,
-              -1
-            ],
-            "relation": "passing_elaboration_candidate",
-            "source_note_ids": [
-              "track:1:event:199",
-              "track:1:event:201",
-              "track:1:event:203"
-            ],
-            "span_seconds": [
-              73.655171,
-              74.261231
-            ],
-            "span_ticks": [
-              57840,
-              58320
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              2
-            ]
-          },
-          "harmonic_source": [
-            5,
-            4
-          ],
-          "target_source": [
-            1,
-            0
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "La majeur",
-            "quality": "maj",
-            "root_pc": 9
-          },
-          "core_pitch_classes": [
-            1,
-            4,
-            9
-          ],
-          "background_observation_indices": [
-            524,
-            525,
-            526,
-            527,
-            528,
-            529,
-            530,
-            531,
-            532
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 10,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 2,
-              "on_encoded_beat": true,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                0,
-                1920
-              ]
-            },
-            "geometry": "passing_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:1:event:261",
-            "midi_keys": [
-              76,
-              74,
-              73
-            ],
-            "moves_semitones": [
-              -2,
-              -1
-            ],
-            "relation": "passing_elaboration_candidate",
-            "source_note_ids": [
-              "track:1:event:259",
-              "track:1:event:261",
-              "track:1:event:263"
-            ],
-            "span_seconds": [
-              83.352131,
-              83.958191
-            ],
-            "span_ticks": [
-              65520,
-              66000
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              10
-            ]
-          },
-          "harmonic_source": [
-            5,
-            4
-          ],
-          "target_source": [
-            1,
-            0
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "La majeur",
-            "quality": "maj",
-            "root_pc": 9
-          },
-          "core_pitch_classes": [
-            1,
-            4,
-            9
-          ],
-          "background_observation_indices": [
-            620,
-            621,
-            622,
-            623,
-            624,
-            625,
-            626,
-            627,
-            628,
-            629,
-            630
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 169,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 3,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 179520,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                480,
-                1920
-              ]
-            },
-            "geometry": "neighbor_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:2:event:1064",
-            "midi_keys": [
-              81,
-              83,
-              81
-            ],
-            "moves_semitones": [
-              2,
-              -2
-            ],
-            "relation": "neighbor_elaboration_candidate",
-            "source_note_ids": [
-              "track:2:event:1062",
-              "track:2:event:1064",
-              "track:2:event:1066"
-            ],
-            "span_seconds": [
-              247.973179,
-              248.124694
-            ],
-            "span_ticks": [
-              195900,
-              196020
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              73
-            ]
-          },
-          "harmonic_source": [
-            5,
-            4
-          ],
-          "target_source": [
-            2,
-            1
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Ré majeur",
-            "quality": "maj",
-            "root_pc": 2
-          },
-          "core_pitch_classes": [
-            2,
-            6,
-            9
-          ],
-          "background_observation_indices": [
-            2070,
-            2071,
-            2072,
-            2073,
-            2074,
-            2075,
-            2076,
-            2077,
-            2078,
-            2079,
-            2080,
-            2081,
-            2082,
-            2083,
-            2084,
-            2085,
-            2086,
-            2087
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 169,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 3,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 179520,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                1920
-              ]
-            },
-            "geometry": "neighbor_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:2:event:1068",
-            "midi_keys": [
-              81,
-              83,
-              81
-            ],
-            "moves_semitones": [
-              2,
-              -2
-            ],
-            "relation": "neighbor_elaboration_candidate",
-            "source_note_ids": [
-              "track:2:event:1066",
-              "track:2:event:1068",
-              "track:2:event:1070"
-            ],
-            "span_seconds": [
-              248.124694,
-              248.276209
-            ],
-            "span_ticks": [
-              196020,
-              196140
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              73
-            ]
-          },
-          "harmonic_source": [
-            5,
-            4
-          ],
-          "target_source": [
-            2,
-            1
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Ré majeur",
-            "quality": "maj",
-            "root_pc": 2
-          },
-          "core_pitch_classes": [
-            2,
-            6,
-            9
-          ],
-          "background_observation_indices": [
-            2070,
-            2071,
-            2072,
-            2073,
-            2074,
-            2075,
-            2076,
-            2077,
-            2078,
-            2079,
-            2080,
-            2081,
-            2082,
-            2083,
-            2084,
-            2085,
-            2086,
-            2087
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 202,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 1,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                480,
-                1920
-              ]
-            },
-            "geometry": "neighbor_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:3:event:249",
-            "midi_keys": [
-              64,
-              62,
-              64
-            ],
-            "moves_semitones": [
-              -2,
-              2
-            ],
-            "relation": "neighbor_elaboration_candidate",
-            "source_note_ids": [
-              "track:3:event:247",
-              "track:3:event:249",
-              "track:3:event:251"
-            ],
-            "span_seconds": [
-              83.049101,
-              83.503646
-            ],
-            "span_ticks": [
-              65280,
-              65640
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              10
-            ]
-          },
-          "harmonic_source": [
-            5,
-            4
-          ],
-          "target_source": [
-            3,
-            2
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "La majeur",
-            "quality": "maj",
-            "root_pc": 9
-          },
-          "core_pitch_classes": [
-            1,
-            4,
-            9
-          ],
-          "background_observation_indices": [
-            620,
-            621,
-            622,
-            623,
-            624,
-            625,
-            626,
-            627,
-            628,
-            629,
-            630
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 204,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 2,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                1920
-              ]
-            },
-            "geometry": "passing_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:3:event:269",
-            "midi_keys": [
-              59,
-              61,
-              62
-            ],
-            "moves_semitones": [
-              2,
-              1
-            ],
-            "relation": "passing_elaboration_candidate",
-            "source_note_ids": [
-              "track:3:event:267",
-              "track:3:event:269",
-              "track:3:event:271"
-            ],
-            "span_seconds": [
-              86.079401,
-              86.533946
-            ],
-            "span_ticks": [
-              67680,
-              68040
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              12
-            ]
-          },
-          "harmonic_source": [
-            5,
-            4
-          ],
-          "target_source": [
-            3,
-            2
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Sol majeur",
-            "quality": "maj",
-            "root_pc": 7
-          },
-          "core_pitch_classes": [
-            2,
-            7,
-            11
-          ],
-          "background_observation_indices": [
-            642,
-            643,
-            644,
-            645,
-            646,
-            647,
-            648,
-            649,
-            650,
-            651,
-            652
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 225,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 1,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                480,
-                1920
-              ]
-            },
-            "geometry": "neighbor_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:3:event:585",
-            "midi_keys": [
-              64,
-              62,
-              64
-            ],
-            "moves_semitones": [
-              -2,
-              2
-            ],
-            "relation": "neighbor_elaboration_candidate",
-            "source_note_ids": [
-              "track:3:event:583",
-              "track:3:event:585",
-              "track:3:event:587"
-            ],
-            "span_seconds": [
-              160.624781,
-              161.079326
-            ],
-            "span_ticks": [
-              126720,
-              127080
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              42
-            ]
-          },
-          "harmonic_source": [
-            5,
-            4
-          ],
-          "target_source": [
-            3,
-            2
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "La majeur",
-            "quality": "maj",
-            "root_pc": 9
-          },
-          "core_pitch_classes": [
-            1,
-            4,
-            9
-          ],
-          "background_observation_indices": [
-            1312,
-            1313,
-            1314,
-            1315,
-            1316,
-            1317,
-            1318,
-            1319,
-            1320,
-            1321,
-            1322
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 227,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 2,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                1920
-              ]
-            },
-            "geometry": "passing_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:3:event:605",
-            "midi_keys": [
-              59,
-              61,
-              62
-            ],
-            "moves_semitones": [
-              2,
-              1
-            ],
-            "relation": "passing_elaboration_candidate",
-            "source_note_ids": [
-              "track:3:event:603",
-              "track:3:event:605",
-              "track:3:event:607"
-            ],
-            "span_seconds": [
-              163.655081,
-              164.109626
-            ],
-            "span_ticks": [
-              129120,
-              129480
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              44
-            ]
-          },
-          "harmonic_source": [
-            5,
-            4
-          ],
-          "target_source": [
-            3,
-            2
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Sol majeur",
-            "quality": "maj",
-            "root_pc": 7
-          },
-          "core_pitch_classes": [
-            2,
-            7,
-            11
-          ],
-          "background_observation_indices": [
-            1334,
-            1335,
-            1336,
-            1337,
-            1338,
-            1339,
-            1340,
-            1341,
-            1342,
-            1343,
-            1344
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 456,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 2,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                1920
-              ]
-            },
-            "geometry": "neighbor_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:2:event:882",
-            "midi_keys": [
-              83,
-              81,
-              83
-            ],
-            "moves_semitones": [
-              -2,
-              2
-            ],
-            "relation": "neighbor_elaboration_candidate",
-            "source_note_ids": [
-              "track:2:event:880",
-              "track:2:event:882",
-              "track:2:event:884"
-            ],
-            "span_seconds": [
-              217.139876,
-              217.442906
-            ],
-            "span_ticks": [
-              171480,
-              171720
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              167
-            ]
-          },
-          "harmonic_source": [
-            6,
-            5
-          ],
-          "target_source": [
-            2,
-            1
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Sol majeur",
-            "quality": "maj",
-            "root_pc": 7
-          },
-          "core_pitch_classes": [
-            2,
-            7,
-            11
-          ],
-          "background_observation_indices": [
-            1760,
-            1761,
-            1762,
-            1763,
-            1764,
-            1765,
-            1766,
-            1767,
-            1768,
-            1769,
-            1770,
-            1771,
-            1772,
-            1773
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 458,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 3,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                480,
-                1920
-              ]
-            },
-            "geometry": "passing_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:2:event:906",
-            "midi_keys": [
-              81,
-              79,
-              78
-            ],
-            "moves_semitones": [
-              -2,
-              -1
-            ],
-            "relation": "passing_elaboration_candidate",
-            "source_note_ids": [
-              "track:2:event:904",
-              "track:2:event:906",
-              "track:2:event:908"
-            ],
-            "span_seconds": [
-              220.094419,
-              220.245934
-            ],
-            "span_ticks": [
-              173820,
-              173940
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              170
-            ]
-          },
-          "harmonic_source": [
-            6,
-            5
-          ],
-          "target_source": [
-            2,
-            1
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Fa♯/Sol♭ mineur",
-            "quality": "min",
-            "root_pc": 6
-          },
-          "core_pitch_classes": [
-            1,
-            6,
-            9
-          ],
-          "background_observation_indices": [
-            1810,
-            1811,
-            1812,
-            1813,
-            1814,
-            1815,
-            1816,
-            1817,
-            1818,
-            1819,
-            1820,
-            1821,
-            1822,
-            1823,
-            1824,
-            1825,
-            1826,
-            1827,
-            1828,
-            1829
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 458,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 3,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                1920
-              ]
-            },
-            "geometry": "neighbor_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:2:event:910",
-            "midi_keys": [
-              78,
-              79,
-              78
-            ],
-            "moves_semitones": [
-              1,
-              -1
-            ],
-            "relation": "neighbor_elaboration_candidate",
-            "source_note_ids": [
-              "track:2:event:908",
-              "track:2:event:910",
-              "track:2:event:912"
-            ],
-            "span_seconds": [
-              220.245934,
-              220.624721
-            ],
-            "span_ticks": [
-              173940,
-              174240
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              170
-            ]
-          },
-          "harmonic_source": [
-            6,
-            5
-          ],
-          "target_source": [
-            2,
-            1
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Fa♯/Sol♭ mineur",
-            "quality": "min",
-            "root_pc": 6
-          },
-          "core_pitch_classes": [
-            1,
-            6,
-            9
-          ],
-          "background_observation_indices": [
-            1810,
-            1811,
-            1812,
-            1813,
-            1814,
-            1815,
-            1816,
-            1817,
-            1818,
-            1819,
-            1820,
-            1821,
-            1822,
-            1823,
-            1824,
-            1825,
-            1826,
-            1827,
-            1828,
-            1829
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 462,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 1,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                480,
-                1920
-              ]
-            },
-            "geometry": "neighbor_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:4:event:68",
-            "midi_keys": [
-              64,
-              62,
-              64
-            ],
-            "moves_semitones": [
-              -2,
-              2
-            ],
-            "relation": "neighbor_elaboration_candidate",
-            "source_note_ids": [
-              "track:4:event:66",
-              "track:4:event:68",
-              "track:4:event:70"
-            ],
-            "span_seconds": [
-              218.806541,
-              219.261086
-            ],
-            "span_ticks": [
-              172800,
-              173160
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              169
-            ]
-          },
-          "harmonic_source": [
-            6,
-            5
-          ],
-          "target_source": [
-            4,
-            3
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "La majeur",
-            "quality": "maj",
-            "root_pc": 9
-          },
-          "core_pitch_classes": [
-            1,
-            4,
-            9
-          ],
-          "background_observation_indices": [
-            1793,
-            1794,
-            1795,
-            1796,
-            1797,
-            1798,
-            1799,
-            1800,
-            1801,
-            1802,
-            1803,
-            1804,
-            1805,
-            1806,
-            1807
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 464,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 2,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                1920
-              ]
-            },
-            "geometry": "passing_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:4:event:88",
-            "midi_keys": [
-              59,
-              61,
-              62
-            ],
-            "moves_semitones": [
-              2,
-              1
-            ],
-            "relation": "passing_elaboration_candidate",
-            "source_note_ids": [
-              "track:4:event:86",
-              "track:4:event:88",
-              "track:4:event:90"
-            ],
-            "span_seconds": [
-              221.836841,
-              222.291386
-            ],
-            "span_ticks": [
-              175200,
-              175560
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              171
-            ]
-          },
-          "harmonic_source": [
-            6,
-            5
-          ],
-          "target_source": [
-            4,
-            3
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Sol majeur",
-            "quality": "maj",
-            "root_pc": 7
-          },
-          "core_pitch_classes": [
-            2,
-            7,
-            11
-          ],
-          "background_observation_indices": [
-            1833,
-            1834,
-            1835,
-            1836,
-            1837,
-            1838,
-            1839,
-            1840,
-            1841,
-            1842,
-            1843,
-            1844,
-            1845,
-            1846
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 467,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              true,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 1,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                1920
-              ]
-            },
-            "geometry": "retained_motion",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:7:event:675",
-            "midi_keys": [
-              42,
-              34,
-              37
-            ],
-            "moves_semitones": [
-              -8,
-              3
-            ],
-            "relation": "chord_tone_arpeggiation_candidate",
-            "source_note_ids": [
-              "track:7:event:673",
-              "track:7:event:675",
-              "track:7:event:677"
-            ],
-            "span_seconds": [
-              213.958061,
-              214.412606
-            ],
-            "span_ticks": [
-              168960,
-              169320
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              166
-            ]
-          },
-          "harmonic_source": [
-            6,
-            5
-          ],
-          "target_source": [
-            7,
-            6
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Fa♯/Sol♭ majeur",
-            "quality": "maj",
-            "root_pc": 6
-          },
-          "core_pitch_classes": [
-            1,
-            6,
-            10
-          ],
-          "background_observation_indices": [
-            1736,
-            1737,
-            1738,
-            1739,
-            1740,
-            1741,
-            1742,
-            1743,
-            1744,
-            1745,
-            1746,
-            1747,
-            1748,
-            1749,
-            1750,
-            1751,
-            1752,
-            1753,
-            1754,
-            1755,
-            1756,
-            1757
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 467,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              true,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 3,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                480,
-                1920
-              ]
-            },
-            "geometry": "retained_motion",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:7:event:683",
-            "midi_keys": [
-              42,
-              34,
-              37
-            ],
-            "moves_semitones": [
-              -8,
-              3
-            ],
-            "relation": "chord_tone_arpeggiation_candidate",
-            "source_note_ids": [
-              "track:7:event:681",
-              "track:7:event:683",
-              "track:7:event:685"
-            ],
-            "span_seconds": [
-              215.018666,
-              215.624726
-            ],
-            "span_ticks": [
-              169800,
-              170280
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              166
-            ]
-          },
-          "harmonic_source": [
-            6,
-            5
-          ],
-          "target_source": [
-            7,
-            6
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Fa♯/Sol♭ majeur",
-            "quality": "maj",
-            "root_pc": 6
-          },
-          "core_pitch_classes": [
-            1,
-            6,
-            10
-          ],
-          "background_observation_indices": [
-            1736,
-            1737,
-            1738,
-            1739,
-            1740,
-            1741,
-            1742,
-            1743,
-            1744,
-            1745,
-            1746,
-            1747,
-            1748,
-            1749,
-            1750,
-            1751,
-            1752,
-            1753,
-            1754,
-            1755,
-            1756,
-            1757
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 468,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 2,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                480,
-                1920
-              ]
-            },
-            "geometry": "passing_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:7:event:695",
-            "midi_keys": [
-              43,
-              45,
-              47
-            ],
-            "moves_semitones": [
-              2,
-              2
-            ],
-            "relation": "passing_elaboration_candidate",
-            "source_note_ids": [
-              "track:7:event:693",
-              "track:7:event:695",
-              "track:7:event:697"
-            ],
-            "span_seconds": [
-              216.836846,
-              217.442906
-            ],
-            "span_ticks": [
-              171240,
-              171720
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              167
-            ]
-          },
-          "harmonic_source": [
-            6,
-            5
-          ],
-          "target_source": [
-            7,
-            6
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Sol majeur",
-            "quality": "maj",
-            "root_pc": 7
-          },
-          "core_pitch_classes": [
-            2,
-            7,
-            11
-          ],
-          "background_observation_indices": [
-            1760,
-            1761,
-            1762,
-            1763,
-            1764,
-            1765,
-            1766,
-            1767,
-            1768,
-            1769,
-            1770,
-            1771,
-            1772,
-            1773
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 471,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              false,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 2,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                480,
-                1920
-              ]
-            },
-            "geometry": "passing_elaboration_candidate",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:7:event:727",
-            "midi_keys": [
-              43,
-              45,
-              47
-            ],
-            "moves_semitones": [
-              2,
-              2
-            ],
-            "relation": "passing_elaboration_candidate",
-            "source_note_ids": [
-              "track:7:event:725",
-              "track:7:event:727",
-              "track:7:event:729"
-            ],
-            "span_seconds": [
-              221.685326,
-              222.291386
-            ],
-            "span_ticks": [
-              175080,
-              175560
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              171
-            ]
-          },
-          "harmonic_source": [
-            6,
-            5
-          ],
-          "target_source": [
-            7,
-            6
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Sol majeur",
-            "quality": "maj",
-            "root_pc": 7
-          },
-          "core_pitch_classes": [
-            2,
-            7,
-            11
-          ],
-          "background_observation_indices": [
-            1833,
-            1834,
-            1835,
-            1836,
-            1837,
-            1838,
-            1839,
-            1840,
-            1841,
-            1842,
-            1843,
-            1844,
-            1845,
-            1846
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 472,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              true,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 1,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                960,
-                1920
-              ]
-            },
-            "geometry": "retained_motion",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:8:event:264",
-            "midi_keys": [
-              47,
-              38,
-              42
-            ],
-            "moves_semitones": [
-              -9,
-              4
-            ],
-            "relation": "chord_tone_arpeggiation_candidate",
-            "source_note_ids": [
-              "track:8:event:262",
-              "track:8:event:264",
-              "track:8:event:266"
-            ],
-            "span_seconds": [
-              206.685341,
-              207.139886
-            ],
-            "span_ticks": [
-              163200,
-              163560
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              163
-            ]
-          },
-          "harmonic_source": [
-            6,
-            5
-          ],
-          "target_source": [
-            8,
-            7
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Si mineur",
-            "quality": "min",
-            "root_pc": 11
-          },
-          "core_pitch_classes": [
-            2,
-            6,
-            11
-          ],
-          "background_observation_indices": [
-            1688,
-            1689,
-            1690,
-            1691,
-            1692,
-            1693,
-            1694,
-            1695,
-            1696,
-            1697,
-            1698,
-            1699,
-            1700,
-            1701,
-            1702
-          ]
-        },
-        {
-          "cell": {
-            "background_key_down_gaps_ticks": [],
-            "comparison_index": 472,
-            "continuous_core_support": true,
-            "core_membership": [
-              true,
-              true,
-              true
-            ],
-            "encoded_metric_position": {
-              "notated_beat_number": 3,
-              "on_encoded_beat": false,
-              "on_encoded_measure_start": false,
-              "origin_tick": 17280,
-              "signature": [
-                4,
-                4
-              ],
-              "subdivision_fraction": [
-                480,
-                1920
-              ]
-            },
-            "geometry": "retained_motion",
-            "inter_attack_key_gaps_ticks": [
-              7,
-              7
-            ],
-            "middle_note_id": "track:8:event:272",
-            "midi_keys": [
-              47,
-              38,
-              42
-            ],
-            "moves_semitones": [
-              -9,
-              4
-            ],
-            "relation": "chord_tone_arpeggiation_candidate",
-            "source_note_ids": [
-              "track:8:event:270",
-              "track:8:event:272",
-              "track:8:event:274"
-            ],
-            "span_seconds": [
-              207.745946,
-              208.352006
-            ],
-            "span_ticks": [
-              164040,
-              164520
-            ],
-            "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
-            "support_source_run_indices": [
-              163
-            ]
-          },
-          "harmonic_source": [
-            6,
-            5
-          ],
-          "target_source": [
-            8,
-            7
-          ],
-          "chord_option": {
-            "additional_pitch_classes": [],
-            "basis": "exact_attacked_collection",
-            "label_fr": "Si mineur",
-            "quality": "min",
-            "root_pc": 11
-          },
-          "core_pitch_classes": [
-            2,
-            6,
-            11
-          ],
-          "background_observation_indices": [
-            1688,
-            1689,
-            1690,
-            1691,
-            1692,
-            1693,
-            1694,
-            1695,
-            1696,
-            1697,
-            1698,
-            1699,
-            1700,
-            1701,
-            1702
-          ]
-        }
+      "geometry": "passing_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:1:event:201",
+      "midi_keys": [
+       76,
+       74,
+       73
+      ],
+      "moves_semitones": [
+       -2,
+       -1
+      ],
+      "relation": "passing_elaboration_candidate",
+      "source_note_ids": [
+       "track:1:event:199",
+       "track:1:event:201",
+       "track:1:event:203"
+      ],
+      "span_seconds": [
+       73.655171,
+       74.261231
+      ],
+      "span_ticks": [
+       57840,
+       58320
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       2
       ]
+     },
+     "harmonic_source": [
+      5,
+      4
+     ],
+     "target_source": [
+      1,
+      0
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "La majeur",
+      "quality": "maj",
+      "root_pc": 9
+     },
+     "core_pitch_classes": [
+      1,
+      4,
+      9
+     ],
+     "background_observation_indices": [
+      524,
+      525,
+      526,
+      527,
+      528,
+      529,
+      530,
+      531,
+      532
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 10,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 2,
+       "on_encoded_beat": true,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        0,
+        1920
+       ]
+      },
+      "geometry": "passing_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:1:event:261",
+      "midi_keys": [
+       76,
+       74,
+       73
+      ],
+      "moves_semitones": [
+       -2,
+       -1
+      ],
+      "relation": "passing_elaboration_candidate",
+      "source_note_ids": [
+       "track:1:event:259",
+       "track:1:event:261",
+       "track:1:event:263"
+      ],
+      "span_seconds": [
+       83.352131,
+       83.958191
+      ],
+      "span_ticks": [
+       65520,
+       66000
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       10
+      ]
+     },
+     "harmonic_source": [
+      5,
+      4
+     ],
+     "target_source": [
+      1,
+      0
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "La majeur",
+      "quality": "maj",
+      "root_pc": 9
+     },
+     "core_pitch_classes": [
+      1,
+      4,
+      9
+     ],
+     "background_observation_indices": [
+      620,
+      621,
+      622,
+      623,
+      624,
+      625,
+      626,
+      627,
+      628,
+      629,
+      630
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 169,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 3,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 179520,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        480,
+        1920
+       ]
+      },
+      "geometry": "neighbor_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:2:event:1064",
+      "midi_keys": [
+       81,
+       83,
+       81
+      ],
+      "moves_semitones": [
+       2,
+       -2
+      ],
+      "relation": "neighbor_elaboration_candidate",
+      "source_note_ids": [
+       "track:2:event:1062",
+       "track:2:event:1064",
+       "track:2:event:1066"
+      ],
+      "span_seconds": [
+       247.973179,
+       248.124694
+      ],
+      "span_ticks": [
+       195900,
+       196020
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       73
+      ]
+     },
+     "harmonic_source": [
+      5,
+      4
+     ],
+     "target_source": [
+      2,
+      1
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Ré majeur",
+      "quality": "maj",
+      "root_pc": 2
+     },
+     "core_pitch_classes": [
+      2,
+      6,
+      9
+     ],
+     "background_observation_indices": [
+      2070,
+      2071,
+      2072,
+      2073,
+      2074,
+      2075,
+      2076,
+      2077,
+      2078,
+      2079,
+      2080,
+      2081,
+      2082,
+      2083,
+      2084,
+      2085,
+      2086,
+      2087
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 169,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 3,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 179520,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        960,
+        1920
+       ]
+      },
+      "geometry": "neighbor_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:2:event:1068",
+      "midi_keys": [
+       81,
+       83,
+       81
+      ],
+      "moves_semitones": [
+       2,
+       -2
+      ],
+      "relation": "neighbor_elaboration_candidate",
+      "source_note_ids": [
+       "track:2:event:1066",
+       "track:2:event:1068",
+       "track:2:event:1070"
+      ],
+      "span_seconds": [
+       248.124694,
+       248.276209
+      ],
+      "span_ticks": [
+       196020,
+       196140
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       73
+      ]
+     },
+     "harmonic_source": [
+      5,
+      4
+     ],
+     "target_source": [
+      2,
+      1
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Ré majeur",
+      "quality": "maj",
+      "root_pc": 2
+     },
+     "core_pitch_classes": [
+      2,
+      6,
+      9
+     ],
+     "background_observation_indices": [
+      2070,
+      2071,
+      2072,
+      2073,
+      2074,
+      2075,
+      2076,
+      2077,
+      2078,
+      2079,
+      2080,
+      2081,
+      2082,
+      2083,
+      2084,
+      2085,
+      2086,
+      2087
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 202,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 1,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        480,
+        1920
+       ]
+      },
+      "geometry": "neighbor_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:3:event:249",
+      "midi_keys": [
+       64,
+       62,
+       64
+      ],
+      "moves_semitones": [
+       -2,
+       2
+      ],
+      "relation": "neighbor_elaboration_candidate",
+      "source_note_ids": [
+       "track:3:event:247",
+       "track:3:event:249",
+       "track:3:event:251"
+      ],
+      "span_seconds": [
+       83.049101,
+       83.503646
+      ],
+      "span_ticks": [
+       65280,
+       65640
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       10
+      ]
+     },
+     "harmonic_source": [
+      5,
+      4
+     ],
+     "target_source": [
+      3,
+      2
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "La majeur",
+      "quality": "maj",
+      "root_pc": 9
+     },
+     "core_pitch_classes": [
+      1,
+      4,
+      9
+     ],
+     "background_observation_indices": [
+      620,
+      621,
+      622,
+      623,
+      624,
+      625,
+      626,
+      627,
+      628,
+      629,
+      630
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 204,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 2,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        960,
+        1920
+       ]
+      },
+      "geometry": "passing_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:3:event:269",
+      "midi_keys": [
+       59,
+       61,
+       62
+      ],
+      "moves_semitones": [
+       2,
+       1
+      ],
+      "relation": "passing_elaboration_candidate",
+      "source_note_ids": [
+       "track:3:event:267",
+       "track:3:event:269",
+       "track:3:event:271"
+      ],
+      "span_seconds": [
+       86.079401,
+       86.533946
+      ],
+      "span_ticks": [
+       67680,
+       68040
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       12
+      ]
+     },
+     "harmonic_source": [
+      5,
+      4
+     ],
+     "target_source": [
+      3,
+      2
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Sol majeur",
+      "quality": "maj",
+      "root_pc": 7
+     },
+     "core_pitch_classes": [
+      2,
+      7,
+      11
+     ],
+     "background_observation_indices": [
+      642,
+      643,
+      644,
+      645,
+      646,
+      647,
+      648,
+      649,
+      650,
+      651,
+      652
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 225,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 1,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        480,
+        1920
+       ]
+      },
+      "geometry": "neighbor_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:3:event:585",
+      "midi_keys": [
+       64,
+       62,
+       64
+      ],
+      "moves_semitones": [
+       -2,
+       2
+      ],
+      "relation": "neighbor_elaboration_candidate",
+      "source_note_ids": [
+       "track:3:event:583",
+       "track:3:event:585",
+       "track:3:event:587"
+      ],
+      "span_seconds": [
+       160.624781,
+       161.079326
+      ],
+      "span_ticks": [
+       126720,
+       127080
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       42
+      ]
+     },
+     "harmonic_source": [
+      5,
+      4
+     ],
+     "target_source": [
+      3,
+      2
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "La majeur",
+      "quality": "maj",
+      "root_pc": 9
+     },
+     "core_pitch_classes": [
+      1,
+      4,
+      9
+     ],
+     "background_observation_indices": [
+      1312,
+      1313,
+      1314,
+      1315,
+      1316,
+      1317,
+      1318,
+      1319,
+      1320,
+      1321,
+      1322
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 227,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 2,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        960,
+        1920
+       ]
+      },
+      "geometry": "passing_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:3:event:605",
+      "midi_keys": [
+       59,
+       61,
+       62
+      ],
+      "moves_semitones": [
+       2,
+       1
+      ],
+      "relation": "passing_elaboration_candidate",
+      "source_note_ids": [
+       "track:3:event:603",
+       "track:3:event:605",
+       "track:3:event:607"
+      ],
+      "span_seconds": [
+       163.655081,
+       164.109626
+      ],
+      "span_ticks": [
+       129120,
+       129480
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       44
+      ]
+     },
+     "harmonic_source": [
+      5,
+      4
+     ],
+     "target_source": [
+      3,
+      2
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Sol majeur",
+      "quality": "maj",
+      "root_pc": 7
+     },
+     "core_pitch_classes": [
+      2,
+      7,
+      11
+     ],
+     "background_observation_indices": [
+      1334,
+      1335,
+      1336,
+      1337,
+      1338,
+      1339,
+      1340,
+      1341,
+      1342,
+      1343,
+      1344
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 456,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 2,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        960,
+        1920
+       ]
+      },
+      "geometry": "neighbor_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:2:event:882",
+      "midi_keys": [
+       83,
+       81,
+       83
+      ],
+      "moves_semitones": [
+       -2,
+       2
+      ],
+      "relation": "neighbor_elaboration_candidate",
+      "source_note_ids": [
+       "track:2:event:880",
+       "track:2:event:882",
+       "track:2:event:884"
+      ],
+      "span_seconds": [
+       217.139876,
+       217.442906
+      ],
+      "span_ticks": [
+       171480,
+       171720
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       167
+      ]
+     },
+     "harmonic_source": [
+      6,
+      5
+     ],
+     "target_source": [
+      2,
+      1
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Sol majeur",
+      "quality": "maj",
+      "root_pc": 7
+     },
+     "core_pitch_classes": [
+      2,
+      7,
+      11
+     ],
+     "background_observation_indices": [
+      1760,
+      1761,
+      1762,
+      1763,
+      1764,
+      1765,
+      1766,
+      1767,
+      1768,
+      1769,
+      1770,
+      1771,
+      1772,
+      1773
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 458,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 3,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        480,
+        1920
+       ]
+      },
+      "geometry": "passing_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:2:event:906",
+      "midi_keys": [
+       81,
+       79,
+       78
+      ],
+      "moves_semitones": [
+       -2,
+       -1
+      ],
+      "relation": "passing_elaboration_candidate",
+      "source_note_ids": [
+       "track:2:event:904",
+       "track:2:event:906",
+       "track:2:event:908"
+      ],
+      "span_seconds": [
+       220.094419,
+       220.245934
+      ],
+      "span_ticks": [
+       173820,
+       173940
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       170
+      ]
+     },
+     "harmonic_source": [
+      6,
+      5
+     ],
+     "target_source": [
+      2,
+      1
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Fa♯/Sol♭ mineur",
+      "quality": "min",
+      "root_pc": 6
+     },
+     "core_pitch_classes": [
+      1,
+      6,
+      9
+     ],
+     "background_observation_indices": [
+      1810,
+      1811,
+      1812,
+      1813,
+      1814,
+      1815,
+      1816,
+      1817,
+      1818,
+      1819,
+      1820,
+      1821,
+      1822,
+      1823,
+      1824,
+      1825,
+      1826,
+      1827,
+      1828,
+      1829
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 458,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 3,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        960,
+        1920
+       ]
+      },
+      "geometry": "neighbor_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:2:event:910",
+      "midi_keys": [
+       78,
+       79,
+       78
+      ],
+      "moves_semitones": [
+       1,
+       -1
+      ],
+      "relation": "neighbor_elaboration_candidate",
+      "source_note_ids": [
+       "track:2:event:908",
+       "track:2:event:910",
+       "track:2:event:912"
+      ],
+      "span_seconds": [
+       220.245934,
+       220.624721
+      ],
+      "span_ticks": [
+       173940,
+       174240
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       170
+      ]
+     },
+     "harmonic_source": [
+      6,
+      5
+     ],
+     "target_source": [
+      2,
+      1
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Fa♯/Sol♭ mineur",
+      "quality": "min",
+      "root_pc": 6
+     },
+     "core_pitch_classes": [
+      1,
+      6,
+      9
+     ],
+     "background_observation_indices": [
+      1810,
+      1811,
+      1812,
+      1813,
+      1814,
+      1815,
+      1816,
+      1817,
+      1818,
+      1819,
+      1820,
+      1821,
+      1822,
+      1823,
+      1824,
+      1825,
+      1826,
+      1827,
+      1828,
+      1829
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 462,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 1,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        480,
+        1920
+       ]
+      },
+      "geometry": "neighbor_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:4:event:68",
+      "midi_keys": [
+       64,
+       62,
+       64
+      ],
+      "moves_semitones": [
+       -2,
+       2
+      ],
+      "relation": "neighbor_elaboration_candidate",
+      "source_note_ids": [
+       "track:4:event:66",
+       "track:4:event:68",
+       "track:4:event:70"
+      ],
+      "span_seconds": [
+       218.806541,
+       219.261086
+      ],
+      "span_ticks": [
+       172800,
+       173160
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       169
+      ]
+     },
+     "harmonic_source": [
+      6,
+      5
+     ],
+     "target_source": [
+      4,
+      3
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "La majeur",
+      "quality": "maj",
+      "root_pc": 9
+     },
+     "core_pitch_classes": [
+      1,
+      4,
+      9
+     ],
+     "background_observation_indices": [
+      1793,
+      1794,
+      1795,
+      1796,
+      1797,
+      1798,
+      1799,
+      1800,
+      1801,
+      1802,
+      1803,
+      1804,
+      1805,
+      1806,
+      1807
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 464,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 2,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        960,
+        1920
+       ]
+      },
+      "geometry": "passing_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:4:event:88",
+      "midi_keys": [
+       59,
+       61,
+       62
+      ],
+      "moves_semitones": [
+       2,
+       1
+      ],
+      "relation": "passing_elaboration_candidate",
+      "source_note_ids": [
+       "track:4:event:86",
+       "track:4:event:88",
+       "track:4:event:90"
+      ],
+      "span_seconds": [
+       221.836841,
+       222.291386
+      ],
+      "span_ticks": [
+       175200,
+       175560
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       171
+      ]
+     },
+     "harmonic_source": [
+      6,
+      5
+     ],
+     "target_source": [
+      4,
+      3
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Sol majeur",
+      "quality": "maj",
+      "root_pc": 7
+     },
+     "core_pitch_classes": [
+      2,
+      7,
+      11
+     ],
+     "background_observation_indices": [
+      1833,
+      1834,
+      1835,
+      1836,
+      1837,
+      1838,
+      1839,
+      1840,
+      1841,
+      1842,
+      1843,
+      1844,
+      1845,
+      1846
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 467,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       true,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 1,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        960,
+        1920
+       ]
+      },
+      "geometry": "retained_motion",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:7:event:675",
+      "midi_keys": [
+       42,
+       34,
+       37
+      ],
+      "moves_semitones": [
+       -8,
+       3
+      ],
+      "relation": "chord_tone_arpeggiation_candidate",
+      "source_note_ids": [
+       "track:7:event:673",
+       "track:7:event:675",
+       "track:7:event:677"
+      ],
+      "span_seconds": [
+       213.958061,
+       214.412606
+      ],
+      "span_ticks": [
+       168960,
+       169320
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       166
+      ]
+     },
+     "harmonic_source": [
+      6,
+      5
+     ],
+     "target_source": [
+      7,
+      6
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Fa♯/Sol♭ majeur",
+      "quality": "maj",
+      "root_pc": 6
+     },
+     "core_pitch_classes": [
+      1,
+      6,
+      10
+     ],
+     "background_observation_indices": [
+      1736,
+      1737,
+      1738,
+      1739,
+      1740,
+      1741,
+      1742,
+      1743,
+      1744,
+      1745,
+      1746,
+      1747,
+      1748,
+      1749,
+      1750,
+      1751,
+      1752,
+      1753,
+      1754,
+      1755,
+      1756,
+      1757
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 467,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       true,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 3,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        480,
+        1920
+       ]
+      },
+      "geometry": "retained_motion",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:7:event:683",
+      "midi_keys": [
+       42,
+       34,
+       37
+      ],
+      "moves_semitones": [
+       -8,
+       3
+      ],
+      "relation": "chord_tone_arpeggiation_candidate",
+      "source_note_ids": [
+       "track:7:event:681",
+       "track:7:event:683",
+       "track:7:event:685"
+      ],
+      "span_seconds": [
+       215.018666,
+       215.624726
+      ],
+      "span_ticks": [
+       169800,
+       170280
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       166
+      ]
+     },
+     "harmonic_source": [
+      6,
+      5
+     ],
+     "target_source": [
+      7,
+      6
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Fa♯/Sol♭ majeur",
+      "quality": "maj",
+      "root_pc": 6
+     },
+     "core_pitch_classes": [
+      1,
+      6,
+      10
+     ],
+     "background_observation_indices": [
+      1736,
+      1737,
+      1738,
+      1739,
+      1740,
+      1741,
+      1742,
+      1743,
+      1744,
+      1745,
+      1746,
+      1747,
+      1748,
+      1749,
+      1750,
+      1751,
+      1752,
+      1753,
+      1754,
+      1755,
+      1756,
+      1757
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 468,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 2,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        480,
+        1920
+       ]
+      },
+      "geometry": "passing_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:7:event:695",
+      "midi_keys": [
+       43,
+       45,
+       47
+      ],
+      "moves_semitones": [
+       2,
+       2
+      ],
+      "relation": "passing_elaboration_candidate",
+      "source_note_ids": [
+       "track:7:event:693",
+       "track:7:event:695",
+       "track:7:event:697"
+      ],
+      "span_seconds": [
+       216.836846,
+       217.442906
+      ],
+      "span_ticks": [
+       171240,
+       171720
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       167
+      ]
+     },
+     "harmonic_source": [
+      6,
+      5
+     ],
+     "target_source": [
+      7,
+      6
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Sol majeur",
+      "quality": "maj",
+      "root_pc": 7
+     },
+     "core_pitch_classes": [
+      2,
+      7,
+      11
+     ],
+     "background_observation_indices": [
+      1760,
+      1761,
+      1762,
+      1763,
+      1764,
+      1765,
+      1766,
+      1767,
+      1768,
+      1769,
+      1770,
+      1771,
+      1772,
+      1773
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 471,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       false,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 2,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        480,
+        1920
+       ]
+      },
+      "geometry": "passing_elaboration_candidate",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:7:event:727",
+      "midi_keys": [
+       43,
+       45,
+       47
+      ],
+      "moves_semitones": [
+       2,
+       2
+      ],
+      "relation": "passing_elaboration_candidate",
+      "source_note_ids": [
+       "track:7:event:725",
+       "track:7:event:727",
+       "track:7:event:729"
+      ],
+      "span_seconds": [
+       221.685326,
+       222.291386
+      ],
+      "span_ticks": [
+       175080,
+       175560
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       171
+      ]
+     },
+     "harmonic_source": [
+      6,
+      5
+     ],
+     "target_source": [
+      7,
+      6
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Sol majeur",
+      "quality": "maj",
+      "root_pc": 7
+     },
+     "core_pitch_classes": [
+      2,
+      7,
+      11
+     ],
+     "background_observation_indices": [
+      1833,
+      1834,
+      1835,
+      1836,
+      1837,
+      1838,
+      1839,
+      1840,
+      1841,
+      1842,
+      1843,
+      1844,
+      1845,
+      1846
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 472,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       true,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 1,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        960,
+        1920
+       ]
+      },
+      "geometry": "retained_motion",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:8:event:264",
+      "midi_keys": [
+       47,
+       38,
+       42
+      ],
+      "moves_semitones": [
+       -9,
+       4
+      ],
+      "relation": "chord_tone_arpeggiation_candidate",
+      "source_note_ids": [
+       "track:8:event:262",
+       "track:8:event:264",
+       "track:8:event:266"
+      ],
+      "span_seconds": [
+       206.685341,
+       207.139886
+      ],
+      "span_ticks": [
+       163200,
+       163560
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       163
+      ]
+     },
+     "harmonic_source": [
+      6,
+      5
+     ],
+     "target_source": [
+      8,
+      7
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Si mineur",
+      "quality": "min",
+      "root_pc": 11
+     },
+     "core_pitch_classes": [
+      2,
+      6,
+      11
+     ],
+     "background_observation_indices": [
+      1688,
+      1689,
+      1690,
+      1691,
+      1692,
+      1693,
+      1694,
+      1695,
+      1696,
+      1697,
+      1698,
+      1699,
+      1700,
+      1701,
+      1702
+     ]
+    },
+    {
+     "cell": {
+      "background_key_down_gaps_ticks": [],
+      "comparison_index": 472,
+      "continuous_core_support": true,
+      "core_membership": [
+       true,
+       true,
+       true
+      ],
+      "encoded_metric_position": {
+       "notated_beat_number": 3,
+       "on_encoded_beat": false,
+       "on_encoded_measure_start": false,
+       "origin_tick": 17280,
+       "signature": [
+        4,
+        4
+       ],
+       "subdivision_fraction": [
+        480,
+        1920
+       ]
+      },
+      "geometry": "retained_motion",
+      "inter_attack_key_gaps_ticks": [
+       7,
+       7
+      ],
+      "middle_note_id": "track:8:event:272",
+      "midi_keys": [
+       47,
+       38,
+       42
+      ],
+      "moves_semitones": [
+       -9,
+       4
+      ],
+      "relation": "chord_tone_arpeggiation_candidate",
+      "source_note_ids": [
+       "track:8:event:270",
+       "track:8:event:272",
+       "track:8:event:274"
+      ],
+      "span_seconds": [
+       207.745946,
+       208.352006
+      ],
+      "span_ticks": [
+       164040,
+       164520
+      ],
+      "status": "local_geometry_candidate_not_certified_ornament_or_phrase",
+      "support_source_run_indices": [
+       163
+      ]
+     },
+     "harmonic_source": [
+      6,
+      5
+     ],
+     "target_source": [
+      8,
+      7
+     ],
+     "chord_option": {
+      "additional_pitch_classes": [],
+      "basis": "exact_attacked_collection",
+      "label_fr": "Si mineur",
+      "quality": "min",
+      "root_pc": 11
+     },
+     "core_pitch_classes": [
+      2,
+      6,
+      11
+     ],
+     "background_observation_indices": [
+      1688,
+      1689,
+      1690,
+      1691,
+      1692,
+      1693,
+      1694,
+      1695,
+      1696,
+      1697,
+      1698,
+      1699,
+      1700,
+      1701,
+      1702
+     ]
     }
-  },
-  "inspection_errors": []
+   ]
+  }
+ },
+ "inspection_errors": []
 }

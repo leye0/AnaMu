@@ -1,4 +1,3 @@
-# Préparations, trajectoires locales et coupures — a19 puis a07
 
 Le CLI disposait des retours de matériau, mais il n'expliquait pas ce qui
 les prépare. Cette livraison ajoute les contextes récurrents précédant un
@@ -63,8 +62,6 @@ PYTHONPATH=analysis python -m anamu_analysis.cli analyse-piece \
   --midi-profile gm1 --out analysis/.cache/section-context/final-a19
 ```
 
-Même commande ensuite pour a07, une œuvre à la fois. Les temps du processus
-borné sont **8,0077 s pour a19** et **6,1586 s pour a07** ; pics mémoire
 191 045 632 et 162 492 416 octets. Ces temps ne garantissent pas dix secondes
 sur tous les MIDI. L'appel direct de `piece_context` sur a19 a pris 0,159 s.
 
@@ -77,7 +74,6 @@ de la nouvelle référence de cours et des métadonnées d'implémentation ou
 de profilage. Les modules modifiés sont aussi analysés syntaxiquement.
 Aucune suite de tests créée ou exécutée.
 
-Sur a07, les sections récurrentes précédemment trouvées sont conservées,
 mais aucun suffixe commun avec début localisable n'est produit par cette
 recherche exacte. Cela ne nie pas l'existence de préparations : variations,
 frontières hors mesures et relations moins littérales restent à traiter.

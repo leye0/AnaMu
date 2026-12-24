@@ -1,90 +1,38 @@
 {
-  "date": "2026-12-22",
-  "runs": [
+ "date": "2026-12-22",
+ "runs": [
+  {
+   "input": "corpus/pop/llm-analysis-blind50/a19.mid",
+   "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
+   "format": "lecture",
+   "status": "ok",
+   "wall_seconds": 108.9707,
+   "peak_ram_bytes": 1260716032,
+   "json_bytes": 2857407,
+   "within_25_mib": true,
+   "common_sonority_implementation_sha256": {
+    "anamu/sonority/incomplete.py": "612f77f5c6745ae4384d5cb335b1671447871765f01e3389e653b70d348fb4e4",
+    "anamu/sonority/models.py": "f3b2da3559bd013088fe1d03b3ddf8bd47c6730b0fb5478ce75c8f5fda137a26",
+    "anamu/sonority/qualities.py": "169eba65a544100b0020aeeefdc55279a4973a4b0507cfab925036e515b41c92"
+   },
+   "new_core_runs_by_source": [
     {
-      "input": "corpus/pop/llm-analysis-blind50/a07.mid",
-      "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
-      "format": "lecture",
-      "status": "ok",
-      "wall_seconds": 91.9973,
-      "peak_ram_bytes": 940982272,
-      "json_bytes": 1943631,
-      "within_25_mib": true,
-      "common_sonority_implementation_sha256": {
-        "anamu/sonority/incomplete.py": "612f77f5c6745ae4384d5cb335b1671447871765f01e3389e653b70d348fb4e4",
-        "anamu/sonority/models.py": "f3b2da3559bd013088fe1d03b3ddf8bd47c6730b0fb5478ce75c8f5fda137a26",
-        "anamu/sonority/qualities.py": "169eba65a544100b0020aeeefdc55279a4973a4b0507cfab925036e515b41c92"
-      },
-      "new_core_runs_by_source": [
-        {
-          "track": 1,
-          "channel_zero_based": 0,
-          "runs": 99,
-          "labels": [
-            "Fa♯/Sol♭ mineur",
-            "Mi majeur"
-          ]
-        }
-      ]
-    },
-    {
-      "input": "corpus/pop/llm-analysis-blind50/a19.mid",
-      "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
-      "format": "lecture",
-      "status": "ok",
-      "wall_seconds": 108.9707,
-      "peak_ram_bytes": 1260716032,
-      "json_bytes": 2857407,
-      "within_25_mib": true,
-      "common_sonority_implementation_sha256": {
-        "anamu/sonority/incomplete.py": "612f77f5c6745ae4384d5cb335b1671447871765f01e3389e653b70d348fb4e4",
-        "anamu/sonority/models.py": "f3b2da3559bd013088fe1d03b3ddf8bd47c6730b0fb5478ce75c8f5fda137a26",
-        "anamu/sonority/qualities.py": "169eba65a544100b0020aeeefdc55279a4973a4b0507cfab925036e515b41c92"
-      },
-      "new_core_runs_by_source": [
-        {
-          "track": 6,
-          "channel_zero_based": 5,
-          "runs": 2,
-          "labels": [
-            "Fa♯/Sol♭ majeur",
-            "La majeur",
-            "Sol diminué"
-          ]
-        }
-      ]
-    },
-    {
-      "input": "corpus/pop/llm-analysis-blind50/a07.mid",
-      "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
-      "format": "json",
-      "status": "ok",
-      "wall_seconds": 126.0468,
-      "peak_ram_bytes": 1179934720,
-      "json_bytes": 23827132,
-      "within_25_mib": true,
-      "common_sonority_implementation_sha256": {
-        "anamu/sonority/incomplete.py": "612f77f5c6745ae4384d5cb335b1671447871765f01e3389e653b70d348fb4e4",
-        "anamu/sonority/models.py": "f3b2da3559bd013088fe1d03b3ddf8bd47c6730b0fb5478ce75c8f5fda137a26",
-        "anamu/sonority/qualities.py": "169eba65a544100b0020aeeefdc55279a4973a4b0507cfab925036e515b41c92"
-      },
-      "new_core_runs_by_source": [
-        {
-          "track": 1,
-          "channel_zero_based": 0,
-          "runs": 99,
-          "labels": [
-            "Fa♯/Sol♭ mineur",
-            "Mi majeur"
-          ]
-        }
-      ]
+     "track": 6,
+     "channel_zero_based": 5,
+     "runs": 2,
+     "labels": [
+      "Fa♯/Sol♭ majeur",
+      "La majeur",
+      "Sol diminué"
+     ]
     }
-  ],
-  "strict_compatibility": {
-    "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
-    "historical_templates_identical": true,
-    "literal_frame_count": 1245,
-    "strict_readings_identical_on_all_frames": true
+   ]
   }
+ ],
+ "strict_compatibility": {
+  "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
+  "historical_templates_identical": true,
+  "literal_frame_count": 1245,
+  "strict_readings_identical_on_all_frames": true
+ }
 }

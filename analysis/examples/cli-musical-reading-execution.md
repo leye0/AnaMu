@@ -1,7 +1,5 @@
-# Lecture musicale intégrée — a07 et a19
 
 Exécution locale du 22 décembre 2026. Les seules entrées musicales de cette
-livraison sont `corpus/pop/llm-analysis-blind50/a07.mid` et `a19.mid`, complets.
 Les analyses Gemini correspondantes servent à poser les questions ; leurs
 affirmations ne sont pas une vérité de référence.
 
@@ -26,7 +24,6 @@ proposé, sans recopier une théorie destinée à la composition. L'alias
 
 ## Confrontation musicale
 
-**a07.** Les 140 avertissements de chevauchement du lecteur initial concernent
 tous des doublons avec mêmes touche, début et fin. Les événements restent
 intacts ; le lecteur les distingue désormais des véritables chevauchements
 dont les durées diffèrent. Ce défaut de contrat bloquait l'harmonie et les
@@ -64,11 +61,8 @@ Le mécanisme local est le superviseur, sans enforcement noyau déclaré.
 
 | Entrée / format | Temps mural | Pic RAM, octets | Rapport JSON, octets | Issue |
 |---|---:|---:|---:|---|
-| a07 / lecture | 90,775 s | 940 847 104 | 1 506 585 | succès |
 | a19 / lecture | 109,1129 s | 1 231 015 936 | 2 317 566 | succès |
-| a07 / json historique léger | 124,2888 s | 1 115 717 632 | 22 858 058 | succès |
 
-Le parcours initial d'a07 (44,699 s) bloquait les mécanismes musicaux :
 ce n'est pas une référence de vitesse comparable au parcours débloqué.
 Après déblocage, la première restitution JSON a dépassé 2 Gio ; la
 restitution corrigée ci-dessus garde toutes ses 11 282 observations/traits.
@@ -80,11 +74,9 @@ suppression d'une projection légère inutilisée ; empreinte canonique
 calculée par sous-documents ; arrêt des conversions de preuves qui étaient
 immédiatement jetées par le format léger.
 
-Sur huit fenêtres réelles de 17 notes de guitare d'a07, les résultats complets
 du calcul d'affectation sont identiques avant/après cache : 0,421 s dans
 l'ancien calcul, 0,430 s à froid et 0,00058 s à chaud. Ce relevé local ne
 mesure pas une accélération générale du CLI. L'ancienne et la nouvelle
-empreinte canonique coïncident sur la lecture réelle d'a07. Aucune suite de
 tests n'a été créée ou exécutée ; les vérifications portent sur les parcours
 musicaux, les sorties relues et la compilation Python des modules modifiés.
 
@@ -98,14 +90,11 @@ export TMPDIR="$PWD/analysis/.cache/cli-reading/tmp"
 export ANAMU_RUN_ROOT="$TMPDIR"
 export PYTHONPATH="$PWD/analysis"
 .venv/bin/python -m anamu_analysis analyse-piece \
-  corpus/pop/llm-analysis-blind50/a07.mid --midi-profile gm1 \
   --format lecture --progress --profile-detectors \
   --resource-caps-mode supervisor \
   --heavy-lock-dir "$PWD/analysis/.cache/heavy-lock" \
-  --out "$PWD/analysis/.cache/cli-reading/a07"
 ```
 
-Remplacer uniquement a07 par a19 pour le second parcours. Dans le worktree
 de livraison, le chemin MIDI pointait vers le corpus original en lecture
 seule. Les rapports complets ne sont pas committés ; le relevé compact est
 dans [cli-musical-reading-execution.json](cli-musical-reading-execution.json).
@@ -119,7 +108,6 @@ de sections, ligne de chant, hiérarchie des motifs et phrasé, niveaux de
 pulsation et groove, tension et climax fondés sur plusieurs paramètres,
 jugement critique, propriétés sonores et contexte.
 
-Les recherches motiviques bornées d'a07 et a19 restent partielles et le
 signalent ; leur inventaire n'est pas exhaustif. Les repères d'activité
 peuvent sursegmenter une phrase à cause d'une intervention courte : ils ne
 doivent pas devenir une forme par simple renommage. La suite doit mobiliser

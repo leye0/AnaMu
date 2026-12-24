@@ -1,646 +1,401 @@
 {
-  "date": "2026-12-22",
-  "base_commit": "c127b26d1796dece79cf882a762ebb40012d9465",
-  "validation": "actual_musical_CLI_executions_not_test_suites",
-  "runs": [
+ "date": "2026-12-22",
+ "base_commit": "c127b26d1796dece79cf882a762ebb40012d9465",
+ "validation": "actual_musical_CLI_executions_not_test_suites",
+ "runs": [
+  {
+   "input": "corpus/pop/llm-analysis-blind50/a19.mid",
+   "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
+   "format": "lecture",
+   "command": "python -m anamu_analysis.cli analyse-piece <root>/corpus/pop/llm-analysis-blind50/a19.mid --midi-profile gm1 --format lecture --profile-detectors --progress --resource-caps-mode supervisor --heavy-lock-dir <root>/analysis/.cache/heavy-lock --out analysis/.cache/a19-functional-context",
+   "status": "ok",
+   "wall_seconds": 109.5178,
+   "peak_ram_bytes": 1267613696,
+   "json_bytes": 3537899,
+   "implementation_sha256": {
+    "piece_context.py": "658c90ce6a19ff5e481cb24801bbe039adc9788976ce76e0d0ad4dba6b6c1b73",
+    "musical_reading.py": "c40c8a579308d5568295db95e22e4c246ac4717da7e38f91498a9bf724ca0b02",
+    "sonority_readings.py": "9fec28268969e694c0ac030aaaf126a9741a65b6ae6c6861c410336fe697b3ef",
+    "melodic_relations.py": "acd56a1a4571710c3ae852174f14bc51482476fd400c9b13d2b1e420da63e7fb"
+   },
+   "harmonic_cycle_family_count": 4,
+   "recurring_section_hypothesis_count": 1,
+   "source_note_reference_count_examined": 7039,
+   "unknown_source_note_ids": [],
+   "families": [
     {
-      "input": "corpus/pop/llm-analysis-blind50/a19.mid",
-      "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
-      "format": "lecture",
-      "command": "python -m anamu_analysis.cli analyse-piece <root>/corpus/pop/llm-analysis-blind50/a19.mid --midi-profile gm1 --format lecture --profile-detectors --progress --resource-caps-mode supervisor --heavy-lock-dir <root>/analysis/.cache/heavy-lock --out analysis/.cache/a19-functional-context",
-      "status": "ok",
-      "wall_seconds": 109.5178,
-      "peak_ram_bytes": 1267613696,
-      "json_bytes": 3537899,
-      "implementation_sha256": {
-        "piece_context.py": "658c90ce6a19ff5e481cb24801bbe039adc9788976ce76e0d0ad4dba6b6c1b73",
-        "musical_reading.py": "c40c8a579308d5568295db95e22e4c246ac4717da7e38f91498a9bf724ca0b02",
-        "sonority_readings.py": "9fec28268969e694c0ac030aaaf126a9741a65b6ae6c6861c410336fe697b3ef",
-        "melodic_relations.py": "acd56a1a4571710c3ae852174f14bc51482476fd400c9b13d2b1e420da63e7fb"
+     "source": [
+      5,
+      4
+     ],
+     "blocks": [
+      {
+       "span_seconds": [
+        70.927901,
+        109.715741
+       ],
+       "repetitions": 8,
+       "pattern": [
+        [
+         "Sol majeur"
+        ],
+        [
+         "Ré majeur"
+        ],
+        [
+         "La majeur"
+        ],
+        [
+         "Fa♯/Sol♭ mineur"
+        ]
+       ],
+       "period_ticks": 3840,
+       "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
       },
-      "harmonic_cycle_family_count": 4,
-      "recurring_section_hypothesis_count": 1,
-      "source_note_reference_count_examined": 7039,
-      "unknown_source_note_ids": [],
-      "families": [
-        {
-          "source": [
-            5,
-            4
-          ],
-          "blocks": [
-            {
-              "span_seconds": [
-                70.927901,
-                109.715741
-              ],
-              "repetitions": 8,
-              "pattern": [
-                [
-                  "Sol majeur"
-                ],
-                [
-                  "Ré majeur"
-                ],
-                [
-                  "La majeur"
-                ],
-                [
-                  "Fa♯/Sol♭ mineur"
-                ]
-              ],
-              "period_ticks": 3840,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            },
-            {
-              "span_seconds": [
-                148.503581,
-                187.291421
-              ],
-              "repetitions": 8,
-              "pattern": [
-                [
-                  "Sol majeur"
-                ],
-                [
-                  "Ré majeur"
-                ],
-                [
-                  "La majeur"
-                ],
-                [
-                  "Fa♯/Sol♭ mineur"
-                ]
-              ],
-              "period_ticks": 3840,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            },
-            {
-              "span_seconds": [
-                236.988341,
-                275.776181
-              ],
-              "repetitions": 8,
-              "pattern": [
-                [
-                  "Sol majeur"
-                ],
-                [
-                  "Ré majeur"
-                ],
-                [
-                  "La majeur"
-                ],
-                [
-                  "Fa♯/Sol♭ mineur"
-                ]
-              ],
-              "period_ticks": 3840,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            }
-          ],
-          "conditional_centers": [
-            {
-              "basis": "conditional_diatonic_compatibility_not_established_key",
-              "degrees": [
-                [
-                  {
-                    "label": "IV",
-                    "quality": "maj",
-                    "root_pc": 7
-                  }
-                ],
-                [
-                  {
-                    "label": "I",
-                    "quality": "maj",
-                    "root_pc": 2
-                  }
-                ],
-                [
-                  {
-                    "label": "V",
-                    "quality": "maj",
-                    "root_pc": 9
-                  }
-                ],
-                [
-                  {
-                    "label": "iii",
-                    "quality": "min",
-                    "root_pc": 6
-                  }
-                ]
-              ],
-              "mode": "major",
-              "tonic_pc": 2
-            },
-            {
-              "basis": "conditional_diatonic_compatibility_not_established_key",
-              "degrees": [
-                [
-                  {
-                    "label": "bVI",
-                    "quality": "maj",
-                    "root_pc": 7
-                  }
-                ],
-                [
-                  {
-                    "label": "bIII",
-                    "quality": "maj",
-                    "root_pc": 2
-                  }
-                ],
-                [
-                  {
-                    "label": "bVII",
-                    "quality": "maj",
-                    "root_pc": 9
-                  }
-                ],
-                [
-                  {
-                    "label": "v",
-                    "quality": "min",
-                    "root_pc": 6
-                  }
-                ]
-              ],
-              "mode": "natural_minor",
-              "tonic_pc": 11
-            }
-          ]
-        },
-        {
-          "source": [
-            6,
-            5
-          ],
-          "blocks": [
-            {
-              "span_seconds": [
-                22.443101,
-                41.837021
-              ],
-              "repetitions": 4,
-              "pattern": [
-                [
-                  "Si quinte sans tierce"
-                ],
-                [
-                  "Ré quinte sans tierce"
-                ],
-                [
-                  "Fa♯/Sol♭ quinte sans tierce"
-                ]
-              ],
-              "period_ticks": 3840,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            },
-            {
-              "span_seconds": [
-                42.140051,
-                61.533971
-              ],
-              "repetitions": 4,
-              "pattern": [
-                [
-                  "Si quinte sans tierce"
-                ],
-                [
-                  "Ré quinte sans tierce"
-                ],
-                [
-                  "Fa♯/Sol♭ quinte sans tierce"
-                ]
-              ],
-              "period_ticks": 3840,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            },
-            {
-              "span_seconds": [
-                119.715731,
-                139.109651
-              ],
-              "repetitions": 4,
-              "pattern": [
-                [
-                  "Si quinte sans tierce"
-                ],
-                [
-                  "Ré quinte sans tierce"
-                ],
-                [
-                  "Fa♯/Sol♭ quinte sans tierce"
-                ]
-              ],
-              "period_ticks": 3840,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            }
-          ],
-          "conditional_centers": []
-        },
-        {
-          "source": [
-            6,
-            5
-          ],
-          "blocks": [
-            {
-              "span_seconds": [
-                22.443101,
-                61.837001
-              ],
-              "repetitions": 2,
-              "pattern": [
-                [
-                  "Si quinte sans tierce"
-                ],
-                [
-                  "Ré quinte sans tierce"
-                ],
-                [
-                  "Fa♯/Sol♭ quinte sans tierce"
-                ],
-                [
-                  "Si quinte sans tierce"
-                ],
-                [
-                  "Ré quinte sans tierce"
-                ],
-                [
-                  "Fa♯/Sol♭ quinte sans tierce"
-                ],
-                [
-                  "Si quinte sans tierce"
-                ],
-                [
-                  "Ré quinte sans tierce"
-                ],
-                [
-                  "Fa♯/Sol♭ quinte sans tierce"
-                ],
-                [
-                  "Si quinte sans tierce"
-                ],
-                [
-                  "Ré quinte sans tierce"
-                ],
-                [
-                  "Fa♯/Sol♭ quinte sans tierce"
-                ]
-              ],
-              "period_ticks": 15600,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            }
-          ],
-          "conditional_centers": []
-        },
-        {
-          "source": [
-            6,
-            5
-          ],
-          "blocks": [
-            {
-              "span_seconds": [
-                70.927901,
-                109.715741
-              ],
-              "repetitions": 8,
-              "pattern": [
-                [
-                  "Sol quinte sans tierce"
-                ],
-                [
-                  "Ré quinte sans tierce"
-                ],
-                [
-                  "La quinte sans tierce"
-                ],
-                [
-                  "Fa♯/Sol♭ quinte sans tierce"
-                ]
-              ],
-              "period_ticks": 3840,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            },
-            {
-              "span_seconds": [
-                148.503581,
-                187.291421
-              ],
-              "repetitions": 8,
-              "pattern": [
-                [
-                  "Sol quinte sans tierce"
-                ],
-                [
-                  "Ré quinte sans tierce"
-                ],
-                [
-                  "La quinte sans tierce"
-                ],
-                [
-                  "Fa♯/Sol♭ quinte sans tierce"
-                ]
-              ],
-              "period_ticks": 3840,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            },
-            {
-              "span_seconds": [
-                236.988341,
-                275.776181
-              ],
-              "repetitions": 8,
-              "pattern": [
-                [
-                  "Sol quinte sans tierce"
-                ],
-                [
-                  "Ré quinte sans tierce"
-                ],
-                [
-                  "La quinte sans tierce"
-                ],
-                [
-                  "Fa♯/Sol♭ quinte sans tierce"
-                ]
-              ],
-              "period_ticks": 3840,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            }
-          ],
-          "conditional_centers": []
-        }
-      ],
-      "phase": "before_single_harmonic_source_fix"
+      {
+       "span_seconds": [
+        148.503581,
+        187.291421
+       ],
+       "repetitions": 8,
+       "pattern": [
+        [
+         "Sol majeur"
+        ],
+        [
+         "Ré majeur"
+        ],
+        [
+         "La majeur"
+        ],
+        [
+         "Fa♯/Sol♭ mineur"
+        ]
+       ],
+       "period_ticks": 3840,
+       "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
+      },
+      {
+       "span_seconds": [
+        236.988341,
+        275.776181
+       ],
+       "repetitions": 8,
+       "pattern": [
+        [
+         "Sol majeur"
+        ],
+        [
+         "Ré majeur"
+        ],
+        [
+         "La majeur"
+        ],
+        [
+         "Fa♯/Sol♭ mineur"
+        ]
+       ],
+       "period_ticks": 3840,
+       "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
+      }
+     ],
+     "conditional_centers": [
+      {
+       "basis": "conditional_diatonic_compatibility_not_established_key",
+       "degrees": [
+        [
+         {
+          "label": "IV",
+          "quality": "maj",
+          "root_pc": 7
+         }
+        ],
+        [
+         {
+          "label": "I",
+          "quality": "maj",
+          "root_pc": 2
+         }
+        ],
+        [
+         {
+          "label": "V",
+          "quality": "maj",
+          "root_pc": 9
+         }
+        ],
+        [
+         {
+          "label": "iii",
+          "quality": "min",
+          "root_pc": 6
+         }
+        ]
+       ],
+       "mode": "major",
+       "tonic_pc": 2
+      },
+      {
+       "basis": "conditional_diatonic_compatibility_not_established_key",
+       "degrees": [
+        [
+         {
+          "label": "bVI",
+          "quality": "maj",
+          "root_pc": 7
+         }
+        ],
+        [
+         {
+          "label": "bIII",
+          "quality": "maj",
+          "root_pc": 2
+         }
+        ],
+        [
+         {
+          "label": "bVII",
+          "quality": "maj",
+          "root_pc": 9
+         }
+        ],
+        [
+         {
+          "label": "v",
+          "quality": "min",
+          "root_pc": 6
+         }
+        ]
+       ],
+       "mode": "natural_minor",
+       "tonic_pc": 11
+      }
+     ]
     },
     {
-      "input": "corpus/pop/llm-analysis-blind50/a07.mid",
-      "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
-      "format": "lecture",
-      "command": "python -m anamu_analysis.cli analyse-piece <root>/corpus/pop/llm-analysis-blind50/a07.mid --midi-profile gm1 --format lecture --profile-detectors --progress --resource-caps-mode supervisor --heavy-lock-dir <root>/analysis/.cache/heavy-lock --out analysis/.cache/a07-functional-context",
-      "status": "ok",
-      "wall_seconds": 93.5301,
-      "peak_ram_bytes": 948240384,
-      "json_bytes": 2590580,
-      "implementation_sha256": {
-        "piece_context.py": "658c90ce6a19ff5e481cb24801bbe039adc9788976ce76e0d0ad4dba6b6c1b73",
-        "musical_reading.py": "c40c8a579308d5568295db95e22e4c246ac4717da7e38f91498a9bf724ca0b02",
-        "sonority_readings.py": "9fec28268969e694c0ac030aaaf126a9741a65b6ae6c6861c410336fe697b3ef",
-        "melodic_relations.py": "acd56a1a4571710c3ae852174f14bc51482476fd400c9b13d2b1e420da63e7fb"
-      },
-      "harmonic_cycle_family_count": 2,
-      "recurring_section_hypothesis_count": 0,
-      "source_note_reference_count_examined": 9670,
-      "unknown_source_note_ids": [],
-      "families": [
-        {
-          "source": [
-            1,
-            1
-          ],
-          "blocks": [
-            {
-              "span_seconds": [
-                117.922959,
-                147.461391
-              ],
-              "repetitions": 4,
-              "pattern": [
-                [
-                  "Ré majeur"
-                ],
-                [
-                  "Mi majeur"
-                ]
-              ],
-              "period_ticks": 7680,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            },
-            {
-              "span_seconds": [
-                191.769039,
-                221.307471
-              ],
-              "repetitions": 4,
-              "pattern": [
-                [
-                  "Ré majeur"
-                ],
-                [
-                  "Mi majeur"
-                ]
-              ],
-              "period_ticks": 7680,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            },
-            {
-              "span_seconds": [
-                250.845903,
-                280.384335
-              ],
-              "repetitions": 4,
-              "pattern": [
-                [
-                  "Ré majeur"
-                ],
-                [
-                  "Mi majeur"
-                ]
-              ],
-              "period_ticks": 7680,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            }
-          ],
-          "conditional_centers": [
-            {
-              "basis": "conditional_diatonic_compatibility_not_established_key",
-              "degrees": [
-                [
-                  {
-                    "label": "bVI",
-                    "quality": "maj",
-                    "root_pc": 2
-                  }
-                ],
-                [
-                  {
-                    "label": "bVII",
-                    "quality": "maj",
-                    "root_pc": 4
-                  }
-                ]
-              ],
-              "mode": "natural_minor",
-              "tonic_pc": 6
-            },
-            {
-              "basis": "conditional_diatonic_compatibility_not_established_key",
-              "degrees": [
-                [
-                  {
-                    "label": "IV",
-                    "quality": "maj",
-                    "root_pc": 2
-                  }
-                ],
-                [
-                  {
-                    "label": "V",
-                    "quality": "maj",
-                    "root_pc": 4
-                  }
-                ]
-              ],
-              "mode": "major",
-              "tonic_pc": 9
-            }
-          ]
-        },
-        {
-          "source": [
-            1,
-            1
-          ],
-          "blocks": [
-            {
-              "span_seconds": [
-                308.307384,
-                319.384296
-              ],
-              "repetitions": 3,
-              "pattern": [
-                [
-                  "Ré majeur"
-                ],
-                [
-                  "Mi majeur"
-                ]
-              ],
-              "period_ticks": 3840,
-              "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
-            }
-          ],
-          "conditional_centers": [
-            {
-              "basis": "conditional_diatonic_compatibility_not_established_key",
-              "degrees": [
-                [
-                  {
-                    "label": "bVI",
-                    "quality": "maj",
-                    "root_pc": 2
-                  }
-                ],
-                [
-                  {
-                    "label": "bVII",
-                    "quality": "maj",
-                    "root_pc": 4
-                  }
-                ]
-              ],
-              "mode": "natural_minor",
-              "tonic_pc": 6
-            },
-            {
-              "basis": "conditional_diatonic_compatibility_not_established_key",
-              "degrees": [
-                [
-                  {
-                    "label": "IV",
-                    "quality": "maj",
-                    "root_pc": 2
-                  }
-                ],
-                [
-                  {
-                    "label": "V",
-                    "quality": "maj",
-                    "root_pc": 4
-                  }
-                ]
-              ],
-              "mode": "major",
-              "tonic_pc": 9
-            }
-          ]
-        }
-      ],
-      "phase": "before_single_harmonic_source_fix"
-    }
-  ],
-  "after_fix_a19_selective_execution": {
-    "scope": "piece_context on actual MIDI and render_reading, not a full detector rerun",
-    "seconds": 0.12960239299900422,
-    "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
-    "harmonic_cycle_family_count": 4,
-    "section_hypothesis_count": 1,
-    "synchronized_harmonic_family_indices": [
-      3
-    ],
-    "post_final_return_span_seconds": [
-      275.776181,
-      280.302692
-    ],
-    "reaches_piece_end": true,
-    "implementation_sha256": {
-      "piece_context.py": "3d69194366e059424d4e00efadc7f0d00d96cf38e0bff8443749b5ddc0852d91",
-      "musical_reading.py": "ac0ea4f6bf319df95a7918b771abdccb7933ea94d435fcd63df10de730fa2ed5"
-    }
-  },
-  "after_fix_a07_full_execution": {
-    "input": "corpus/pop/llm-analysis-blind50/a07.mid",
-    "input_sha256": "933160d05c0400457f3205c6c90b9b759194b1dda6fe2cfe01415e2c1c18f051",
-    "format": "json",
-    "status": "ok",
-    "wall_seconds": 128.5543,
-    "peak_ram_bytes": 1142157312,
-    "json_bytes": 24499130,
-    "within_25_mib": true,
-    "section_hypothesis_count": 1,
-    "harmonic_corroborators": [],
-    "linear_material_matches": [
+     "source": [
+      6,
+      5
+     ],
+     "blocks": [
       {
-        "source": [
-          2,
-          2
+       "span_seconds": [
+        22.443101,
+        41.837021
+       ],
+       "repetitions": 4,
+       "pattern": [
+        [
+         "Si quinte sans tierce"
         ],
-        "return_block_index": 1,
-        "distinct_shared_cell_count": 3
+        [
+         "Ré quinte sans tierce"
+        ],
+        [
+         "Fa♯/Sol♭ quinte sans tierce"
+        ]
+       ],
+       "period_ticks": 3840,
+       "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
       },
       {
-        "source": [
-          3,
-          4
+       "span_seconds": [
+        42.140051,
+        61.533971
+       ],
+       "repetitions": 4,
+       "pattern": [
+        [
+         "Si quinte sans tierce"
         ],
-        "return_block_index": 1,
-        "distinct_shared_cell_count": 1
+        [
+         "Ré quinte sans tierce"
+        ],
+        [
+         "Fa♯/Sol♭ quinte sans tierce"
+        ]
+       ],
+       "period_ticks": 3840,
+       "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
       },
       {
-        "source": [
-          3,
-          4
+       "span_seconds": [
+        119.715731,
+        139.109651
+       ],
+       "repetitions": 4,
+       "pattern": [
+        [
+         "Si quinte sans tierce"
         ],
-        "return_block_index": 2,
-        "distinct_shared_cell_count": 2
+        [
+         "Ré quinte sans tierce"
+        ],
+        [
+         "Fa♯/Sol♭ quinte sans tierce"
+        ]
+       ],
+       "period_ticks": 3840,
+       "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
       }
-    ],
-    "following_region_span_seconds": [
-      280.384335,
-      308.307384
-    ],
-    "following_region_reaches_piece_end": false,
-    "command": "python -m anamu_analysis.cli analyse-piece <root>/corpus/pop/llm-analysis-blind50/a07.mid --midi-profile gm1 --format json --profile-detectors --progress --resource-caps-mode supervisor --heavy-lock-dir <root>/analysis/.cache/heavy-lock --out analysis/.cache/a07-context-fixed",
-    "implementation_sha256": {
-      "piece_context.py": "3d69194366e059424d4e00efadc7f0d00d96cf38e0bff8443749b5ddc0852d91",
-      "musical_reading.py": "ac0ea4f6bf319df95a7918b771abdccb7933ea94d435fcd63df10de730fa2ed5",
-      "melodic_relations.py": "acd56a1a4571710c3ae852174f14bc51482476fd400c9b13d2b1e420da63e7fb",
-      "sonority_readings.py": "9fec28268969e694c0ac030aaaf126a9741a65b6ae6c6861c410336fe697b3ef"
+     ],
+     "conditional_centers": []
+    },
+    {
+     "source": [
+      6,
+      5
+     ],
+     "blocks": [
+      {
+       "span_seconds": [
+        22.443101,
+        61.837001
+       ],
+       "repetitions": 2,
+       "pattern": [
+        [
+         "Si quinte sans tierce"
+        ],
+        [
+         "Ré quinte sans tierce"
+        ],
+        [
+         "Fa♯/Sol♭ quinte sans tierce"
+        ],
+        [
+         "Si quinte sans tierce"
+        ],
+        [
+         "Ré quinte sans tierce"
+        ],
+        [
+         "Fa♯/Sol♭ quinte sans tierce"
+        ],
+        [
+         "Si quinte sans tierce"
+        ],
+        [
+         "Ré quinte sans tierce"
+        ],
+        [
+         "Fa♯/Sol♭ quinte sans tierce"
+        ],
+        [
+         "Si quinte sans tierce"
+        ],
+        [
+         "Ré quinte sans tierce"
+        ],
+        [
+         "Fa♯/Sol♭ quinte sans tierce"
+        ]
+       ],
+       "period_ticks": 15600,
+       "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
+      }
+     ],
+     "conditional_centers": []
+    },
+    {
+     "source": [
+      6,
+      5
+     ],
+     "blocks": [
+      {
+       "span_seconds": [
+        70.927901,
+        109.715741
+       ],
+       "repetitions": 8,
+       "pattern": [
+        [
+         "Sol quinte sans tierce"
+        ],
+        [
+         "Ré quinte sans tierce"
+        ],
+        [
+         "La quinte sans tierce"
+        ],
+        [
+         "Fa♯/Sol♭ quinte sans tierce"
+        ]
+       ],
+       "period_ticks": 3840,
+       "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
+      },
+      {
+       "span_seconds": [
+        148.503581,
+        187.291421
+       ],
+       "repetitions": 8,
+       "pattern": [
+        [
+         "Sol quinte sans tierce"
+        ],
+        [
+         "Ré quinte sans tierce"
+        ],
+        [
+         "La quinte sans tierce"
+        ],
+        [
+         "Fa♯/Sol♭ quinte sans tierce"
+        ]
+       ],
+       "period_ticks": 3840,
+       "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
+      },
+      {
+       "span_seconds": [
+        236.988341,
+        275.776181
+       ],
+       "repetitions": 8,
+       "pattern": [
+        [
+         "Sol quinte sans tierce"
+        ],
+        [
+         "Ré quinte sans tierce"
+        ],
+        [
+         "La quinte sans tierce"
+        ],
+        [
+         "Fa♯/Sol♭ quinte sans tierce"
+        ]
+       ],
+       "period_ticks": 3840,
+       "terminal_boundary_basis": "predicted_from_exact_repeated_attack_grid"
+      }
+     ],
+     "conditional_centers": []
     }
+   ],
+   "phase": "before_single_harmonic_source_fix"
   }
+ ],
+ "after_fix_a19_selective_execution": {
+  "scope": "piece_context on actual MIDI and render_reading, not a full detector rerun",
+  "seconds": 0.12960239299900422,
+  "input_sha256": "eb74abee5f5f968afaf66cd1e7435503f3aa99178ca31bad68c6655d77221d46",
+  "harmonic_cycle_family_count": 4,
+  "section_hypothesis_count": 1,
+  "synchronized_harmonic_family_indices": [
+   3
+  ],
+  "post_final_return_span_seconds": [
+   275.776181,
+   280.302692
+  ],
+  "reaches_piece_end": true,
+  "implementation_sha256": {
+   "piece_context.py": "3d69194366e059424d4e00efadc7f0d00d96cf38e0bff8443749b5ddc0852d91",
+   "musical_reading.py": "ac0ea4f6bf319df95a7918b771abdccb7933ea94d435fcd63df10de730fa2ed5"
+  }
+ }
 }

@@ -8,8 +8,6 @@ Le noyau existant garde les lectures concurrentes et les événements. La géom�
 
 ## Recherche et exécution musicale
 
-Criblage des 18 premières entrées Rameau du catalogue (ordre du catalogue), par lecture des octets MIDI via le connecteur, sans écrire dans le corpus. Deux nouveaux témoins : item 3 (196 attaques, 124 tranches, SHA Git `68176d401a78778d4d5feb56c0b4a0787f4dc41c`) et item 35 (360 attaques, 67 tranches, SHA Git `b47ef87a3e0ea57a9522f5d30b366831afdc7d82`). Les deux SHA Git ont été recalculés sur les octets. Le criblage n'est pas l'exécution Python intégrale du moteur.
-
 Exécution Python effective de l'inventaire enrichi, de la trajectoire et de la géométrie sur les tranches issues de cinq MIDI : les trois entrées complètes du rapport précédent (82 tranches, 292 attaques) et toutes les fenêtres des figures exactes des deux nouveaux témoins (24 et 43 tranches respectivement, sur 124 et 67). Au total 149 tranches exécutées, 15 figures groupées, 10 lectures, 7 figures sans lecture et 7 trajectoires abouties (6 simultanées, 1 décalée). Le lot de cinq fichiers contient 848 attaques, mais les 273 tranches complètes n'ont pas toutes été exécutées en Python. Les trois entrées réutilisées ne sont pas de nouveaux témoins.
 
 | Entrée | Tranches exécutées | Figures | Lectures | Résolutions |
@@ -38,10 +36,7 @@ Les deux MusicXML pédagogiques existants (`4fa8f23ae604769683c07c0c52571f8f680a
 
 Les quatre lectures locales du 6/4 exact, les formes majeure/mineure, l'identité du grave, les réattaques, les résolutions simultanées/décalées et interrompues, les graphies explicites et les interprétations concurrentes disposent maintenant de preuves proportionnées dans le périmètre défini. Clôture proposée du noyau H07 à 100 % pour ce périmètre seulement. Restent explicitement hors de ce périmètre : réduction d'arpèges non simultanés, excursions résolutives ornées, graphies non disponibles, hiérarchie et clôture formelle, exécution de la CLI complète et confrontation à l'écoute. Les sujets transversaux H18/H26/H28/H29 restent ouverts et ne reçoivent aucun palier supplémentaire par cette clôture. Aucune prétention à l'analyse complète des œuvres ni à une certification de l'intention.
 
-
 ## Complément : parcours ciblé à partir des fichiers musicaux intégraux
-
-Les deux nouveaux MIDI originaux ont ensuite été transférés sans perte depuis GitHub et leurs empreintes Git recalculées : Rameau 3 `68176d401a78778d4d5feb56c0b4a0787f4dc41c`, Rameau 35 `b47ef87a3e0ea57a9522f5d30b366831afdc7d82`. Le lecteur natif `midi_io.py` (`7aa93f64995d5b80156998184184f7957531df99`) est exécuté sur les fichiers intégraux, avec profil explicite GM1 ; aucune alerte du lecteur. Les corps de contextual_six_four, pitched_segments, sonority_candidates, finding et les gabarits du détecteur sont repris dans le paquet local minimal. Le module formal_observations (`35964e794efd2f427e5115df4c6aa228b025523f`) est exécuté pour la grille ; les deux fonctions de profil formel sans effet sur H07 sont substituées localement. Les autres modules et extraits harmoniques sont ceux vérifiés précédemment. La primitive de hachage du lecteur est reproduite localement. Sans profil explicite, le détecteur retourne zéro observation dans les deux cas.
 
 | Entrée intégrale | Attaques | Tranches | Figures | Lectures candidates | Résolutions compatibles |
 |---|---:|---:|---:|---:|---:|
